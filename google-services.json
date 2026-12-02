@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "project_number": "115401173136",
+    "project_id": "mana-voori-vantalu",
+    "storage_bucket": "mana-voori-vantalu.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:115401173136:android:b024b80460807e24e39015",
+        "android_client_info": {
+          "package_name": "com.manavoorivantalu.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSLTR1XXzk2o7-cSkZo9IeVLYeRLRLNPE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:115401173136:android:a6a2bd11af56ab5ae39015",
+        "android_client_info": {
+          "package_name": "com.manavoorivantalu.customer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSLTR1XXzk2o7-cSkZo9IeVLYeRLRLNPE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:115401173136:android:8b1d1f7a55692a85e39015",
+        "android_client_info": {
+          "package_name": "com.manavoorivantalu.hotel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSLTR1XXzk2o7-cSkZo9IeVLYeRLRLNPE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:115401173136:android:658cf9c23f9b4e5de39015",
+        "android_client_info": {
+          "package_name": "com.manavoorivantalu.rider"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSLTR1XXzk2o7-cSkZo9IeVLYeRLRLNPE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
