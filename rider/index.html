@@ -107,6 +107,12 @@
       padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
     .card.ready-highlight { border: 2px solid var(--green); }
+    .card.new-pool-card {
+      border: 2.5px solid var(--primary); background: #fffaf5;
+      animation: glow 1.5s infinite alternate;
+    }
+    @keyframes glow { from { box-shadow: 0 0 0 rgba(234,88,12,0.1); } to { box-shadow: 0 0 16px rgba(234,88,12,0.35); } }
+
     .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .b-orange { background: #ffedd5; color: #9a3412; }
@@ -237,13 +243,14 @@
   </div>
 
   <main>
-    <!-- TAB 1: ASSIGNED ACTIVE DELIVERIES -->
+    <!-- TAB 1: AVAILABLE POOL + ASSIGNED ACTIVE DELIVERIES -->
     <section id="tab-active" class="tab-view active">
+      <div id="availableOrdersSection"></div>
       <div id="activeOrdersList"></div>
       <div id="noActiveBox" class="card empty-msg hidden">
         <div style="font-size:38px; margin-bottom:6px;">🛵</div>
-        <strong>Present assigned orders emi levu</strong>
-        <p style="font-size:12px; margin-top:4px;">Online lo unchandi — Admin order assign cheyagane ikkada bell sound tho vasthundi.</p>
+        <strong>Present new or assigned orders emi levu</strong>
+        <p style="font-size:12px; margin-top:4px;">Online lo unchandi — Hotel order accept cheyagane ikkada bell sound tho vasthundi.</p>
       </div>
     </section>
 
@@ -302,10 +309,11 @@
 
   // State
   let currentRider = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null');
+  let availableOrders = [];
   let activeOrders = [];
   let audioCtx = null;
   let soundEnabled = false;
-  let lastAssignedCount = 0;
+  let lastAlertTotal = 0;
 
   // Helpers
   function esc(s) {
@@ -366,7 +374,7 @@
   }
 
   // ========================
-  // 2. INIT & 4-DIGIT PIN LOGIN
+  // 2. INIT & SECURE 4-DIGIT PIN LOGIN
   // ========================
   async function init() {
     if (currentRider && currentRider.id) {
@@ -407,21 +415,19 @@
     errEl.style.display = 'none';
     btn.textContent = 'Checking PIN...';
 
-    const { data, error } = await db
-      .from('delivery_boys')
-      .select('id, name, phone, is_online, per_order_payout')
-      .eq('id', riderId)
-      .eq('login_pin', pin)
-      .single();
+    const { data: rpcRes, error } = await db.rpc('verify_rider_pin', {
+      p_rider_id: riderId,
+      p_pin: pin
+    });
 
     btn.textContent = 'Start Duty';
-    if (error || !data) {
-      errEl.textContent = 'Wrong 4-digit PIN! Admin ni adigi correct PIN enter cheyandi.';
+    if (error || !rpcRes || !rpcRes.success) {
+      errEl.textContent = rpcRes?.error || 'Wrong 4-digit PIN! Admin ni adigi correct PIN enter cheyandi.';
       errEl.style.display = 'block';
       return;
     }
 
-    currentRider = data;
+    currentRider = rpcRes.rider;
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
     enableSound();
     enterDashboard();
@@ -442,7 +448,7 @@
 
     await refreshAll();
     subscribeRealtime();
-    setInterval(loadActiveOrders, 15000);
+    setInterval(loadActiveOrders, 12000);
   }
 
   function syncDutyUI(isOnline) {
@@ -460,12 +466,13 @@
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
     syncDutyUI(isOnline);
     toast(isOnline ? 'You are ONLINE ✓' : 'You are OFFLINE');
+    loadActiveOrders();
   }
 
   function subscribeRealtime() {
-    db.channel('rider-' + currentRider.id)
+    db.channel('rider-live-' + currentRider.id)
       .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'orders', filter: `rider_id=eq.${currentRider.id}`
+        event: '*', schema: 'public', table: 'orders'
       }, () => {
         loadActiveOrders();
         if (document.getElementById('tab-tally').classList.contains('active')) loadTallyOrders();
@@ -486,28 +493,38 @@
   }
 
   // ========================
-  // 3. ASSIGNED ACTIVE ORDERS
+  // 3. AVAILABLE POOL & ASSIGNED ACTIVE ORDERS
   // ========================
   async function loadActiveOrders() {
-    const { data, error } = await db
-      .from('orders')
-      .select('*, hotels(name, phone, area), order_items(item_name, qty)')
-      .eq('rider_id', currentRider.id)
-      .not('status', 'in', '("DELIVERED","CANCELLED")')
-      .order('created_at', { ascending: true });
+    const [myRes, poolRes] = await Promise.all([
+      db.from('orders')
+        .select('*, hotels(name, phone, area), order_items(item_name, qty)')
+        .eq('rider_id', currentRider.id)
+        .not('status', 'in', '("DELIVERED","CANCELLED")')
+        .order('created_at', { ascending: true }),
+      currentRider.is_online
+        ? db.from('orders')
+            .select('*, hotels(name, phone, area), order_items(item_name, qty)')
+            .is('rider_id', null)
+            .in('status', ['ACCEPTED', 'PREPARING', 'READY'])
+            .order('created_at', { ascending: true })
+        : Promise.resolve({ data: [] })
+    ]);
 
-    if (error) return;
-    activeOrders = data || [];
+    if (myRes.error) return;
+    activeOrders = myRes.data || [];
+    availableOrders = poolRes.data || [];
 
-    if (activeOrders.length > lastAssignedCount) {
+    const totalRelevant = activeOrders.length + availableOrders.length;
+    if (totalRelevant > lastAlertTotal) {
       playBell();
-      toast(`🛵 New Delivery Assigned!`);
+      toast(availableOrders.length > 0 ? `🔔 New Delivery Available — Accept Fast!` : `🛵 New Delivery Assigned!`);
     }
-    lastAssignedCount = activeOrders.length;
+    lastAlertTotal = totalRelevant;
 
     const badge = document.getElementById('activeBadge');
-    if (activeOrders.length > 0) {
-      badge.textContent = activeOrders.length;
+    if (totalRelevant > 0) {
+      badge.textContent = totalRelevant;
       badge.classList.remove('hidden');
     } else {
       badge.classList.add('hidden');
@@ -516,96 +533,143 @@
     renderActiveOrders();
   }
 
+  async function claimDeliveryOrder(orderId) {
+    if (!currentRider.is_online) return toast('Mundu Duty ONLINE cheyandi!');
+    const { data: rpcRes, error } = await db.rpc('accept_delivery_order', {
+      p_order_id: orderId,
+      p_rider_id: currentRider.id
+    });
+    if (error || !rpcRes || !rpcRes.success) {
+      toast(rpcRes?.error || error?.message || 'Vere rider already accept chesaru!');
+      loadActiveOrders();
+      return;
+    }
+    toast('🎉 Delivery Accepted! Hotel nundi pickup cheyandi');
+    loadActiveOrders();
+  }
+
   function renderActiveOrders() {
+    const availBox = document.getElementById('availableOrdersSection');
     const listBox = document.getElementById('activeOrdersList');
     const emptyBox = document.getElementById('noActiveBox');
 
-    if (!activeOrders.length) {
+    if (availableOrders.length > 0) {
+      availBox.innerHTML = `<h3 style="font-size:15px; color:var(--primary); margin-bottom:8px;">🔔 New Hotel-Accepted Orders (${availableOrders.length})</h3>` +
+        availableOrders.map(o => {
+          const hotelName = o.hotels?.name || 'Hotel';
+          const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
+          return `
+          <div class="card new-pool-card">
+            <div class="card-hdr">
+              <div>
+                <strong style="font-size:16px;">${esc(o.order_code)}</strong>
+                <span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span>
+              </div>
+              <span class="badge b-orange">NEW REQUEST</span>
+            </div>
+            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">🍽️ Pickup: ${esc(hotelName)} (${esc(o.hotels?.area || 'Local')})</div>
+            <div style="font-size:13px; color:#374151; margin-bottom:8px;">📍 Drop: ${esc(o.delivery_address)}</div>
+            <div class="items-strip">🛍️ ${itemsSummary || 'Parcel items'}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:10px;">
+              <span>Bill: <strong>${inr(o.customer_total)}</strong> (${o.payment_mode})</span>
+              <span>Your Earning: <strong style="color:var(--green);">+${inr(currentRider.per_order_payout)}</strong></span>
+            </div>
+            <button class="btn btn-green btn-block" onclick="claimDeliveryOrder('${o.id}')">
+              ⚡ Accept Delivery
+            </button>
+          </div>`;
+        }).join('');
+    } else {
+      availBox.innerHTML = '';
+    }
+
+    if (!activeOrders.length && !availableOrders.length) {
       listBox.innerHTML = '';
       emptyBox.classList.remove('hidden');
       return;
     }
     emptyBox.classList.add('hidden');
 
-    listBox.innerHTML = activeOrders.map(o => {
-      const isReady = o.status === 'READY';
-      const isPicked = o.status === 'PICKED_UP';
-      const hotelName = o.hotels?.name || 'Hotel';
-      const hotelPhone = o.hotels?.phone || '';
-      const hotelMap = mapsLink(null, `${hotelName} ${o.hotels?.area || ''}`);
-      const custMap = mapsLink(o.location_url, o.delivery_address);
+    listBox.innerHTML = (activeOrders.length ? `<h3 style="font-size:15px; margin:8px 0;">🛵 My Active Deliveries (${activeOrders.length})</h3>` : '') +
+      activeOrders.map(o => {
+        const isReady = o.status === 'READY';
+        const isPicked = o.status === 'PICKED_UP';
+        const hotelName = o.hotels?.name || 'Hotel';
+        const hotelPhone = o.hotels?.phone || '';
+        const hotelMap = mapsLink(null, `${hotelName} ${o.hotels?.area || ''}`);
+        const custMap = mapsLink(o.location_url, o.delivery_address);
 
-      const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
+        const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
 
-      const cashBanner = o.payment_mode === 'COD'
-        ? `<div class="cash-banner cod">
-            <span>💵 COLLECT CASH (COD)</span>
-            <span style="font-size:18px;">${inr(o.customer_total)}</span>
-          </div>`
-        : `<div class="cash-banner upi">
-            <span>📲 UPI PAYMENT ORDER</span>
-            <span style="font-size:16px;">${inr(o.customer_total)}</span>
-          </div>`;
+        const cashBanner = o.payment_mode === 'COD'
+          ? `<div class="cash-banner cod">
+              <span>💵 COLLECT CASH (COD)</span>
+              <span style="font-size:18px;">${inr(o.customer_total)}</span>
+            </div>`
+          : `<div class="cash-banner upi">
+              <span>📲 UPI PAYMENT ORDER</span>
+              <span style="font-size:16px;">${inr(o.customer_total)}</span>
+            </div>`;
 
-      const statusBadge = isReady
-        ? `<span class="badge b-green">✓ FOOD READY FOR PICKUP</span>`
-        : isPicked
-        ? `<span class="badge b-blue">🛵 OUT FOR DELIVERY</span>`
-        : `<span class="badge b-amber">🍳 HOTEL PREPARING (${o.status})</span>`;
+        const statusBadge = isReady
+          ? `<span class="badge b-green">✓ FOOD READY FOR PICKUP</span>`
+          : isPicked
+          ? `<span class="badge b-blue">🛵 OUT FOR DELIVERY</span>`
+          : `<span class="badge b-amber">🍳 HOTEL PREPARING (${o.status})</span>`;
 
-      const actionBtn = !isPicked
-        ? `<button class="btn btn-primary btn-block" onclick="markPickedUp('${o.id}')">
-            📦 Picked Up Parcel from Hotel
-          </button>`
-        : `<button class="btn btn-green btn-block" onclick="markDelivered('${o.id}', '${o.customer_id || ''}', '${o.payment_mode}', ${o.customer_total})">
-            ✅ ${o.payment_mode === 'COD' ? `Cash ${inr(o.customer_total)} Collected & Delivered` : 'UPI Verified & Delivered'}
-          </button>`;
+        const actionBtn = !isPicked
+          ? `<button class="btn btn-primary btn-block" onclick="markPickedUp('${o.id}')">
+              📦 Picked Up Parcel from Hotel
+            </button>`
+          : `<button class="btn btn-green btn-block" onclick="markDelivered('${o.id}', '${o.customer_id || ''}', '${o.payment_mode}', ${o.customer_total})">
+              ✅ ${o.payment_mode === 'COD' ? `Cash ${inr(o.customer_total)} Collected & Delivered` : 'UPI Verified & Delivered'}
+            </button>`;
 
-      return `
-      <div class="card ${isReady ? 'ready-highlight' : ''}">
-        <div class="card-hdr">
-          <div>
-            <strong style="font-size:16px;">${esc(o.order_code)}</strong>
-            <span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span>
+        return `
+        <div class="card ${isReady ? 'ready-highlight' : ''}">
+          <div class="card-hdr">
+            <div>
+              <strong style="font-size:16px;">${esc(o.order_code)}</strong>
+              <span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span>
+            </div>
+            ${statusBadge}
           </div>
-          ${statusBadge}
-        </div>
 
-        ${cashBanner}
+          ${cashBanner}
 
-        <div class="items-strip">
-          🛍️ Parcel Check: ${itemsSummary || 'Check bill at counter'}
-        </div>
-
-        <!-- STEP 1: PICKUP FROM HOTEL -->
-        <div class="leg-box">
-          <div class="leg-tag">1. Pickup From Hotel</div>
-          <div class="leg-name">🍽️ ${esc(hotelName)}</div>
-          <div class="leg-addr">${esc(o.hotels?.area || 'Partner Restaurant')}</div>
-          <div class="leg-actions">
-            ${hotelPhone ? `<a href="tel:${esc(hotelPhone)}" class="btn btn-outline btn-sm">📞 Call Hotel</a>` : `<span></span>`}
-            <a href="${hotelMap}" target="_blank" class="btn btn-dark btn-sm">🗺️ Hotel Map</a>
+          <div class="items-strip">
+            🛍️ Parcel Check: ${itemsSummary || 'Check bill at counter'}
           </div>
-        </div>
 
-        <!-- STEP 2: DELIVER TO CUSTOMER -->
-        <div class="leg-box drop">
-          <div class="leg-tag">2. Deliver To Customer</div>
-          <div class="leg-name">👤 ${esc(o.customer_name)}</div>
-          <div class="leg-addr">📍 ${esc(o.delivery_address)}</div>
-          <div class="leg-actions">
-            <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">📞 Call Customer</a>
-            <a href="${custMap}" target="_blank" class="btn btn-outline btn-sm">🗺️ Customer Map</a>
+          <!-- STEP 1: PICKUP FROM HOTEL -->
+          <div class="leg-box">
+            <div class="leg-tag">1. Pickup From Hotel</div>
+            <div class="leg-name">🍽️ ${esc(hotelName)}</div>
+            <div class="leg-addr">${esc(o.hotels?.area || 'Partner Restaurant')}</div>
+            <div class="leg-actions">
+              ${hotelPhone ? `<a href="tel:${esc(hotelPhone)}" class="btn btn-outline btn-sm">📞 Call Hotel</a>` : `<span></span>`}
+              <a href="${hotelMap}" target="_blank" class="btn btn-dark btn-sm">🗺️ Hotel Map</a>
+            </div>
           </div>
-        </div>
 
-        <div style="font-size:12px; color:var(--muted); margin-bottom:10px; text-align:right;">
-          Your Delivery Fee: <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong>
-        </div>
+          <!-- STEP 2: DELIVER TO CUSTOMER -->
+          <div class="leg-box drop">
+            <div class="leg-tag">2. Deliver To Customer</div>
+            <div class="leg-name">👤 ${esc(o.customer_name)}</div>
+            <div class="leg-addr">📍 ${esc(o.delivery_address)}</div>
+            <div class="leg-actions">
+              <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">📞 Call Customer</a>
+              <a href="${custMap}" target="_blank" class="btn btn-outline btn-sm">🗺️ Customer Map</a>
+            </div>
+          </div>
 
-        ${actionBtn}
-      </div>`;
-    }).join('');
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px; text-align:right;">
+            Your Delivery Fee: <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong>
+          </div>
+
+          ${actionBtn}
+        </div>`;
+      }).join('');
   }
 
   async function markPickedUp(orderId) {
