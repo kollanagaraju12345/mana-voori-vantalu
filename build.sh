@@ -1,201 +1,349 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-mkdir -p /tmp/mvv /tmp/mvv-apks
-cd /tmp/mvv
+OUT_DIR="/tmp/mvv-apks"
+AAB_DIR="/tmp/mvv-aabs"
+rm -rf "$OUT_DIR" "$AAB_DIR"
+mkdir -p "$OUT_DIR" "$AAB_DIR"
 
-wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
-unzip -q gradle-8.7-bin.zip
-export PATH="$PWD/gradle-8.7/bin:$PATH"
-
-keytool -genkey -v -keystore release.keystore -alias mvvkey \
-  -keyalg RSA -keysize 2048 -validity 10000 \
-  -storepass mvvpass123 -keypass mvvpass123 \
-  -dname "CN=MVV, OU=App, O=MVV, L=Bobbili, S=AP, C=IN"
+BASE_URL="https://kollanagaraju12345.github.io/mana-voori-vantalu"
+GS_JSON="$(pwd)/google-services.json"
 
 build_app() {
-  LIVE_URL=$1
-  PKG=$2
-  APP_NAME=$3
-  OUT_APK=$4
+  local APP_KEY="$1"
+  local APP_NAME="$2"
+  local PKG_NAME="$3"
+  local TARGET_URL="$4"
+  local ROLE_UPPER="$5"
 
-  echo "=== Building $APP_NAME ($LIVE_URL) ==="
-  rm -rf proj
-  mkdir -p proj/app/src/main/java/com/mvv/app
-  mkdir -p proj/app/src/main/res/values
-  mkdir -p proj/app/src/main/res/drawable
+  echo "=========================================="
+  echo "Building $APP_NAME ($PKG_NAME)..."
+  echo "=========================================="
 
-  cat << 'EOF' > proj/settings.gradle
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-rootProject.name = 'MVV'
+  local WORK="/tmp/build-$APP_KEY"
+  rm -rf "$WORK"
+  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values"
+
+  cp "$GS_JSON" "$WORK/app/google-services.json"
+
+  cat > "$WORK/settings.gradle" <<EOF
+pluginManagement {
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
+}
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+  repositories {
+    google()
+    mavenCentral()
+  }
+}
+rootProject.name = "$APP_KEY"
 include ':app'
 EOF
 
-  cat << 'EOF' > proj/build.gradle
-plugins { id 'com.android.application' version '8.3.2' apply false }
+  cat > "$WORK/build.gradle" <<EOF
+plugins {
+  id 'com.android.application' version '8.2.2' apply false
+  id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
+  id 'com.google.gms.google-services' version '4.4.1' apply false
+}
 EOF
 
-  cat << 'EOF' > proj/gradle.properties
-org.gradle.jvmargs=-Xmx2048m
-android.useAndroidX=true
-EOF
+  cat > "$WORK/app/build.gradle" <<EOF
+plugins {
+  id 'com.android.application'
+  id 'org.jetbrains.kotlin.android'
+  id 'com.google.gms.google-services'
+}
 
-  cat << EOF > proj/app/build.gradle
-plugins { id 'com.android.application' }
 android {
-  namespace 'com.mvv.app'
+  namespace "$PKG_NAME"
   compileSdk 34
+
   defaultConfig {
-    applicationId "$PKG"
-    minSdk 23
+    applicationId "$PKG_NAME"
+    minSdk 24
     targetSdk 34
     versionCode 2
     versionName "2.0.0"
   }
-  signingConfigs {
-    release {
-      storeFile file("/tmp/mvv/release.keystore")
-      storePassword "mvvpass123"
-      keyAlias "mvvkey"
-      keyPassword "mvvpass123"
-    }
-  }
+
   buildTypes {
     release {
       minifyEnabled false
-      signingConfig signingConfigs.release
+      signingConfig signingConfigs.debug
     }
   }
   compileOptions {
     sourceCompatibility JavaVersion.VERSION_17
     targetCompatibility JavaVersion.VERSION_17
   }
+  kotlinOptions {
+    jvmTarget = '17'
+  }
 }
+
 dependencies {
+  implementation 'androidx.core:core-ktx:1.12.0'
   implementation 'androidx.appcompat:appcompat:1.6.1'
+  implementation platform('com.google.firebase:firebase-bom:32.7.4')
+  implementation 'com.google.firebase:firebase-messaging-ktx'
 }
 EOF
 
-  printf "<resources><string name=\"app_name\">%s</string></resources>\n" "$APP_NAME" > proj/app/src/main/res/values/strings.xml
-
-  cat << 'EOF' > proj/app/src/main/res/drawable/ic_launcher.xml
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-  <path android:fillColor="#EA580C" android:pathData="M0,0h108v108h-108z"/>
-  <path android:fillColor="#FFFFFF" android:pathData="M24,54c0,16.57 13.43,30 30,30s30,-13.43 30,-30H24z"/>
-  <path android:fillColor="#FED7AA" android:pathData="M34,46h40v4h-40z"/>
-</vector>
+  cat > "$WORK/app/src/main/res/values/strings.xml" <<EOF
+<resources>
+  <string name="app_name">$APP_NAME</string>
+</resources>
 EOF
 
-  cat << 'EOF' > proj/app/src/main/AndroidManifest.xml
+  cat > "$WORK/app/src/main/AndroidManifest.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-  <queries>
-    <package android:name="com.whatsapp" />
-    <package android:name="com.whatsapp.w4b" />
-    <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
-    <intent><action android:name="android.intent.action.DIAL" /><data android:scheme="tel" /></intent>
-  </queries>
-  <application android:allowBackup="true" android:icon="@drawable/ic_launcher" android:label="@string/app_name" android:usesCleartextTraffic="true" android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-    <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+
+  <application
+    android:allowBackup="true"
+    android:label="@string/app_name"
+    android:supportsRtl="true"
+    android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+    android:usesCleartextTraffic="true">
+
+    <meta-data
+      android:name="com.google.firebase.messaging.default_notification_channel_id"
+      android:value="mvv_orders_channel" />
+
+    <activity
+      android:name=".MainActivity"
+      android:exported="true"
+      android:configChanges="orientation|screenSize|keyboardHidden">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+
+    <service
+      android:name=".MyFirebaseMessagingService"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="com.google.firebase.MESSAGING_EVENT" />
+      </intent-filter>
+    </service>
   </application>
 </manifest>
 EOF
 
-  cat << EOF > proj/app/src/main/java/com/mvv/app/MainActivity.java
-package com.mvv.app;
+  local JAVA_DIR="$WORK/app/src/main/java/${PKG_NAME//./\/}"
 
-import android.Manifest;
-import android.annotation.SuppressLint;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.net.Uri;
-import android.os.Bundle;
-import android.webkit.GeolocationPermissions;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
+  cat > "$JAVA_DIR/MyFirebaseMessagingService.kt" <<EOF
+package $PKG_NAME
 
-public class MainActivity extends AppCompatActivity {
-  private WebView webView;
-  private static final String HOME_URL = "$LIVE_URL";
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.RingtoneManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
 
-  @SuppressLint("SetJavaScriptEnabled")
-  @Override
-  protected void onCreate(Bundle savedInstanceState) {
-    super.onCreate(savedInstanceState);
-    getWindow().setStatusBarColor(Color.parseColor("#EA580C"));
-    webView = new WebView(this);
-    setContentView(webView);
+class MyFirebaseMessagingService : FirebaseMessagingService() {
 
-    WebSettings s = webView.getSettings();
-    s.setJavaScriptEnabled(true);
-    s.setDomStorageEnabled(true);
-    s.setDatabaseEnabled(true);
-    s.setGeolocationEnabled(true);
-    s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+  override fun onNewToken(token: String) {
+    super.onNewToken(token)
+    getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE)
+      .edit()
+      .putString("fcm_token", token)
+      .apply()
+  }
 
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 101);
+  override fun onMessageReceived(remoteMessage: RemoteMessage) {
+    super.onMessageReceived(remoteMessage)
+    val title = remoteMessage.notification?.title ?: remoteMessage.data["title"] ?: "$APP_NAME"
+    val body = remoteMessage.notification?.body ?: remoteMessage.data["body"] ?: "New update received!"
+    showNotification(title, body)
+  }
+
+  private fun showNotification(title: String, body: String) {
+    val channelId = "mvv_orders_channel"
+    val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val channel = NotificationChannel(
+        channelId,
+        "Order Alerts",
+        NotificationManager.IMPORTANCE_HIGH
+      ).apply {
+        description = "Instant food order and delivery alerts"
+        enableVibration(true)
+      }
+      manager.createNotificationChannel(channel)
     }
 
-    webView.setWebChromeClient(new WebChromeClient() {
-      @Override
-      public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
-        cb.invoke(origin, true, false);
-      }
-    });
+    val intent = Intent(this, MainActivity::class.java).apply {
+      flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+    }
+    val pendingIntent = PendingIntent.getActivity(
+      this, 0, intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
 
-    webView.setWebViewClient(new WebViewClient() {
-      @Override
-      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-        Uri uri = req.getUrl();
-        String url = uri.toString();
-        if (url.startsWith("https://kollanagaraju12345.github.io/mana-voori-vantalu/")) {
-          return false;
-        }
-        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
-        return true;
-      }
-    });
+    val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+    val notification = NotificationCompat.Builder(this, channelId)
+      .setSmallIcon(android.R.drawable.ic_dialog_info)
+      .setContentTitle(title)
+      .setContentText(body)
+      .setAutoCancel(true)
+      .setSound(soundUri)
+      .setPriority(NotificationCompat.PRIORITY_HIGH)
+      .setContentIntent(pendingIntent)
+      .build()
 
-    getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-      @Override
-      public void handleOnBackPressed() {
-        if (webView.canGoBack()) webView.goBack(); else finish();
-      }
-    });
-
-    webView.loadUrl(HOME_URL);
+    manager.notify(System.currentTimeMillis().toInt(), notification)
   }
 }
 EOF
 
-  cd proj
-  gradle assembleRelease --no-daemon
-  cp app/build/outputs/apk/release/app-release.apk "/tmp/mvv-apks/$OUT_APK"
-  cd /tmp/mvv
+  cat > "$JAVA_DIR/MainActivity.kt" <<EOF
+package $PKG_NAME
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.webkit.*
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.google.firebase.messaging.FirebaseMessaging
+
+class MainActivity : AppCompatActivity() {
+  private lateinit var webView: WebView
+
+  @SuppressLint("SetJavaScriptEnabled")
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val ch = NotificationChannel("mvv_orders_channel", "Order Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
+        enableVibration(true)
+      }
+      (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(ch)
+    }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+      }
+    }
+
+    FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+      getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).edit().putString("fcm_token", token).apply()
+      runOnUiThread {
+        if (::webView.isInitialized) {
+          webView.evaluateJavascript("window.MVV_FCM_TOKEN = '\$token'; if(window.syncFcmToken) window.syncFcmToken('\$token');", null)
+        }
+      }
+    }
+
+    webView = WebView(this)
+    setContentView(webView)
+
+    webView.settings.apply {
+      javaScriptEnabled = true
+      domStorageEnabled = true
+      databaseEnabled = true
+      setGeolocationEnabled(true)
+      mediaPlaybackRequiresUserGesture = false
+      cacheMode = WebSettings.LOAD_DEFAULT
+    }
+
+    webView.addJavascriptInterface(object {
+      @JavascriptInterface
+      fun getFcmToken(): String {
+        return getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).getString("fcm_token", "") ?: ""
+      }
+    }, "AndroidFcm")
+
+    webView.webChromeClient = object : WebChromeClient() {
+      override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
+        callback?.invoke(origin, true, false)
+      }
+    }
+
+    webView.webViewClient = object : WebViewClient() {
+      override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+        val url = request?.url?.toString() ?: return false
+        if (url.startsWith("tel:") || url.startsWith("whatsapp:") || url.startsWith("upi:") || url.contains("wa.me") || url.contains("maps.google")) {
+          try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
+          return true
+        }
+        return false
+      }
+
+      override fun onPageFinished(view: WebView?, url: String?) {
+        super.onPageFinished(view, url)
+        val savedToken = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).getString("fcm_token", "") ?: ""
+        val injectJs = """
+          (function(){
+            var tok = '$savedToken' || (window.AndroidFcm ? window.AndroidFcm.getFcmToken() : '');
+            window.MVV_FCM_TOKEN = tok;
+            function sendTok() {
+              if (!tok || typeof db === 'undefined') return;
+              var role = '$ROLE_UPPER';
+              var eid = '';
+              if (role === 'CUSTOMER') { var c = JSON.parse(localStorage.getItem('kfd_customer') || 'null'); eid = c && c.id ? c.id : ''; }
+              if (role === 'HOTEL') { var h = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null'); eid = h && h.id ? h.id : ''; }
+              if (role === 'RIDER') { var r = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null'); eid = r && r.id ? r.id : ''; }
+              if (role === 'ADMIN') { eid = 'ADMIN_MASTER'; }
+              if (eid) { db.rpc('save_fcm_token', { p_role: role, p_entity_id: String(eid), p_fcm_token: tok }); }
+            }
+            sendTok();
+            setInterval(sendTok, 15000);
+          })();
+        """.trimIndent()
+        view?.evaluateJavascript(injectJs, null)
+      }
+    }
+
+    webView.loadUrl("$TARGET_URL")
+
+    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        if (webView.canGoBack()) webView.goBack() else finish()
+      }
+    })
+  }
+}
+EOF
+
+  (cd "$WORK" && gradle assembleRelease bundleRelease --no-daemon)
+  cp "$WORK/app/build/outputs/apk/release/app-release.apk" "$OUT_DIR/ManaVooriVantalu-${APP_KEY}.apk"
+  cp "$WORK/app/build/outputs/bundle/release/app-release.aab" "$AAB_DIR/ManaVooriVantalu-${APP_KEY}.aab"
 }
 
-build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/customer/" "com.manavoorivantalu.customer" "Mana Voori Vantalu" "1-ManaVooriVantalu-Customer.apk"
-build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/admin/"    "com.manavoorivantalu.admin"    "MVV Admin"          "2-MVV-Admin.apk"
-build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/hotel/"    "com.manavoorivantalu.hotel"    "MVV Hotel"          "3-MVV-Hotel.apk"
-build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/rider/"    "com.manavoorivantalu.rider"    "MVV Rider"          "4-MVV-Rider.apk"
+build_app "customer" "Mana Voori Vantalu" "com.manavoorivantalu.customer" "$BASE_URL/customer/" "CUSTOMER"
+build_app "hotel" "MVV Hotel Partner" "com.manavoorivantalu.hotel" "$BASE_URL/hotel/" "HOTEL"
+build_app "rider" "MVV Delivery Partner" "com.manavoorivantalu.rider" "$BASE_URL/rider/" "RIDER"
+build_app "admin" "MVV Admin Master" "com.manavoorivantalu.admin" "$BASE_URL/admin/" "ADMIN"
 
-ls -lh /tmp/mvv-apks/
+echo "All 4 APKs and 4 Play Store AABs built successfully!"
