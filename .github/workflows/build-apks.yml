@@ -12,6 +12,8 @@ jobs:
       - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Mana-Voori-Vantalu-4-APKs
-          path: /tmp/mvv-apks/*.apk
-          
+          name: Mana-Voori-Vantalu-4-APKs-and-AABs
+          path: |
+            /tmp/mvv-apks/*.apk
+            /tmp/mvv-aabs/*.aab
+            
