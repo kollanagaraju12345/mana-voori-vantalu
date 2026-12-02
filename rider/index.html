@@ -26,22 +26,49 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--dark); padding-bottom: 84px; }
 
-    /* Login View */
+    /* Premium Partner Login View */
     #loginView {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: linear-gradient(135deg, #111827, #1f2937);
+      background: radial-gradient(circle at top right, #291811, #111827 65%);
     }
     .login-box {
-      width: 100%; max-width: 390px; background: #fff; padding: 26px 22px; border-radius: 18px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+      width: 100%; max-width: 400px; background: #fff; padding: 30px 24px; border-radius: 22px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.1);
     }
     .brand-pill {
-      display: inline-block; font-size: 12px; font-weight: 800; color: var(--primary);
-      background: #fff7ed; border: 1px solid #fed7aa; padding: 4px 10px; border-radius: 999px;
-      margin-bottom: 8px;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
+      color: var(--primary); background: #fff7ed; border: 1px solid #fed7aa;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
     }
-    .login-box h1 { font-size: 22px; margin-bottom: 6px; }
-    .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .login-box h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; }
+    .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.45; }
+    .phone-wrap {
+      display: flex; align-items: center; border: 1.5px solid #d1d5db; border-radius: 12px;
+      overflow: hidden; background: #f9fafb; transition: 0.2s;
+    }
+    .phone-wrap:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(234,88,12,0.12); }
+    .phone-prefix {
+      padding: 12px 13px; font-size: 15px; font-weight: 800; color: #374151;
+      background: #f3f4f6; border-right: 1px solid #e5e7eb; user-select: none;
+    }
+    .phone-wrap input {
+      border: none !important; border-radius: 0 !important; background: transparent !important;
+      font-size: 16px; font-weight: 700; letter-spacing: 0.5px; padding: 12px;
+    }
+    .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .pin-box {
+      height: 54px; text-align: center; font-size: 22px !important; font-weight: 800;
+      border: 1.5px solid #d1d5db !important; border-radius: 12px !important; background: #f9fafb !important;
+      transition: 0.2s; padding: 0 !important;
+    }
+    .pin-box:focus {
+      border-color: var(--primary) !important; background: #fff !important;
+      box-shadow: 0 0 0 3px rgba(234,88,12,0.12);
+    }
+    .login-footer {
+      margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e5e7eb;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+    }
 
     /* Header */
     header {
@@ -195,27 +222,40 @@
 
 <div id="toast"></div>
 
-<!-- 4-DIGIT PIN LOGIN SCREEN -->
+<!-- PHONE + 4-DIGIT MPIN LOGIN SCREEN -->
 <section id="loginView">
   <div class="login-box">
-    <div class="brand-pill">🍲 Mana Voori Vantalu</div>
-    <h1>Delivery Partner Login</h1>
-    <p>Mee peru select chesi 4-digit PIN enter cheyandi.</p>
+    <div class="brand-pill">🍲 Mana Voori Vantalu • Delivery</div>
+    <h1>Rider Partner Login</h1>
+    <p>Mee registered 10-digit mobile number & 4-digit MPIN tho duty start cheyandi.</p>
 
     <form id="riderLoginForm">
       <div class="field">
-        <label>Select Rider Name *</label>
-        <select id="riderSelect" required>
-          <option value="">Loading riders...</option>
-        </select>
+        <label>Registered Mobile Number *</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" inputmode="numeric" id="riderPhoneInput" maxlength="10" placeholder="9876543210" autocomplete="tel" required />
+        </div>
       </div>
-      <div class="field">
-        <label>4-Digit Login PIN *</label>
-        <input type="password" inputmode="numeric" id="riderPinInput" maxlength="4" placeholder="••••" required />
+      <div class="field" style="margin-top:14px;">
+        <label>4-Digit Rider MPIN *</label>
+        <div class="pin-grid">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin1" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin2" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin3" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin4" required />
+        </div>
       </div>
-      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn">Start Duty</button>
-      <p id="pinErr" style="color:var(--red); font-size:12px; margin-top:10px; display:none;"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn" style="margin-top:16px; padding:13px; font-size:15px;">
+        Start Duty →
+      </button>
+      <p id="pinErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:10px; text-align:center; display:none;"></p>
     </form>
+
+    <div class="login-footer">
+      <span style="color:var(--muted);">🔒 Encrypted Login</span>
+      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">Forgot MPIN? WhatsApp Admin</a>
+    </div>
   </div>
 </section>
 
@@ -374,8 +414,33 @@
   }
 
   // ========================
-  // 2. INIT & SECURE 4-DIGIT PIN LOGIN
+  // 2. INIT & PHONE + 4-BOX MPIN LOGIN
   // ========================
+  const ADMIN_WHATSAPP = "919550232294";
+  const pinInputs = ['rPin1', 'rPin2', 'rPin3', 'rPin4'].map(id => document.getElementById(id));
+
+  pinInputs.forEach((box, idx) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/\D/g, '').slice(0, 1);
+      if (box.value && idx < 3) pinInputs[idx + 1].focus();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && idx > 0) pinInputs[idx - 1].focus();
+    });
+  });
+
+  document.getElementById('riderPhoneInput').addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+    if (e.target.value.length === 10) pinInputs[0].focus();
+  });
+
+  function forgotRiderPin(e) {
+    e.preventDefault();
+    const ph = document.getElementById('riderPhoneInput').value.trim();
+    const msg = encodeURIComponent(`Hi Admin, na Rider number ${ph || ''} ki ${APP_NAME} MPIN reset cheyandi.`);
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+  }
+
   async function init() {
     if (currentRider && currentRider.id) {
       const { data } = await db
@@ -390,40 +455,40 @@
         return;
       }
     }
-    loadRidersDropdown();
-  }
-
-  async function loadRidersDropdown() {
-    const { data, error } = await db.from('delivery_boys').select('id, name, phone').order('name');
-    const sel = document.getElementById('riderSelect');
-    if (error || !data?.length) {
-      sel.innerHTML = `<option value="">No riders found (Add in Admin first)</option>`;
-      return;
-    }
-    sel.innerHTML = `<option value="">-- Choose Your Name --</option>` +
-      data.map(r => `<option value="${r.id}">${esc(r.name)} (${esc(r.phone)})</option>`).join('');
   }
 
   document.getElementById('riderLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const riderId = document.getElementById('riderSelect').value;
-    const pin = document.getElementById('riderPinInput').value.trim();
+    const phone = document.getElementById('riderPhoneInput').value.trim();
+    const pin = pinInputs.map(b => b.value).join('');
     const errEl = document.getElementById('pinErr');
     const btn = document.getElementById('pinLoginBtn');
 
-    if (!riderId) return;
-    errEl.style.display = 'none';
-    btn.textContent = 'Checking PIN...';
+    if (!/^\d{10}$/.test(phone)) {
+      errEl.textContent = 'Exact 10-digit mobile number enter cheyandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (!/^\d{4}$/.test(pin)) {
+      errEl.textContent = '4-digit MPIN enter cheyandi.';
+      errEl.style.display = 'block';
+      return;
+    }
 
-    const { data: rpcRes, error } = await db.rpc('verify_rider_pin', {
-      p_rider_id: riderId,
+    errEl.style.display = 'none';
+    btn.textContent = 'Verifying MPIN...';
+
+    const { data: rpcRes, error } = await db.rpc('login_rider_phone', {
+      p_phone: phone,
       p_pin: pin
     });
 
-    btn.textContent = 'Start Duty';
+    btn.textContent = 'Start Duty →';
     if (error || !rpcRes || !rpcRes.success) {
-      errEl.textContent = rpcRes?.error || 'Wrong 4-digit PIN! Admin ni adigi correct PIN enter cheyandi.';
+      errEl.textContent = rpcRes?.error || 'Wrong Mobile Number or 4-Digit MPIN!';
       errEl.style.display = 'block';
+      pinInputs.forEach(b => b.value = '');
+      pinInputs[0].focus();
       return;
     }
 
