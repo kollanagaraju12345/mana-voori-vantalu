@@ -387,11 +387,28 @@
       <!-- Smart Slab / Min Order Banner -->
       <div id="cartNudgeBox" class="nudge-banner hidden"></div>
 
+      <!-- Rider Tip Box -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h4 style="font-size:14px; font-weight:800;">🛵 Tip Your Delivery Rider (Optional)</h4>
+          <span style="font-size:11px; color:var(--green); font-weight:700;">100% goes to rider</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Mee tip direct ga rider ki velthundi — thank you for supporting local riders!</p>
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;">
+          <button type="button" class="pay-opt selected" id="tipBtn0" style="padding:8px 4px; font-size:12px;" onclick="selectRiderTip(0)">No Tip</button>
+          <button type="button" class="pay-opt" id="tipBtn10" style="padding:8px 4px; font-size:12px;" onclick="selectRiderTip(10)">₹10</button>
+          <button type="button" class="pay-opt" id="tipBtn20" style="padding:8px 4px; font-size:12px;" onclick="selectRiderTip(20)">₹20</button>
+          <button type="button" class="pay-opt" id="tipBtn30" style="padding:8px 4px; font-size:12px;" onclick="selectRiderTip(30)">₹30</button>
+          <button type="button" class="pay-opt" id="tipBtn50" style="padding:8px 4px; font-size:12px;" onclick="selectRiderTip(50)">₹50</button>
+        </div>
+      </div>
+
       <!-- Bill Details -->
       <div class="card">
         <h4 style="font-size:14px; font-weight:800; margin-bottom:8px;">Bill Summary</h4>
         <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong id="billSubtotal">₹0</strong></div>
         <div class="bill-row"><span id="billFeeLabel">Delivery Fee</span><strong id="billDeliveryFee">₹0</strong></div>
+        <div class="bill-row hidden" id="billTipRow"><span>Rider Tip (100% to Rider)</span><strong id="billTipAmt">₹0</strong></div>
         <div class="bill-row hidden" id="billGstRow"><span>GST (5%)</span><strong id="billGst">₹0</strong></div>
         <div class="bill-row total"><span>To Pay</span><span id="billGrandTotal">₹0</span></div>
       </div>
@@ -574,7 +591,7 @@
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
   const APP_NAME = "Mana Voori Vantalu";
-  const ADMIN_WHATSAPP = "919876543210"; // Replace with your 91 + 10-digit WhatsApp number
+  const ADMIN_WHATSAPP = "919550232294";
   const MERCHANT_UPI_ID = "";
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -597,6 +614,7 @@
   let selectedCategory = 'ALL';
   let vegOnly = false;
   let paymentMode = 'COD';
+  let riderTip = 0;
   let checkoutPhoneState = null;
 
   // Persisted State
@@ -915,10 +933,11 @@
     const gstOn = Boolean(settings.gst_enabled);
     const foodGst = gstOn ? Number((subtotal * (Number(settings.food_gst_pct || 5) / 100)).toFixed(2)) : 0;
     const deliveryGst = gstOn ? Number((deliveryFee * (Number(settings.delivery_gst_pct || 5) / 100)).toFixed(2)) : 0;
+    const tip = Number(riderTip || 0);
     const totalGst = Number((foodGst + deliveryGst).toFixed(2));
-    const grandTotal = Number((subtotal + deliveryFee + totalGst).toFixed(2));
+    const grandTotal = Number((subtotal + deliveryFee + tip + totalGst).toFixed(2));
 
-    return { subtotal, deliveryFee, foodGst, deliveryGst, totalGst, grandTotal, slab, feeBelow, feeAbove };
+    return { subtotal, deliveryFee, tip, foodGst, deliveryGst, totalGst, grandTotal, slab, feeBelow, feeAbove };
   }
 
   function updateCartUI() {
@@ -991,8 +1010,15 @@
     }
 
     document.getElementById('billSubtotal').textContent = inr(bill.subtotal);
-    document.getElementById('billFeeLabel').textContent = bill.subtotal >= bill.slab ? 'Delivery Fee (Discounted)' : 'Delivery Fee';
+    document.getElementById('billFeeLabel').textContent = 'Delivery Fee';
     document.getElementById('billDeliveryFee').textContent = inr(bill.deliveryFee);
+
+    if (bill.tip > 0) {
+      document.getElementById('billTipRow').classList.remove('hidden');
+      document.getElementById('billTipAmt').textContent = inr(bill.tip);
+    } else {
+      document.getElementById('billTipRow').classList.add('hidden');
+    }
 
     if (settings.gst_enabled) {
       document.getElementById('billGstRow').classList.remove('hidden');
@@ -1183,6 +1209,15 @@
     );
   }
 
+  function selectRiderTip(amount) {
+    riderTip = Number(amount || 0);
+    [0, 10, 20, 30, 50].forEach(val => {
+      const btn = document.getElementById('tipBtn' + val);
+      if (btn) btn.classList.toggle('selected', riderTip === val);
+    });
+    renderCartPage();
+  }
+
   function selectPaymentMode(mode) {
     paymentMode = mode;
     document.getElementById('payOptCOD').classList.toggle('selected', mode === 'COD');
@@ -1245,9 +1280,10 @@
         ? Number((shopCommAmt * (Number(settings.commission_gst_pct || 18) / 100)).toFixed(2))
         : 0;
       const hotelPayout = Number((bill.subtotal - shopCommAmt - commGst).toFixed(2));
-      const riderPayout = Number(settings.default_rider_payout || 25);
+      const baseRiderPayout = Number(settings.default_rider_payout || 25);
+      const riderPayout = Number((baseRiderPayout + bill.tip).toFixed(2));
       const govtGstPayable = Number((bill.totalGst + commGst).toFixed(2));
-      const netProfit = Number((bill.deliveryFee + shopCommAmt - riderPayout).toFixed(2));
+      const netProfit = Number((bill.deliveryFee + shopCommAmt - baseRiderPayout).toFixed(2));
 
       const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
 
@@ -1290,6 +1326,11 @@
       if (itemsErr) throw itemsErr;
 
       cart = { hotel_id: null, hotel_name: '', items: [] };
+      riderTip = 0;
+      [0, 10, 20, 30, 50].forEach(v => {
+        const b = document.getElementById('tipBtn' + v);
+        if (b) b.classList.toggle('selected', v === 0);
+      });
       saveCart();
       refreshVisibleMenus();
       toast(`🎉 Order ${orderCode} Placed!`);
@@ -1395,7 +1436,10 @@
           <div style="font-size:13px;">
             Total: <strong>${inr(o.customer_total)}</strong> <span class="badge b-gray">${o.payment_mode}</span>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="reorderPastOrder('${o.id}')">🔄 Reorder</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
+            <button class="btn btn-primary btn-sm" onclick="reorderPastOrder('${o.id}')">🔄 Reorder</button>
+          </div>
         </div>
       </div>`;
     }).join('');
@@ -1436,7 +1480,62 @@
     switchTab('cart');
   }
 
+  function openInvoiceModal(orderId) {
+    const o = cachedMyOrders.find(x => x.id === orderId);
+    if (!o) return;
+
+    document.getElementById('invOrderCode').textContent = `${o.order_code} • ${o.status}`;
+    document.getElementById('invHotelName').textContent = `🍽️ ${o.hotels?.name || 'Partner Hotel'}`;
+    document.getElementById('invMeta').textContent = `${fmtDateTime(o.created_at)} • Payment: ${o.payment_mode} (${o.payment_status || 'PENDING'})`;
+
+    const items = o.order_items || [];
+    document.getElementById('invItemsBox').innerHTML = items.length
+      ? items.map(i => `
+          <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;">
+            <span>${i.qty} × ${esc(i.item_name)} <span style="color:var(--muted); font-size:11px;">(${inr(i.unit_price)})</span></span>
+            <strong>${inr(i.line_total || (i.unit_price * i.qty))}</strong>
+          </div>
+        `).join('')
+      : `<div style="font-size:12px; color:var(--muted);">No item details</div>`;
+
+    const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
+    const derivedTip = Math.max(0, Number((Number(o.customer_total || 0) - Number(o.food_subtotal || 0) - Number(o.delivery_fee || 0) - totalGst).toFixed(2)));
+    document.getElementById('invTotalsBox').innerHTML = `
+      <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong>${inr(o.food_subtotal)}</strong></div>
+      <div class="bill-row"><span>Delivery Fee</span><strong>${inr(o.delivery_fee)}</strong></div>
+      ${derivedTip > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(derivedTip)}</strong></div>` : ''}
+      ${totalGst > 0 ? `<div class="bill-row"><span>GST (Food + Delivery)</span><strong>${inr(totalGst)}</strong></div>` : ''}
+      <div class="bill-row total"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>
+    `;
+
+    document.getElementById('invAddressBox').innerHTML = `<strong>Delivery Address:</strong> ${esc(o.delivery_address || '')}`;
+    document.getElementById('invoiceModal').classList.remove('hidden');
+  }
+
+  function closeInvoiceModal() {
+    document.getElementById('invoiceModal').classList.add('hidden');
+  }
+
   init();
 </script>
+<!-- INVOICE / BILL MODAL -->
+<div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInvoiceModal()">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:12px; margin-bottom:12px;">
+      <div>
+        <div style="font-weight:800; font-size:16px; color:var(--primary);">Mana Voori Vantalu</div>
+        <div id="invOrderCode" style="font-size:12px; color:var(--muted); font-weight:700;"></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeInvoiceModal()">✕</button>
+    </div>
+    <div id="invHotelName" style="font-weight:800; font-size:15px; margin-bottom:2px;"></div>
+    <div id="invMeta" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></div>
+    <div id="invItemsBox" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0; margin-bottom:10px;"></div>
+    <div id="invTotalsBox"></div>
+    <div id="invAddressBox" style="margin-top:12px; padding:10px; background:var(--bg); border-radius:10px; font-size:12px; color:#374151;"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeInvoiceModal()">Close Bill</button>
+  </div>
+</div>
+
 </body>
 </html>
