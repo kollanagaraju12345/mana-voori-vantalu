@@ -23,9 +23,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build 4 APKs and Play Store AABs
         run: |
           chmod +x build.sh
@@ -36,9 +33,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete v2.1.0-latest --yes --cleanup-tag || true
-          gh release create v2.1.0-latest \
-            /tmp/mvv-apks/*.apk \
-            /tmp/mvv-aabs/*.aab \
-            --title "Mana Voori Vantalu - Direct APKs (v2.1.0)" \
-            --notes "No ZIP needed. Tap any .apk file below to download and install directly." \
-            --latest
+          gh release create v2.1.0-latest /tmp/mvv-apks/*.apk /tmp/mvv-aabs/*.aab --title "Mana Voori Vantalu - Direct APKs (v2.1.0)" --notes "Tap any .apk file below to download directly." --latest
