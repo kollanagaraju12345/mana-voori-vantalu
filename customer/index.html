@@ -643,7 +643,9 @@
     localStorage.setItem('kfd_cart', JSON.stringify(cart));
     updateCartUI();
   }
-  function saveCustomer(custObj) {
+  function saveCustomer(custObj, plainMpin) {
+    if (custObj && plainMpin) custObj.mpin = plainMpin;
+    else if (custObj && !custObj.mpin && customer?.mpin) custObj.mpin = customer.mpin;
     customer = custObj;
     if (custObj) localStorage.setItem('kfd_customer', JSON.stringify(custObj));
     else localStorage.removeItem('kfd_customer');
@@ -1109,7 +1111,7 @@
     if (error) return toast(error.message);
     if (!data?.success) return toast(data?.error || 'Wrong MPIN');
 
-    saveCustomer(data.customer);
+    saveCustomer(data.customer, mpin);
     toast(`Welcome back, ${data.customer.name}!`);
     renderCartPage();
   }
@@ -1159,7 +1161,7 @@
     if (error) return toast(error.message);
     if (!data?.success) return toast(data?.error || 'Wrong MPIN');
 
-    saveCustomer(data.customer);
+    saveCustomer(data.customer, mpin);
     closeAuthModal();
     toast(`Logged in as ${data.customer.name} ✓`);
     if (document.getElementById('tab-orders').classList.contains('active')) renderOrdersTab();
@@ -1180,7 +1182,7 @@
     if (error) return toast(error.message);
     if (!data?.success) return toast(data?.error || 'Registration failed');
 
-    saveCustomer(data.customer);
+    saveCustomer(data.customer, mpin);
     closeAuthModal();
     toast('Account created! Welcome ✓');
     if (document.getElementById('tab-orders').classList.contains('active')) renderOrdersTab();
@@ -1255,12 +1257,8 @@
           btn.textContent = 'Confirm & Place Order';
           return toast(regRes.data?.error || regRes.error?.message || 'Registration error');
         }
-        saveCustomer(regRes.data.customer);
+        saveCustomer(regRes.data.customer, mpin);
       } else {
-        await db.from('customers').update({
-          saved_address: address,
-          saved_location_url: locUrl || customer.saved_location_url || null
-        }).eq('id', customer.id);
         customer.saved_address = address;
         if (locUrl) customer.saved_location_url = locUrl;
         saveCustomer(customer);
@@ -1274,56 +1272,29 @@
       }
 
       const bill = getBillBreakdown();
-      const commPct = Number(hotel.commission_pct || 5.0);
-      const shopCommAmt = Number((bill.subtotal * (commPct / 100)).toFixed(2));
-      const commGst = settings.gst_enabled
-        ? Number((shopCommAmt * (Number(settings.commission_gst_pct || 18) / 100)).toFixed(2))
-        : 0;
-      const hotelPayout = Number((bill.subtotal - shopCommAmt - commGst).toFixed(2));
-      const baseRiderPayout = Number(settings.default_rider_payout || 25);
-      const riderPayout = Number((baseRiderPayout + bill.tip).toFixed(2));
-      const govtGstPayable = Number((bill.totalGst + commGst).toFixed(2));
-      const netProfit = Number((bill.deliveryFee + shopCommAmt - baseRiderPayout).toFixed(2));
+      const secureItems = cart.items.map(i => ({
+        menu_item_id: i.menu_item_id,
+        qty: i.qty
+      }));
 
-      const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-
-      const { data: createdOrder, error: ordErr } = await db.from('orders').insert([{
-        order_code: orderCode,
-        hotel_id: hotel.id,
-        customer_id: customer.id,
-        customer_name: customer.name,
-        customer_phone: customer.phone,
-        delivery_address: address,
-        location_url: locUrl || null,
-        payment_mode: paymentMode,
-        payment_status: 'PENDING',
-        status: 'PLACED',
-        food_subtotal: bill.subtotal,
-        delivery_fee: bill.deliveryFee,
-        food_gst: bill.foodGst,
-        delivery_gst: bill.deliveryGst,
-        customer_total: bill.grandTotal,
-        shop_commission_pct: commPct,
-        shop_commission_amt: shopCommAmt,
-        commission_gst: commGst,
-        hotel_payout: hotelPayout,
-        rider_payout: riderPayout,
-        govt_gst_payable: govtGstPayable,
-        platform_net_profit: netProfit
-      }]).select().single();
+      const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure', {
+        p_customer_id: customer.id,
+        p_mpin: customer.mpin || '',
+        p_hotel_id: hotel.id,
+        p_address: address,
+        p_location_url: locUrl || '',
+        p_payment_mode: paymentMode,
+        p_rider_tip: bill.tip,
+        p_items: secureItems
+      });
 
       if (ordErr) throw ordErr;
+      if (!rpcRes || !rpcRes.success) {
+        throw new Error(rpcRes?.error || 'Order verification failed');
+      }
 
-      const itemRows = cart.items.map(i => ({
-        order_id: createdOrder.id,
-        menu_item_id: i.menu_item_id,
-        item_name: i.name,
-        unit_price: i.price,
-        qty: i.qty,
-        line_total: Number((i.price * i.qty).toFixed(2))
-      }));
-      const { error: itemsErr } = await db.from('order_items').insert(itemRows);
-      if (itemsErr) throw itemsErr;
+      const orderCode = rpcRes.order_code;
+      const verifiedTotal = rpcRes.customer_total;
 
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
@@ -1336,7 +1307,7 @@
       toast(`🎉 Order ${orderCode} Placed!`);
 
       if (paymentMode === 'UPI' && MERCHANT_UPI_ID) {
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${bill.grandTotal}&cu=INR&tn=${encodeURIComponent(orderCode)}`;
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${verifiedTotal}&cu=INR&tn=${encodeURIComponent(orderCode)}`;
         window.location.href = upiUrl;
       }
 
