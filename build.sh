@@ -305,7 +305,7 @@ class MainActivity : AppCompatActivity() {
         val savedToken = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).getString("fcm_token", "") ?: ""
         val injectJs = """
           (function(){
-            var tok = '$savedToken' || (window.AndroidFcm ? window.AndroidFcm.getFcmToken() : '');
+            var tok = '\$savedToken' || (window.AndroidFcm ? window.AndroidFcm.getFcmToken() : '');
             window.MVV_FCM_TOKEN = tok;
             function sendTok() {
               if (!tok || typeof db === 'undefined') return;
