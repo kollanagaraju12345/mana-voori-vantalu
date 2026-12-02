@@ -9,7 +9,6 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - uses: android-actions/setup-android@v3
       - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
