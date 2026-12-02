@@ -1,5 +1,5 @@
 name: Build 4 APKs
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
