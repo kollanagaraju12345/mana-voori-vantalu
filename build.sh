@@ -84,8 +84,8 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 2
-    versionName "2.0.0"
+    versionCode 3
+    versionName "2.0.1"
   }
 
   buildTypes {
@@ -276,7 +276,7 @@ class MainActivity : AppCompatActivity() {
       getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).edit().putString("fcm_token", token).apply()
       runOnUiThread {
         if (::webView.isInitialized) {
-          webView.evaluateJavascript("window.MVV_FCM_TOKEN = '\$token'; if(window.syncFcmToken) window.syncFcmToken('\$token');", null)
+          webView.evaluateJavascript("window.MVV_FCM_TOKEN = '\$token';", null)
         }
       }
     }
@@ -318,23 +318,40 @@ class MainActivity : AppCompatActivity() {
 
       override fun onPageFinished(view: WebView?, url: String?) {
         super.onPageFinished(view, url)
-        val savedToken = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).getString("fcm_token", "") ?: ""
         val injectJs = """
           (function(){
-            var tok = '\$savedToken' || (window.AndroidFcm ? window.AndroidFcm.getFcmToken() : '');
-            window.MVV_FCM_TOKEN = tok;
+            function getClient() {
+              if (typeof db !== 'undefined' && db && db.rpc) return db;
+              if (typeof sb !== 'undefined' && sb && sb.rpc) return sb;
+              if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.rpc) return supabaseClient;
+              if (typeof supabase !== 'undefined' && supabase && supabase.rpc) return supabase;
+              for (var k in window) {
+                try {
+                  if (window[k] && typeof window[k] === 'object' && typeof window[k].rpc === 'function' && typeof window[k].from === 'function') {
+                    return window[k];
+                  }
+                } catch (e) {}
+              }
+              return null;
+            }
             function sendTok() {
-              if (!tok || typeof db === 'undefined') return;
+              var tok = window.MVV_FCM_TOKEN || (window.AndroidFcm ? window.AndroidFcm.getFcmToken() : '');
+              if (!tok) return;
+              window.MVV_FCM_TOKEN = tok;
+              var client = getClient();
+              if (!client) return;
               var role = '$ROLE_UPPER';
               var eid = '';
-              if (role === 'CUSTOMER') { var c = JSON.parse(localStorage.getItem('kfd_customer') || 'null'); eid = c && c.id ? c.id : ''; }
-              if (role === 'HOTEL') { var h = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null'); eid = h && h.id ? h.id : ''; }
-              if (role === 'RIDER') { var r = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null'); eid = r && r.id ? r.id : ''; }
+              if (role === 'CUSTOMER') { var c = JSON.parse(localStorage.getItem('kfd_customer') || 'null'); eid = c && (c.id || c.phone) ? (c.id || c.phone) : ''; }
+              if (role === 'HOTEL') { var h = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null'); eid = h && (h.id || h.hotel_id) ? (h.id || h.hotel_id) : ''; }
+              if (role === 'RIDER') { var r = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null'); eid = r && (r.id || r.rider_id) ? (r.id || r.rider_id) : ''; }
               if (role === 'ADMIN') { eid = 'ADMIN_MASTER'; }
-              if (eid) { db.rpc('save_fcm_token', { p_role: role, p_entity_id: String(eid), p_fcm_token: tok }); }
+              if (eid) {
+                client.rpc('save_fcm_token', { p_role: role, p_entity_id: String(eid), p_fcm_token: tok });
+              }
             }
             sendTok();
-            setInterval(sendTok, 15000);
+            setInterval(sendTok, 5000);
           })();
         """.trimIndent()
         view?.evaluateJavascript(injectJs, null)
