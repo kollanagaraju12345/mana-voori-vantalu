@@ -19,6 +19,9 @@ BASE_URL="https://kollanagaraju12345.github.io/mana-voori-vantalu"
 GS_JSON="$(pwd)/google-services.json"
 REPO_DIR="$(pwd)"
 
+echo "Files in repo root:"
+ls -la "$REPO_DIR"
+
 python3 -c "import PIL" 2>/dev/null || pip install -q pillow
 
 build_app() {
@@ -38,16 +41,44 @@ build_app() {
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
 
-  local LOGO_SRC="$REPO_DIR/logo_${APP_KEY}.png"
-  if [ ! -f "$LOGO_SRC" ] && [ -f "$REPO_DIR/logo.png" ]; then
-    LOGO_SRC="$REPO_DIR/logo.png"
-  fi
-
   local ICON_ATTRS=""
-  if [ -f "$LOGO_SRC" ]; then
+  local FOUND_LOGO
+  FOUND_LOGO=$(REPO_DIR="$REPO_DIR" APP_KEY="$APP_KEY" python3 - <<'PYEOF'
+import os
+
+repo = os.environ["REPO_DIR"]
+key = os.environ["APP_KEY"].lower()
+valid_exts = (".png", ".jpg", ".jpeg", ".webp")
+files = os.listdir(repo)
+
+# Priority 1: exact match like logo_hotel.png, Logo_Hotel.jpg, logo_hotel.png.jpg
+for f in sorted(files):
+    fl = f.lower()
+    if fl.startswith(f"logo_{key}") and fl.endswith(valid_exts):
+        print(os.path.join(repo, f))
+        raise SystemExit(0)
+
+# Priority 2: any image containing both "logo" and the key (e.g. hotel_logo.png, logo-hotel.jpg)
+for f in sorted(files):
+    fl = f.lower()
+    if "logo" in fl and key in fl and fl.endswith(valid_exts):
+        print(os.path.join(repo, f))
+        raise SystemExit(0)
+
+# Fallback: generic logo.png / logo.jpg
+for f in sorted(files):
+    fl = f.lower()
+    if fl.startswith("logo.") and fl.endswith(valid_exts):
+        print(os.path.join(repo, f))
+        raise SystemExit(0)
+PYEOF
+)
+
+  if [ -n "$FOUND_LOGO" ] && [ -f "$FOUND_LOGO" ]; then
+    echo "Using logo for $APP_KEY: $FOUND_LOGO"
     ICON_ATTRS='android:icon="@mipmap/ic_launcher"
     android:roundIcon="@mipmap/ic_launcher_round"'
-    WORK_DIR="$WORK" LOGO_FILE="$LOGO_SRC" python3 - <<'PYEOF'
+    WORK_DIR="$WORK" LOGO_FILE="$FOUND_LOGO" python3 - <<'PYEOF'
 import os
 from PIL import Image
 
@@ -74,6 +105,8 @@ for folder, size in densities.items():
     resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
     resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
 PYEOF
+  else
+    echo "WARNING: No logo image found for $APP_KEY in $REPO_DIR"
   fi
 
   cat > "$WORK/gradle.properties" <<EOF
@@ -123,8 +156,8 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 5
-    versionName "2.1.0"
+    versionCode 6
+    versionName "2.2.0"
   }
 
   buildTypes {
@@ -461,4 +494,4 @@ build_app "hotel" "MVV Hotel Partner" "com.manavoorivantalu.hotel" "$BASE_URL/ho
 build_app "rider" "MVV Delivery Partner" "com.manavoorivantalu.rider" "$BASE_URL/rider/" "RIDER"
 build_app "admin" "MVV Admin Master" "com.manavoorivantalu.admin" "$BASE_URL/admin/" "ADMIN"
 
-echo "All 4 APKs and 4 Play Store AABs built with 4 custom logos!"
+echo "All 4 APKs and 4 Play Store AABs built!"
