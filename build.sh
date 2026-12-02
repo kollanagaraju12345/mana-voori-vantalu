@@ -6,6 +6,13 @@ AAB_DIR="/tmp/mvv-aabs"
 rm -rf "$OUT_DIR" "$AAB_DIR"
 mkdir -p "$OUT_DIR" "$AAB_DIR"
 
+mkdir -p "$HOME/.gradle"
+cat > "$HOME/.gradle/gradle.properties" <<EOF
+android.useAndroidX=true
+android.enableJetifier=false
+org.gradle.jvmargs=-Xmx2048m
+EOF
+
 BASE_URL="https://kollanagaraju12345.github.io/mana-voori-vantalu"
 GS_JSON="$(pwd)/google-services.json"
 
