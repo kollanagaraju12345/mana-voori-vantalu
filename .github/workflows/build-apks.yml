@@ -1,5 +1,7 @@
 name: Build 4 APKs
 on:
+  push:
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
