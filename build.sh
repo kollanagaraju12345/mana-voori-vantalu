@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# AGP 8.2.2 needs Gradle 8.x (8.5 is safe). Runner's default Gradle is 9.x -> processReleaseResources error
 GRADLE_VERSION="8.5"
 GRADLE_HOME_DIR="/tmp/gradle-dist/gradle-$GRADLE_VERSION"
 if [ ! -x "$GRADLE_HOME_DIR/bin/gradle" ]; then
@@ -10,7 +9,6 @@ if [ ! -x "$GRADLE_HOME_DIR/bin/gradle" ]; then
   unzip -q -o /tmp/gradle-dist/gradle.zip -d /tmp/gradle-dist
 fi
 GRADLE_BIN="$GRADLE_HOME_DIR/bin/gradle"
-"$GRADLE_BIN" --version
 
 OUT_DIR="/tmp/mvv-apks"
 AAB_DIR="/tmp/mvv-aabs"
@@ -84,8 +82,8 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 3
-    versionName "2.0.1"
+    versionCode 4
+    versionName "2.0.2"
   }
 
   buildTypes {
@@ -174,15 +172,34 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
   override fun onNewToken(token: String) {
     super.onNewToken(token)
-    getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE)
-      .edit()
-      .putString("fcm_token", token)
-      .apply()
+    val prefs = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE)
+    prefs.edit().putString("fcm_token", token).apply()
+    val role = "$ROLE_UPPER"
+    val eid = if (role == "ADMIN") "ADMIN_MASTER" else (prefs.getString("last_entity_id", "") ?: "")
+    if (eid.isNotBlank()) {
+      Thread {
+        try {
+          val conn = (URL("https://hhnayyaiilzbhmkzrcio.supabase.co/rest/v1/rpc/save_fcm_token").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            setRequestProperty("apikey", "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh")
+            setRequestProperty("Authorization", "Bearer sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh")
+            setRequestProperty("Content-Type", "application/json")
+            doOutput = true
+          }
+          val body = "{\"p_role\":\"" + role + "\",\"p_entity_id\":\"" + eid + "\",\"p_fcm_token\":\"" + token + "\"}"
+          conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+          conn.responseCode
+          conn.disconnect()
+        } catch (_: Exception) {}
+      }.start()
+    }
   }
 
   override fun onMessageReceived(remoteMessage: RemoteMessage) {
@@ -246,14 +263,56 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.*
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessaging
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
   private lateinit var webView: WebView
+  private var lastSyncedKey = ""
+
+  private fun pushTokenDirect(entityId: String) {
+    val prefs = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE)
+    if (entityId.isNotBlank()) {
+      prefs.edit().putString("last_entity_id", entityId).apply()
+    }
+    val token = prefs.getString("fcm_token", "") ?: ""
+    if (entityId.isBlank() || token.isBlank()) return
+    val syncKey = entityId + "|" + token
+    if (syncKey == lastSyncedKey) return
+    lastSyncedKey = syncKey
+
+    Thread {
+      try {
+        val conn = (URL("https://hhnayyaiilzbhmkzrcio.supabase.co/rest/v1/rpc/save_fcm_token").openConnection() as HttpURLConnection).apply {
+          requestMethod = "POST"
+          setRequestProperty("apikey", "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh")
+          setRequestProperty("Authorization", "Bearer sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh")
+          setRequestProperty("Content-Type", "application/json")
+          doOutput = true
+          connectTimeout = 10000
+          readTimeout = 10000
+        }
+        val safeRole = "$ROLE_UPPER".replace("\"", "")
+        val safeId = entityId.replace("\"", "")
+        val safeTok = token.replace("\"", "")
+        val body = "{\"p_role\":\"" + safeRole + "\",\"p_entity_id\":\"" + safeId + "\",\"p_fcm_token\":\"" + safeTok + "\"}"
+        conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+        val code = conn.responseCode
+        conn.disconnect()
+        if (code !in 200..299) {
+          lastSyncedKey = ""
+        }
+      } catch (_: Exception) {
+        lastSyncedKey = ""
+      }
+    }.start()
+  }
 
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -272,14 +331,22 @@ class MainActivity : AppCompatActivity() {
       }
     }
 
-    FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-      getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).edit().putString("fcm_token", token).apply()
-      runOnUiThread {
-        if (::webView.isInitialized) {
-          webView.evaluateJavascript("window.MVV_FCM_TOKEN = '\$token';", null)
+    val prefs = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE)
+    if ("$ROLE_UPPER" == "ADMIN") {
+      prefs.edit().putString("last_entity_id", "ADMIN_MASTER").apply()
+    }
+
+    FirebaseMessaging.getInstance().token
+      .addOnSuccessListener { token ->
+        prefs.edit().putString("fcm_token", token).apply()
+        val eid = if ("$ROLE_UPPER" == "ADMIN") "ADMIN_MASTER" else (prefs.getString("last_entity_id", "") ?: "")
+        if (eid.isNotBlank()) pushTokenDirect(eid)
+      }
+      .addOnFailureListener { e ->
+        runOnUiThread {
+          Toast.makeText(this, "FCM Token Error: " + (e.message ?: "unknown"), Toast.LENGTH_LONG).show()
         }
       }
-    }
 
     webView = WebView(this)
     setContentView(webView)
@@ -295,8 +362,8 @@ class MainActivity : AppCompatActivity() {
 
     webView.addJavascriptInterface(object {
       @JavascriptInterface
-      fun getFcmToken(): String {
-        return getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE).getString("fcm_token", "") ?: ""
+      fun syncEntityId(eid: String) {
+        pushTokenDirect(eid)
       }
     }, "AndroidFcm")
 
@@ -320,38 +387,18 @@ class MainActivity : AppCompatActivity() {
         super.onPageFinished(view, url)
         val injectJs = """
           (function(){
-            function getClient() {
-              if (typeof db !== 'undefined' && db && db.rpc) return db;
-              if (typeof sb !== 'undefined' && sb && sb.rpc) return sb;
-              if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.rpc) return supabaseClient;
-              if (typeof supabase !== 'undefined' && supabase && supabase.rpc) return supabase;
-              for (var k in window) {
-                try {
-                  if (window[k] && typeof window[k] === 'object' && typeof window[k].rpc === 'function' && typeof window[k].from === 'function') {
-                    return window[k];
-                  }
-                } catch (e) {}
-              }
-              return null;
-            }
-            function sendTok() {
-              var tok = window.MVV_FCM_TOKEN || (window.AndroidFcm ? window.AndroidFcm.getFcmToken() : '');
-              if (!tok) return;
-              window.MVV_FCM_TOKEN = tok;
-              var client = getClient();
-              if (!client) return;
+            function checkSession() {
+              if (!window.AndroidFcm) return;
               var role = '$ROLE_UPPER';
               var eid = '';
               if (role === 'CUSTOMER') { var c = JSON.parse(localStorage.getItem('kfd_customer') || 'null'); eid = c && (c.id || c.phone) ? (c.id || c.phone) : ''; }
-              if (role === 'HOTEL') { var h = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null'); eid = h && (h.id || h.hotel_id) ? (h.id || h.hotel_id) : ''; }
-              if (role === 'RIDER') { var r = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null'); eid = r && (r.id || r.rider_id) ? (r.id || r.rider_id) : ''; }
+              if (role === 'HOTEL') { var h = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null'); eid = h && h.id ? h.id : ''; }
+              if (role === 'RIDER') { var r = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null'); eid = r && r.id ? r.id : ''; }
               if (role === 'ADMIN') { eid = 'ADMIN_MASTER'; }
-              if (eid) {
-                client.rpc('save_fcm_token', { p_role: role, p_entity_id: String(eid), p_fcm_token: tok });
-              }
+              if (eid) { window.AndroidFcm.syncEntityId(String(eid)); }
             }
-            sendTok();
-            setInterval(sendTok, 5000);
+            checkSession();
+            setInterval(checkSession, 4000);
           })();
         """.trimIndent()
         view?.evaluateJavascript(injectJs, null)
