@@ -28,7 +28,7 @@ build_app() {
 
   cat > "$WORK/gradle.properties" <<EOF
 android.useAndroidX=true
-android.enableJetifier=true
+android.enableJetifier=false
 org.gradle.jvmargs=-Xmx2048m
 EOF
 
