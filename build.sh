@@ -17,6 +17,9 @@ mkdir -p "$OUT_DIR" "$AAB_DIR"
 
 BASE_URL="https://kollanagaraju12345.github.io/mana-voori-vantalu"
 GS_JSON="$(pwd)/google-services.json"
+REPO_DIR="$(pwd)"
+
+python3 -c "import PIL" 2>/dev/null || pip install -q pillow
 
 build_app() {
   local APP_KEY="$1"
@@ -34,6 +37,44 @@ build_app() {
   mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values"
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
+
+  local LOGO_SRC="$REPO_DIR/logo_${APP_KEY}.png"
+  if [ ! -f "$LOGO_SRC" ] && [ -f "$REPO_DIR/logo.png" ]; then
+    LOGO_SRC="$REPO_DIR/logo.png"
+  fi
+
+  local ICON_ATTRS=""
+  if [ -f "$LOGO_SRC" ]; then
+    ICON_ATTRS='android:icon="@mipmap/ic_launcher"
+    android:roundIcon="@mipmap/ic_launcher_round"'
+    WORK_DIR="$WORK" LOGO_FILE="$LOGO_SRC" python3 - <<'PYEOF'
+import os
+from PIL import Image
+
+img = Image.open(os.environ["LOGO_FILE"]).convert("RGBA")
+w, h = img.size
+if w != h:
+    side = min(w, h)
+    left = (w - side) // 2
+    top = (h - side) // 2
+    img = img.crop((left, top, left + side, top + side))
+
+densities = {
+    "mipmap-mdpi": 48,
+    "mipmap-hdpi": 72,
+    "mipmap-xhdpi": 96,
+    "mipmap-xxhdpi": 144,
+    "mipmap-xxxhdpi": 192,
+}
+work = os.environ["WORK_DIR"]
+for folder, size in densities.items():
+    out_dir = os.path.join(work, "app", "src", "main", "res", folder)
+    os.makedirs(out_dir, exist_ok=True)
+    resized = img.resize((size, size), Image.Resampling.LANCZOS)
+    resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+    resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+PYEOF
+  fi
 
   cat > "$WORK/gradle.properties" <<EOF
 android.useAndroidX=true
@@ -82,8 +123,8 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 4
-    versionName "2.0.2"
+    versionCode 5
+    versionName "2.1.0"
   }
 
   buildTypes {
@@ -127,6 +168,7 @@ EOF
 
   <application
     android:allowBackup="true"
+    $ICON_ATTRS
     android:label="@string/app_name"
     android:supportsRtl="true"
     android:theme="@style/Theme.AppCompat.Light.NoActionBar"
@@ -263,7 +305,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.*
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -336,17 +377,11 @@ class MainActivity : AppCompatActivity() {
       prefs.edit().putString("last_entity_id", "ADMIN_MASTER").apply()
     }
 
-    FirebaseMessaging.getInstance().token
-      .addOnSuccessListener { token ->
-        prefs.edit().putString("fcm_token", token).apply()
-        val eid = if ("$ROLE_UPPER" == "ADMIN") "ADMIN_MASTER" else (prefs.getString("last_entity_id", "") ?: "")
-        if (eid.isNotBlank()) pushTokenDirect(eid)
-      }
-      .addOnFailureListener { e ->
-        runOnUiThread {
-          Toast.makeText(this, "FCM Token Error: " + (e.message ?: "unknown"), Toast.LENGTH_LONG).show()
-        }
-      }
+    FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+      prefs.edit().putString("fcm_token", token).apply()
+      val eid = if ("$ROLE_UPPER" == "ADMIN") "ADMIN_MASTER" else (prefs.getString("last_entity_id", "") ?: "")
+      if (eid.isNotBlank()) pushTokenDirect(eid)
+    }
 
     webView = WebView(this)
     setContentView(webView)
@@ -426,4 +461,4 @@ build_app "hotel" "MVV Hotel Partner" "com.manavoorivantalu.hotel" "$BASE_URL/ho
 build_app "rider" "MVV Delivery Partner" "com.manavoorivantalu.rider" "$BASE_URL/rider/" "RIDER"
 build_app "admin" "MVV Admin Master" "com.manavoorivantalu.admin" "$BASE_URL/admin/" "ADMIN"
 
-echo "All 4 APKs and 4 Play Store AABs built successfully!"
+echo "All 4 APKs and 4 Play Store AABs built with 4 custom logos!"
