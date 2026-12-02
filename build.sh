@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# AGP 8.2.2 needs Gradle 8.x (8.5 is safe). Runner's default Gradle is 9.x -> processReleaseResources error
+GRADLE_VERSION="8.5"
+GRADLE_HOME_DIR="/tmp/gradle-dist/gradle-$GRADLE_VERSION"
+if [ ! -x "$GRADLE_HOME_DIR/bin/gradle" ]; then
+  mkdir -p /tmp/gradle-dist
+  curl -fsSL "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o /tmp/gradle-dist/gradle.zip
+  unzip -q -o /tmp/gradle-dist/gradle.zip -d /tmp/gradle-dist
+fi
+GRADLE_BIN="$GRADLE_HOME_DIR/bin/gradle"
+"$GRADLE_BIN" --version
+
 OUT_DIR="/tmp/mvv-apks"
 AAB_DIR="/tmp/mvv-aabs"
 rm -rf "$OUT_DIR" "$AAB_DIR"
 mkdir -p "$OUT_DIR" "$AAB_DIR"
-
-mkdir -p "$HOME/.gradle"
-cat > "$HOME/.gradle/gradle.properties" <<EOF
-android.useAndroidX=true
-android.enableJetifier=false
-org.gradle.jvmargs=-Xmx2048m
-EOF
 
 BASE_URL="https://kollanagaraju12345.github.io/mana-voori-vantalu"
 GS_JSON="$(pwd)/google-services.json"
@@ -35,8 +39,7 @@ build_app() {
 
   cat > "$WORK/gradle.properties" <<EOF
 android.useAndroidX=true
-android.enableJetifier=false
-org.gradle.jvmargs=-Xmx2048m
+org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
 EOF
 
   cat > "$WORK/settings.gradle" <<EOF
@@ -349,7 +352,7 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-  (cd "$WORK" && gradle assembleRelease bundleRelease --no-daemon)
+  (cd "$WORK" && "$GRADLE_BIN" assembleRelease bundleRelease --no-daemon)
   cp "$WORK/app/build/outputs/apk/release/app-release.apk" "$OUT_DIR/ManaVooriVantalu-${APP_KEY}.apk"
   cp "$WORK/app/build/outputs/bundle/release/app-release.aab" "$AAB_DIR/ManaVooriVantalu-${APP_KEY}.aab"
 }
