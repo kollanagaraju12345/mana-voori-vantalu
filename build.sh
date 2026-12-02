@@ -14,19 +14,16 @@ keytool -genkey -v -keystore release.keystore -alias mvvkey \
   -dname "CN=MVV, OU=App, O=MVV, L=Bobbili, S=AP, C=IN"
 
 build_app() {
-  FOLDER=$1
+  LIVE_URL=$1
   PKG=$2
   APP_NAME=$3
   OUT_APK=$4
 
-  echo "=== Building $APP_NAME ==="
+  echo "=== Building $APP_NAME ($LIVE_URL) ==="
   rm -rf proj
   mkdir -p proj/app/src/main/java/com/mvv/app
-  mkdir -p proj/app/src/main/assets
   mkdir -p proj/app/src/main/res/values
   mkdir -p proj/app/src/main/res/drawable
-
-  cp "$GITHUB_WORKSPACE/$FOLDER/index.html" proj/app/src/main/assets/index.html
 
   cat << 'EOF' > proj/settings.gradle
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -53,8 +50,8 @@ android {
     applicationId "$PKG"
     minSdk 23
     targetSdk 34
-    versionCode 1
-    versionName "1.0.0"
+    versionCode 2
+    versionName "2.0.0"
   }
   signingConfigs {
     release {
@@ -114,7 +111,7 @@ EOF
 </manifest>
 EOF
 
-  cat << 'EOF' > proj/app/src/main/java/com/mvv/app/MainActivity.java
+  cat << EOF > proj/app/src/main/java/com/mvv/app/MainActivity.java
 package com.mvv.app;
 
 import android.Manifest;
@@ -137,6 +134,7 @@ import androidx.core.content.ContextCompat;
 
 public class MainActivity extends AppCompatActivity {
   private WebView webView;
+  private static final String HOME_URL = "$LIVE_URL";
 
   @SuppressLint("SetJavaScriptEnabled")
   @Override
@@ -145,13 +143,13 @@ public class MainActivity extends AppCompatActivity {
     getWindow().setStatusBarColor(Color.parseColor("#EA580C"));
     webView = new WebView(this);
     setContentView(webView);
+
     WebSettings s = webView.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
     s.setDatabaseEnabled(true);
     s.setGeolocationEnabled(true);
-    s.setAllowFileAccess(true);
-    s.setAllowContentAccess(true);
+    s.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
     if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
       ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 101);
@@ -168,7 +166,10 @@ public class MainActivity extends AppCompatActivity {
       @Override
       public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
         Uri uri = req.getUrl();
-        if (uri.toString().startsWith("file:///")) return false;
+        String url = uri.toString();
+        if (url.startsWith("https://kollanagaraju12345.github.io/mana-voori-vantalu/")) {
+          return false;
+        }
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
         return true;
       }
@@ -181,7 +182,7 @@ public class MainActivity extends AppCompatActivity {
       }
     });
 
-    webView.loadUrl("file:///android_asset/index.html");
+    webView.loadUrl(HOME_URL);
   }
 }
 EOF
@@ -192,10 +193,9 @@ EOF
   cd /tmp/mvv
 }
 
-build_app "customer" "com.manavoorivantalu.customer" "Mana Voori Vantalu" "1-ManaVooriVantalu-Customer.apk"
-build_app "admin"    "com.manavoorivantalu.admin"    "MVV Admin"          "2-MVV-Admin.apk"
-build_app "hotel"    "com.manavoorivantalu.hotel"    "MVV Hotel"          "3-MVV-Hotel.apk"
-build_app "rider"    "com.manavoorivantalu.rider"    "MVV Rider"          "4-MVV-Rider.apk"
+build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/customer/" "com.manavoorivantalu.customer" "Mana Voori Vantalu" "1-ManaVooriVantalu-Customer.apk"
+build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/admin/"    "com.manavoorivantalu.admin"    "MVV Admin"          "2-MVV-Admin.apk"
+build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/hotel/"    "com.manavoorivantalu.hotel"    "MVV Hotel"          "3-MVV-Hotel.apk"
+build_app "https://kollanagaraju12345.github.io/mana-voori-vantalu/rider/"    "com.manavoorivantalu.rider"    "MVV Rider"          "4-MVV-Rider.apk"
 
 ls -lh /tmp/mvv-apks/
-
