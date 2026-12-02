@@ -386,7 +386,7 @@
 
 <script>
   // ========================
-  // 1. SUPABASE & APP CONFIG (PRE-FILLED)
+  // 1. SUPABASE & APP CONFIG
   // ========================
   const APP_NAME = "Mana Voori Vantalu";
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
@@ -560,7 +560,9 @@
 
     const statusOptions = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP', 'DELIVERED', 'CANCELLED'];
     const riderOptsHtml = (selectedId) => {
-      const sorted = [...cachedRiders].sort((a,b) => (b.is_online ? 1 : 0) - (a.is_online ? 1 : 0));
+      const sorted = [...cachedRiders]
+        .filter(r => !r.is_blocked || r.id === selectedId)
+        .sort((a,b) => (b.is_online ? 1 : 0) - (a.is_online ? 1 : 0));
       return `<option value="">-- Assign Rider --</option>` + sorted.map(r =>
         `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.is_online ? '🟢' : '⚪'} ${esc(r.name)} (₹${r.per_order_payout})</option>`
       ).join('');
@@ -977,7 +979,7 @@
   }
 
   // ========================
-  // 6. HOTELS & MENU MANAGER
+  // 6. HOTELS & MENU MANAGER (WITH BLOCK & DELETE)
   // ========================
   async function loadHotels() {
     const { data, error } = await db.from('hotels').select('*').order('created_at', { ascending: false });
@@ -989,18 +991,24 @@
       return;
     }
     box.innerHTML = cachedHotels.map(h => `
-      <div class="card">
+      <div class="card" style="${h.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : ''}">
         <div class="card-hdr">
           <div>
             <strong>🍽️ ${esc(h.name)}</strong>
             <div style="font-size:12px; color:var(--muted);">${esc(h.area || '')} • 📞 ${esc(h.phone)}</div>
           </div>
-          <span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>
+          <div style="display:flex; gap:5px;">
+            ${h.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>`}
+          </div>
         </div>
         <div class="order-meta">PIN: <strong>${esc(h.login_pin)}</strong> | Commission: <strong>${h.commission_pct}%</strong></div>
         <div class="row-actions">
           <button class="btn btn-primary btn-sm" onclick="openMenuManager('${h.id}')">📋 Manage Menu</button>
-          <button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? 'Close Shop' : 'Open Shop'}</button>
+          ${h.is_blocked ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? 'Close Shop' : 'Open Shop'}</button>`}
+          <button class="btn ${h.is_blocked ? 'btn-green' : 'btn-outline'} btn-sm" style="${h.is_blocked ? '' : 'color:var(--amber); border-color:#fcd34d;'}" onclick="toggleHotelBlock('${h.id}', ${!h.is_blocked})">
+            ${h.is_blocked ? '✓ Unblock' : '🚫 Block'}
+          </button>
+          <button class="btn btn-red btn-sm" onclick="deleteHotel('${h.id}')">🗑️ Delete</button>
         </div>
       </div>
     `).join('');
@@ -1026,6 +1034,30 @@
   async function toggleHotelOpen(id, isOpen) {
     await db.from('hotels').update({ is_open: isOpen }).eq('id', id);
     toast(isOpen ? 'Hotel Opened' : 'Hotel Closed');
+    loadHotels();
+  }
+
+  async function toggleHotelBlock(id, block) {
+    const msg = block
+      ? 'Ee Hotel ni BLOCK cheyala? Shop close ayyi kotha orders aagipothayi.'
+      : 'Ee Hotel ni UNBLOCK cheyala?';
+    if (!confirm(msg)) return;
+    const patch = { is_blocked: block };
+    if (block) patch.is_open = false;
+    const { error } = await db.from('hotels').update(patch).eq('id', id);
+    if (error) return toast('Error: ' + error.message);
+    toast(block ? 'Hotel Blocked 🚫' : 'Hotel Unblocked ✓');
+    loadHotels();
+  }
+
+  async function deleteHotel(id) {
+    const hotel = cachedHotels.find(h => h.id === id);
+    if (!confirm(`⚠️ "${hotel?.name || 'Hotel'}" ni permanent ga DELETE cheyala? Menu items kuda delete avuthayi.`)) return;
+    await db.from('menu_items').delete().eq('hotel_id', id);
+    await db.from('orders').update({ hotel_id: null }).eq('hotel_id', id);
+    const { error } = await db.from('hotels').delete().eq('id', id);
+    if (error) return toast('Delete failed: ' + error.message);
+    toast('Hotel Deleted 🗑️');
     loadHotels();
   }
 
@@ -1088,7 +1120,7 @@
   }
 
   // ========================
-  // 7. DELIVERY BOYS
+  // 7. DELIVERY BOYS (WITH BLOCK & DELETE)
   // ========================
   async function loadRiders() {
     const { data, error } = await db.from('delivery_boys').select('*').order('created_at', { ascending: false });
@@ -1100,17 +1132,23 @@
       return;
     }
     box.innerHTML = cachedRiders.map(r => `
-      <div class="card">
+      <div class="card" style="${r.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : ''}">
         <div class="card-hdr">
           <div>
             <strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
           </div>
-          <span class="badge ${r.is_online ? 'b-green' : 'b-gray'}">${r.is_online ? 'ONLINE' : 'OFFLINE'}</span>
+          <div style="display:flex; gap:5px;">
+            ${r.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${r.is_online ? 'b-green' : 'b-gray'}">${r.is_online ? 'ONLINE' : 'OFFLINE'}</span>`}
+          </div>
         </div>
         <div class="order-meta">Login PIN: <strong>${esc(r.login_pin)}</strong> | Per Order Payout: <strong>${inr(r.per_order_payout)}</strong></div>
-        <button class="btn btn-outline btn-sm" onclick="toggleRiderOnline('${r.id}', ${!r.is_online})">
-          ${r.is_online ? 'Set Offline' : 'Set Online'}
-        </button>
+        <div class="row-actions">
+          ${r.is_blocked ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleRiderOnline('${r.id}', ${!r.is_online})">${r.is_online ? 'Set Offline' : 'Set Online'}</button>`}
+          <button class="btn ${r.is_blocked ? 'btn-green' : 'btn-outline'} btn-sm" style="${r.is_blocked ? '' : 'color:var(--amber); border-color:#fcd34d;'}" onclick="toggleRiderBlock('${r.id}', ${!r.is_blocked})">
+            ${r.is_blocked ? '✓ Unblock' : '🚫 Block'}
+          </button>
+          <button class="btn btn-red btn-sm" onclick="deleteRider('${r.id}')">🗑️ Delete</button>
+        </div>
       </div>
     `).join('');
   }
@@ -1135,6 +1173,29 @@
   async function toggleRiderOnline(id, online) {
     await db.from('delivery_boys').update({ is_online: online }).eq('id', id);
     toast(online ? 'Rider Online' : 'Rider Offline');
+    loadRiders();
+  }
+
+  async function toggleRiderBlock(id, block) {
+    const msg = block
+      ? 'Ee Rider ni BLOCK cheyala? Offline ayyi order assign list nundi pothadu.'
+      : 'Ee Rider ni UNBLOCK cheyala?';
+    if (!confirm(msg)) return;
+    const patch = { is_blocked: block };
+    if (block) patch.is_online = false;
+    const { error } = await db.from('delivery_boys').update(patch).eq('id', id);
+    if (error) return toast('Error: ' + error.message);
+    toast(block ? 'Rider Blocked 🚫' : 'Rider Unblocked ✓');
+    loadRiders();
+  }
+
+  async function deleteRider(id) {
+    const rider = cachedRiders.find(r => r.id === id);
+    if (!confirm(`⚠️ "${rider?.name || 'Rider'}" ni permanent ga DELETE cheyala?`)) return;
+    await db.from('orders').update({ rider_id: null }).eq('rider_id', id);
+    const { error } = await db.from('delivery_boys').delete().eq('id', id);
+    if (error) return toast('Delete failed: ' + error.message);
+    toast('Rider Deleted 🗑️');
     loadRiders();
   }
 
