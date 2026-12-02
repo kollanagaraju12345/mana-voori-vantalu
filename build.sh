@@ -26,6 +26,12 @@ build_app() {
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
 
+  cat > "$WORK/gradle.properties" <<EOF
+android.useAndroidX=true
+android.enableJetifier=true
+org.gradle.jvmargs=-Xmx2048m
+EOF
+
   cat > "$WORK/settings.gradle" <<EOF
 pluginManagement {
   repositories {
