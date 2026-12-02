@@ -26,7 +26,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--dark); padding-bottom: 84px; }
 
-    /* Login Screen */
     #loginView {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
       background: linear-gradient(135deg, #111827, #1f2937);
@@ -43,7 +42,6 @@
     .login-box h1 { font-size: 22px; margin-bottom: 6px; color: var(--dark); }
     .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 50; background: var(--dark); color: #fff;
       padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
@@ -59,10 +57,8 @@
     .hdr-actions { display: flex; gap: 8px; }
     .btn-sm-dark { background: #374151; color: #fff; border: none; padding: 7px 11px; border-radius: 8px; font-size: 12px; cursor: pointer; }
 
-    /* Container */
     main { max-width: 960px; margin: 0 auto; padding: 14px; }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: #fff; border-top: 1px solid var(--border);
@@ -76,7 +72,6 @@
     .nav-btn span.ico { font-size: 17px; }
     .nav-btn.active { color: var(--primary); border-top: 2px solid var(--primary); }
 
-    /* Cards & Grids */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi {
@@ -97,7 +92,6 @@
     .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Form Controls */
     .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 600px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
     .field label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
@@ -107,7 +101,6 @@
     }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
 
-    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 14px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600;
@@ -122,7 +115,6 @@
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-block { width: 100%; }
 
-    /* 1-Tap WhatsApp Dispatch Strip */
     .wa-strip {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
       margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
@@ -136,7 +128,6 @@
     .btn-wa:active { transform: scale(0.98); }
     .btn-wa.muted { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
 
-    /* Badges */
     .badge {
       display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
     }
@@ -147,7 +138,6 @@
     .b-gray { background: #f3f4f6; color: #374151; }
     .b-amber { background: #fef3c7; color: #92400e; }
 
-    /* Filter Pills */
     .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
     .pill {
       white-space: nowrap; padding: 7px 13px; border-radius: 999px; border: 1px solid #d1d5db;
@@ -155,7 +145,6 @@
     }
     .pill.active { background: var(--dark); color: #fff; border-color: var(--dark); }
 
-    /* Order Specific */
     .order-meta { font-size: 13px; color: #374151; line-height: 1.55; margin-bottom: 10px; }
     .items-box { background: #f9fafb; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
     .money-strip {
@@ -165,15 +154,12 @@
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .row-actions select { width: auto; flex: 1; min-width: 140px; padding: 8px; font-size: 13px; }
 
-    /* Toggle Switch */
     .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
     .toggle { width: 42px; height: 24px; accent-color: var(--green); cursor: pointer; }
 
-    /* Settlement Box */
     .settle-amount { font-size: 16px; font-weight: 800; }
     .divider { height: 1px; background: var(--border); margin: 10px 0; }
 
-    /* Toast */
     #toast {
       position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 100;
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -189,12 +175,11 @@
 
 <div id="toast"></div>
 
-<!-- LOGIN VIEW -->
 <section id="loginView">
   <div class="login-box">
     <div class="brand-pill">🍲 Mana Voori Vantalu</div>
     <h1>Admin Master Panel</h1>
-    <p>Mee Supabase Admin Email & Password tho login avvandi.</p>
+    <p>Mee Supabase Admin Email &amp; Password tho login avvandi.</p>
     <form id="loginForm" class="form-grid">
       <div class="field">
         <label>Admin Email</label>
@@ -210,7 +195,6 @@
   </div>
 </section>
 
-<!-- MAIN APP -->
 <div id="appView" class="hidden">
   <header>
     <h2><span class="live-dot"></span> Mana Voori Vantalu <span class="role-tag">ADMIN</span></h2>
@@ -243,7 +227,7 @@
     <!-- TAB 2: COD & HOTEL SETTLEMENT -->
     <section id="tab-settlement" class="tab-view">
       <div class="section-title">
-        <span>Night Cash & Settlement Tally</span>
+        <span>Night Cash &amp; Settlement Tally</span>
       </div>
       <div class="card">
         <div class="row-actions">
@@ -271,7 +255,7 @@
 
     <!-- TAB 3: CUSTOMERS & MPIN RESET -->
     <section id="tab-customers" class="tab-view">
-      <div class="section-title"><span>Customers & MPIN Reset</span></div>
+      <div class="section-title"><span>Customers &amp; Temp MPIN Reset</span></div>
       <div class="card">
         <div class="row-actions">
           <input type="text" id="custSearch" placeholder="Search by 10-digit phone or name..." oninput="renderCustomers()" />
@@ -283,7 +267,7 @@
     <!-- TAB 4: HOTELS & MENU -->
     <section id="tab-hotels" class="tab-view">
       <div class="section-title">
-        <span>Partner Hotels & Menu</span>
+        <span>Partner Hotels &amp; Menu</span>
         <button class="btn btn-primary btn-sm" onclick="toggleBox('addHotelBox')">+ Add Hotel</button>
       </div>
 
@@ -293,14 +277,13 @@
           <div class="field"><label>Hotel Name *</label><input id="hName" required placeholder="Sri Sai Biryani" /></div>
           <div class="field"><label>Phone *</label><input id="hPhone" required maxlength="10" placeholder="9876543210" /></div>
           <div class="field"><label>Area / Landmark</label><input id="hArea" placeholder="Main Road" /></div>
-          <div class="field"><label>4-Digit Login PIN *</label><input id="hPin" required maxlength="4" pattern="\d{4}" placeholder="1234" /></div>
+          <div class="field"><label>4-Digit Temp Login PIN *</label><input id="hPin" required maxlength="4" pattern="\d{4}" placeholder="1234" /></div>
           <div class="field"><label>Commission %</label><input id="hComm" type="number" step="0.5" value="5" /></div>
           <div class="field"><label>Telegram Chat ID (Optional)</label><input id="hTg" placeholder="For instant alerts" /></div>
           <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-green btn-block">Save Hotel</button></div>
         </form>
       </div>
 
-      <!-- Menu Manager Inline Panel -->
       <div id="menuManagerBox" class="card hidden" style="border:2px solid var(--primary);">
         <div class="card-hdr">
           <h4 id="menuManagerTitle">Menu Items</h4>
@@ -335,7 +318,7 @@
         <form id="riderForm" class="form-grid two">
           <div class="field"><label>Rider Name *</label><input id="rName" required placeholder="Ravi Kumar" /></div>
           <div class="field"><label>Phone *</label><input id="rPhone" required maxlength="10" placeholder="9876543210" /></div>
-          <div class="field"><label>4-Digit Login PIN *</label><input id="rPin" required maxlength="4" pattern="\d{4}" placeholder="4321" /></div>
+          <div class="field"><label>4-Digit Temp Login PIN *</label><input id="rPin" required maxlength="4" pattern="\d{4}" placeholder="4321" /></div>
           <div class="field"><label>Per-Order Payout (₹)</label><input id="rPayout" type="number" step="1" value="25" /></div>
           <div class="field"><label>Telegram Chat ID (Optional)</label><input id="rTg" placeholder="For instant alerts" /></div>
           <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-green btn-block">Save Rider</button></div>
@@ -345,9 +328,9 @@
       <div id="ridersList"></div>
     </section>
 
-    <!-- TAB 6: SETTINGS -->
+    <!-- TAB 6: SETTINGS & POLICIES -->
     <section id="tab-settings" class="tab-view">
-      <div class="section-title"><span>Pricing & GST Settings</span></div>
+      <div class="section-title"><span>Pricing &amp; GST Settings</span></div>
       <div class="card">
         <form id="settingsForm" class="form-grid two">
           <div class="field"><label>Min Order Value (₹)</label><input type="number" id="sMinOrder" step="1" /></div>
@@ -370,10 +353,17 @@
           </div>
         </form>
       </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:8px;">Legal &amp; Play Store Links</h4>
+        <div class="row-actions">
+          <a class="btn btn-outline btn-sm" href="../privacy.html" target="_blank">📄 Privacy Policy</a>
+          <a class="btn btn-outline btn-sm" href="../terms.html" target="_blank">📜 Terms &amp; Conditions</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('orders', this)"><span class="ico">📦</span>Orders</button>
     <button class="nav-btn" onclick="switchTab('settlement', this)"><span class="ico">💰</span>Tally</button>
@@ -385,19 +375,16 @@
 </div>
 
 <script>
-  // ========================
-  // 1. SUPABASE & APP CONFIG
-  // ========================
   const APP_NAME = "Mana Voori Vantalu";
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
 
+  const CUSTOMER_PANEL_URL = "https://kollanagaraju12345.github.io/mana-voori-vantalu/customer/";
   const HOTEL_PANEL_URL = "https://kollanagaraju12345.github.io/mana-voori-vantalu/hotel/";
   const RIDER_PANEL_URL = "https://kollanagaraju12345.github.io/mana-voori-vantalu/rider/";
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // State
   let currentTab = 'orders';
   let orderFilter = 'ACTIVE';
   let cachedOrders = [];
@@ -405,7 +392,6 @@
   let cachedHotels = [];
   let cachedCustomers = [];
 
-  // Helpers
   function esc(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
@@ -429,13 +415,10 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 2600);
+    setTimeout(() => el.style.display = 'none', 2800);
   }
   function toggleBox(id) { document.getElementById(id).classList.toggle('hidden'); }
 
-  // ========================
-  // 2. AUTHENTICATION
-  // ========================
   async function initAuth() {
     const { data: { session } } = await db.auth.getSession();
     if (session) showApp();
@@ -485,7 +468,6 @@
       .subscribe();
   }
 
-  // Navigation
   function switchTab(tab, btn) {
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
@@ -504,9 +486,7 @@
     if (currentTab === 'settings') loadSettings();
   }
 
-  // ========================
-  // 3. LIVE ORDERS & 1-TAP WHATSAPP ALERTS
-  // ========================
+  // LIVE ORDERS
   async function loadOrders() {
     const { start, end } = istRange(getTodayIST());
     const { data, error } = await db
@@ -618,7 +598,6 @@
           ${(!isVerified && o.customer_id) ? `<button class="btn btn-green btn-sm" onclick="verifyCustomerQuick('${o.customer_id}')">✓ Mark Verified</button>` : ''}
         </div>
 
-        <!-- 1-Tap WhatsApp Alert Buttons -->
         <div class="wa-strip">
           <button type="button" class="btn-wa" onclick="sendOrderWhatsApp('${o.id}', 'HOTEL')">📲 Hotel Alert</button>
           <button type="button" class="btn-wa ${o.rider_id ? '' : 'muted'}" onclick="sendOrderWhatsApp('${o.id}', 'RIDER')">📲 Rider Alert</button>
@@ -634,19 +613,32 @@
 
     const itemsLines = (o.order_items || [])
       .map(i => `• ${i.qty} x ${i.item_name} (${inr(i.line_total)})`)
-      .join('\n');
+      .join('
+');
 
     if (target === 'HOTEL') {
       const phone = waPhone(o.hotels?.phone);
       if (!phone) return toast('Hotel phone number save cheyaledu');
-      const linkLine = HOTEL_PANEL_URL ? `\n\nKitchen Panel: ${HOTEL_PANEL_URL}` : '';
+      const linkLine = HOTEL_PANEL_URL ? `
+
+Kitchen Panel: ${HOTEL_PANEL_URL}` : '';
       const msg =
-        `🍲 *${APP_NAME} — NEW ORDER*\n` +
-        `Order ID: *${o.order_code}*\n` +
-        `Customer: ${o.customer_name}\n\n` +
-        `*Items:*\n${itemsLines}\n\n` +
-        `Food Total: *${inr(o.food_subtotal)}*\n` +
-        `Your Payout: *${inr(o.hotel_payout)}*\n\n` +
+        `🍲 *${APP_NAME} — NEW ORDER*
+` +
+        `Order ID: *${o.order_code}*
+` +
+        `Customer: ${o.customer_name}
+
+` +
+        `*Items:*
+${itemsLines}
+
+` +
+        `Food Total: *${inr(o.food_subtotal)}*
+` +
+        `Your Payout: *${inr(o.hotel_payout)}*
+
+` +
         `Please Accept & start cooking!${linkLine}`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
@@ -657,25 +649,45 @@
         return toast('Mundu dropdown nundi Rider ni assign cheyandi!');
       }
       const phone = waPhone(o.delivery_boys.phone);
-      const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('\n');
-      const mapLine = o.location_url ? `\n📍 Map: ${o.location_url}` : '';
+      const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('
+');
+      const mapLine = o.location_url ? `
+📍 Map: ${o.location_url}` : '';
       const cashLine = o.payment_mode === 'COD'
         ? `💵 *COLLECT CASH (COD): ${inr(o.customer_total)}*`
         : `📲 *UPI ORDER (Paid/QR): ${inr(o.customer_total)}*`;
-      const linkLine = RIDER_PANEL_URL ? `\n\nRider Panel: ${RIDER_PANEL_URL}` : '';
+      const linkLine = RIDER_PANEL_URL ? `
+
+Rider Panel: ${RIDER_PANEL_URL}` : '';
 
       const msg =
-        `🛵 *${APP_NAME} — DELIVERY ASSIGNED*\n` +
-        `Order ID: *${o.order_code}*\n\n` +
-        `*1. Pickup From Hotel:*\n` +
-        `🍽️ ${o.hotels?.name || 'Hotel'}${o.hotels?.area ? ` (${o.hotels.area})` : ''}\n` +
-        `📞 Hotel Ph: ${o.hotels?.phone || '-'}\n\n` +
-        `*2. Deliver To Customer:*\n` +
-        `👤 ${o.customer_name}\n` +
-        `📞 Cust Ph: ${o.customer_phone}\n` +
-        `🏠 Address: ${o.delivery_address}${mapLine}\n\n` +
-        `*Parcel Items:*\n${riderItems}\n\n` +
-        `${cashLine}\n` +
+        `🛵 *${APP_NAME} — DELIVERY ASSIGNED*
+` +
+        `Order ID: *${o.order_code}*
+
+` +
+        `*1. Pickup From Hotel:*
+` +
+        `🍽️ ${o.hotels?.name || 'Hotel'}${o.hotels?.area ? ` (${o.hotels.area})` : ''}
+` +
+        `📞 Hotel Ph: ${o.hotels?.phone || '-'}
+
+` +
+        `*2. Deliver To Customer:*
+` +
+        `👤 ${o.customer_name}
+` +
+        `📞 Cust Ph: ${o.customer_phone}
+` +
+        `🏠 Address: ${o.delivery_address}${mapLine}
+
+` +
+        `*Parcel Items:*
+${riderItems}
+
+` +
+        `${cashLine}
+` +
         `Your Fee: *+${inr(o.rider_payout)}*${linkLine}`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
@@ -695,9 +707,12 @@
       }
 
       const msg =
-        `🍲 *${APP_NAME} — Order Update*\n` +
-        `Hi ${o.customer_name}, mee order *${o.order_code}* (${o.hotels?.name || 'Hotel'}) status: *${o.status}*.\n` +
-        `${statusNote}\n` +
+        `🍲 *${APP_NAME} — Order Update*
+` +
+        `Hi ${o.customer_name}, mee order *${o.order_code}* (${o.hotels?.name || 'Hotel'}) status: *${o.status}*.
+` +
+        `${statusNote}
+` +
         `Total Bill: *${inr(o.customer_total)}* (${o.payment_mode})`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
@@ -747,9 +762,7 @@
     loadOrders();
   }
 
-  // ========================
-  // 4. NIGHT COD & HOTEL SETTLEMENT
-  // ========================
+  // SETTLEMENTS
   async function loadSettlements() {
     const dateStr = document.getElementById('settleDate').value || getTodayIST();
     const { start, end } = istRange(dateStr);
@@ -900,9 +913,7 @@
     loadSettlements();
   }
 
-  // ========================
-  // 5. CUSTOMERS & 1-CLICK MPIN RESET
-  // ========================
+  // CUSTOMERS & TEMP MPIN RESET
   async function loadCustomers() {
     const { data, error } = await db.from('customers').select('*').order('created_at', { ascending: false }).limit(200);
     if (error) return toast(error.message);
@@ -927,7 +938,8 @@
           <div>
             <strong>${esc(c.name)}</strong> — <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>
           </div>
-          <div style="display:flex; gap:5px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${c.force_pin_change ? `<span class="badge b-blue">TEMP MPIN</span>` : ''}
             ${c.is_verified ? `<span class="badge b-green">Verified</span>` : `<span class="badge b-amber">New</span>`}
             ${c.is_blocked ? `<span class="badge b-red">BLOCKED</span>` : ''}
           </div>
@@ -936,8 +948,8 @@
           <div>Orders: <strong>${c.total_orders || 0}</strong> | Address: ${esc(c.saved_address || 'Not saved')}</div>
         </div>
         <div class="row-actions">
-          <input type="text" id="pin-${c.id}" maxlength="4" placeholder="New 4-digit MPIN" style="max-width:145px; padding:7px 10px;" />
-          <button class="btn btn-primary btn-sm" onclick="resetCustomerMpin('${c.id}')">🔑 Reset MPIN</button>
+          <input type="text" id="pin-${c.id}" maxlength="4" placeholder="Temp 4-digit MPIN" style="max-width:155px; padding:7px 10px;" />
+          <button class="btn btn-primary btn-sm" onclick="resetCustomerMpin('${c.id}')">🔑 Send Temp MPIN</button>
           <button class="btn btn-outline btn-sm" onclick="toggleCustFlag('${c.id}', 'is_verified', ${!c.is_verified})">${c.is_verified ? 'Unverify' : '✓ Verify'}</button>
           <button class="btn ${c.is_blocked ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleCustFlag('${c.id}', 'is_blocked', ${!c.is_blocked})">${c.is_blocked ? 'Unblock' : 'Block'}</button>
         </div>
@@ -950,24 +962,34 @@
     const cust = cachedCustomers.find(c => c.id === custId);
     if (!cust) return;
     const input = document.getElementById('pin-' + custId);
-    let newPin = (input.value || '').trim();
-    if (!newPin) {
-      newPin = String(Math.floor(1000 + Math.random() * 9000));
-      input.value = newPin;
+    let tempPin = (input.value || '').trim();
+    if (!tempPin) {
+      tempPin = String(Math.floor(1000 + Math.random() * 9000));
+      input.value = tempPin;
     }
-    if (!/^\d{4}$/.test(newPin)) return toast('Exact 4 digits enter cheyandi (e.g. 4582)');
+    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi (e.g. 4582)');
 
     const { data, error } = await db.rpc('admin_reset_customer_mpin', {
       p_phone: cust.phone,
-      p_new_mpin: newPin
+      p_new_mpin: tempPin
     });
     if (error || !data) return toast('Reset failed: ' + (error?.message || 'Not found'));
 
-    toast(`MPIN reset to ${newPin} ✓`);
-    const waText = encodeURIComponent(`Hi ${cust.name}, mee ${APP_NAME} account kotha 4-digit MPIN: ${newPin}. Login ayyi order pettandi!`);
+    await db.from('customers').update({ force_pin_change: true }).eq('id', custId);
+    toast(`Temp MPIN ${tempPin} generated ✓`);
+
+    const msg =
+      `🔑 *${APP_NAME} — Temporary MPIN*
+` +
+      `Hi ${cust.name}, mee temporary reset MPIN: *${tempPin}*
+
+` +
+      `⚠️ Privacy kosam app open chesi *"Change MPIN"* option lo ee temporary MPIN (${tempPin}) enter chesi mee own private 4-digit MPIN set chesukondi.
+` +
+      `App Link: ${CUSTOMER_PANEL_URL}`;
     document.getElementById('wa-' + custId).innerHTML = `
-      <a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/91${cust.phone}?text=${waText}">
-        📲 Send New PIN (${newPin}) on WhatsApp
+      <a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/91${cust.phone}?text=${encodeURIComponent(msg)}">
+        📲 Send Temp MPIN (${tempPin}) on WhatsApp
       </a>`;
   }
 
@@ -978,9 +1000,7 @@
     loadCustomers();
   }
 
-  // ========================
-  // 6. HOTELS & MENU MANAGER (WITH BLOCK & DELETE)
-  // ========================
+  // HOTELS & MENU MANAGER (WITH TEMP PIN RESET, BLOCK & FIXED DELETE)
   async function loadHotels() {
     const { data, error } = await db.from('hotels').select('*').order('created_at', { ascending: false });
     if (error) return toast(error.message);
@@ -997,11 +1017,19 @@
             <strong>🍽️ ${esc(h.name)}</strong>
             <div style="font-size:12px; color:var(--muted);">${esc(h.area || '')} • 📞 ${esc(h.phone)}</div>
           </div>
-          <div style="display:flex; gap:5px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${h.force_pin_change ? `<span class="badge b-blue">TEMP PIN</span>` : ''}
             ${h.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>`}
           </div>
         </div>
-        <div class="order-meta">PIN: <strong>${esc(h.login_pin)}</strong> | Commission: <strong>${h.commission_pct}%</strong></div>
+        <div class="order-meta">
+          PIN: <strong>${h.force_pin_change ? esc(h.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Commission: <strong>${h.commission_pct}%</strong>
+        </div>
+        <div class="row-actions" style="margin-bottom:8px;">
+          <input type="text" id="hpin-${h.id}" maxlength="4" placeholder="Temp 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
+          <button class="btn btn-blue btn-sm" onclick="resetHotelPin('${h.id}')">🔑 Reset PIN</button>
+        </div>
+        <div id="hwa-${h.id}" style="margin-bottom:8px;"></div>
         <div class="row-actions">
           <button class="btn btn-primary btn-sm" onclick="openMenuManager('${h.id}')">📋 Manage Menu</button>
           ${h.is_blocked ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? 'Close Shop' : 'Open Shop'}</button>`}
@@ -1014,6 +1042,39 @@
     `).join('');
   }
 
+  async function resetHotelPin(hotelId) {
+    const hotel = cachedHotels.find(h => h.id === hotelId);
+    if (!hotel) return;
+    const input = document.getElementById('hpin-' + hotelId);
+    let tempPin = (input.value || '').trim();
+    if (!tempPin) {
+      tempPin = String(Math.floor(1000 + Math.random() * 9000));
+      input.value = tempPin;
+    }
+    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi');
+
+    const { error } = await db.from('hotels').update({
+      login_pin: tempPin,
+      force_pin_change: true
+    }).eq('id', hotelId);
+    if (error) return toast('Reset failed: ' + error.message);
+
+    toast(`Hotel Temp PIN ${tempPin} set ✓`);
+    const msg =
+      `🔑 *${APP_NAME} — Hotel Partner Temp PIN*
+` +
+      `Hi ${hotel.name}, mee temporary reset PIN: *${tempPin}*
+
+` +
+      `⚠️ Privacy kosam Hotel App lo *"Change PIN"* option open chesi ee temporary PIN (${tempPin}) enter chesi mee own private 4-digit PIN set chesukondi.
+` +
+      `Hotel Panel: ${HOTEL_PANEL_URL}`;
+    document.getElementById('hwa-' + hotelId).innerHTML = `
+      <a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}">
+        📲 Send Temp PIN (${tempPin}) on WhatsApp
+      </a>`;
+  }
+
   document.getElementById('hotelForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await db.from('hotels').insert([{
@@ -1021,6 +1082,7 @@
       phone: document.getElementById('hPhone').value.trim(),
       area: document.getElementById('hArea').value.trim(),
       login_pin: document.getElementById('hPin').value.trim(),
+      force_pin_change: true,
       commission_pct: Number(document.getElementById('hComm').value || 5),
       telegram_chat_id: document.getElementById('hTg').value.trim() || null
     }]);
@@ -1052,8 +1114,17 @@
 
   async function deleteHotel(id) {
     const hotel = cachedHotels.find(h => h.id === id);
-    if (!confirm(`⚠️ "${hotel?.name || 'Hotel'}" ni permanent ga DELETE cheyala? Menu items kuda delete avuthayi.`)) return;
-    await db.from('menu_items').delete().eq('hotel_id', id);
+    if (!confirm(`⚠️ "${hotel?.name || 'Hotel'}" ni permanent ga DELETE cheyala? Past orders history safe ga untundi.`)) return;
+
+    const { data: items } = await db.from('menu_items').select('id').eq('hotel_id', id);
+    const itemIds = (items || []).map(x => x.id);
+    if (itemIds.length > 0) {
+      await db.from('order_items').update({ menu_item_id: null }).in('menu_item_id', itemIds);
+    }
+
+    const { error: mErr } = await db.from('menu_items').delete().eq('hotel_id', id);
+    if (mErr) return toast('Menu delete failed: ' + mErr.message);
+
     await db.from('orders').update({ hotel_id: null }).eq('hotel_id', id);
     const { error } = await db.from('hotels').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
@@ -1115,13 +1186,12 @@
   }
   async function deleteMenuItem(id, hotelId) {
     if (!confirm('Delete item?')) return;
+    await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', id);
     await db.from('menu_items').delete().eq('id', id);
     loadMenuItems(hotelId);
   }
 
-  // ========================
-  // 7. DELIVERY BOYS (WITH BLOCK & DELETE)
-  // ========================
+  // DELIVERY BOYS (WITH TEMP PIN RESET, BLOCK & DELETE)
   async function loadRiders() {
     const { data, error } = await db.from('delivery_boys').select('*').order('created_at', { ascending: false });
     if (error) return toast(error.message);
@@ -1137,11 +1207,19 @@
           <div>
             <strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
           </div>
-          <div style="display:flex; gap:5px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${r.force_pin_change ? `<span class="badge b-blue">TEMP PIN</span>` : ''}
             ${r.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${r.is_online ? 'b-green' : 'b-gray'}">${r.is_online ? 'ONLINE' : 'OFFLINE'}</span>`}
           </div>
         </div>
-        <div class="order-meta">Login PIN: <strong>${esc(r.login_pin)}</strong> | Per Order Payout: <strong>${inr(r.per_order_payout)}</strong></div>
+        <div class="order-meta">
+          PIN: <strong>${r.force_pin_change ? esc(r.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Per Order Payout: <strong>${inr(r.per_order_payout)}</strong>
+        </div>
+        <div class="row-actions" style="margin-bottom:8px;">
+          <input type="text" id="rpin-${r.id}" maxlength="4" placeholder="Temp 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
+          <button class="btn btn-blue btn-sm" onclick="resetRiderPin('${r.id}')">🔑 Reset PIN</button>
+        </div>
+        <div id="rwa-${r.id}" style="margin-bottom:8px;"></div>
         <div class="row-actions">
           ${r.is_blocked ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleRiderOnline('${r.id}', ${!r.is_online})">${r.is_online ? 'Set Offline' : 'Set Online'}</button>`}
           <button class="btn ${r.is_blocked ? 'btn-green' : 'btn-outline'} btn-sm" style="${r.is_blocked ? '' : 'color:var(--amber); border-color:#fcd34d;'}" onclick="toggleRiderBlock('${r.id}', ${!r.is_blocked})">
@@ -1153,12 +1231,46 @@
     `).join('');
   }
 
+  async function resetRiderPin(riderId) {
+    const rider = cachedRiders.find(r => r.id === riderId);
+    if (!rider) return;
+    const input = document.getElementById('rpin-' + riderId);
+    let tempPin = (input.value || '').trim();
+    if (!tempPin) {
+      tempPin = String(Math.floor(1000 + Math.random() * 9000));
+      input.value = tempPin;
+    }
+    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi');
+
+    const { error } = await db.from('delivery_boys').update({
+      login_pin: tempPin,
+      force_pin_change: true
+    }).eq('id', riderId);
+    if (error) return toast('Reset failed: ' + error.message);
+
+    toast(`Rider Temp PIN ${tempPin} set ✓`);
+    const msg =
+      `🔑 *${APP_NAME} — Delivery Partner Temp PIN*
+` +
+      `Hi ${rider.name}, mee temporary reset PIN: *${tempPin}*
+
+` +
+      `⚠️ Privacy kosam Rider App lo *"Change PIN"* option open chesi ee temporary PIN (${tempPin}) enter chesi mee own private 4-digit PIN set chesukondi.
+` +
+      `Rider Panel: ${RIDER_PANEL_URL}`;
+    document.getElementById('rwa-' + riderId).innerHTML = `
+      <a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}">
+        📲 Send Temp PIN (${tempPin}) on WhatsApp
+      </a>`;
+  }
+
   document.getElementById('riderForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await db.from('delivery_boys').insert([{
       name: document.getElementById('rName').value.trim(),
       phone: document.getElementById('rPhone').value.trim(),
       login_pin: document.getElementById('rPin').value.trim(),
+      force_pin_change: true,
       per_order_payout: Number(document.getElementById('rPayout').value || 25),
       telegram_chat_id: document.getElementById('rTg').value.trim() || null,
       is_online: true
@@ -1199,9 +1311,7 @@
     loadRiders();
   }
 
-  // ========================
-  // 8. PRICING & GST SETTINGS
-  // ========================
+  // SETTINGS
   async function loadSettings() {
     const { data } = await db.from('app_settings').select('*').eq('id', 1).single();
     if (!data) return;
