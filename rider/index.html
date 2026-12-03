@@ -113,17 +113,29 @@
     /* Header */
     header {
       position: sticky; top: 0; z-index: 50; background: var(--dark); color: #fff;
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.18);
     }
     .hdr-title h2 { font-size: 16px; font-weight: 800; line-height: 1.2; }
     .hdr-title span { font-size: 11px; color: #9ca3af; }
-    .hdr-btns { display: flex; gap: 6px; align-items: center; }
+    /* All header buttons: one row, identical size */
+    .hdr-btns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; }
     .btn-dark-sm {
-      background: #374151; color: #fff; border: none; padding: 7px 9px; border-radius: 8px;
-      font-size: 11px; font-weight: 700; cursor: pointer;
+      background: #374151; color: #fff; border: none; width: 100%; height: 48px; padding: 4px 2px;
+      border-radius: 10px; font-size: 10px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      min-width: 0; overflow: hidden;
     }
+    .btn-dark-sm .ico { font-size: 17px; line-height: 1; }
+    .btn-dark-sm .lbl { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
     .btn-dark-sm.sound-on { background: var(--green); }
+
+    /* Language chip on login / register / KYC / pending screens */
+    .auth-lang-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .lang-chip {
+      background: #111827; color: #fff; border: none; padding: 7px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
 
     /* Duty Online/Offline Bar */
     .duty-bar {
@@ -254,7 +266,7 @@
     }
 
     #toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 120;
+      position: fixed; top: 120px; left: 50%; transform: translateX(-50%); z-index: 120;
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
@@ -262,7 +274,7 @@
     .tab-view { display: none; }
     .tab-view.active { display: block; }
     .empty-msg { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
-  </style>
+    </style>
 </head>
 <body>
 
@@ -271,20 +283,21 @@
 <!-- 1. LOGIN SCREEN -->
 <section id="loginView" class="auth-screen">
   <div class="login-box">
-    <div class="brand-pill">🍲 Mana Voori Vantalu • Delivery</div>
-    <h1>Rider Partner Login</h1>
-    <p class="sub">Mee registered 10-digit mobile number &amp; 4-digit MPIN tho duty start cheyandi.</p>
+    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
+    <div class="brand-pill" data-i18n="brandLogin">🍲 Mana Voori Vantalu • Delivery</div>
+    <h1 data-i18n="loginTitle">Rider Partner Login</h1>
+    <p class="sub" data-i18n="loginSub">Start your duty with your registered 10-digit mobile number &amp; 4-digit MPIN.</p>
 
     <form id="riderLoginForm">
       <div class="field">
-        <label>Registered Mobile Number *</label>
+        <label data-i18n="lblMobile">Registered Mobile Number *</label>
         <div class="phone-wrap">
           <span class="phone-prefix">+91</span>
           <input type="tel" inputmode="numeric" id="riderPhoneInput" maxlength="10" placeholder="9876543210" autocomplete="tel" required />
         </div>
       </div>
       <div class="field" style="margin-top:14px;">
-        <label>4-Digit Rider MPIN *</label>
+        <label data-i18n="lblMpin">4-Digit Rider MPIN *</label>
         <div class="pin-grid">
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin1" required />
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin2" required />
@@ -292,89 +305,90 @@
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin4" required />
         </div>
       </div>
-      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn" style="margin-top:16px; padding:13px; font-size:15px;">
+      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn" style="margin-top:16px; padding:13px; font-size:15px;" data-i18n="startDuty">
         Start Duty →
       </button>
       <p id="pinErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:10px; text-align:center; display:none;"></p>
     </form>
 
-    <!-- Join as Rider CTA -->
     <div class="join-cta-box">
       <div>
-        <div style="font-size:13px; font-weight:800; color:#9a3412;">🛵 New Delivery Partner?</div>
-        <div style="font-size:11px; color:#7c2d12;">50 orders complete chesthe ₹5–10 Lakh Accidental Insurance!</div>
+        <div style="font-size:13px; font-weight:800; color:#9a3412;" data-i18n="newPartner">🛵 New Delivery Partner?</div>
+        <div style="font-size:11px; color:#7c2d12;" data-i18n="insPromo">Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!</div>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="showScreen('registerView')">Join as Rider?</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="showScreen('registerView')" data-i18n="joinRider">Join as Rider</button>
     </div>
 
     <div class="login-footer">
-      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 MPIN Reset (WhatsApp)</a>
+      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="mpinReset">🔑 MPIN Reset (WhatsApp)</a>
       <div>
-        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy</a> •
-        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms</a>
+        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;" data-i18n="privacy">Privacy</a> •
+        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;" data-i18n="terms">Terms</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 2. JOIN AS RIDER (STEP 1: BASIC DETAILS + MPIN) -->
+<!-- 2. JOIN AS RIDER (STEP 1) -->
 <section id="registerView" class="auth-screen hidden">
   <div class="login-box">
-    <div class="brand-pill">🛵 Step 1 of 2 • Join as Rider</div>
-    <h1>Create Rider Account</h1>
-    <p class="sub">Mee details &amp; own 4-digit private MPIN set chesukondi.</p>
+    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
+    <div class="brand-pill" data-i18n="step1Pill">🛵 Step 1 of 2 • Join as Rider</div>
+    <h1 data-i18n="regTitle">Create Rider Account</h1>
+    <p class="sub" data-i18n="regSub">Enter your details and set your own private 4-digit MPIN.</p>
 
     <form id="riderRegisterForm">
       <div class="field">
-        <label>Full Name (As per Aadhaar) *</label>
+        <label data-i18n="lblFullName">Full Name (As per Aadhaar) *</label>
         <input type="text" id="regName" placeholder="Ravi Kumar" required />
       </div>
       <div class="field">
-        <label>Mobile Number *</label>
+        <label data-i18n="lblMobileS">Mobile Number *</label>
         <div class="phone-wrap">
           <span class="phone-prefix">+91</span>
           <input type="tel" inputmode="numeric" id="regPhone" maxlength="10" placeholder="9876543210" required />
         </div>
       </div>
       <div class="field">
-        <label>Set 4-Digit MPIN *</label>
+        <label data-i18n="lblSetPin">Set 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="regPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
       <div class="field">
-        <label>Re-enter 4-Digit MPIN *</label>
+        <label data-i18n="lblRePin">Re-enter 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="regPinConfirm" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
-      <button type="submit" class="btn btn-green btn-block" id="regBtn">Confirm &amp; Next (Submit KYC) →</button>
+      <button type="submit" class="btn btn-green btn-block" id="regBtn" data-i18n="regBtn">Confirm &amp; Next (Submit KYC) →</button>
       <p id="regErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
 
     <div style="text-align:center; margin-top:14px;">
-      <a href="#" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;">← Back to Rider Login</a>
+      <a href="#" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;" data-i18n="backLogin">← Back to Rider Login</a>
     </div>
   </div>
 </section>
 
-<!-- 3. SUBMIT KYC SCREEN (STEP 2: AADHAAR + DL + LIVE SELFIE) -->
+<!-- 3. KYC SCREEN (STEP 2) -->
 <section id="kycView" class="auth-screen hidden">
   <div class="login-box" style="max-width:450px;">
-    <div class="brand-pill">🪪 Step 2 of 2 • KYC Verification</div>
-    <h1>Submit KYC &amp; Live Selfie</h1>
-    <p class="sub">Safety &amp; insurance eligibility kosam ee 4 proofs upload cheyandi.</p>
+    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
+    <div class="brand-pill" data-i18n="step2Pill">🪪 Step 2 of 2 • KYC Verification</div>
+    <h1 data-i18n="kycTitle">Submit KYC &amp; Live Selfie</h1>
+    <p class="sub" data-i18n="kycSub">Upload these 4 proofs for safety &amp; insurance eligibility.</p>
 
     <form id="kycForm">
       <div class="field">
-        <label>12-Digit Aadhaar Number *</label>
+        <label data-i18n="lblAadhaar">12-Digit Aadhaar Number *</label>
         <input type="tel" inputmode="numeric" id="kycAadhaar" maxlength="12" placeholder="123456789012" required />
       </div>
 
       <div class="kyc-item" id="box-selfie">
         <div class="kyc-top">
           <div>
-            <div class="kyc-title">🤳 Live Selfie Photo *</div>
-            <div class="kyc-sub" id="lbl-selfie">Front camera nundi clear face selfie teeyandi</div>
+            <div class="kyc-title" data-i18n="selfieTitle">🤳 Live Selfie Photo *</div>
+            <div class="kyc-sub" id="lbl-selfie"></div>
           </div>
           <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
-            📷 Take Selfie
+            <span data-i18n="takeSelfie">📷 Take Selfie</span>
             <input type="file" accept="image/*" capture="user" id="file-selfie" hidden onchange="handleKycFile('selfie', this)" />
           </label>
         </div>
@@ -384,11 +398,11 @@
       <div class="kyc-item" id="box-front">
         <div class="kyc-top">
           <div>
-            <div class="kyc-title">🪪 Aadhaar Front Photo *</div>
-            <div class="kyc-sub" id="lbl-front">Camera or Album nundi select cheyandi</div>
+            <div class="kyc-title" data-i18n="frontTitle">🪪 Aadhaar Front Photo *</div>
+            <div class="kyc-sub" id="lbl-front"></div>
           </div>
           <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
-            Upload
+            <span data-i18n="upload">Upload</span>
             <input type="file" accept="image/*" id="file-front" hidden onchange="handleKycFile('front', this)" />
           </label>
         </div>
@@ -398,11 +412,11 @@
       <div class="kyc-item" id="box-back">
         <div class="kyc-top">
           <div>
-            <div class="kyc-title">🪪 Aadhaar Back Photo *</div>
-            <div class="kyc-sub" id="lbl-back">Address side clear photo upload cheyandi</div>
+            <div class="kyc-title" data-i18n="backTitle">🪪 Aadhaar Back Photo *</div>
+            <div class="kyc-sub" id="lbl-back"></div>
           </div>
           <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
-            Upload
+            <span data-i18n="upload">Upload</span>
             <input type="file" accept="image/*" id="file-back" hidden onchange="handleKycFile('back', this)" />
           </label>
         </div>
@@ -412,18 +426,18 @@
       <div class="kyc-item" id="box-dl">
         <div class="kyc-top">
           <div>
-            <div class="kyc-title">🏍️ Driving Licence Photo *</div>
-            <div class="kyc-sub" id="lbl-dl">Valid 2-wheeler Driving Licence photo</div>
+            <div class="kyc-title" data-i18n="dlTitle">🏍️ Driving Licence Photo *</div>
+            <div class="kyc-sub" id="lbl-dl"></div>
           </div>
           <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
-            Upload
+            <span data-i18n="upload">Upload</span>
             <input type="file" accept="image/*" id="file-dl" hidden onchange="handleKycFile('dl', this)" />
           </label>
         </div>
         <img id="prev-dl" class="kyc-preview" alt="DL preview" />
       </div>
 
-      <button type="submit" class="btn btn-green btn-block" id="kycSubmitBtn" style="margin-top:8px;">
+      <button type="submit" class="btn btn-green btn-block" id="kycSubmitBtn" style="margin-top:8px;" data-i18n="kycSubmit">
         Submit KYC for Approval ✓
       </button>
       <p id="kycErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
@@ -431,25 +445,21 @@
   </div>
 </section>
 
-<!-- 4. VERIFICATION PENDING FROM ADMIN SCREEN -->
+<!-- 4. VERIFICATION PENDING -->
 <section id="pendingView" class="auth-screen hidden">
   <div class="login-box" style="text-align:center;">
+    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
     <div style="font-size:48px; margin-bottom:10px;">⏳</div>
-    <div class="brand-pill" id="pendingStatusBadge">Verification Pending from Admin</div>
-    <h1 id="pendingRiderTitle">KYC Submitted!</h1>
-    <p class="sub" id="pendingDesc" style="margin-top:8px;">
-      Mee Selfie, Aadhaar &amp; Driving Licence details Admin verification ki pampabadayi. Admin approve cheyagane mee Rider ID active avuthundi!
-    </p>
+    <div class="brand-pill" id="pendingStatusBadge"></div>
+    <h1 id="pendingRiderTitle"></h1>
+    <p class="sub" id="pendingDesc" style="margin-top:8px;"></p>
 
-    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px; font-size:12px; color:#1e40af; text-align:left; margin-bottom:16px;">
-      <strong>🛡️ Rider Welfare Benefit:</strong><br/>
-      Mana Voori Vantalu lo join ayyi <strong>50 orders</strong> complete chesaka meeku company nundi <strong>₹5 Lakh nundi ₹10 Lakh varaku 1 Year Accidental Insurance</strong> cheyabaduthundi!
-    </div>
+    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px; font-size:12px; color:#1e40af; text-align:left; margin-bottom:16px;" data-i18n-html="welfare"></div>
 
     <div style="display:grid; gap:8px;">
-      <button type="button" class="btn btn-primary btn-block" onclick="checkApprovalStatus()">↻ Check Approval Status</button>
-      <button type="button" class="btn btn-green btn-block" onclick="notifyAdminKycWhatsApp()">📲 Notify Admin on WhatsApp</button>
-      <button type="button" class="btn btn-outline btn-block" onclick="logoutRider()">Logout</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="checkApprovalStatus()" data-i18n="checkStatus">↻ Check Approval Status</button>
+      <button type="button" class="btn btn-green btn-block" onclick="notifyAdminKycWhatsApp()" data-i18n="notifyAdmin">📲 Notify Admin on WhatsApp</button>
+      <button type="button" class="btn btn-outline btn-block" onclick="logoutRider()" data-i18n="logout">Logout</button>
     </div>
   </div>
 </section>
@@ -457,44 +467,42 @@
 <!-- 5. CHANGE MPIN MODAL -->
 <div id="changePinModal" class="modal-bg hidden">
   <div class="modal-card">
-    <div class="brand-pill">🔑 Private MPIN Security</div>
-    <h3 style="font-size:19px; font-weight:800; margin-bottom:5px;" id="cpTitle">Set Your New Private MPIN</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" id="cpSub">
-      Mee reset request dwara vachina Temporary MPIN enter chesi, mee own private 4-digit MPIN set chesukondi.
-    </p>
+    <div class="brand-pill" data-i18n="cpBrand">🔑 Private MPIN Security</div>
+    <h3 style="font-size:19px; font-weight:800; margin-bottom:5px;" id="cpTitle"></h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" id="cpSub"></p>
     <form id="changePinForm">
       <div class="field">
-        <label>Current / Temporary 4-Digit MPIN *</label>
+        <label data-i18n="cpOld">Current / Temporary 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="cpOldPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
       <div class="field">
-        <label>New Private 4-Digit MPIN *</label>
+        <label data-i18n="cpNew">New Private 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="cpNewPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
       <div class="field">
-        <label>Re-enter New 4-Digit MPIN *</label>
+        <label data-i18n="cpConfirm">Re-enter New 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="cpConfirmPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
-      <button type="submit" class="btn btn-green btn-block" id="cpSaveBtn">Confirm New MPIN ✓</button>
-      <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" style="margin-top:8px;" onclick="closeChangePinModal()">Cancel</button>
+      <button type="submit" class="btn btn-green btn-block" id="cpSaveBtn" data-i18n="cpSave">Confirm New MPIN ✓</button>
+      <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" style="margin-top:8px;" onclick="closeChangePinModal()" data-i18n="cancel">Cancel</button>
       <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
   </div>
 </div>
 
-<!-- RIDER PERSONAL RATINGS MODAL -->
+<!-- RATINGS MODAL -->
 <div id="riderRatingsModal" class="modal-bg hidden" onclick="if(event.target===this) closeRiderRatingsModal()">
   <div class="modal-card" style="max-width:430px; max-height:85vh; overflow-y:auto;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div class="brand-pill" style="margin:0;">⭐ My Delivery Ratings</div>
+      <div class="brand-pill" style="margin:0;" data-i18n="ratingsTitle">⭐ My Delivery Ratings</div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeRiderRatingsModal()">✕</button>
     </div>
     <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
       <div>
-        <div style="font-size:12px; color:#9a3412; font-weight:700;">Overall Rider Rating</div>
-        <div style="font-size:22px; font-weight:800; color:#ea580c;" id="riderAvgRatingText">New</div>
+        <div style="font-size:12px; color:#9a3412; font-weight:700;" data-i18n="overallRating">Overall Rider Rating</div>
+        <div style="font-size:22px; font-weight:800; color:#ea580c;" id="riderAvgRatingText"></div>
       </div>
-      <div style="text-align:right; font-size:12px; color:#7c2d12;" id="riderRatingCountText">0 Reviews</div>
+      <div style="text-align:right; font-size:12px; color:#7c2d12;" id="riderRatingCountText"></div>
     </div>
     <div id="riderReviewsList"></div>
   </div>
@@ -505,20 +513,20 @@
   <header>
     <div class="hdr-title">
       <h2 id="hdrRiderName">Rider Name</h2>
-      <span id="hdrPayoutRate">Mana Voori Vantalu • Delivery</span>
+      <span id="hdrPayoutRate"></span>
     </div>
     <div class="hdr-btns">
-      <button class="btn-dark-sm" id="langBtnRider" onclick="toggleRiderLang()">🌐 తెలుగు</button>
-      <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()">🔊 Sound ON</button>
-      <button class="btn-dark-sm" id="riderRatingBtn" onclick="openRiderRatingsModal()">⭐ New</button>
-      <button class="btn-dark-sm" onclick="openChangePinModal(false)">🔑 PIN</button>
-      <button class="btn-dark-sm" onclick="refreshAll()">↻</button>
-      <button class="btn-dark-sm" onclick="logoutRider()">Exit</button>
+      <button class="btn-dark-sm" id="langBtnRider" onclick="toggleRiderLang()"><span class="ico">🌐</span><span class="lbl" data-i18n="langBtn">తెలుగు</span></button>
+      <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()"><span class="ico" id="soundIco">🔊</span><span class="lbl" id="soundLbl">Sound ON</span></button>
+      <button class="btn-dark-sm" id="riderRatingBtn" onclick="openRiderRatingsModal()"><span class="ico">⭐</span><span class="lbl" id="riderRatingLbl">New</span></button>
+      <button class="btn-dark-sm" onclick="openChangePinModal(false)"><span class="ico">🔑</span><span class="lbl" data-i18n="btnPin">PIN</span></button>
+      <button class="btn-dark-sm" onclick="refreshAll()"><span class="ico">↻</span><span class="lbl" data-i18n="btnRefresh">Refresh</span></button>
+      <button class="btn-dark-sm" onclick="logoutRider()"><span class="ico">🚪</span><span class="lbl" data-i18n="btnExit">Exit</span></button>
     </div>
   </header>
 
   <div class="duty-bar">
-    <div class="duty-txt" id="dutyStatusText">Duty: ONLINE</div>
+    <div class="duty-txt" id="dutyStatusText"></div>
     <label class="switch">
       <input type="checkbox" id="dutySwitch" onchange="toggleDuty(this.checked)" />
       <span class="slider"></span>
@@ -526,82 +534,476 @@
   </div>
 
   <main>
-    <!-- 50 Orders Accidental Insurance Milestone Banner -->
     <div class="ins-card">
       <div class="ins-top">
-        <strong style="font-size:13px;">🛡️ ₹5–10 Lakh Accidental Insurance</strong>
-        <span class="ins-badge" id="insProgressText">0 / 50 Orders</span>
+        <strong style="font-size:13px;" data-i18n="insTitle">🛡️ ₹5–10 Lakh Accidental Insurance</strong>
+        <span class="ins-badge" id="insProgressText">0 / 50</span>
       </div>
       <div class="ins-bar-bg">
         <div class="ins-bar-fill" id="insProgressBar" style="width:0%;"></div>
       </div>
-      <div class="ins-note" id="insNoteText">
-        50 orders complete chesaka meeku company nundi ₹5 Lakh nundi ₹10 Lakh varaku 1 Year patu Accidental Insurance cheyabaduthundi!
-      </div>
+      <div class="ins-note" id="insNoteText"></div>
     </div>
 
-    <!-- TAB 1: ACTIVE & POOL DELIVERIES -->
+    <!-- TAB 1 -->
     <section id="tab-active" class="tab-view active">
       <div id="availableOrdersSection"></div>
       <div id="activeOrdersList"></div>
       <div id="noActiveBox" class="card empty-msg hidden">
         <div style="font-size:38px; margin-bottom:6px;">🛵</div>
-        <strong>Present new or assigned orders emi levu</strong>
-        <p style="font-size:12px; margin-top:4px;">Online lo unchandi — Hotel order accept cheyagane ikkada bell sound tho vasthundi.</p>
+        <strong data-i18n="noActiveTitle">No new or assigned orders right now</strong>
+        <p style="font-size:12px; margin-top:4px;" data-i18n="noActiveSub">Stay online — orders accepted by hotels will appear here with a bell sound.</p>
       </div>
     </section>
 
-    <!-- TAB 2: COD CASH TALLY & EARNINGS -->
+    <!-- TAB 2 -->
     <section id="tab-tally" class="tab-view">
       <div class="card" style="padding:12px;">
         <div style="display:flex; gap:8px; align-items:flex-end;">
           <div style="flex:1;">
-            <label style="display:block; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;">SELECT DATE (IST)</label>
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;" data-i18n="selectDate">SELECT DATE (IST)</label>
             <input type="date" id="tallyDate" onchange="loadTallyOrders()" />
           </div>
-          <button class="btn btn-primary btn-sm" style="height:42px;" onclick="loadTallyOrders()">Refresh</button>
+          <button class="btn btn-primary btn-sm" style="height:42px;" onclick="loadTallyOrders()" data-i18n="btnRefresh">Refresh</button>
         </div>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">Delivered Orders</div><div class="val" id="tCount">0</div></div>
-        <div class="kpi"><div class="lbl">Your Payout Earned</div><div class="val" style="color:var(--green);" id="tEarned">₹0</div></div>
-        <div class="kpi"><div class="lbl">COD Cash Collected</div><div class="val" style="color:var(--primary);" id="tCod">₹0</div></div>
-        <div class="kpi"><div class="lbl">UPI Orders Total</div><div class="val" style="color:var(--blue);" id="tUpi">₹0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpiDelivered">Delivered Orders</div><div class="val" id="tCount">0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpiEarned">Your Payout Earned</div><div class="val" style="color:var(--green);" id="tEarned">₹0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpiCod">COD Cash Collected</div><div class="val" style="color:var(--primary);" id="tCod">₹0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpiUpi">UPI Orders Total</div><div class="val" style="color:var(--blue);" id="tUpi">₹0</div></div>
       </div>
 
       <div class="verdict-card">
         <div>
-          <div style="font-size:11px; color:#9ca3af; font-weight:700; text-transform:uppercase;" id="verdictLabel">Night Settlement Tally</div>
+          <div style="font-size:11px; color:#9ca3af; font-weight:700; text-transform:uppercase;" id="verdictLabel"></div>
           <div class="big" id="verdictValue">₹0</div>
         </div>
         <div id="settlementStatusBadge"></div>
       </div>
 
-      <h3 style="font-size:15px; margin-bottom:10px;">Completed Deliveries</h3>
+      <h3 style="font-size:15px; margin-bottom:10px;" data-i18n="completedHeading">Completed Deliveries</h3>
       <div id="completedOrdersList"></div>
     </section>
   </main>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-active" onclick="switchTab('active')">
-      <span class="ico">📦</span>My Deliveries
+      <span class="ico">📦</span><span data-i18n="navDeliveries">My Deliveries</span>
       <span class="nav-badge hidden" id="activeBadge">0</span>
     </button>
     <button class="nav-btn" id="nav-tally" onclick="switchTab('tally')">
-      <span class="ico">💵</span>COD Cash Tally
+      <span class="ico">💵</span><span data-i18n="navTally">COD Cash Tally</span>
     </button>
   </nav>
 </div>
 
 <script>
-  const APP_NAME = "Mana Voori Vantalu";
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
   const ADMIN_WHATSAPP = "919550232294";
+  const APP_NAME = "Mana Voori Vantalu";
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  /* =====================  LANGUAGE (English / తెలుగు)  ===================== */
+  const I18N = {
+    en: {
+      langBtn: 'తెలుగు',
+      langSelected: 'English selected ✓',
+      appName: 'Mana Voori Vantalu',
+      perOrder: 'order',
+      // login
+      brandLogin: '🍲 Mana Voori Vantalu • Delivery',
+      loginTitle: 'Rider Partner Login',
+      loginSub: 'Start your duty with your registered 10-digit mobile number & 4-digit MPIN.',
+      lblMobile: 'Registered Mobile Number *',
+      lblMpin: '4-Digit Rider MPIN *',
+      startDuty: 'Start Duty →',
+      verifying: 'Verifying MPIN...',
+      newPartner: '🛵 New Delivery Partner?',
+      insPromo: 'Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!',
+      joinRider: 'Join as Rider',
+      mpinReset: '🔑 MPIN Reset (WhatsApp)',
+      privacy: 'Privacy',
+      terms: 'Terms',
+      err10: 'Please enter an exact 10-digit mobile number.',
+      err4: 'Please enter your 4-digit MPIN.',
+      wrongLogin: 'Wrong mobile number or 4-digit MPIN!',
+      blocked: 'Your rider account has been blocked.',
+      // register
+      step1Pill: '🛵 Step 1 of 2 • Join as Rider',
+      regTitle: 'Create Rider Account',
+      regSub: 'Enter your details and set your own private 4-digit MPIN.',
+      lblFullName: 'Full Name (As per Aadhaar) *',
+      lblMobileS: 'Mobile Number *',
+      lblSetPin: 'Set 4-Digit MPIN *',
+      lblRePin: 'Re-enter 4-Digit MPIN *',
+      regBtn: 'Confirm & Next (Submit KYC) →',
+      backLogin: '← Back to Rider Login',
+      pinMismatch: 'The two MPINs do not match. Please check again.',
+      creating: 'Creating Account...',
+      regFailed: 'Registration failed',
+      accountCreated: 'Account created! Now submit your KYC & selfie',
+      // kyc
+      step2Pill: '🪪 Step 2 of 2 • KYC Verification',
+      kycTitle: 'Submit KYC & Live Selfie',
+      kycSub: 'Upload these 4 proofs for safety & insurance eligibility.',
+      lblAadhaar: '12-Digit Aadhaar Number *',
+      selfieTitle: '🤳 Live Selfie Photo *',
+      hintSelfie: 'Take a clear face selfie with the front camera',
+      takeSelfie: '📷 Take Selfie',
+      frontTitle: '🪪 Aadhaar Front Photo *',
+      hintFront: 'Select from camera or album',
+      backTitle: '🪪 Aadhaar Back Photo *',
+      hintBack: 'Upload a clear photo of the address side',
+      dlTitle: '🏍️ Driving Licence Photo *',
+      hintDl: 'Photo of a valid 2-wheeler Driving Licence',
+      upload: 'Upload',
+      selected: '✓ Selected: ',
+      kycSubmit: 'Submit KYC for Approval ✓',
+      err12: 'Please enter an exact 12-digit Aadhaar number.',
+      err4photos: 'You must upload 4 photos: Selfie, Aadhaar Front, Aadhaar Back & Driving Licence.',
+      uploadingKyc: 'Uploading Selfie & KYC Photos...',
+      savingKyc: 'Saving KYC Details...',
+      kycSaveFailed: 'KYC save failed',
+      kycSubmitted: 'KYC submitted! Admin verification pending',
+      // pending
+      pendBadge: '⏳ Verification Pending from Admin',
+      pendRejBadge: '❌ KYC Rejected — Re-submit Needed',
+      pendTitle: 'Verification Pending from Admin',
+      pendRejTitle: 'Hi {name}, KYC Rejected',
+      pendDesc: 'Hi {name}, your Live Selfie, Aadhaar & Driving Licence have been sent to Admin for verification. You can start duty as soon as Admin approves!',
+      pendRejDesc: 'Your KYC documents were rejected because they were not clear. Please contact Admin and apply again with clear photos.',
+      welfare: '<strong>🛡️ Rider Welfare Benefit:</strong><br/>After joining Mana Voori Vantalu and completing <strong>50 orders</strong>, the company will provide you <strong>1-Year Accidental Insurance of ₹5 Lakh to ₹10 Lakh</strong>!',
+      checkStatus: '↻ Check Approval Status',
+      notifyAdmin: '📲 Notify Admin on WhatsApp',
+      logout: 'Logout',
+      approvedToast: '🎉 Approved! Welcome to Mana Voori Vantalu!',
+      stillPending: 'Admin approval is still pending...',
+      // change pin
+      cpBrand: '🔑 Private MPIN Security',
+      cpTitleForced: '⚠️ Set Your Own Private MPIN',
+      cpTitleNormal: '🔑 Change Rider MPIN',
+      cpSubForced: 'Enter the Temporary MPIN you received from the reset request, then set your own private 4-digit MPIN.',
+      cpSubNormal: 'Enter your current MPIN and set a new private 4-digit MPIN.',
+      cpOld: 'Current / Temporary 4-Digit MPIN *',
+      cpNew: 'New Private 4-Digit MPIN *',
+      cpConfirm: 'Re-enter New 4-Digit MPIN *',
+      cpSave: 'Confirm New MPIN ✓',
+      cpUpdating: 'Updating MPIN...',
+      cancel: 'Cancel',
+      cpMismatch: 'New MPIN and re-entered MPIN do not match.',
+      cpSame: 'Please set a new private 4-digit MPIN different from the temporary one.',
+      cpWrong: 'Current / Temporary MPIN is wrong.',
+      cpUpdated: '🎉 Private MPIN updated successfully!',
+      // ratings
+      ratingsTitle: '⭐ My Delivery Ratings',
+      overallRating: 'Overall Rider Rating',
+      ratingNew: 'New',
+      reviewsN: '{n} Reviews',
+      deliveriesRated: '<strong>{n}</strong> Deliveries Rated',
+      noReviews: 'No customer delivery reviews yet.',
+      ratedDelivery: 'Rated delivery',
+      orderWord: 'Order',
+      customerWord: 'Customer',
+      // header
+      btnPin: 'PIN',
+      btnRefresh: 'Refresh',
+      btnExit: 'Exit',
+      soundOn: 'Sound ON',
+      soundOff: 'Sound OFF',
+      bellOn: '🔔 Notification Bell ON ✓',
+      bellOff: '🔕 Notification Bell Muted',
+      // duty
+      dutyOnline: 'Duty Status: <span style="color:var(--green);">🟢 ONLINE (Ready for Orders)</span>',
+      dutyOffline: 'Duty Status: <span style="color:var(--red);">⚪ OFFLINE</span>',
+      toastOnline: 'You are ONLINE • Sound ON ✓',
+      toastOffline: 'You are OFFLINE • Sound OFF',
+      error: 'Error: ',
+      // insurance
+      insTitle: '🛡️ ₹5–10 Lakh Accidental Insurance',
+      insOrders: '{n} / 50 Orders',
+      insNoteRem: 'Complete <strong>{n} more orders</strong> and the company will provide you 1-year Accidental Insurance of <strong>₹5 Lakh – ₹10 Lakh</strong>!',
+      insNoteDone: '🎉 <strong>Congratulations!</strong> You have completed 50+ orders — you are eligible for the ₹5–10 Lakh 1-Year Accidental Insurance!',
+      // active tab
+      navDeliveries: 'My Deliveries',
+      navTally: 'COD Cash Tally',
+      noActiveTitle: 'No new or assigned orders right now',
+      noActiveSub: 'Stay online — orders accepted by hotels will appear here with a bell sound.',
+      availHeader: '🔔 New Hotel-Accepted Orders ({n})',
+      activeHeader: '🛵 My Active Deliveries ({n})',
+      newRequest: 'NEW REQUEST',
+      hotel: 'Hotel',
+      local: 'Local',
+      pickupLine: '🍽️ Pickup: {hotel} ({area})',
+      dropLine: '📍 Drop: {addr}',
+      parcelItems: 'Parcel items',
+      billLbl: 'Bill:',
+      yourEarning: 'Your Earning:',
+      acceptDelivery: '⚡ Accept Delivery',
+      collectCash: '💵 COLLECT CASH (COD)',
+      upiOrder: '📲 UPI PAYMENT ORDER',
+      foodReady: '✓ FOOD READY FOR PICKUP',
+      outForDelivery: '🛵 OUT FOR DELIVERY',
+      hotelPreparing: '🍳 HOTEL PREPARING ({status})',
+      st_ACCEPTED: 'ACCEPTED',
+      st_PREPARING: 'PREPARING',
+      st_READY: 'READY',
+      pickedUpBtn: '📦 Picked Up Parcel from Hotel',
+      deliveredCod: '✅ Cash {amt} Collected & Delivered',
+      deliveredUpi: '✅ UPI Verified & Delivered',
+      parcelCheck: '🛍️ Parcel Check: {items}',
+      checkBill: 'Check bill at counter',
+      leg1: '1. Pickup From Hotel',
+      partnerRestaurant: 'Partner Restaurant',
+      callHotel: '📞 Call Hotel',
+      hotelMap: '🗺️ Hotel Map',
+      leg2: '2. Deliver To Customer',
+      callCustomer: '📞 Call Customer',
+      customerMap: '🗺️ Customer Map',
+      yourDeliveryFee: 'Your Delivery Fee:',
+      newAvailToast: '🔔 New Delivery Available — Accept Fast!',
+      newAssignedToast: '🛵 New Delivery Assigned!',
+      goOnlineFirst: 'Please go ONLINE first!',
+      otherRider: 'Another rider has already accepted!',
+      acceptedToast: '🎉 Delivery Accepted! Pick up from the hotel',
+      pickedToast: 'Status → Picked Up 🛵',
+      updateError: 'Update error: ',
+      confirmCod: 'Did you collect {amt} CASH from the customer? Mark as delivered?',
+      confirmDelivered: 'Confirm that the order is delivered?',
+      deliveredToast: '🎉 Delivered! Added to COD Cash Tally ✓',
+      noMapLink: 'Location link not available',
+      // tally
+      selectDate: 'SELECT DATE (IST)',
+      kpiDelivered: 'Delivered Orders',
+      kpiEarned: 'Your Payout Earned',
+      kpiCod: 'COD Cash Collected',
+      kpiUpi: 'UPI Orders Total',
+      tallyDefault: 'Night Settlement Tally',
+      toAdmin: 'Pay to Admin Tonight (COD − Payout)',
+      fromAdmin: 'To Receive from Admin',
+      even: '₹0 (Even)',
+      settled: '✓ SETTLED',
+      pending: '⏳ PENDING',
+      completedHeading: 'Completed Deliveries',
+      noDelivered: 'No delivered orders on this date.',
+      billCollected: 'Bill Collected:',
+      yourFee: 'Your Fee:',
+      // whatsapp (sent to admin, always English)
+      waReset: 'Hi Admin, please reset the MPIN for my Rider number {ph} on {app}.',
+      waKyc: '🛵 *New Rider KYC Verification Request*\nName: {name}\nPhone: {phone}\nI have submitted my Selfie, Aadhaar & Driving Licence. Please approve my Rider ID!'
+    },
+    te: {
+      langBtn: 'English',
+      langSelected: 'తెలుగు భాష ఎంచుకోబడింది ✓',
+      appName: 'మన ఊరి వంటలు',
+      perOrder: 'ఆర్డర్',
+      // login
+      brandLogin: '🍲 మన ఊరి వంటలు • డెలివరీ',
+      loginTitle: 'రైడర్ పార్టనర్ లాగిన్',
+      loginSub: 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ & 4 అంకెల MPIN తో డ్యూటీ ప్రారంభించండి.',
+      lblMobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్ *',
+      lblMpin: '4 అంకెల రైడర్ MPIN *',
+      startDuty: 'డ్యూటీ ప్రారంభించండి →',
+      verifying: 'MPIN ధృవీకరిస్తోంది...',
+      newPartner: '🛵 కొత్త డెలివరీ పార్టనరా?',
+      insPromo: '50 ఆర్డర్లు పూర్తి చేస్తే ₹5–10 లక్షల ప్రమాద బీమా!',
+      joinRider: 'రైడర్‌గా చేరండి',
+      mpinReset: '🔑 MPIN రీసెట్ (వాట్సాప్)',
+      privacy: 'గోప్యత',
+      terms: 'నిబంధనలు',
+      err10: 'సరిగ్గా 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.',
+      err4: '4 అంకెల MPIN ఇవ్వండి.',
+      wrongLogin: 'మొబైల్ నంబర్ లేదా 4 అంకెల MPIN తప్పు!',
+      blocked: 'మీ రైడర్ ఖాతా బ్లాక్ చేయబడింది.',
+      // register
+      step1Pill: '🛵 దశ 1/2 • రైడర్‌గా చేరండి',
+      regTitle: 'రైడర్ ఖాతా సృష్టించండి',
+      regSub: 'మీ వివరాలు ఇచ్చి, మీ సొంత 4 అంకెల MPIN సెట్ చేసుకోండి.',
+      lblFullName: 'పూర్తి పేరు (ఆధార్ ప్రకారం) *',
+      lblMobileS: 'మొబైల్ నంబర్ *',
+      lblSetPin: '4 అంకెల MPIN సెట్ చేయండి *',
+      lblRePin: '4 అంకెల MPIN మళ్లీ ఇవ్వండి *',
+      regBtn: 'నిర్ధారించి తదుపరి (KYC సమర్పించండి) →',
+      backLogin: '← రైడర్ లాగిన్‌కు వెనక్కి',
+      pinMismatch: 'రెండు MPIN లు సరిపోలలేదు. మళ్లీ చూడండి.',
+      creating: 'ఖాతా సృష్టిస్తోంది...',
+      regFailed: 'నమోదు విఫలమైంది',
+      accountCreated: 'ఖాతా సృష్టించబడింది! ఇప్పుడు KYC & సెల్ఫీ సమర్పించండి',
+      // kyc
+      step2Pill: '🪪 దశ 2/2 • KYC ధృవీకరణ',
+      kycTitle: 'KYC & లైవ్ సెల్ఫీ సమర్పించండి',
+      kycSub: 'భద్రత & బీమా అర్హత కోసం ఈ 4 ఆధారాలను అప్‌లోడ్ చేయండి.',
+      lblAadhaar: '12 అంకెల ఆధార్ నంబర్ *',
+      selfieTitle: '🤳 లైవ్ సెల్ఫీ ఫోటో *',
+      hintSelfie: 'ఫ్రంట్ కెమెరాతో స్పష్టమైన ముఖ సెల్ఫీ తీసుకోండి',
+      takeSelfie: '📷 సెల్ఫీ తీయండి',
+      frontTitle: '🪪 ఆధార్ ముందు వైపు ఫోటో *',
+      hintFront: 'కెమెరా లేదా ఆల్బమ్ నుండి ఎంచుకోండి',
+      backTitle: '🪪 ఆధార్ వెనుక వైపు ఫోటో *',
+      hintBack: 'చిరునామా ఉన్న వైపు స్పష్టమైన ఫోటో అప్‌లోడ్ చేయండి',
+      dlTitle: '🏍️ డ్రైవింగ్ లైసెన్స్ ఫోటో *',
+      hintDl: 'చెల్లుబాటు అయ్యే 2-వీలర్ డ్రైవింగ్ లైసెన్స్ ఫోటో',
+      upload: 'అప్‌లోడ్',
+      selected: '✓ ఎంచుకున్నది: ',
+      kycSubmit: 'ఆమోదం కోసం KYC సమర్పించండి ✓',
+      err12: 'సరిగ్గా 12 అంకెల ఆధార్ నంబర్ ఇవ్వండి.',
+      err4photos: 'సెల్ఫీ, ఆధార్ ముందు, ఆధార్ వెనుక & డ్రైవింగ్ లైసెన్స్ — 4 ఫోటోలు అప్‌లోడ్ చేయాలి.',
+      uploadingKyc: 'సెల్ఫీ & KYC ఫోటోలు అప్‌లోడ్ అవుతున్నాయి...',
+      savingKyc: 'KYC వివరాలు సేవ్ అవుతున్నాయి...',
+      kycSaveFailed: 'KYC సేవ్ విఫలమైంది',
+      kycSubmitted: 'KYC సమర్పించబడింది! అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
+      // pending
+      pendBadge: '⏳ అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
+      pendRejBadge: '❌ KYC తిరస్కరించబడింది — మళ్లీ సమర్పించాలి',
+      pendTitle: 'అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
+      pendRejTitle: 'నమస్తే {name}, KYC తిరస్కరించబడింది',
+      pendDesc: 'నమస్తే {name}, మీ లైవ్ సెల్ఫీ, ఆధార్ & డ్రైవింగ్ లైసెన్స్ అడ్మిన్ ధృవీకరణకు పంపబడ్డాయి. అడ్మిన్ ఆమోదించగానే మీరు డ్యూటీ ప్రారంభించవచ్చు!',
+      pendRejDesc: 'మీ KYC పత్రాలు స్పష్టంగా లేకపోవడం వల్ల తిరస్కరించబడ్డాయి. అడ్మిన్‌ను సంప్రదించి, స్పష్టమైన ఫోటోలతో మళ్లీ దరఖాస్తు చేయండి.',
+      welfare: '<strong>🛡️ రైడర్ సంక్షేమ ప్రయోజనం:</strong><br/>మన ఊరి వంటలులో చేరి <strong>50 ఆర్డర్లు</strong> పూర్తి చేసిన తర్వాత, కంపెనీ మీకు <strong>₹5 లక్షల నుండి ₹10 లక్షల వరకు 1 సంవత్సరం ప్రమాద బీమా</strong> చేయిస్తుంది!',
+      checkStatus: '↻ ఆమోద స్థితి చూడండి',
+      notifyAdmin: '📲 వాట్సాప్‌లో అడ్మిన్‌కు తెలియజేయండి',
+      logout: 'లాగ్అవుట్',
+      approvedToast: '🎉 ఆమోదించబడింది! మన ఊరి వంటలుకు స్వాగతం!',
+      stillPending: 'అడ్మిన్ ఆమోదం ఇంకా పెండింగ్‌లో ఉంది...',
+      // change pin
+      cpBrand: '🔑 ప్రైవేట్ MPIN భద్రత',
+      cpTitleForced: '⚠️ మీ సొంత ప్రైవేట్ MPIN సెట్ చేయండి',
+      cpTitleNormal: '🔑 రైడర్ MPIN మార్చండి',
+      cpSubForced: 'రీసెట్ అభ్యర్థన ద్వారా వచ్చిన తాత్కాలిక MPIN ఇచ్చి, మీ సొంత 4 అంకెల ప్రైవేట్ MPIN సెట్ చేసుకోండి.',
+      cpSubNormal: 'మీ ప్రస్తుత MPIN ఇచ్చి, కొత్త 4 అంకెల ప్రైవేట్ MPIN సెట్ చేసుకోండి.',
+      cpOld: 'ప్రస్తుత / తాత్కాలిక 4 అంకెల MPIN *',
+      cpNew: 'కొత్త ప్రైవేట్ 4 అంకెల MPIN *',
+      cpConfirm: 'కొత్త 4 అంకెల MPIN మళ్లీ ఇవ్వండి *',
+      cpSave: 'కొత్త MPIN నిర్ధారించండి ✓',
+      cpUpdating: 'MPIN అప్‌డేట్ అవుతోంది...',
+      cancel: 'రద్దు చేయి',
+      cpMismatch: 'కొత్త MPIN & మళ్లీ ఇచ్చిన MPIN సరిపోలలేదు.',
+      cpSame: 'తాత్కాలిక MPIN కాకుండా కొత్త ప్రైవేట్ 4 అంకెల MPIN పెట్టండి.',
+      cpWrong: 'ప్రస్తుత / తాత్కాలిక MPIN తప్పు.',
+      cpUpdated: '🎉 ప్రైవేట్ MPIN విజయవంతంగా అప్‌డేట్ అయింది!',
+      // ratings
+      ratingsTitle: '⭐ నా డెలివరీ రేటింగ్‌లు',
+      overallRating: 'మొత్తం రైడర్ రేటింగ్',
+      ratingNew: 'కొత్త',
+      reviewsN: '{n} రివ్యూలు',
+      deliveriesRated: '<strong>{n}</strong> డెలివరీలకు రేటింగ్',
+      noReviews: 'ఇంకా కస్టమర్ డెలివరీ రివ్యూలు రాలేదు.',
+      ratedDelivery: 'రేటింగ్ ఇచ్చిన డెలివరీ',
+      orderWord: 'ఆర్డర్',
+      customerWord: 'కస్టమర్',
+      // header
+      btnPin: 'PIN',
+      btnRefresh: 'రిఫ్రెష్',
+      btnExit: 'ఎగ్జిట్',
+      soundOn: 'సౌండ్ ON',
+      soundOff: 'సౌండ్ OFF',
+      bellOn: '🔔 నోటిఫికేషన్ బెల్ ON ✓',
+      bellOff: '🔕 నోటిఫికేషన్ బెల్ మ్యూట్ చేయబడింది',
+      // duty
+      dutyOnline: 'డ్యూటీ స్థితి: <span style="color:var(--green);">🟢 ఆన్‌లైన్ (ఆర్డర్లకు సిద్ధం)</span>',
+      dutyOffline: 'డ్యూటీ స్థితి: <span style="color:var(--red);">⚪ ఆఫ్‌లైన్</span>',
+      toastOnline: 'మీరు ఆన్‌లైన్‌లో ఉన్నారు • సౌండ్ ON ✓',
+      toastOffline: 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు • సౌండ్ OFF',
+      error: 'లోపం: ',
+      // insurance
+      insTitle: '🛡️ ₹5–10 లక్షల ప్రమాద బీమా',
+      insOrders: '{n} / 50 ఆర్డర్లు',
+      insNoteRem: 'ఇంకా <strong>{n} ఆర్డర్లు</strong> పూర్తి చేస్తే కంపెనీ నుండి <strong>₹5 లక్షలు – ₹10 లక్షల</strong> వరకు 1 సంవత్సరం ప్రమాద బీమా లభిస్తుంది!',
+      insNoteDone: '🎉 <strong>అభినందనలు!</strong> మీరు 50+ ఆర్డర్లు పూర్తి చేశారు — ₹5–10 లక్షల 1 సంవత్సరం ప్రమాద బీమాకు మీరు అర్హులు!',
+      // active tab
+      navDeliveries: 'నా డెలివరీలు',
+      navTally: 'క్యాష్ ట్యాలీ',
+      noActiveTitle: 'ప్రస్తుతం కొత్త లేదా కేటాయించిన ఆర్డర్లు లేవు',
+      noActiveSub: 'ఆన్‌లైన్‌లో ఉండండి — హోటల్ ఆమోదించిన ఆర్డర్లు బెల్ సౌండ్‌తో ఇక్కడ కనిపిస్తాయి.',
+      availHeader: '🔔 హోటల్ ఆమోదించిన కొత్త ఆర్డర్లు ({n})',
+      activeHeader: '🛵 నా యాక్టివ్ డెలివరీలు ({n})',
+      newRequest: 'కొత్త అభ్యర్థన',
+      hotel: 'హోటల్',
+      local: 'స్థానికం',
+      pickupLine: '🍽️ పికప్: {hotel} ({area})',
+      dropLine: '📍 డ్రాప్: {addr}',
+      parcelItems: 'పార్సిల్ ఐటమ్స్',
+      billLbl: 'బిల్:',
+      yourEarning: 'మీ సంపాదన:',
+      acceptDelivery: '⚡ డెలివరీ అంగీకరించండి',
+      collectCash: '💵 క్యాష్ వసూలు చేయండి (COD)',
+      upiOrder: '📲 UPI చెల్లింపు ఆర్డర్',
+      foodReady: '✓ ఫుడ్ పికప్‌కు సిద్ధం',
+      outForDelivery: '🛵 డెలివరీకి బయలుదేరింది',
+      hotelPreparing: '🍳 హోటల్ తయారు చేస్తోంది ({status})',
+      st_ACCEPTED: 'ఆమోదించబడింది',
+      st_PREPARING: 'తయారవుతోంది',
+      st_READY: 'సిద్ధం',
+      pickedUpBtn: '📦 హోటల్ నుండి పార్సిల్ తీసుకున్నాను',
+      deliveredCod: '✅ {amt} క్యాష్ వసూలు చేశాను & డెలివరీ అయింది',
+      deliveredUpi: '✅ UPI ధృవీకరించాను & డెలివరీ అయింది',
+      parcelCheck: '🛍️ పార్సిల్ చెక్: {items}',
+      checkBill: 'కౌంటర్ వద్ద బిల్ చెక్ చేయండి',
+      leg1: '1. హోటల్ నుండి పికప్',
+      partnerRestaurant: 'పార్టనర్ రెస్టారెంట్',
+      callHotel: '📞 హోటల్‌కు కాల్',
+      hotelMap: '🗺️ హోటల్ మ్యాప్',
+      leg2: '2. కస్టమర్‌కు డెలివరీ',
+      callCustomer: '📞 కస్టమర్‌కు కాల్',
+      customerMap: '🗺️ కస్టమర్ మ్యాప్',
+      yourDeliveryFee: 'మీ డెలివరీ ఫీజు:',
+      newAvailToast: '🔔 కొత్త డెలివరీ అందుబాటులో ఉంది — త్వరగా అంగీకరించండి!',
+      newAssignedToast: '🛵 కొత్త డెలివరీ కేటాయించబడింది!',
+      goOnlineFirst: 'ముందు డ్యూటీ ఆన్‌లైన్ చేయండి!',
+      otherRider: 'మరొక రైడర్ ఇప్పటికే అంగీకరించారు!',
+      acceptedToast: '🎉 డెలివరీ అంగీకరించబడింది! హోటల్ నుండి పికప్ చేయండి',
+      pickedToast: 'స్థితి → పికప్ అయింది 🛵',
+      updateError: 'అప్‌డేట్ లోపం: ',
+      confirmCod: 'కస్టమర్ దగ్గర {amt} క్యాష్ వసూలు చేశారా? డెలివరీ అయినట్లు మార్క్ చేయాలా?',
+      confirmDelivered: 'ఆర్డర్ డెలివరీ అయినట్లు నిర్ధారించాలా?',
+      deliveredToast: '🎉 డెలివరీ అయింది! COD క్యాష్ ట్యాలీలో చేర్చబడింది ✓',
+      noMapLink: 'లొకేషన్ లింక్ అందుబాటులో లేదు',
+      // tally
+      selectDate: 'తేదీ ఎంచుకోండి (IST)',
+      kpiDelivered: 'డెలివరీ అయిన ఆర్డర్లు',
+      kpiEarned: 'మీ పేఅవుట్ సంపాదన',
+      kpiCod: 'వసూలు చేసిన COD క్యాష్',
+      kpiUpi: 'UPI ఆర్డర్ల మొత్తం',
+      tallyDefault: 'రాత్రి సెటిల్మెంట్ ట్యాలీ',
+      toAdmin: 'ఈ రాత్రి అడ్మిన్‌కు ఇవ్వాల్సింది (COD − పేఅవుట్)',
+      fromAdmin: 'అడ్మిన్ నుండి మీకు రావాల్సింది',
+      even: '₹0 (సమానం)',
+      settled: '✓ సెటిల్ అయింది',
+      pending: '⏳ పెండింగ్',
+      completedHeading: 'పూర్తైన డెలివరీలు',
+      noDelivered: 'ఈ తేదీలో డెలివరీ అయిన ఆర్డర్లు లేవు.',
+      billCollected: 'వసూలు చేసిన బిల్:',
+      yourFee: 'మీ ఫీజు:',
+      // whatsapp (sent to admin, always English)
+      waReset: 'Hi Admin, please reset the MPIN for my Rider number {ph} on {app}.',
+      waKyc: '🛵 *New Rider KYC Verification Request*\nName: {name}\nPhone: {phone}\nI have submitted my Selfie, Aadhaar & Driving Licence. Please approve my Rider ID!'
+    }
+  };
+
+  let rdrLang = localStorage.getItem('mvv_lang') === 'te' ? 'te' : 'en';
+
+  function t(key, vars) {
+    let s = (I18N[rdrLang] && I18N[rdrLang][key]);
+    if (s === undefined) s = I18N.en[key];
+    if (s === undefined) s = key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  // WhatsApp messages to Admin are always English
+  function tEn(key, vars) {
+    let s = I18N.en[key] || key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  function stLabel(status) {
+    const k = 'st_' + status;
+    return I18N.en[k] ? t(k) : status;
+  }
+
+  /* =====================  STATE  ===================== */
   let currentRider = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null');
   let availableOrders = [];
   let activeOrders = [];
@@ -609,8 +1011,14 @@
   let userMutedSound = localStorage.getItem('mvv_rider_muted') === 'true';
   let soundEnabled = !userMutedSound;
   let lastAlertTotal = 0;
+  let insDone = 0;
+  let ratingRows = null;
+  let tallyData = null;
+  let cpForced = false;
   const kycFiles = { selfie: null, front: null, back: null, dl: null };
+  const kycHintKeys = { selfie: 'hintSelfie', front: 'hintFront', back: 'hintBack', dl: 'hintDl' };
 
+  /* =====================  HELPERS  ===================== */
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
@@ -630,26 +1038,24 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 2800);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.style.display = 'none', 2800);
   }
   function mapsLink(url, fallbackQuery) {
     const raw = String(url || '').trim();
     if (raw && /^https?:\/\//i.test(raw)) {
-      // Normalize www.google.com/maps?q=... or /maps/search/?api=1&query=... to maps.google.com/?q=...
       const qMatch = raw.match(/[?&](?:q|query)=([^&]+)/i);
       if (qMatch && qMatch[1]) {
         return `https://maps.google.com/?q=${qMatch[1]}`;
       }
       if (raw.includes('maps.google.com')) return raw;
-      // If it's another google maps URL without q param, fallback to query or keep raw
       if (fallbackQuery) return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery)}`;
       return raw;
     }
     return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery || '')}`;
   }
-
   function openMapUrl(url) {
-    if (!url) return toast('Location link available ledu');
+    if (!url) return toast(t('noMapLink'));
     window.location.href = url;
   }
 
@@ -660,7 +1066,7 @@
     document.getElementById(screenId).classList.remove('hidden');
   }
 
-  // Audio Bell (Default ON when Duty is ONLINE, Auto OFF when OFFLINE)
+  /* =====================  AUDIO  ===================== */
   function unlockAudioContext() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -671,13 +1077,9 @@
   function updateSoundUI() {
     const btn = document.getElementById('soundBtn');
     if (!btn) return;
-    if (soundEnabled) {
-      btn.textContent = '🔊 Sound ON';
-      btn.classList.add('sound-on');
-    } else {
-      btn.textContent = '🔇 Sound OFF';
-      btn.classList.remove('sound-on');
-    }
+    document.getElementById('soundIco').textContent = soundEnabled ? '🔊' : '🔇';
+    document.getElementById('soundLbl').textContent = soundEnabled ? t('soundOn') : t('soundOff');
+    btn.classList.toggle('sound-on', soundEnabled);
   }
 
   function toggleSoundManual() {
@@ -688,9 +1090,9 @@
     if (soundEnabled) {
       unlockAudioContext();
       playBell();
-      toast('🔔 Notification Bell ON ✓');
+      toast(t('bellOn'));
     } else {
-      toast('🔕 Notification Bell Muted');
+      toast(t('bellOff'));
     }
   }
 
@@ -715,7 +1117,110 @@
     } catch (e) {}
   }
 
-  // PIN Input UX
+  /* =====================  LANGUAGE APPLY  ===================== */
+  function renderHeaderSub() {
+    const el = document.getElementById('hdrPayoutRate');
+    if (!el) return;
+    el.textContent = currentRider
+      ? `${t('appName')} • ${inr(currentRider.per_order_payout)} / ${t('perOrder')}`
+      : t('appName');
+  }
+
+  function renderDutyText() {
+    const el = document.getElementById('dutyStatusText');
+    if (!el) return;
+    el.innerHTML = document.getElementById('dutySwitch').checked ? t('dutyOnline') : t('dutyOffline');
+  }
+
+  function renderInsurance() {
+    const pct = Math.min(100, Math.round((insDone / 50) * 100));
+    document.getElementById('insProgressText').textContent = t('insOrders', { n: insDone });
+    document.getElementById('insProgressBar').style.width = `${pct}%`;
+    document.getElementById('insNoteText').innerHTML = insDone >= 50
+      ? t('insNoteDone')
+      : t('insNoteRem', { n: 50 - insDone });
+  }
+
+  function renderKycHints() {
+    Object.keys(kycHintKeys).forEach(key => {
+      const el = document.getElementById('lbl-' + key);
+      if (!el) return;
+      el.textContent = kycFiles[key] ? t('selected') + kycFiles[key].name : t(kycHintKeys[key]);
+    });
+  }
+
+  function renderCpTexts() {
+    document.getElementById('cpTitle').textContent = t(cpForced ? 'cpTitleForced' : 'cpTitleNormal');
+    document.getElementById('cpSub').textContent = t(cpForced ? 'cpSubForced' : 'cpSubNormal');
+  }
+
+  function renderRatings() {
+    const rows = ratingRows || [];
+    const lbl = document.getElementById('riderRatingLbl');
+    if (!rows.length) {
+      lbl.textContent = t('ratingNew');
+      document.getElementById('riderAvgRatingText').textContent = t('ratingNew');
+      document.getElementById('riderRatingCountText').textContent = t('reviewsN', { n: 0 });
+      document.getElementById('riderReviewsList').innerHTML = `<div class="empty-msg">${esc(t('noReviews'))}</div>`;
+      return;
+    }
+    const avg = (rows.reduce((s, r) => s + Number(r.delivery_rating || 5), 0) / rows.length).toFixed(1);
+    lbl.textContent = `${avg} (${rows.length})`;
+    document.getElementById('riderAvgRatingText').textContent = `⭐ ${avg} / 5.0`;
+    document.getElementById('riderRatingCountText').innerHTML = t('deliveriesRated', { n: rows.length });
+    document.getElementById('riderReviewsList').innerHTML = rows.map(r => `
+      <div class="card" style="padding:11px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:13px;">${esc(r.order_code || t('orderWord'))} • ${esc(r.customer_name || t('customerWord'))}</strong>
+          <span class="badge b-green">${'⭐'.repeat(Number(r.delivery_rating || 5))}</span>
+        </div>
+        ${r.rider_comment ? `<div style="font-size:13px; color:#111827;">"${esc(r.rider_comment)}"</div>` : `<div style="font-size:12px; color:var(--muted);">${esc(t('ratedDelivery'))}</div>`}
+      </div>
+    `).join('');
+  }
+
+  function renderPendingScreen(rider) {
+    const isRejected = rider.kyc_status === 'REJECTED';
+    document.getElementById('pendingStatusBadge').textContent = t(isRejected ? 'pendRejBadge' : 'pendBadge');
+    document.getElementById('pendingRiderTitle').textContent = isRejected
+      ? t('pendRejTitle', { name: rider.name })
+      : t('pendTitle');
+    document.getElementById('pendingDesc').textContent = isRejected
+      ? t('pendRejDesc')
+      : t('pendDesc', { name: rider.name });
+  }
+
+  function applyRiderLang() {
+    document.documentElement.lang = rdrLang === 'te' ? 'te' : 'en';
+    document.title = rdrLang === 'te'
+      ? 'మన ఊరి వంటలు — డెలివరీ పార్టనర్ ప్యానెల్'
+      : 'Mana Voori Vantalu — Delivery Partner Panel';
+
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+
+    renderKycHints();
+    renderCpTexts();
+    updateSoundUI();
+    renderDutyText();
+    renderHeaderSub();
+    renderInsurance();
+    renderRatings();
+    renderTally();
+    if (currentRider && (currentRider.kyc_status === 'PENDING_APPROVAL' || currentRider.kyc_status === 'REJECTED')) {
+      renderPendingScreen(currentRider);
+    }
+    if (!document.getElementById('appView').classList.contains('hidden')) renderActiveOrders();
+  }
+
+  function toggleRiderLang() {
+    rdrLang = rdrLang === 'en' ? 'te' : 'en';
+    localStorage.setItem('mvv_lang', rdrLang);
+    applyRiderLang();
+    toast(t('langSelected'));
+  }
+
+  /* =====================  LOGIN UX  ===================== */
   const pinInputs = ['rPin1', 'rPin2', 'rPin3', 'rPin4'].map(id => document.getElementById(id));
   pinInputs.forEach((box, idx) => {
     box.addEventListener('input', () => {
@@ -735,7 +1240,7 @@
   function forgotRiderPin(e) {
     e.preventDefault();
     const ph = document.getElementById('riderPhoneInput').value.trim();
-    const msg = encodeURIComponent(`Hi Admin, na Rider number ${ph || ''} ki ${APP_NAME} MPIN reset cheyandi.`);
+    const msg = encodeURIComponent(tEn('waReset', { ph: ph || '', app: APP_NAME }));
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
@@ -744,7 +1249,7 @@
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
 
     if (rider.is_blocked) {
-      toast('Mee Rider account block cheyabadindi.');
+      toast(t('blocked'));
       logoutRider();
       return;
     }
@@ -763,28 +1268,6 @@
     }
   }
 
-  let rdrLang = localStorage.getItem('mvv_lang') || 'en';
-  function applyRiderLang() {
-    const btn = document.getElementById('langBtnRider');
-    if (btn) btn.textContent = rdrLang === 'te' ? '🌐 EN' : '🌐 తెలుగు';
-    const nAct = document.getElementById('nav-active');
-    if (nAct) {
-      const b = document.getElementById('activeBadge');
-      const bHtml = b ? b.outerHTML : '<span class="nav-badge hidden" id="activeBadge">0</span>';
-      nAct.innerHTML = rdrLang === 'te' ? `<span class="ico">📦</span>నా డెలివరీలు${bHtml}` : `<span class="ico">📦</span>My Deliveries${bHtml}`;
-    }
-    const nTal = document.getElementById('nav-tally');
-    if (nTal) {
-      nTal.innerHTML = rdrLang === 'te' ? `<span class="ico">💵</span>క్యాష్ ట్యాలీ` : `<span class="ico">💵</span>COD Cash Tally`;
-    }
-  }
-  function toggleRiderLang() {
-    rdrLang = rdrLang === 'en' ? 'te' : 'en';
-    localStorage.setItem('mvv_lang', rdrLang);
-    applyRiderLang();
-    toast(rdrLang === 'te' ? 'తెలుగు భాష ఎంచుకోబడింది ✓' : 'English selected ✓');
-  }
-
   async function loadRiderRatings() {
     if (!currentRider?.id) return;
     const { data, error } = await db
@@ -794,28 +1277,8 @@
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) return;
-    const rows = data || [];
-    const btn = document.getElementById('riderRatingBtn');
-    if (!rows.length) {
-      if (btn) btn.textContent = '⭐ New';
-      document.getElementById('riderAvgRatingText').textContent = 'New';
-      document.getElementById('riderRatingCountText').textContent = '0 Reviews';
-      document.getElementById('riderReviewsList').innerHTML = `<div class="empty-msg">Inka customer delivery reviews raledhu.</div>`;
-      return;
-    }
-    const avg = (rows.reduce((s, r) => s + Number(r.delivery_rating || 5), 0) / rows.length).toFixed(1);
-    if (btn) btn.textContent = `⭐ ${avg} (${rows.length})`;
-    document.getElementById('riderAvgRatingText').textContent = `⭐ ${avg} / 5.0`;
-    document.getElementById('riderRatingCountText').innerHTML = `<strong>${rows.length}</strong> Deliveries Rated`;
-    document.getElementById('riderReviewsList').innerHTML = rows.map(r => `
-      <div class="card" style="padding:11px; margin-bottom:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong style="font-size:13px;">${esc(r.order_code || 'Order')} • ${esc(r.customer_name || 'Customer')}</strong>
-          <span class="badge b-green">${'⭐'.repeat(Number(r.delivery_rating || 5))}</span>
-        </div>
-        ${r.rider_comment ? `<div style="font-size:13px; color:#111827;">"${esc(r.rider_comment)}"</div>` : '<div style="font-size:12px; color:var(--muted);">Rated delivery</div>'}
-      </div>
-    `).join('');
+    ratingRows = data || [];
+    renderRatings();
   }
 
   function openRiderRatingsModal() {
@@ -828,7 +1291,6 @@
 
   async function init() {
     applyRiderLang();
-    updateSoundUI();
     if (currentRider && currentRider.id) {
       const { data } = await db
         .from('delivery_boys')
@@ -852,27 +1314,27 @@
     const btn = document.getElementById('pinLoginBtn');
 
     if (!/^\d{10}$/.test(phone)) {
-      errEl.textContent = 'Exact 10-digit mobile number enter cheyandi.';
+      errEl.textContent = t('err10');
       errEl.style.display = 'block';
       return;
     }
     if (!/^\d{4}$/.test(pin)) {
-      errEl.textContent = '4-digit MPIN enter cheyandi.';
+      errEl.textContent = t('err4');
       errEl.style.display = 'block';
       return;
     }
 
     errEl.style.display = 'none';
-    btn.textContent = 'Verifying MPIN...';
+    btn.textContent = t('verifying');
 
     const { data: rpcRes, error } = await db.rpc('login_rider_phone', {
       p_phone: phone,
       p_pin: pin
     });
 
-    btn.textContent = 'Start Duty →';
+    btn.textContent = t('startDuty');
     if (error || !rpcRes || !rpcRes.success) {
-      errEl.textContent = rpcRes?.error || 'Wrong Mobile Number or 4-Digit MPIN!';
+      errEl.textContent = rpcRes?.error || t('wrongLogin');
       errEl.style.display = 'block';
       pinInputs.forEach(b => b.value = '');
       pinInputs[0].focus();
@@ -902,21 +1364,21 @@
 
     errEl.style.display = 'none';
     if (pin !== pin2) {
-      errEl.textContent = 'Rendu MPINs match avvaledhu. Malli check cheyandi.';
+      errEl.textContent = t('pinMismatch');
       errEl.style.display = 'block';
       return;
     }
 
-    btn.textContent = 'Creating Account...';
+    btn.textContent = t('creating');
     const { data: res, error } = await db.rpc('register_rider_self', {
       p_name: name,
       p_phone: phone,
       p_pin: pin
     });
-    btn.textContent = 'Confirm & Next (Submit KYC) →';
+    btn.textContent = t('regBtn');
 
     if (error || !res || !res.success) {
-      errEl.textContent = res?.error || error?.message || 'Registration failed';
+      errEl.textContent = res?.error || error?.message || t('regFailed');
       errEl.style.display = 'block';
       return;
     }
@@ -930,7 +1392,7 @@
       per_order_payout: 25
     };
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
-    toast('Account created! Ippudu KYC & Selfie submit cheyandi');
+    toast(t('accountCreated'));
     showScreen('kycView');
   });
 
@@ -939,7 +1401,7 @@
     if (!file) return;
     kycFiles[key] = file;
     document.getElementById('box-' + key).classList.add('done');
-    document.getElementById('lbl-' + key).textContent = '✓ Selected: ' + file.name;
+    renderKycHints();
     const prev = document.getElementById('prev-' + key);
     prev.src = URL.createObjectURL(file);
     prev.style.display = 'block';
@@ -986,19 +1448,19 @@
 
     errEl.style.display = 'none';
     if (!/^\d{12}$/.test(aadhaar)) {
-      errEl.textContent = 'Exact 12-digit Aadhaar number enter cheyandi.';
+      errEl.textContent = t('err12');
       errEl.style.display = 'block';
       return;
     }
     if (!kycFiles.selfie || !kycFiles.front || !kycFiles.back || !kycFiles.dl) {
-      errEl.textContent = 'Selfie, Aadhaar Front, Aadhaar Back & Driving Licence — 4 photos upload cheyali.';
+      errEl.textContent = t('err4photos');
       errEl.style.display = 'block';
       return;
     }
 
     try {
       btn.disabled = true;
-      btn.textContent = 'Uploading Selfie & KYC Photos...';
+      btn.textContent = t('uploadingKyc');
 
       const [selfieUrl, frontUrl, backUrl, dlUrl] = await Promise.all([
         uploadKycDoc('selfie', kycFiles.selfie),
@@ -1007,7 +1469,7 @@
         uploadKycDoc('dl', kycFiles.dl)
       ]);
 
-      btn.textContent = 'Saving KYC Details...';
+      btn.textContent = t('savingKyc');
       const { data: res, error } = await db.rpc('submit_rider_kyc', {
         p_rider_id: currentRider.id,
         p_aadhaar_number: aadhaar,
@@ -1018,35 +1480,22 @@
       });
 
       if (error || !res || !res.success) {
-        throw new Error(res?.error || error?.message || 'KYC save failed');
+        throw new Error(res?.error || error?.message || t('kycSaveFailed'));
       }
 
       currentRider.kyc_status = 'PENDING_APPROVAL';
       localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
       renderPendingScreen(currentRider);
       showScreen('pendingView');
-      toast('KYC Submitted! Admin verification pending');
+      toast(t('kycSubmitted'));
     } catch (err) {
       errEl.textContent = err.message;
       errEl.style.display = 'block';
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Submit KYC for Approval ✓';
+      btn.textContent = t('kycSubmit');
     }
   });
-
-  function renderPendingScreen(rider) {
-    const isRejected = rider.kyc_status === 'REJECTED';
-    document.getElementById('pendingStatusBadge').textContent = isRejected
-      ? '❌ KYC Rejected — Re-submit Needed'
-      : '⏳ Verification Pending from Admin';
-    document.getElementById('pendingRiderTitle').textContent = isRejected
-      ? `Hi ${rider.name}, KYC Rejected`
-      : `Verification Pending from Admin`;
-    document.getElementById('pendingDesc').textContent = isRejected
-      ? 'Mee KYC documents clear ga lekapovadam valla reject ayyayi. Admin ni contact chesi clear photos tho malli apply cheyandi.'
-      : `Hi ${rider.name}, mee Live Selfie, Aadhaar & Driving Licence Admin verification ki vellayi. Admin approve cheyagane duty start cheyochu!`;
-  }
 
   async function checkApprovalStatus() {
     if (!currentRider?.id) return;
@@ -1057,33 +1506,31 @@
       .single();
     if (!data) return;
     if (data.kyc_status === 'APPROVED') {
-      toast('🎉 Approved! Welcome to Mana Voori Vantalu!');
+      toast(t('approvedToast'));
       routeRiderState(data);
     } else {
       renderPendingScreen(data);
-      toast('Inka Admin approval pending lo undi...');
+      toast(t('stillPending'));
     }
   }
 
   function notifyAdminKycWhatsApp() {
-    const msg = encodeURIComponent(
-      `🛵 *New Rider KYC Verification Request*\n` +
-      `Name: ${currentRider?.name || ''}\n` +
-      `Phone: ${currentRider?.phone || ''}\n` +
-      `Selfie, Aadhaar & Driving Licence submit chesanu. Please approve my Rider ID!`
-    );
+    const msg = encodeURIComponent(tEn('waKyc', {
+      name: currentRider?.name || '',
+      phone: currentRider?.phone || ''
+    }));
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
+  /* =====================  CHANGE MPIN  ===================== */
   function openChangePinModal(forced) {
+    cpForced = Boolean(forced);
     document.getElementById('cpErr').style.display = 'none';
     document.getElementById('cpOldPin').value = '';
     document.getElementById('cpNewPin').value = '';
     document.getElementById('cpConfirmPin').value = '';
     document.getElementById('cpCancelBtn').style.display = forced ? 'none' : 'block';
-    document.getElementById('cpTitle').textContent = forced
-      ? '⚠️ Set Your Own Private MPIN'
-      : '🔑 Change Rider MPIN';
+    renderCpTexts();
     document.getElementById('changePinModal').classList.remove('hidden');
   }
 
@@ -1101,26 +1548,26 @@
 
     errEl.style.display = 'none';
     if (newPin !== confPin) {
-      errEl.textContent = 'New MPIN & Re-enter MPIN match avvaledhu.';
+      errEl.textContent = t('cpMismatch');
       errEl.style.display = 'block';
       return;
     }
     if (oldPin === newPin) {
-      errEl.textContent = 'Temporary MPIN kakunda kotha private 4-digit MPIN pettandi.';
+      errEl.textContent = t('cpSame');
       errEl.style.display = 'block';
       return;
     }
 
-    btn.textContent = 'Updating MPIN...';
+    btn.textContent = t('cpUpdating');
     const { data: ok, error } = await db.rpc('rider_change_pin', {
       p_phone: currentRider.phone,
       p_old_pin: oldPin,
       p_new_pin: newPin
     });
-    btn.textContent = 'Confirm New MPIN ✓';
+    btn.textContent = t('cpSave');
 
     if (error || !ok) {
-      errEl.textContent = 'Current / Temporary MPIN thappu ga undi.';
+      errEl.textContent = t('cpWrong');
       errEl.style.display = 'block';
       return;
     }
@@ -1128,7 +1575,7 @@
     currentRider.force_pin_change = false;
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
     closeChangePinModal();
-    toast('🎉 Private MPIN updated successfully!');
+    toast(t('cpUpdated'));
   });
 
   function logoutRider() {
@@ -1136,6 +1583,7 @@
     location.reload();
   }
 
+  /* =====================  DASHBOARD  ===================== */
   async function updateInsuranceMilestone() {
     if (!currentRider?.id) return;
     const { count } = await db
@@ -1143,26 +1591,14 @@
       .select('id', { count: 'exact', head: true })
       .eq('rider_id', currentRider.id)
       .eq('status', 'DELIVERED');
-
-    const done = Number(count || 0);
-    const pct = Math.min(100, Math.round((done / 50) * 100));
-    document.getElementById('insProgressText').textContent = `${done} / 50 Orders`;
-    document.getElementById('insProgressBar').style.width = `${pct}%`;
-
-    if (done >= 50) {
-      document.getElementById('insNoteText').innerHTML =
-        `🎉 <strong>Congratulations!</strong> Meeru 50+ orders complete chesaru — ₹5–10 Lakh 1 Year Accidental Insurance ki eligible ayyaru!`;
-    } else {
-      const rem = 50 - done;
-      document.getElementById('insNoteText').innerHTML =
-        `Inka <strong>${rem} orders</strong> complete chesthe meeku company nundi <strong>₹5 Lakh – ₹10 Lakh</strong> varaku 1 Year patu Accidental Insurance cheyabaduthundi!`;
-    }
+    insDone = Number(count || 0);
+    renderInsurance();
   }
 
   async function enterDashboard() {
     showScreen('appView');
     document.getElementById('hdrRiderName').textContent = currentRider.name;
-    document.getElementById('hdrPayoutRate').textContent = `${APP_NAME} • ${inr(currentRider.per_order_payout)} / order`;
+    renderHeaderSub();
     document.getElementById('tallyDate').value = getTodayIST();
     syncDutyUI(currentRider.is_online);
 
@@ -1172,13 +1608,8 @@
   }
 
   function syncDutyUI(isOnline) {
-    const active = Boolean(isOnline);
-    document.getElementById('dutySwitch').checked = active;
-    const txt = document.getElementById('dutyStatusText');
-    txt.innerHTML = active
-      ? `Duty Status: <span style="color:var(--green);">🟢 ONLINE (Ready for Orders)</span>`
-      : `Duty Status: <span style="color:var(--red);">⚪ OFFLINE</span>`;
-
+    document.getElementById('dutySwitch').checked = Boolean(isOnline);
+    renderDutyText();
     soundEnabled = !userMutedSound;
     if (soundEnabled) unlockAudioContext();
     updateSoundUI();
@@ -1186,11 +1617,11 @@
 
   async function toggleDuty(isOnline) {
     const { error } = await db.from('delivery_boys').update({ is_online: isOnline }).eq('id', currentRider.id);
-    if (error) return toast('Error: ' + error.message);
+    if (error) return toast(t('error') + error.message);
     currentRider.is_online = isOnline;
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
     syncDutyUI(isOnline);
-    toast(isOnline ? 'You are ONLINE • Sound ON ✓' : 'You are OFFLINE • Sound OFF');
+    toast(isOnline ? t('toastOnline') : t('toastOffline'));
     loadActiveOrders();
   }
 
@@ -1240,7 +1671,7 @@
     const totalRelevant = activeOrders.length + availableOrders.length;
     if (totalRelevant > lastAlertTotal) {
       playBell();
-      toast(availableOrders.length > 0 ? `🔔 New Delivery Available — Accept Fast!` : `🛵 New Delivery Assigned!`);
+      toast(availableOrders.length > 0 ? t('newAvailToast') : t('newAssignedToast'));
     }
     lastAlertTotal = totalRelevant;
 
@@ -1256,17 +1687,17 @@
   }
 
   async function claimDeliveryOrder(orderId) {
-    if (!currentRider.is_online) return toast('Mundu Duty ONLINE cheyandi!');
+    if (!currentRider.is_online) return toast(t('goOnlineFirst'));
     const { data: rpcRes, error } = await db.rpc('accept_delivery_order', {
       p_order_id: orderId,
       p_rider_id: currentRider.id
     });
     if (error || !rpcRes || !rpcRes.success) {
-      toast(rpcRes?.error || error?.message || 'Vere rider already accept chesaru!');
+      toast(rpcRes?.error || error?.message || t('otherRider'));
       loadActiveOrders();
       return;
     }
-    toast('🎉 Delivery Accepted! Hotel nundi pickup cheyandi');
+    toast(t('acceptedToast'));
     loadActiveOrders();
   }
 
@@ -1276,9 +1707,9 @@
     const emptyBox = document.getElementById('noActiveBox');
 
     if (availableOrders.length > 0) {
-      availBox.innerHTML = `<h3 style="font-size:15px; color:var(--primary); margin-bottom:8px;">🔔 New Hotel-Accepted Orders (${availableOrders.length})</h3>` +
+      availBox.innerHTML = `<h3 style="font-size:15px; color:var(--primary); margin-bottom:8px;">${esc(t('availHeader', { n: availableOrders.length }))}</h3>` +
         availableOrders.map(o => {
-          const hotelName = o.hotels?.name || 'Hotel';
+          const hotelName = o.hotels?.name || t('hotel');
           const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
           return `
           <div class="card new-pool-card">
@@ -1287,17 +1718,17 @@
                 <strong style="font-size:16px;">${esc(o.order_code)}</strong>
                 <span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span>
               </div>
-              <span class="badge b-orange">NEW REQUEST</span>
+              <span class="badge b-orange">${esc(t('newRequest'))}</span>
             </div>
-            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">🍽️ Pickup: ${esc(hotelName)} (${esc(o.hotels?.area || 'Local')})</div>
-            <div style="font-size:13px; color:#374151; margin-bottom:8px;">📍 Drop: ${esc(o.delivery_address)}</div>
-            <div class="items-strip">🛍️ ${itemsSummary || 'Parcel items'}</div>
+            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">${esc(t('pickupLine', { hotel: hotelName, area: o.hotels?.area || t('local') }))}</div>
+            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: o.delivery_address }))}</div>
+            <div class="items-strip">🛍️ ${itemsSummary || esc(t('parcelItems'))}</div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:10px;">
-              <span>Bill: <strong>${inr(o.customer_total)}</strong> (${o.payment_mode})</span>
-              <span>Your Earning: <strong style="color:var(--green);">+${inr(currentRider.per_order_payout)}</strong></span>
+              <span>${esc(t('billLbl'))} <strong>${inr(o.customer_total)}</strong> (${esc(o.payment_mode)})</span>
+              <span>${esc(t('yourEarning'))} <strong style="color:var(--green);">+${inr(currentRider.per_order_payout)}</strong></span>
             </div>
             <button class="btn btn-green btn-block" onclick="claimDeliveryOrder('${o.id}')">
-              ⚡ Accept Delivery
+              ${esc(t('acceptDelivery'))}
             </button>
           </div>`;
         }).join('');
@@ -1312,11 +1743,11 @@
     }
     emptyBox.classList.add('hidden');
 
-    listBox.innerHTML = (activeOrders.length ? `<h3 style="font-size:15px; margin:8px 0;">🛵 My Active Deliveries (${activeOrders.length})</h3>` : '') +
+    listBox.innerHTML = (activeOrders.length ? `<h3 style="font-size:15px; margin:8px 0;">${esc(t('activeHeader', { n: activeOrders.length }))}</h3>` : '') +
       activeOrders.map(o => {
         const isReady = o.status === 'READY';
         const isPicked = o.status === 'PICKED_UP';
-        const hotelName = o.hotels?.name || 'Hotel';
+        const hotelName = o.hotels?.name || t('hotel');
         const hotelPhone = o.hotels?.phone || '';
         const hotelMap = mapsLink(o.hotels?.location_url, `${hotelName} ${o.hotels?.area || ''}`);
         const custMap = mapsLink(o.location_url, o.delivery_address);
@@ -1325,26 +1756,26 @@
 
         const cashBanner = o.payment_mode === 'COD'
           ? `<div class="cash-banner cod">
-              <span>💵 COLLECT CASH (COD)</span>
+              <span>${esc(t('collectCash'))}</span>
               <span style="font-size:18px;">${inr(o.customer_total)}</span>
             </div>`
           : `<div class="cash-banner upi">
-              <span>📲 UPI PAYMENT ORDER</span>
+              <span>${esc(t('upiOrder'))}</span>
               <span style="font-size:16px;">${inr(o.customer_total)}</span>
             </div>`;
 
         const statusBadge = isReady
-          ? `<span class="badge b-green">✓ FOOD READY FOR PICKUP</span>`
+          ? `<span class="badge b-green">${esc(t('foodReady'))}</span>`
           : isPicked
-          ? `<span class="badge b-blue">🛵 OUT FOR DELIVERY</span>`
-          : `<span class="badge b-amber">🍳 HOTEL PREPARING (${o.status})</span>`;
+          ? `<span class="badge b-blue">${esc(t('outForDelivery'))}</span>`
+          : `<span class="badge b-amber">${esc(t('hotelPreparing', { status: stLabel(o.status) }))}</span>`;
 
         const actionBtn = !isPicked
           ? `<button class="btn btn-primary btn-block" onclick="markPickedUp('${o.id}')">
-              📦 Picked Up Parcel from Hotel
+              ${esc(t('pickedUpBtn'))}
             </button>`
           : `<button class="btn btn-green btn-block" onclick="markDelivered('${o.id}', '${o.customer_id || ''}', '${o.payment_mode}', ${o.customer_total})">
-              ✅ ${o.payment_mode === 'COD' ? `Cash ${inr(o.customer_total)} Collected & Delivered` : 'UPI Verified & Delivered'}
+              ${o.payment_mode === 'COD' ? esc(t('deliveredCod', { amt: inr(o.customer_total) })) : esc(t('deliveredUpi'))}
             </button>`;
 
         return `
@@ -1360,31 +1791,31 @@
           ${cashBanner}
 
           <div class="items-strip">
-            🛍️ Parcel Check: ${itemsSummary || 'Check bill at counter'}
+            ${esc(t('parcelCheck', { items: '' }))}${itemsSummary || esc(t('checkBill'))}
           </div>
 
           <div class="leg-box">
-            <div class="leg-tag">1. Pickup From Hotel</div>
+            <div class="leg-tag">${esc(t('leg1'))}</div>
             <div class="leg-name">🍽️ ${esc(hotelName)}</div>
-            <div class="leg-addr">${esc(o.hotels?.area || 'Partner Restaurant')}</div>
+            <div class="leg-addr">${esc(o.hotels?.area || t('partnerRestaurant'))}</div>
             <div class="leg-actions">
-              ${hotelPhone ? `<a href="tel:${esc(hotelPhone)}" class="btn btn-outline btn-sm">📞 Call Hotel</a>` : `<span></span>`}
-              <button type="button" class="btn btn-dark btn-sm" onclick="openMapUrl('${esc(hotelMap)}')">🗺️ Hotel Map</button>
+              ${hotelPhone ? `<a href="tel:${esc(hotelPhone)}" class="btn btn-outline btn-sm">${esc(t('callHotel'))}</a>` : `<span></span>`}
+              <button type="button" class="btn btn-dark btn-sm" onclick="openMapUrl('${esc(hotelMap)}')">${esc(t('hotelMap'))}</button>
             </div>
           </div>
 
           <div class="leg-box drop">
-            <div class="leg-tag">2. Deliver To Customer</div>
+            <div class="leg-tag">${esc(t('leg2'))}</div>
             <div class="leg-name">👤 ${esc(o.customer_name)}</div>
             <div class="leg-addr">📍 ${esc(o.delivery_address)}</div>
             <div class="leg-actions">
-              <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">📞 Call Customer</a>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openMapUrl('${esc(custMap)}')">🗺️ Customer Map</button>
+              <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">${esc(t('callCustomer'))}</a>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMapUrl('${esc(custMap)}')">${esc(t('customerMap'))}</button>
             </div>
           </div>
 
           <div style="font-size:12px; color:var(--muted); margin-bottom:10px; text-align:right;">
-            Your Delivery Fee: <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong>
+            ${esc(t('yourDeliveryFee'))} <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong>
           </div>
 
           ${actionBtn}
@@ -1394,15 +1825,15 @@
 
   async function markPickedUp(orderId) {
     const { error } = await db.from('orders').update({ status: 'PICKED_UP' }).eq('id', orderId);
-    if (error) return toast('Update error: ' + error.message);
-    toast('Status → Picked Up 🛵');
+    if (error) return toast(t('updateError') + error.message);
+    toast(t('pickedToast'));
     loadActiveOrders();
   }
 
   async function markDelivered(orderId, customerId, payMode, totalAmt) {
     const msg = payMode === 'COD'
-      ? `Customer daggara ${inr(totalAmt)} CASH collect chesara? Delivered ga mark cheyala?`
-      : `Order delivered ga confirm cheyala?`;
+      ? t('confirmCod', { amt: inr(totalAmt) })
+      : t('confirmDelivered');
     if (!confirm(msg)) return;
 
     const { error } = await db.from('orders').update({
@@ -1411,7 +1842,7 @@
       delivered_at: new Date().toISOString()
     }).eq('id', orderId);
 
-    if (error) return toast('Error: ' + error.message);
+    if (error) return toast(t('error') + error.message);
 
     if (customerId) {
       const { data: cust } = await db.from('customers').select('total_orders').eq('id', customerId).single();
@@ -1423,10 +1854,11 @@
       }
     }
 
-    toast('🎉 Delivered! Added to COD Cash Tally ✓');
+    toast(t('deliveredToast'));
     refreshAll();
   }
 
+  /* =====================  TALLY  ===================== */
   async function loadTallyOrders() {
     const dateStr = document.getElementById('tallyDate').value || getTodayIST();
     const { start, end } = istRange(dateStr);
@@ -1459,36 +1891,46 @@
       earned += Number(o.rider_payout || 0);
     });
 
+    tallyData = { list, isSettled, codCash, upiTotal, earned };
+    renderTally();
+  }
+
+  function renderTally() {
+    const vLbl = document.getElementById('verdictLabel');
+    const vVal = document.getElementById('verdictValue');
+    if (!tallyData) {
+      vLbl.textContent = t('tallyDefault');
+      return;
+    }
+    const { list, isSettled, codCash, upiTotal, earned } = tallyData;
+
     document.getElementById('tCount').textContent = list.length;
     document.getElementById('tEarned').textContent = inr(earned);
     document.getElementById('tCod').textContent = inr(codCash);
     document.getElementById('tUpi').textContent = inr(upiTotal);
 
     const netToAdmin = Number((codCash - earned).toFixed(2));
-    const vLbl = document.getElementById('verdictLabel');
-    const vVal = document.getElementById('verdictValue');
-
     if (netToAdmin > 0) {
-      vLbl.textContent = 'Night Admin ki Ivvalli (COD - Payout)';
+      vLbl.textContent = t('toAdmin');
       vVal.textContent = inr(netToAdmin);
       vVal.style.color = '#fb923c';
     } else if (netToAdmin < 0) {
-      vLbl.textContent = 'Admin nundi Meeku Ravali';
+      vLbl.textContent = t('fromAdmin');
       vVal.textContent = inr(Math.abs(netToAdmin));
       vVal.style.color = '#4ade80';
     } else {
-      vLbl.textContent = 'Night Settlement Tally';
-      vVal.textContent = '₹0 (Even)';
+      vLbl.textContent = t('tallyDefault');
+      vVal.textContent = t('even');
       vVal.style.color = '#fff';
     }
 
     document.getElementById('settlementStatusBadge').innerHTML = isSettled
-      ? `<span class="badge b-green" style="font-size:12px; padding:5px 10px;">✓ SETTLED</span>`
-      : `<span class="badge b-amber" style="font-size:12px; padding:5px 10px;">⏳ PENDING</span>`;
+      ? `<span class="badge b-green" style="font-size:12px; padding:5px 10px;">${esc(t('settled'))}</span>`
+      : `<span class="badge b-amber" style="font-size:12px; padding:5px 10px;">${esc(t('pending'))}</span>`;
 
     const box = document.getElementById('completedOrdersList');
     if (!list.length) {
-      box.innerHTML = `<div class="card empty-msg">Ee date lo delivered orders levu.</div>`;
+      box.innerHTML = `<div class="card empty-msg">${esc(t('noDelivered'))}</div>`;
       return;
     }
 
@@ -1499,14 +1941,14 @@
             <strong>${esc(o.order_code)}</strong>
             <span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.delivered_at || o.created_at)}</span>
           </div>
-          <span class="badge ${o.payment_mode === 'COD' ? 'b-orange' : 'b-blue'}">${o.payment_mode}</span>
+          <span class="badge ${o.payment_mode === 'COD' ? 'b-orange' : 'b-blue'}">${esc(o.payment_mode)}</span>
         </div>
         <div style="font-size:13px; color:#374151; margin-bottom:6px;">
-          🍽️ ${esc(o.hotels?.name || 'Hotel')} → 👤 ${esc(o.customer_name)}
+          🍽️ ${esc(o.hotels?.name || t('hotel'))} → 👤 ${esc(o.customer_name)}
         </div>
         <div style="display:flex; justify-content:space-between; font-size:13px; padding-top:6px; border-top:1px solid var(--border);">
-          <span>Bill Collected: <strong>${inr(o.customer_total)}</strong></span>
-          <span>Your Fee: <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong></span>
+          <span>${esc(t('billCollected'))} <strong>${inr(o.customer_total)}</strong></span>
+          <span>${esc(t('yourFee'))} <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong></span>
         </div>
       </div>
     `).join('');
