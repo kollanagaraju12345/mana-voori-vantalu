@@ -367,7 +367,6 @@
         <input type="tel" inputmode="numeric" id="kycAadhaar" maxlength="12" placeholder="123456789012" required />
       </div>
 
-      <!-- Live Selfie -->
       <div class="kyc-item" id="box-selfie">
         <div class="kyc-top">
           <div>
@@ -382,7 +381,6 @@
         <img id="prev-selfie" class="kyc-preview" alt="Selfie preview" />
       </div>
 
-      <!-- Aadhaar Front -->
       <div class="kyc-item" id="box-front">
         <div class="kyc-top">
           <div>
@@ -397,7 +395,6 @@
         <img id="prev-front" class="kyc-preview" alt="Aadhaar front preview" />
       </div>
 
-      <!-- Aadhaar Back -->
       <div class="kyc-item" id="box-back">
         <div class="kyc-top">
           <div>
@@ -412,7 +409,6 @@
         <img id="prev-back" class="kyc-preview" alt="Aadhaar back preview" />
       </div>
 
-      <!-- Driving Licence -->
       <div class="kyc-item" id="box-dl">
         <div class="kyc-top">
           <div>
@@ -458,7 +454,7 @@
   </div>
 </section>
 
-<!-- 5. CHANGE MPIN MODAL (FORCED AFTER TEMP PIN OR SELF-SERVICE) -->
+<!-- 5. CHANGE MPIN MODAL -->
 <div id="changePinModal" class="modal-bg hidden">
   <div class="modal-card">
     <div class="brand-pill">🔑 Private MPIN Security</div>
@@ -486,6 +482,24 @@
   </div>
 </div>
 
+<!-- RIDER PERSONAL RATINGS MODAL -->
+<div id="riderRatingsModal" class="modal-bg hidden" onclick="if(event.target===this) closeRiderRatingsModal()">
+  <div class="modal-card" style="max-width:430px; max-height:85vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div class="brand-pill" style="margin:0;">⭐ My Delivery Ratings</div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeRiderRatingsModal()">✕</button>
+    </div>
+    <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:12px; color:#9a3412; font-weight:700;">Overall Rider Rating</div>
+        <div style="font-size:22px; font-weight:800; color:#ea580c;" id="riderAvgRatingText">New</div>
+      </div>
+      <div style="text-align:right; font-size:12px; color:#7c2d12;" id="riderRatingCountText">0 Reviews</div>
+    </div>
+    <div id="riderReviewsList"></div>
+  </div>
+</div>
+
 <!-- 6. MAIN RIDER DASHBOARD -->
 <div id="appView" class="hidden">
   <header>
@@ -494,7 +508,9 @@
       <span id="hdrPayoutRate">Mana Voori Vantalu • Delivery</span>
     </div>
     <div class="hdr-btns">
-      <button class="btn-dark-sm" id="soundBtn" onclick="enableSound()">🔇 Sound</button>
+      <button class="btn-dark-sm" id="langBtnRider" onclick="toggleRiderLang()">🌐 తెలుగు</button>
+      <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()">🔊 Sound ON</button>
+      <button class="btn-dark-sm" id="riderRatingBtn" onclick="openRiderRatingsModal()">⭐ New</button>
       <button class="btn-dark-sm" onclick="openChangePinModal(false)">🔑 PIN</button>
       <button class="btn-dark-sm" onclick="refreshAll()">↻</button>
       <button class="btn-dark-sm" onclick="logoutRider()">Exit</button>
@@ -590,7 +606,8 @@
   let availableOrders = [];
   let activeOrders = [];
   let audioCtx = null;
-  let soundEnabled = false;
+  let userMutedSound = localStorage.getItem('mvv_rider_muted') === 'true';
+  let soundEnabled = !userMutedSound;
   let lastAlertTotal = 0;
   const kycFiles = { selfie: null, front: null, back: null, dl: null };
 
@@ -616,8 +633,24 @@
     setTimeout(() => el.style.display = 'none', 2800);
   }
   function mapsLink(url, fallbackQuery) {
-    if (url && /^https?:\/\//i.test(url.trim())) return url.trim();
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fallbackQuery || '')}`;
+    const raw = String(url || '').trim();
+    if (raw && /^https?:\/\//i.test(raw)) {
+      // Normalize www.google.com/maps?q=... or /maps/search/?api=1&query=... to maps.google.com/?q=...
+      const qMatch = raw.match(/[?&](?:q|query)=([^&]+)/i);
+      if (qMatch && qMatch[1]) {
+        return `https://maps.google.com/?q=${qMatch[1]}`;
+      }
+      if (raw.includes('maps.google.com')) return raw;
+      // If it's another google maps URL without q param, fallback to query or keep raw
+      if (fallbackQuery) return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery)}`;
+      return raw;
+    }
+    return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery || '')}`;
+  }
+
+  function openMapUrl(url) {
+    if (!url) return toast('Location link available ledu');
+    window.location.href = url;
   }
 
   function showScreen(screenId) {
@@ -627,20 +660,44 @@
     document.getElementById(screenId).classList.remove('hidden');
   }
 
-  // Audio Bell
-  function enableSound() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    soundEnabled = true;
+  // Audio Bell (Default ON when Duty is ONLINE, Auto OFF when OFFLINE)
+  function unlockAudioContext() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function updateSoundUI() {
     const btn = document.getElementById('soundBtn');
-    btn.textContent = '🔊 Sound ON';
-    btn.classList.add('sound-on');
-    playBell();
-    toast('Delivery alert sound enabled ✓');
+    if (!btn) return;
+    if (soundEnabled) {
+      btn.textContent = '🔊 Sound ON';
+      btn.classList.add('sound-on');
+    } else {
+      btn.textContent = '🔇 Sound OFF';
+      btn.classList.remove('sound-on');
+    }
+  }
+
+  function toggleSoundManual() {
+    soundEnabled = !soundEnabled;
+    userMutedSound = !soundEnabled;
+    localStorage.setItem('mvv_rider_muted', String(userMutedSound));
+    updateSoundUI();
+    if (soundEnabled) {
+      unlockAudioContext();
+      playBell();
+      toast('🔔 Notification Bell ON ✓');
+    } else {
+      toast('🔕 Notification Bell Muted');
+    }
   }
 
   function playBell() {
-    if (!soundEnabled || !audioCtx) return;
+    if (!soundEnabled) return;
+    unlockAudioContext();
+    if (!audioCtx) return;
     try {
       const now = audioCtx.currentTime;
       [784, 1046, 1318].forEach((freq, idx) => {
@@ -682,7 +739,6 @@
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
-  // Route rider based on kyc_status & force_pin_change
   function routeRiderState(rider) {
     currentRider = rider;
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
@@ -707,7 +763,72 @@
     }
   }
 
+  let rdrLang = localStorage.getItem('mvv_lang') || 'en';
+  function applyRiderLang() {
+    const btn = document.getElementById('langBtnRider');
+    if (btn) btn.textContent = rdrLang === 'te' ? '🌐 EN' : '🌐 తెలుగు';
+    const nAct = document.getElementById('nav-active');
+    if (nAct) {
+      const b = document.getElementById('activeBadge');
+      const bHtml = b ? b.outerHTML : '<span class="nav-badge hidden" id="activeBadge">0</span>';
+      nAct.innerHTML = rdrLang === 'te' ? `<span class="ico">📦</span>నా డెలివరీలు${bHtml}` : `<span class="ico">📦</span>My Deliveries${bHtml}`;
+    }
+    const nTal = document.getElementById('nav-tally');
+    if (nTal) {
+      nTal.innerHTML = rdrLang === 'te' ? `<span class="ico">💵</span>క్యాష్ ట్యాలీ` : `<span class="ico">💵</span>COD Cash Tally`;
+    }
+  }
+  function toggleRiderLang() {
+    rdrLang = rdrLang === 'en' ? 'te' : 'en';
+    localStorage.setItem('mvv_lang', rdrLang);
+    applyRiderLang();
+    toast(rdrLang === 'te' ? 'తెలుగు భాష ఎంచుకోబడింది ✓' : 'English selected ✓');
+  }
+
+  async function loadRiderRatings() {
+    if (!currentRider?.id) return;
+    const { data, error } = await db
+      .from('order_reviews')
+      .select('*')
+      .eq('rider_id', currentRider.id)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) return;
+    const rows = data || [];
+    const btn = document.getElementById('riderRatingBtn');
+    if (!rows.length) {
+      if (btn) btn.textContent = '⭐ New';
+      document.getElementById('riderAvgRatingText').textContent = 'New';
+      document.getElementById('riderRatingCountText').textContent = '0 Reviews';
+      document.getElementById('riderReviewsList').innerHTML = `<div class="empty-msg">Inka customer delivery reviews raledhu.</div>`;
+      return;
+    }
+    const avg = (rows.reduce((s, r) => s + Number(r.delivery_rating || 5), 0) / rows.length).toFixed(1);
+    if (btn) btn.textContent = `⭐ ${avg} (${rows.length})`;
+    document.getElementById('riderAvgRatingText').textContent = `⭐ ${avg} / 5.0`;
+    document.getElementById('riderRatingCountText').innerHTML = `<strong>${rows.length}</strong> Deliveries Rated`;
+    document.getElementById('riderReviewsList').innerHTML = rows.map(r => `
+      <div class="card" style="padding:11px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:13px;">${esc(r.order_code || 'Order')} • ${esc(r.customer_name || 'Customer')}</strong>
+          <span class="badge b-green">${'⭐'.repeat(Number(r.delivery_rating || 5))}</span>
+        </div>
+        ${r.rider_comment ? `<div style="font-size:13px; color:#111827;">"${esc(r.rider_comment)}"</div>` : '<div style="font-size:12px; color:var(--muted);">Rated delivery</div>'}
+      </div>
+    `).join('');
+  }
+
+  function openRiderRatingsModal() {
+    loadRiderRatings();
+    document.getElementById('riderRatingsModal').classList.remove('hidden');
+  }
+  function closeRiderRatingsModal() {
+    document.getElementById('riderRatingsModal').classList.add('hidden');
+  }
+
   async function init() {
+    applyRiderLang();
+    updateSoundUI();
     if (currentRider && currentRider.id) {
       const { data } = await db
         .from('delivery_boys')
@@ -758,6 +879,14 @@
       return;
     }
 
+    unlockAudioContext();
+    if (rpcRes.rider && rpcRes.rider.kyc_status === 'APPROVED' && !rpcRes.rider.is_blocked && !rpcRes.rider.is_online) {
+      await db.from('delivery_boys').update({ is_online: true }).eq('id', rpcRes.rider.id);
+      rpcRes.rider.is_online = true;
+    }
+    userMutedSound = false;
+    soundEnabled = true;
+    localStorage.setItem('mvv_rider_muted', 'false');
     routeRiderState(rpcRes.rider);
   });
 
@@ -805,7 +934,6 @@
     showScreen('kycView');
   });
 
-  // KYC FILE PREVIEW & COMPRESSION
   function handleKycFile(key, input) {
     const file = input.files && input.files[0];
     if (!file) return;
@@ -850,7 +978,6 @@
     return data.publicUrl;
   }
 
-  // KYC FORM SUBMIT (STEP 2)
   document.getElementById('kycForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('kycErr');
@@ -908,7 +1035,6 @@
     }
   });
 
-  // PENDING APPROVAL SCREEN
   function renderPendingScreen(rider) {
     const isRejected = rider.kyc_status === 'REJECTED';
     document.getElementById('pendingStatusBadge').textContent = isRejected
@@ -949,7 +1075,6 @@
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
-  // CHANGE MPIN MODAL (TEMP-TO-PRIVATE OR SELF-SERVICE)
   function openChangePinModal(forced) {
     document.getElementById('cpErr').style.display = 'none';
     document.getElementById('cpOldPin').value = '';
@@ -1011,7 +1136,6 @@
     location.reload();
   }
 
-  // DASHBOARD & INSURANCE PROGRESS
   async function updateInsuranceMilestone() {
     if (!currentRider?.id) return;
     const { count } = await db
@@ -1048,11 +1172,16 @@
   }
 
   function syncDutyUI(isOnline) {
-    document.getElementById('dutySwitch').checked = Boolean(isOnline);
+    const active = Boolean(isOnline);
+    document.getElementById('dutySwitch').checked = active;
     const txt = document.getElementById('dutyStatusText');
-    txt.innerHTML = isOnline
+    txt.innerHTML = active
       ? `Duty Status: <span style="color:var(--green);">🟢 ONLINE (Ready for Orders)</span>`
       : `Duty Status: <span style="color:var(--red);">⚪ OFFLINE</span>`;
+
+    soundEnabled = !userMutedSound;
+    if (soundEnabled) unlockAudioContext();
+    updateSoundUI();
   }
 
   async function toggleDuty(isOnline) {
@@ -1061,7 +1190,7 @@
     currentRider.is_online = isOnline;
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
     syncDutyUI(isOnline);
-    toast(isOnline ? 'You are ONLINE ✓' : 'You are OFFLINE');
+    toast(isOnline ? 'You are ONLINE • Sound ON ✓' : 'You are OFFLINE • Sound OFF');
     loadActiveOrders();
   }
 
@@ -1077,7 +1206,7 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadActiveOrders(), loadTallyOrders(), updateInsuranceMilestone()]);
+    await Promise.all([loadActiveOrders(), loadTallyOrders(), updateInsuranceMilestone(), loadRiderRatings()]);
   }
 
   function switchTab(tab) {
@@ -1091,13 +1220,13 @@
   async function loadActiveOrders() {
     const [myRes, poolRes] = await Promise.all([
       db.from('orders')
-        .select('*, hotels(name, phone, area), order_items(item_name, qty)')
+        .select('*, hotels(name, phone, area, location_url), order_items(item_name, qty)')
         .eq('rider_id', currentRider.id)
         .not('status', 'in', '("DELIVERED","CANCELLED")')
         .order('created_at', { ascending: true }),
       currentRider.is_online
         ? db.from('orders')
-            .select('*, hotels(name, phone, area), order_items(item_name, qty)')
+            .select('*, hotels(name, phone, area, location_url), order_items(item_name, qty)')
             .is('rider_id', null)
             .in('status', ['ACCEPTED', 'PREPARING', 'READY'])
             .order('created_at', { ascending: true })
@@ -1189,7 +1318,7 @@
         const isPicked = o.status === 'PICKED_UP';
         const hotelName = o.hotels?.name || 'Hotel';
         const hotelPhone = o.hotels?.phone || '';
-        const hotelMap = mapsLink(null, `${hotelName} ${o.hotels?.area || ''}`);
+        const hotelMap = mapsLink(o.hotels?.location_url, `${hotelName} ${o.hotels?.area || ''}`);
         const custMap = mapsLink(o.location_url, o.delivery_address);
 
         const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
@@ -1240,7 +1369,7 @@
             <div class="leg-addr">${esc(o.hotels?.area || 'Partner Restaurant')}</div>
             <div class="leg-actions">
               ${hotelPhone ? `<a href="tel:${esc(hotelPhone)}" class="btn btn-outline btn-sm">📞 Call Hotel</a>` : `<span></span>`}
-              <a href="${hotelMap}" target="_blank" class="btn btn-dark btn-sm">🗺️ Hotel Map</a>
+              <button type="button" class="btn btn-dark btn-sm" onclick="openMapUrl('${esc(hotelMap)}')">🗺️ Hotel Map</button>
             </div>
           </div>
 
@@ -1250,7 +1379,7 @@
             <div class="leg-addr">📍 ${esc(o.delivery_address)}</div>
             <div class="leg-actions">
               <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">📞 Call Customer</a>
-              <a href="${custMap}" target="_blank" class="btn btn-outline btn-sm">🗺️ Customer Map</a>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMapUrl('${esc(custMap)}')">🗺️ Customer Map</button>
             </div>
           </div>
 
@@ -1383,6 +1512,7 @@
     `).join('');
   }
 
+  ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
   init();
 </script>
 </body>
