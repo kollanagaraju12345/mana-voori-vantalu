@@ -1820,18 +1820,24 @@
     document.getElementById('modalStepRegister').classList.add('hidden');
   }
 
+  document.getElementById('mPhone').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); modalCheckPhone(); }
+  });
+
   function onModalPhoneInput() {
     const el = document.getElementById('mPhone');
     el.value = el.value.replace(/\D/g, '').slice(0, 10);
-    if (el.value.length === 10) modalCheckPhone();
   }
 
   async function modalCheckPhone() {
     const phone = (document.getElementById('mPhone').value || '').trim();
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit number enter cheyandi');
     const btn = document.getElementById('mCheckBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
     btn.textContent = 'Checking...';
     const { data, error } = await db.rpc('check_customer_phone', { p_phone: phone });
+    btn.disabled = false;
     btn.textContent = 'Continue →';
     if (error) return toast(error.message);
 
