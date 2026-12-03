@@ -906,7 +906,6 @@
     if (!confirm('Payment raledu ani ee order ni CANCEL cheyala?')) return;
     const { error } = await db.from('orders').update({
       status: 'CANCELLED',
-      payment_status: 'FAILED',
       cancel_reason: 'UPI Payment Not Received'
     }).eq('id', orderId);
     if (error) return toast('Cancel failed: ' + error.message);
