@@ -37,7 +37,7 @@ build_app() {
 
   local WORK="/tmp/build-$APP_KEY"
   rm -rf "$WORK"
-  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values"
+  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml"
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
 
@@ -189,6 +189,14 @@ EOF
 </resources>
 EOF
 
+  cat > "$WORK/app/src/main/res/xml/file_paths.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+  <cache-path name="cache" path="." />
+  <external-files-path name="ext_files" path="." />
+</paths>
+EOF
+
   cat > "$WORK/app/src/main/AndroidManifest.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -196,6 +204,7 @@ EOF
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.CAMERA" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -228,6 +237,16 @@ EOF
         <action android:name="com.google.firebase.MESSAGING_EVENT" />
       </intent-filter>
     </service>
+
+    <provider
+      android:name="androidx.core.content.FileProvider"
+      android:authorities="$PKG_NAME.fileprovider"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+    </provider>
   </application>
 </manifest>
 EOF
@@ -337,8 +356,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.webkit.*
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -349,6 +373,25 @@ import java.net.URL
 class MainActivity : AppCompatActivity() {
   private lateinit var webView: WebView
   private var lastSyncedKey = ""
+  private var filePathCallback: ValueCallback<Array<Uri>>? = null
+  private var cameraPhotoUri: Uri? = null
+
+  private val fileChooserLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    val cb = filePathCallback ?: return@registerForActivityResult
+    filePathCallback = null
+    if (result.resultCode == RESULT_OK) {
+      val dataUri = result.data?.data
+      if (dataUri != null) {
+        cb.onReceiveValue(arrayOf(dataUri))
+      } else if (cameraPhotoUri != null) {
+        cb.onReceiveValue(arrayOf(cameraPhotoUri!!))
+      } else {
+        cb.onReceiveValue(null)
+      }
+    } else {
+      cb.onReceiveValue(null)
+    }
+  }
 
   private fun pushTokenDirect(entityId: String) {
     val prefs = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE)
@@ -399,10 +442,20 @@ class MainActivity : AppCompatActivity() {
       (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(ch)
     }
 
+    val neededPerms = mutableListOf<String>()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+        neededPerms.add(Manifest.permission.POST_NOTIFICATIONS)
       }
+    }
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+      neededPerms.add(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+      neededPerms.add(Manifest.permission.CAMERA)
+    }
+    if (neededPerms.isNotEmpty()) {
+      ActivityCompat.requestPermissions(this, neededPerms.toTypedArray(), 101)
     }
 
     val prefs = getSharedPreferences("mvv_fcm", Context.MODE_PRIVATE)
@@ -438,6 +491,45 @@ class MainActivity : AppCompatActivity() {
     webView.webChromeClient = object : WebChromeClient() {
       override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
         callback?.invoke(origin, true, false)
+      }
+
+      override fun onShowFileChooser(
+        webView: WebView?,
+        filePathCallback: ValueCallback<Array<Uri>>?,
+        fileChooserParams: FileChooserParams?
+      ): Boolean {
+        this@MainActivity.filePathCallback?.onReceiveValue(null)
+        this@MainActivity.filePathCallback = filePathCallback
+
+        val contentIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+          addCategory(Intent.CATEGORY_OPENABLE)
+          type = "image/*"
+        }
+
+        val camIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+        val photoFile = try {
+          File.createTempFile("mvv_cam_", ".jpg", cacheDir)
+        } catch (_: Exception) { null }
+
+        val chooser = Intent(Intent.ACTION_CHOOSER).apply {
+          putExtra(Intent.EXTRA_INTENT, contentIntent)
+          putExtra(Intent.EXTRA_TITLE, "Select Photo or Camera")
+        }
+
+        if (photoFile != null) {
+          val uri = FileProvider.getUriForFile(this@MainActivity, "$PKG_NAME.fileprovider", photoFile)
+          cameraPhotoUri = uri
+          camIntent.putExtra(MediaStore.EXTRA_OUTPUT, uri)
+          chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(camIntent))
+        }
+
+        try {
+          fileChooserLauncher.launch(chooser)
+        } catch (_: Exception) {
+          this@MainActivity.filePathCallback = null
+          return false
+        }
+        return true
       }
     }
 
