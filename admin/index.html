@@ -68,9 +68,13 @@
     .nav-btn {
       background: none; border: none; padding: 9px 4px 10px; font-size: 11px; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 600;
+      position: relative;
     }
     .nav-btn span.ico { font-size: 17px; }
     .nav-btn.active { color: var(--primary); border-top: 2px solid var(--primary); }
+    .nav-dot {
+      position: absolute; top: 5px; right: 24%; width: 8px; height: 8px; border-radius: 50%; background: var(--red);
+    }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -90,7 +94,7 @@
       padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
     .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 600px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
@@ -125,12 +129,9 @@
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       text-align: center;
     }
-    .btn-wa:active { transform: scale(0.98); }
     .btn-wa.muted { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
 
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .b-orange { background: #ffedd5; color: #9a3412; }
     .b-green { background: #dcfce7; color: #166534; }
     .b-red { background: #fee2e2; color: #991b1b; }
@@ -144,6 +145,27 @@
       background: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .pill.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    /* Temp MPIN 1-Minute Visible Banner */
+    .temp-pin-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: #eff6ff; border: 1.5px solid #93c5fd;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .temp-pin-code {
+      font-size: 20px; font-weight: 900; letter-spacing: 3px; color: #1d4ed8;
+      background: #fff; padding: 3px 10px; border-radius: 8px; border: 1px dashed #60a5fa;
+    }
+
+    /* KYC Thumbnails */
+    .kyc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
+    @media (min-width: 600px) { .kyc-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kyc-thumb {
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #f9fafb;
+      text-align: center; font-size: 11px; font-weight: 700;
+    }
+    .kyc-thumb img { width: 100%; height: 95px; object-fit: cover; display: block; }
+    .kyc-thumb a { display: block; padding: 4px; color: var(--blue); text-decoration: none; }
 
     .order-meta { font-size: 13px; color: #374151; line-height: 1.55; margin-bottom: 10px; }
     .items-box { background: #f9fafb; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
@@ -160,8 +182,18 @@
     .settle-amount { font-size: 16px; font-weight: 800; }
     .divider { height: 1px; background: var(--border); margin: 10px 0; }
 
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 95; background: rgba(17,24,39,0.72);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border-radius: 16px; padding: 18px;
+    }
+
     #toast {
-      position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 100;
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 120;
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
@@ -205,6 +237,7 @@
   </header>
 
   <main>
+    <!-- 1. ORDERS TAB -->
     <section id="tab-orders" class="tab-view active">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Today Orders</div><div class="val" id="kpiTotal">0</div></div>
@@ -223,10 +256,9 @@
       <div id="ordersList"></div>
     </section>
 
+    <!-- 2. SETTLEMENT TALLY TAB -->
     <section id="tab-settlement" class="tab-view">
-      <div class="section-title">
-        <span>Night Cash &amp; Settlement Tally</span>
-      </div>
+      <div class="section-title"><span>Night Cash &amp; Settlement Tally</span></div>
       <div class="card">
         <div class="row-actions">
           <div class="field" style="flex:1;">
@@ -251,19 +283,19 @@
       <div id="hotelSettleList"></div>
     </section>
 
+    <!-- 3. CUSTOMERS TAB (SEPARATE CUSTOMER MANAGEMENT + 1-MIN TEMP MPIN) -->
     <section id="tab-customers" class="tab-view">
-      <div class="section-title"><span>Customers &amp; Temp MPIN Reset</span></div>
+      <div class="section-title"><span>Customers Management</span></div>
       <div class="card">
-        <div class="row-actions">
-          <input type="text" id="custSearch" placeholder="Search by 10-digit phone or name..." oninput="renderCustomers()" />
-        </div>
+        <input type="text" id="custSearch" placeholder="Search by 10-digit phone or name..." oninput="renderCustomers()" />
       </div>
       <div id="customersList"></div>
     </section>
 
+    <!-- 4. HOTELS TAB (SEPARATE HOTEL APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN) -->
     <section id="tab-hotels" class="tab-view">
       <div class="section-title">
-        <span>Partner Hotels &amp; Menu</span>
+        <span>Partner Hotels &amp; Approvals</span>
         <button class="btn btn-primary btn-sm" onclick="toggleBox('addHotelBox')">+ Add Hotel</button>
       </div>
 
@@ -299,12 +331,14 @@
         <div id="menuItemsList"></div>
       </div>
 
+      <div id="pendingHotelsSection"></div>
       <div id="hotelsList"></div>
     </section>
 
+    <!-- 5. RIDERS TAB (SEPARATE RIDER KYC APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN) -->
     <section id="tab-riders" class="tab-view">
       <div class="section-title">
-        <span>Delivery Boys</span>
+        <span>Delivery Boys &amp; KYC Approvals</span>
         <button class="btn btn-primary btn-sm" onclick="toggleBox('addRiderBox')">+ Add Rider</button>
       </div>
 
@@ -320,12 +354,28 @@
         </form>
       </div>
 
+      <div id="pendingRidersSection"></div>
       <div id="ridersList"></div>
     </section>
 
+    <!-- 6. SETTINGS TAB (DELETE ACCOUNT REQUESTS + PRICING & GST RULES) -->
     <section id="tab-settings" class="tab-view">
-      <div class="section-title"><span>Pricing &amp; GST Settings</span></div>
+      <div class="section-title"><span>⚙️ Admin Settings &amp; Delete Requests</span></div>
+
+      <!-- Account Delete Requests (Customer / Hotel / Rider) -->
+      <div class="card" style="border:1.5px solid #fca5a5;">
+        <div class="card-hdr">
+          <h4 style="color:var(--red);">🗑️ Account Delete Requests (Customer / Store / Rider)</h4>
+          <button class="btn btn-outline btn-sm" onclick="loadDeleteRequests()">↻ Refresh</button>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Users app Settings nundi pampina Account Delete Requests ikkada kanipisthayi. Meeru verify chesi Accept chesthene account delete avuthundi.
+        </p>
+        <div id="deleteRequestsList"></div>
+      </div>
+
       <div class="card">
+        <h4 style="margin-bottom:10px;">💰 Pricing &amp; GST Settings</h4>
         <form id="settingsForm" class="form-grid two">
           <div class="field"><label>Min Order Value (₹)</label><input type="number" id="sMinOrder" step="1" /></div>
           <div class="field"><label>Slab Threshold (₹)</label><input type="number" id="sSlab" step="1" /></div>
@@ -361,11 +411,22 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('orders', this)"><span class="ico">📦</span>Orders</button>
     <button class="nav-btn" onclick="switchTab('settlement', this)"><span class="ico">💰</span>Tally</button>
-    <button class="nav-btn" onclick="switchTab('customers', this)"><span class="ico">🔑</span>MPIN</button>
-    <button class="nav-btn" onclick="switchTab('hotels', this)"><span class="ico">🍽️</span>Hotels</button>
-    <button class="nav-btn" onclick="switchTab('riders', this)"><span class="ico">🛵</span>Riders</button>
-    <button class="nav-btn" onclick="switchTab('settings', this)"><span class="ico">⚙️</span>Rules</button>
+    <button class="nav-btn" onclick="switchTab('customers', this)"><span class="ico">👤</span>Users</button>
+    <button class="nav-btn" id="nav-hotels" onclick="switchTab('hotels', this)"><span class="ico">🍽️</span>Hotels</button>
+    <button class="nav-btn" id="nav-riders" onclick="switchTab('riders', this)"><span class="ico">🛵</span>Riders</button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings', this)"><span class="ico">⚙️</span>Settings</button>
   </nav>
+</div>
+
+<!-- PERSONAL REVIEWS MODAL (FOR HOTEL OR RIDER) -->
+<div id="entityReviewsModal" class="modal-bg hidden" onclick="if(event.target===this) closeEntityReviewsModal()">
+  <div class="modal-card">
+    <div class="card-hdr">
+      <h4 id="erTitle">Reviews &amp; Ratings</h4>
+      <button class="btn btn-outline btn-sm" onclick="closeEntityReviewsModal()">✕</button>
+    </div>
+    <div id="erBody"></div>
+  </div>
 </div>
 
 <script>
@@ -385,6 +446,11 @@
   let cachedRiders = [];
   let cachedHotels = [];
   let cachedCustomers = [];
+  let cachedReviews = [];
+  let cachedDeleteReqs = [];
+
+  // Active 1-minute Temp MPIN display store: key -> { pin, expiresAt, waUrl }
+  const activeTempPins = {};
 
   function esc(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -412,6 +478,55 @@
     setTimeout(() => el.style.display = 'none', 2800);
   }
   function toggleBox(id) { document.getElementById(id).classList.toggle('hidden'); }
+
+  // 1-Minute Visible Temp MPIN Countdown Loop
+  setInterval(() => {
+    const now = Date.now();
+    Object.keys(activeTempPins).forEach(key => {
+      const entry = activeTempPins[key];
+      const box = document.getElementById('tmpbox-' + key);
+      if (!box) return;
+      const remSec = Math.ceil((entry.expiresAt - now) / 1000);
+      if (remSec <= 0) {
+        delete activeTempPins[key];
+        box.innerHTML = '';
+      } else {
+        const timerEl = document.getElementById('tmptimer-' + key);
+        if (timerEl) timerEl.textContent = `Visible for ${remSec}s`;
+      }
+    });
+  }, 1000);
+
+  function renderTempPinBoxHtml(key) {
+    const entry = activeTempPins[key];
+    if (!entry) return '';
+    const remSec = Math.max(0, Math.ceil((entry.expiresAt - Date.now()) / 1000));
+    if (remSec <= 0) {
+      delete activeTempPins[key];
+      return '';
+    }
+    return `
+      <div class="temp-pin-box">
+        <div>
+          <div style="font-size:11px; font-weight:700; color:#1e40af;">Temp MPIN Generated (<span id="tmptimer-${key}">Visible for ${remSec}s</span>)</div>
+          <div style="margin-top:4px; display:flex; align-items:center; gap:8px;">
+            <span class="temp-pin-code">${esc(entry.pin)}</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText('${esc(entry.pin)}'); toast('Copied ${esc(entry.pin)} ✓')">Copy</button>
+          </div>
+        </div>
+        <a class="btn btn-green btn-sm" target="_blank" href="${entry.waUrl}">📲 Send WhatsApp</a>
+      </div>`;
+  }
+
+  function showTempPinFor1Min(key, pin, waUrl) {
+    activeTempPins[key] = {
+      pin,
+      waUrl,
+      expiresAt: Date.now() + 60000
+    };
+    const box = document.getElementById('tmpbox-' + key);
+    if (box) box.innerHTML = renderTempPinBoxHtml(key);
+  }
 
   async function initAuth() {
     const { data: { session } } = await db.auth.getSession();
@@ -447,7 +562,14 @@
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
     document.getElementById('settleDate').value = getTodayIST();
-    await Promise.all([loadRiders(), loadHotels(), loadOrders(), loadSettings()]);
+    await Promise.all([
+      loadReviews(),
+      loadRiders(),
+      loadHotels(),
+      loadOrders(),
+      loadSettings(),
+      loadDeleteRequests()
+    ]);
     subscribeRealtime();
   }
 
@@ -459,6 +581,8 @@
         toast('🔔 Order update received!');
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_boys' }, () => loadRiders())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hotels' }, () => loadHotels())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'account_delete_requests' }, () => loadDeleteRequests())
       .subscribe();
   }
 
@@ -472,14 +596,70 @@
   }
 
   function refreshCurrentTab() {
+    loadReviews();
     if (currentTab === 'orders') loadOrders();
     if (currentTab === 'settlement') loadSettlements();
     if (currentTab === 'customers') loadCustomers();
     if (currentTab === 'hotels') loadHotels();
     if (currentTab === 'riders') loadRiders();
-    if (currentTab === 'settings') loadSettings();
+    if (currentTab === 'settings') {
+      loadSettings();
+      loadDeleteRequests();
+    }
   }
 
+  // REVIEWS HELPER (SEPARATE HOTEL & RIDER SCORES)
+  async function loadReviews() {
+    const { data } = await db.from('order_reviews').select('*').order('created_at', { ascending: false }).limit(300);
+    cachedReviews = data || [];
+  }
+
+  function getHotelRatingStats(hotelId) {
+    const rows = cachedReviews.filter(r => r.hotel_id === hotelId && r.food_rating);
+    if (!rows.length) return { avg: 0, count: 0, complaints: 0 };
+    const sum = rows.reduce((s, r) => s + Number(r.food_rating), 0);
+    const complaints = rows.filter(r => r.review_type === 'COMPLAINT').length;
+    return { avg: sum / rows.length, count: rows.length, complaints };
+  }
+
+  function getRiderRatingStats(riderId) {
+    const rows = cachedReviews.filter(r => r.rider_id === riderId && r.delivery_rating);
+    if (!rows.length) return { avg: 0, count: 0 };
+    const sum = rows.reduce((s, r) => s + Number(r.delivery_rating), 0);
+    return { avg: sum / rows.length, count: rows.length };
+  }
+
+  function openEntityReviewsModal(type, id, name) {
+    document.getElementById('erTitle').textContent = `${type === 'HOTEL' ? '🍽️' : '🛵'} ${name} — Reviews`;
+    const body = document.getElementById('erBody');
+    const rows = type === 'HOTEL'
+      ? cachedReviews.filter(r => r.hotel_id === id)
+      : cachedReviews.filter(r => r.rider_id === id);
+
+    if (!rows.length) {
+      body.innerHTML = `<div class="empty-msg">Inka reviews levu.</div>`;
+    } else {
+      body.innerHTML = rows.map(r => {
+        const stars = type === 'HOTEL' ? r.food_rating : (r.delivery_rating || 5);
+        const text = type === 'HOTEL' ? r.comment : r.rider_comment;
+        const isComp = type === 'HOTEL' && r.review_type === 'COMPLAINT';
+        return `
+        <div class="card" style="padding:10px; ${isComp ? 'border:1.5px solid #fca5a5; background:#fef2f2;' : ''}">
+          <div class="card-hdr" style="margin-bottom:4px;">
+            <strong>${esc(r.order_code || 'Order')} • ${esc(r.customer_name || 'Customer')}</strong>
+            <span class="badge ${isComp ? 'b-red' : 'b-green'}">${isComp ? '⚠️ COMPLAINT' : '⭐ ' + stars + '/5'}</span>
+          </div>
+          ${text ? `<div style="font-size:13px; color:#111827;">"${esc(text)}"</div>` : '<div style="font-size:12px; color:var(--muted);">No written comment</div>'}
+        </div>`;
+      }).join('');
+    }
+    document.getElementById('entityReviewsModal').classList.remove('hidden');
+  }
+  function closeEntityReviewsModal() {
+    document.getElementById('entityReviewsModal').classList.add('hidden');
+  }
+
+  // ORDERS
   async function loadOrders() {
     const { start, end } = istRange(getTodayIST());
     const { data, error } = await db
@@ -534,7 +714,7 @@
     const statusOptions = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP', 'DELIVERED', 'CANCELLED'];
     const riderOptsHtml = (selectedId) => {
       const sorted = [...cachedRiders]
-        .filter(r => !r.is_blocked || r.id === selectedId)
+        .filter(r => (!r.is_blocked && (r.kyc_status || 'APPROVED') === 'APPROVED') || r.id === selectedId)
         .sort((a,b) => (b.is_online ? 1 : 0) - (a.is_online ? 1 : 0));
       return `<option value="">-- Assign Rider --</option>` + sorted.map(r =>
         `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.is_online ? '🟢' : '⚪'} ${esc(r.name)} (₹${r.per_order_payout})</option>`
@@ -603,62 +783,45 @@
   function sendOrderWhatsApp(orderId, target) {
     const o = cachedOrders.find(x => x.id === orderId);
     if (!o) return;
-
-    const itemsLines = (o.order_items || [])
-      .map(i => `• ${i.qty} x ${i.item_name} (${inr(i.line_total)})`)
-      .join('\n');
+    const itemsLines = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name} (${inr(i.line_total)})`).join('\n');
 
     if (target === 'HOTEL') {
       const phone = waPhone(o.hotels?.phone);
       if (!phone) return toast('Hotel phone number save cheyaledu');
-      const linkLine = HOTEL_PANEL_URL ? `\n\nKitchen Panel: ${HOTEL_PANEL_URL}` : '';
       const msg = [
         `🍲 *${APP_NAME} — NEW ORDER*`,
         `Order ID: *${o.order_code}*`,
         `Customer: ${o.customer_name}`,
-        ``,
-        `*Items:*`,
-        itemsLines,
-        ``,
+        ``, `*Items:*`, itemsLines, ``,
         `Food Total: *${inr(o.food_subtotal)}*`,
         `Your Payout: *${inr(o.hotel_payout)}*`,
-        ``,
-        `Please Accept & start cooking!${linkLine}`
+        ``, `Please Accept & start cooking!\n\nKitchen Panel: ${HOTEL_PANEL_URL}`
       ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
     }
 
     if (target === 'RIDER') {
-      if (!o.rider_id || !o.delivery_boys?.phone) {
-        return toast('Mundu dropdown nundi Rider ni assign cheyandi!');
-      }
+      if (!o.rider_id || !o.delivery_boys?.phone) return toast('Mundu Rider ni assign cheyandi!');
       const phone = waPhone(o.delivery_boys.phone);
       const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('\n');
       const mapLine = o.location_url ? `\n📍 Map: ${o.location_url}` : '';
       const cashLine = o.payment_mode === 'COD'
         ? `💵 *COLLECT CASH (COD): ${inr(o.customer_total)}*`
-        : `📲 *UPI ORDER (Paid/QR): ${inr(o.customer_total)}*`;
-      const linkLine = RIDER_PANEL_URL ? `\n\nRider Panel: ${RIDER_PANEL_URL}` : '';
-
+        : `📲 *UPI ORDER: ${inr(o.customer_total)}*`;
       const msg = [
         `🛵 *${APP_NAME} — DELIVERY ASSIGNED*`,
         `Order ID: *${o.order_code}*`,
-        ``,
-        `*1. Pickup From Hotel:*`,
-        `🍽️ ${o.hotels?.name || 'Hotel'}${o.hotels?.area ? ` (${o.hotels.area})` : ''}`,
+        ``, `*1. Pickup From Hotel:*`,
+        `🍽️ ${o.hotels?.name || 'Hotel'} (${o.hotels?.area || ''})`,
         `📞 Hotel Ph: ${o.hotels?.phone || '-'}`,
-        ``,
-        `*2. Deliver To Customer:*`,
+        ``, `*2. Deliver To Customer:*`,
         `👤 ${o.customer_name}`,
         `📞 Cust Ph: ${o.customer_phone}`,
         `🏠 Address: ${o.delivery_address}${mapLine}`,
-        ``,
-        `*Parcel Items:*`,
-        riderItems,
-        ``,
+        ``, `*Parcel Items:*`, riderItems, ``,
         cashLine,
-        `Your Fee: *+${inr(o.rider_payout)}*${linkLine}`
+        `Your Fee: *+${inr(o.rider_payout)}*\n\nRider Panel: ${RIDER_PANEL_URL}`
       ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
@@ -667,20 +830,9 @@
     if (target === 'CUSTOMER') {
       const phone = waPhone(o.customer_phone);
       if (!phone) return toast('Customer phone number ledu');
-      let statusNote = 'Mee order confirm ayyindi, hotel lo prepare avuthundi!';
-      if (o.status === 'PICKED_UP') {
-        const rInfo = o.delivery_boys ? `${o.delivery_boys.name} (${o.delivery_boys.phone})` : 'Mana rider';
-        statusNote = `Mee order out for delivery! Rider: ${rInfo}`;
-      } else if (o.status === 'DELIVERED') {
-        statusNote = `Mee order delivered ayyindi. Thank you for ordering from ${APP_NAME}!`;
-      } else if (o.status === 'CANCELLED') {
-        statusNote = `Sorry, mee order cancel ayyindi${o.cancel_reason ? ` (${o.cancel_reason})` : ''}.`;
-      }
-
       const msg = [
         `🍲 *${APP_NAME} — Order Update*`,
         `Hi ${o.customer_name}, mee order *${o.order_code}* (${o.hotels?.name || 'Hotel'}) status: *${o.status}*.`,
-        statusNote,
         `Total Bill: *${inr(o.customer_total)}* (${o.payment_mode})`
       ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -698,7 +850,7 @@
     }
     const { error } = await db.from('orders').update(updateData).eq('id', orderId);
     if (error) return toast('Assign failed: ' + error.message);
-    toast('Rider assigned! Ipudu "Rider Alert" nokkandi');
+    toast('Rider assigned ✓');
     loadOrders();
   }
 
@@ -710,7 +862,6 @@
     }
     const { error } = await db.from('orders').update(patch).eq('id', orderId);
     if (error) return toast('Update failed: ' + error.message);
-
     if (newStatus === 'DELIVERED' && customerId) {
       const { data: cust } = await db.from('customers').select('total_orders').eq('id', customerId).single();
       if (cust) {
@@ -731,6 +882,7 @@
     loadOrders();
   }
 
+  // SETTLEMENTS
   async function loadSettlements() {
     const dateStr = document.getElementById('settleDate').value || getTodayIST();
     const { start, end } = istRange(dateStr);
@@ -749,12 +901,10 @@
     if (ordersRes.error) return toast(ordersRes.error.message);
     const orders = ordersRes.data || [];
     const settledRows = settledRes.data || [];
-
     const settledKey = (type, id) => settledRows.find(s => s.entity_type === type && s.entity_id === id && s.status === 'SETTLED');
 
     let codTotal = 0, upiTotal = 0, gstTotal = 0, netTotal = 0;
-    const riderMap = {};
-    const hotelMap = {};
+    const riderMap = {}, hotelMap = {};
 
     orders.forEach(o => {
       const custTotal = Number(o.customer_total || 0);
@@ -771,10 +921,7 @@
 
       if (o.rider_id) {
         if (!riderMap[o.rider_id]) {
-          riderMap[o.rider_id] = {
-            id: o.rider_id, name: o.delivery_boys?.name || 'Rider', phone: o.delivery_boys?.phone || '',
-            orders: 0, codCash: 0, payoutEarned: 0
-          };
+          riderMap[o.rider_id] = { id: o.rider_id, name: o.delivery_boys?.name || 'Rider', orders: 0, codCash: 0, payoutEarned: 0 };
         }
         riderMap[o.rider_id].orders += 1;
         if (o.payment_mode === 'COD') riderMap[o.rider_id].codCash += custTotal;
@@ -783,10 +930,7 @@
 
       if (o.hotel_id) {
         if (!hotelMap[o.hotel_id]) {
-          hotelMap[o.hotel_id] = {
-            id: o.hotel_id, name: o.hotels?.name || 'Hotel', phone: o.hotels?.phone || '',
-            orders: 0, foodTotal: 0, commDeducted: 0, netPayout: 0
-          };
+          hotelMap[o.hotel_id] = { id: o.hotel_id, name: o.hotels?.name || 'Hotel', orders: 0, foodTotal: 0, commDeducted: 0, netPayout: 0 };
         }
         hotelMap[o.hotel_id].orders += 1;
         hotelMap[o.hotel_id].foodTotal += food;
@@ -802,85 +946,71 @@
 
     const riderArr = Object.values(riderMap);
     const rBox = document.getElementById('riderSettleList');
-    if (!riderArr.length) {
-      rBox.innerHTML = `<div class="card empty-msg">Ee date lo delivered orders levu.</div>`;
-    } else {
-      rBox.innerHTML = riderArr.map(r => {
-        const payableToRider = Number((r.payoutEarned - r.codCash).toFixed(2));
-        const riderGivesAdmin = Number((r.codCash - r.payoutEarned).toFixed(2));
-        const isSettled = settledKey('RIDER', r.id);
-
-        let verdictHtml = '';
-        if (riderGivesAdmin > 0) {
-          verdictHtml = `<div class="settle-amount" style="color:var(--green);">Rider Admin ki Ivvalli: ${inr(riderGivesAdmin)}</div>`;
-        } else if (riderGivesAdmin < 0) {
-          verdictHtml = `<div class="settle-amount" style="color:var(--red);">Admin Rider ki Ivvalli: ${inr(Math.abs(riderGivesAdmin))}</div>`;
-        } else {
-          verdictHtml = `<div class="settle-amount">Tally ₹0 (Even)</div>`;
-        }
-
-        return `
-        <div class="card">
-          <div class="card-hdr">
-            <div><strong>🛵 ${esc(r.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${r.orders} orders)</span></div>
-            ${isSettled ? `<span class="badge b-green">✓ SETTLED</span>` : `<span class="badge b-amber">PENDING</span>`}
-          </div>
-          <div class="order-meta">
-            <div>COD Cash in Hand: <strong>${inr(r.codCash)}</strong></div>
-            <div>Rider Payout Earned: <strong>${inr(r.payoutEarned)}</strong></div>
-          </div>
-          <div class="divider"></div>
-          <div class="card-hdr" style="margin-bottom:0;">
-            ${verdictHtml}
-            ${isSettled ? '' : `<button class="btn btn-green btn-sm" onclick="markSettled('${dateStr}','RIDER','${r.id}',${r.orders},${r.codCash.toFixed(2)},${payableToRider})">Mark Settled ✓</button>`}
-          </div>
-        </div>`;
-      }).join('');
-    }
+    rBox.innerHTML = !riderArr.length
+      ? `<div class="card empty-msg">Ee date lo delivered orders levu.</div>`
+      : riderArr.map(r => {
+          const payableToRider = Number((r.payoutEarned - r.codCash).toFixed(2));
+          const riderGivesAdmin = Number((r.codCash - r.payoutEarned).toFixed(2));
+          const isSettled = settledKey('RIDER', r.id);
+          const verdictHtml = riderGivesAdmin > 0
+            ? `<div class="settle-amount" style="color:var(--green);">Rider Admin ki Ivvalli: ${inr(riderGivesAdmin)}</div>`
+            : riderGivesAdmin < 0
+            ? `<div class="settle-amount" style="color:var(--red);">Admin Rider ki Ivvalli: ${inr(Math.abs(riderGivesAdmin))}</div>`
+            : `<div class="settle-amount">Tally ₹0 (Even)</div>`;
+          return `
+          <div class="card">
+            <div class="card-hdr">
+              <div><strong>🛵 ${esc(r.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${r.orders} orders)</span></div>
+              ${isSettled ? `<span class="badge b-green">✓ SETTLED</span>` : `<span class="badge b-amber">PENDING</span>`}
+            </div>
+            <div class="order-meta">
+              <div>COD Cash in Hand: <strong>${inr(r.codCash)}</strong> | Rider Payout Earned: <strong>${inr(r.payoutEarned)}</strong></div>
+            </div>
+            <div class="divider"></div>
+            <div class="card-hdr" style="margin-bottom:0;">
+              ${verdictHtml}
+              ${isSettled ? '' : `<button class="btn btn-green btn-sm" onclick="markSettled('${dateStr}','RIDER','${r.id}',${r.orders},${r.codCash.toFixed(2)},${payableToRider})">Mark Settled ✓</button>`}
+            </div>
+          </div>`;
+        }).join('');
 
     const hotelArr = Object.values(hotelMap);
     const hBox = document.getElementById('hotelSettleList');
-    if (!hotelArr.length) {
-      hBox.innerHTML = `<div class="card empty-msg">Ee date lo hotel payouts levu.</div>`;
-    } else {
-      hBox.innerHTML = hotelArr.map(h => {
-        const isSettled = settledKey('HOTEL', h.id);
-        return `
-        <div class="card">
-          <div class="card-hdr">
-            <div><strong>🍽️ ${esc(h.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${h.orders} orders)</span></div>
-            ${isSettled ? `<span class="badge b-green">✓ PAID</span>` : `<span class="badge b-amber">PENDING</span>`}
-          </div>
-          <div class="order-meta">
-            <div>Food Sales Total: <strong>${inr(h.foodTotal)}</strong> | Commission + GST: <strong>-${inr(h.commDeducted)}</strong></div>
-          </div>
-          <div class="divider"></div>
-          <div class="card-hdr" style="margin-bottom:0;">
-            <div class="settle-amount" style="color:var(--blue);">Admin Hotel ki Ivvalli: ${inr(h.netPayout)}</div>
-            ${isSettled ? '' : `<button class="btn btn-blue btn-sm" onclick="markSettled('${dateStr}','HOTEL','${h.id}',${h.orders},0,${h.netPayout.toFixed(2)})">Mark Paid ✓</button>`}
-          </div>
-        </div>`;
-      }).join('');
-    }
+    hBox.innerHTML = !hotelArr.length
+      ? `<div class="card empty-msg">Ee date lo hotel payouts levu.</div>`
+      : hotelArr.map(h => {
+          const isSettled = settledKey('HOTEL', h.id);
+          return `
+          <div class="card">
+            <div class="card-hdr">
+              <div><strong>🍽️ ${esc(h.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${h.orders} orders)</span></div>
+              ${isSettled ? `<span class="badge b-green">✓ PAID</span>` : `<span class="badge b-amber">PENDING</span>`}
+            </div>
+            <div class="order-meta">
+              <div>Food Sales Total: <strong>${inr(h.foodTotal)}</strong> | Commission + GST: <strong>-${inr(h.commDeducted)}</strong></div>
+            </div>
+            <div class="divider"></div>
+            <div class="card-hdr" style="margin-bottom:0;">
+              <div class="settle-amount" style="color:var(--blue);">Admin Hotel ki Ivvalli: ${inr(h.netPayout)}</div>
+              ${isSettled ? '' : `<button class="btn btn-blue btn-sm" onclick="markSettled('${dateStr}','HOTEL','${h.id}',${h.orders},0,${h.netPayout.toFixed(2)})">Mark Paid ✓</button>`}
+            </div>
+          </div>`;
+        }).join('');
   }
 
   async function markSettled(dateStr, entityType, entityId, ordersCount, codCash, payableAmount) {
     if (!confirm('Ee settlement ni PAID / SETTLED ga lock cheyala?')) return;
     const { error } = await db.from('daily_settlements').insert([{
-      settlement_date: dateStr,
-      entity_type: entityType,
-      entity_id: entityId,
-      orders_count: ordersCount,
-      cod_cash_collected: codCash,
-      payable_amount: payableAmount,
-      status: 'SETTLED',
-      settled_at: new Date().toISOString()
+      settlement_date: dateStr, entity_type: entityType, entity_id: entityId,
+      orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
+      status: 'SETTLED', settled_at: new Date().toISOString()
     }]);
     if (error) return toast('Save error: ' + error.message);
     toast('Settlement saved ✓');
     loadSettlements();
   }
 
+  // CUSTOMERS + 1-MINUTE VISIBLE TEMP MPIN
   async function loadCustomers() {
     const { data, error } = await db.from('customers').select('*').order('created_at', { ascending: false }).limit(200);
     if (error) return toast(error.message);
@@ -890,16 +1020,16 @@
 
   function renderCustomers() {
     const q = (document.getElementById('custSearch').value || '').trim().toLowerCase();
-    const list = cachedCustomers.filter(c =>
-      c.phone.includes(q) || (c.name || '').toLowerCase().includes(q)
-    );
+    const list = cachedCustomers.filter(c => c.phone.includes(q) || (c.name || '').toLowerCase().includes(q));
     const box = document.getElementById('customersList');
     if (!list.length) {
       box.innerHTML = `<div class="empty-msg">Customers evaru kanipinchaledu.</div>`;
       return;
     }
 
-    box.innerHTML = list.map(c => `
+    box.innerHTML = list.map(c => {
+      const key = 'CUST_' + c.id;
+      return `
       <div class="card">
         <div class="card-hdr">
           <div>
@@ -915,14 +1045,14 @@
           <div>Orders: <strong>${c.total_orders || 0}</strong> | Address: ${esc(c.saved_address || 'Not saved')}</div>
         </div>
         <div class="row-actions">
-          <input type="text" id="pin-${c.id}" maxlength="4" placeholder="Temp 4-digit MPIN" style="max-width:155px; padding:7px 10px;" />
-          <button class="btn btn-primary btn-sm" onclick="resetCustomerMpin('${c.id}')">🔑 Send Temp MPIN</button>
+          <input type="text" id="pin-${c.id}" maxlength="4" placeholder="Auto / 4-digit MPIN" style="max-width:155px; padding:7px 10px;" />
+          <button class="btn btn-primary btn-sm" onclick="resetCustomerMpin('${c.id}')">🔑 Reset MPIN</button>
           <button class="btn btn-outline btn-sm" onclick="toggleCustFlag('${c.id}', 'is_verified', ${!c.is_verified})">${c.is_verified ? 'Unverify' : '✓ Verify'}</button>
           <button class="btn ${c.is_blocked ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleCustFlag('${c.id}', 'is_blocked', ${!c.is_blocked})">${c.is_blocked ? 'Unblock' : 'Block'}</button>
         </div>
-        <div id="wa-${c.id}" style="margin-top:8px;"></div>
-      </div>
-    `).join('');
+        <div id="tmpbox-${key}">${renderTempPinBoxHtml(key)}</div>
+      </div>`;
+    }).join('');
   }
 
   async function resetCustomerMpin(custId) {
@@ -934,7 +1064,7 @@
       tempPin = String(Math.floor(1000 + Math.random() * 9000));
       input.value = tempPin;
     }
-    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi (e.g. 4582)');
+    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi');
 
     const { data, error } = await db.rpc('admin_reset_customer_mpin', {
       p_phone: cust.phone,
@@ -943,19 +1073,16 @@
     if (error || !data) return toast('Reset failed: ' + (error?.message || 'Not found'));
 
     await db.from('customers').update({ force_pin_change: true }).eq('id', custId);
-    toast(`Temp MPIN ${tempPin} generated ✓`);
-
     const msg = [
       `🔑 *${APP_NAME} — Temporary MPIN*`,
       `Hi ${cust.name}, mee temporary reset MPIN: *${tempPin}*`,
       ``,
-      `⚠️ Privacy kosam app open chesi *"Change MPIN"* option lo ee temporary MPIN (${tempPin}) enter chesi mee own private 4-digit MPIN set chesukondi.`,
+      `App open chesi ee temporary MPIN (${tempPin}) tho login ayyi mee own private 4-digit MPIN set chesukondi.`,
       `App Link: ${CUSTOMER_PANEL_URL}`
     ].join('\n');
-    document.getElementById('wa-' + custId).innerHTML = `
-      <a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/91${cust.phone}?text=${encodeURIComponent(msg)}">
-        📲 Send Temp MPIN (${tempPin}) on WhatsApp
-      </a>`;
+    const waUrl = `https://wa.me/${waPhone(cust.phone)}?text=${encodeURIComponent(msg)}`;
+    showTempPinFor1Min('CUST_' + custId, tempPin, waUrl);
+    toast(`Temp MPIN ${tempPin} visible for 1 min ✓`);
   }
 
   async function toggleCustFlag(id, field, val) {
@@ -965,23 +1092,66 @@
     loadCustomers();
   }
 
+  // HOTELS (PENDING APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN)
   async function loadHotels() {
     const { data, error } = await db.from('hotels').select('*').order('created_at', { ascending: false });
     if (error) return toast(error.message);
     cachedHotels = data || [];
+
+    const pending = cachedHotels.filter(h => h.approval_status === 'PENDING_APPROVAL');
+    const navDot = document.getElementById('nav-hotels');
+    if (navDot) {
+      const existingDot = navDot.querySelector('.nav-dot');
+      if (pending.length && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
+      if (!pending.length && existingDot) existingDot.remove();
+    }
+
+    const pendSec = document.getElementById('pendingHotelsSection');
+    pendSec.innerHTML = pending.length ? `
+      <h4 style="font-size:14px; color:var(--primary); margin-bottom:8px;">⏳ New Hotel Applications (${pending.length})</h4>
+      ${pending.map(h => `
+        <div class="card" style="border:2px solid var(--primary); background:#fffaf5;">
+          <div class="card-hdr">
+            <div>
+              <strong>🍽️ ${esc(h.name)}</strong>
+              <div style="font-size:12px; color:#374151;">Owner: <strong>${esc(h.owner_name || '-')}</strong> • 📞 <a href="tel:${esc(h.phone)}">${esc(h.phone)}</a></div>
+            </div>
+            <span class="badge b-orange">PENDING APPROVAL</span>
+          </div>
+          <div class="order-meta">
+            <div>FSSAI: <strong>${esc(h.fssai_number || 'N/A')}</strong> | Area: <strong>${esc(h.area || '-')}</strong></div>
+            ${h.location_url ? `<div>📍 <a href="${esc(h.location_url)}" target="_blank" style="color:var(--blue); font-weight:700;">Open Kitchen GPS Location ↗</a></div>` : ''}
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-green btn-sm" onclick="decideHotelApproval('${h.id}', 'APPROVED')">✓ Approve Hotel</button>
+            <button class="btn btn-red btn-sm" onclick="decideHotelApproval('${h.id}', 'REJECTED')">✕ Reject</button>
+          </div>
+        </div>
+      `).join('')}
+    ` : '';
+
+    const activeHotels = cachedHotels.filter(h => h.approval_status !== 'PENDING_APPROVAL');
     const box = document.getElementById('hotelsList');
-    if (!cachedHotels.length) {
-      box.innerHTML = `<div class="empty-msg">Inka hotels add cheyaledu. Paina "+ Add Hotel" click cheyandi.</div>`;
+    if (!activeHotels.length) {
+      box.innerHTML = `<div class="empty-msg">Inka approved hotels levu.</div>`;
       return;
     }
-    box.innerHTML = cachedHotels.map(h => `
+    box.innerHTML = activeHotels.map(h => {
+      const key = 'HOTEL_' + h.id;
+      const stats = getHotelRatingStats(h.id);
+      const ratingBadge = stats.count
+        ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('HOTEL','${h.id}','${esc(h.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
+        : `<span class="badge b-gray">⭐ New</span>`;
+
+      return `
       <div class="card" style="${h.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : ''}">
         <div class="card-hdr">
           <div>
-            <strong>🍽️ ${esc(h.name)}</strong>
-            <div style="font-size:12px; color:var(--muted);">${esc(h.area || '')} • 📞 ${esc(h.phone)}</div>
+            <strong>🍽️ ${esc(h.name)}</strong> ${ratingBadge}
+            <div style="font-size:12px; color:var(--muted);">${esc(h.area || '')} • 📞 ${esc(h.phone)}${h.fssai_number ? ` • FSSAI: ${esc(h.fssai_number)}` : ''}</div>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${h.approval_status === 'REJECTED' ? `<span class="badge b-red">REJECTED</span>` : ''}
             ${h.force_pin_change ? `<span class="badge b-blue">TEMP PIN</span>` : ''}
             ${h.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>`}
           </div>
@@ -990,10 +1160,11 @@
           PIN: <strong>${h.force_pin_change ? esc(h.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Commission: <strong>${h.commission_pct}%</strong>
         </div>
         <div class="row-actions" style="margin-bottom:8px;">
-          <input type="text" id="hpin-${h.id}" maxlength="4" placeholder="Temp 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
+          <input type="text" id="hpin-${h.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
           <button class="btn btn-blue btn-sm" onclick="resetHotelPin('${h.id}')">🔑 Reset PIN</button>
+          <button class="btn btn-outline btn-sm" onclick="openEntityReviewsModal('HOTEL','${h.id}','${esc(h.name)}')">⭐ Reviews (${stats.count})</button>
         </div>
-        <div id="hwa-${h.id}" style="margin-bottom:8px;"></div>
+        <div id="tmpbox-${key}" style="margin-bottom:8px;">${renderTempPinBoxHtml(key)}</div>
         <div class="row-actions">
           <button class="btn btn-primary btn-sm" onclick="openMenuManager('${h.id}')">📋 Manage Menu</button>
           ${h.is_blocked ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? 'Close Shop' : 'Open Shop'}</button>`}
@@ -1002,8 +1173,23 @@
           </button>
           <button class="btn btn-red btn-sm" onclick="deleteHotel('${h.id}')">🗑️ Delete</button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
+  }
+
+  async function decideHotelApproval(hotelId, status) {
+    const hotel = cachedHotels.find(h => h.id === hotelId);
+    const { error } = await db.from('hotels').update({
+      approval_status: status,
+      is_open: status === 'APPROVED'
+    }).eq('id', hotelId);
+    if (error) return toast('Update failed: ' + error.message);
+    toast(status === 'APPROVED' ? '🎉 Hotel Approved!' : 'Hotel Rejected');
+    loadHotels();
+    if (status === 'APPROVED' && hotel?.phone) {
+      const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Mee Hotel Partner account ${APP_NAME} lo APPROVE ayyindi. Ippudu menu items add chesi orders start cheyochu:\n${HOTEL_PANEL_URL}`);
+      window.open(`https://wa.me/${waPhone(hotel.phone)}?text=${msg}`, '_blank');
+    }
   }
 
   async function resetHotelPin(hotelId) {
@@ -1023,18 +1209,16 @@
     }).eq('id', hotelId);
     if (error) return toast('Reset failed: ' + error.message);
 
-    toast(`Hotel Temp PIN ${tempPin} set ✓`);
     const msg = [
       `🔑 *${APP_NAME} — Hotel Partner Temp PIN*`,
       `Hi ${hotel.name}, mee temporary reset PIN: *${tempPin}*`,
       ``,
-      `⚠️ Privacy kosam Hotel App lo *"Change PIN"* option open chesi ee temporary PIN (${tempPin}) enter chesi mee own private 4-digit PIN set chesukondi.`,
+      `Hotel App lo ee temporary PIN (${tempPin}) tho login ayyi mee own private 4-digit PIN set chesukondi.`,
       `Hotel Panel: ${HOTEL_PANEL_URL}`
     ].join('\n');
-    document.getElementById('hwa-' + hotelId).innerHTML = `
-      <a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}">
-        📲 Send Temp PIN (${tempPin}) on WhatsApp
-      </a>`;
+    const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
+    showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
+    toast(`Hotel Temp PIN ${tempPin} visible for 1 min ✓`);
   }
 
   document.getElementById('hotelForm').addEventListener('submit', async (e) => {
@@ -1045,6 +1229,7 @@
       area: document.getElementById('hArea').value.trim(),
       login_pin: document.getElementById('hPin').value.trim(),
       force_pin_change: true,
+      approval_status: 'APPROVED',
       commission_pct: Number(document.getElementById('hComm').value || 5),
       telegram_chat_id: document.getElementById('hTg').value.trim() || null
     }]);
@@ -1062,10 +1247,7 @@
   }
 
   async function toggleHotelBlock(id, block) {
-    const msg = block
-      ? 'Ee Hotel ni BLOCK cheyala? Shop close ayyi kotha orders aagipothayi.'
-      : 'Ee Hotel ni UNBLOCK cheyala?';
-    if (!confirm(msg)) return;
+    if (!confirm(block ? 'Ee Hotel ni BLOCK cheyala?' : 'Ee Hotel ni UNBLOCK cheyala?')) return;
     const patch = { is_blocked: block };
     if (block) patch.is_open = false;
     const { error } = await db.from('hotels').update(patch).eq('id', id);
@@ -1076,17 +1258,11 @@
 
   async function deleteHotel(id) {
     const hotel = cachedHotels.find(h => h.id === id);
-    if (!confirm(`⚠️ "${hotel?.name || 'Hotel'}" ni permanent ga DELETE cheyala? Past orders history safe ga untundi.`)) return;
-
+    if (!confirm(`⚠️ "${hotel?.name || 'Hotel'}" ni permanent ga DELETE cheyala?`)) return;
     const { data: items } = await db.from('menu_items').select('id').eq('hotel_id', id);
     const itemIds = (items || []).map(x => x.id);
-    if (itemIds.length > 0) {
-      await db.from('order_items').update({ menu_item_id: null }).in('menu_item_id', itemIds);
-    }
-
-    const { error: mErr } = await db.from('menu_items').delete().eq('hotel_id', id);
-    if (mErr) return toast('Menu delete failed: ' + mErr.message);
-
+    if (itemIds.length > 0) await db.from('order_items').update({ menu_item_id: null }).in('menu_item_id', itemIds);
+    await db.from('menu_items').delete().eq('hotel_id', id);
     await db.from('orders').update({ hotel_id: null }).eq('hotel_id', id);
     const { error } = await db.from('hotels').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
@@ -1107,7 +1283,7 @@
     const { data } = await db.from('menu_items').select('*').eq('hotel_id', hotelId).order('category');
     const box = document.getElementById('menuItemsList');
     if (!data?.length) {
-      box.innerHTML = `<div class="empty-msg">Ee hotel lo items levu. Paina form nundi add cheyandi.</div>`;
+      box.innerHTML = `<div class="empty-msg">Ee hotel lo items levu.</div>`;
       return;
     }
     box.innerHTML = data.map(m => `
@@ -1153,22 +1329,68 @@
     loadMenuItems(hotelId);
   }
 
+  // RIDERS (KYC APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN)
   async function loadRiders() {
     const { data, error } = await db.from('delivery_boys').select('*').order('created_at', { ascending: false });
     if (error) return toast(error.message);
     cachedRiders = data || [];
+
+    const pending = cachedRiders.filter(r => r.kyc_status === 'PENDING_APPROVAL');
+    const navDot = document.getElementById('nav-riders');
+    if (navDot) {
+      const existingDot = navDot.querySelector('.nav-dot');
+      if (pending.length && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
+      if (!pending.length && existingDot) existingDot.remove();
+    }
+
+    const pendSec = document.getElementById('pendingRidersSection');
+    pendSec.innerHTML = pending.length ? `
+      <h4 style="font-size:14px; color:var(--primary); margin-bottom:8px;">⏳ Pending Rider KYC Verifications (${pending.length})</h4>
+      ${pending.map(r => `
+        <div class="card" style="border:2px solid var(--primary); background:#fffaf5;">
+          <div class="card-hdr">
+            <div>
+              <strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
+              <div style="font-size:12px; color:#374151;">Aadhaar: <strong>${esc(r.aadhaar_number || 'N/A')}</strong></div>
+            </div>
+            <span class="badge b-orange">KYC PENDING</span>
+          </div>
+          <div class="kyc-grid">
+            ${r.selfie_url ? `<div class="kyc-thumb"><img src="${esc(r.selfie_url)}" alt="Selfie"/><a href="${esc(r.selfie_url)}" target="_blank">🤳 Live Selfie ↗</a></div>` : ''}
+            ${r.aadhaar_front_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_front_url)}" alt="Aadhaar Front"/><a href="${esc(r.aadhaar_front_url)}" target="_blank">🪪 Aadhaar Front ↗</a></div>` : ''}
+            ${r.aadhaar_back_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_back_url)}" alt="Aadhaar Back"/><a href="${esc(r.aadhaar_back_url)}" target="_blank">🪪 Aadhaar Back ↗</a></div>` : ''}
+            ${r.dl_photo_url ? `<div class="kyc-thumb"><img src="${esc(r.dl_photo_url)}" alt="DL"/><a href="${esc(r.dl_photo_url)}" target="_blank">🏍️ Driving Lic ↗</a></div>` : ''}
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-green btn-sm" onclick="decideRiderKyc('${r.id}', 'APPROVED')">✓ Approve Rider</button>
+            <button class="btn btn-red btn-sm" onclick="decideRiderKyc('${r.id}', 'REJECTED')">✕ Reject KYC</button>
+          </div>
+        </div>
+      `).join('')}
+    ` : '';
+
+    const activeRiders = cachedRiders.filter(r => r.kyc_status !== 'PENDING_APPROVAL');
     const box = document.getElementById('ridersList');
-    if (!cachedRiders.length) {
-      box.innerHTML = `<div class="empty-msg">Inka riders add cheyaledu. "+ Add Rider" click cheyandi.</div>`;
+    if (!activeRiders.length) {
+      box.innerHTML = `<div class="empty-msg">Inka approved riders levu.</div>`;
       return;
     }
-    box.innerHTML = cachedRiders.map(r => `
+
+    box.innerHTML = activeRiders.map(r => {
+      const key = 'RIDER_' + r.id;
+      const stats = getRiderRatingStats(r.id);
+      const ratingBadge = stats.count
+        ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('RIDER','${r.id}','${esc(r.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
+        : `<span class="badge b-gray">⭐ New</span>`;
+
+      return `
       <div class="card" style="${r.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : ''}">
         <div class="card-hdr">
           <div>
-            <strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
+            <strong>🛵 ${esc(r.name)}</strong> ${ratingBadge} — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${r.kyc_status === 'REJECTED' ? `<span class="badge b-red">KYC REJECTED</span>` : ''}
             ${r.force_pin_change ? `<span class="badge b-blue">TEMP PIN</span>` : ''}
             ${r.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${r.is_online ? 'b-green' : 'b-gray'}">${r.is_online ? 'ONLINE' : 'OFFLINE'}</span>`}
           </div>
@@ -1177,10 +1399,11 @@
           PIN: <strong>${r.force_pin_change ? esc(r.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Per Order Payout: <strong>${inr(r.per_order_payout)}</strong>
         </div>
         <div class="row-actions" style="margin-bottom:8px;">
-          <input type="text" id="rpin-${r.id}" maxlength="4" placeholder="Temp 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
+          <input type="text" id="rpin-${r.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
           <button class="btn btn-blue btn-sm" onclick="resetRiderPin('${r.id}')">🔑 Reset PIN</button>
+          <button class="btn btn-outline btn-sm" onclick="openEntityReviewsModal('RIDER','${r.id}','${esc(r.name)}')">⭐ Reviews (${stats.count})</button>
         </div>
-        <div id="rwa-${r.id}" style="margin-bottom:8px;"></div>
+        <div id="tmpbox-${key}" style="margin-bottom:8px;">${renderTempPinBoxHtml(key)}</div>
         <div class="row-actions">
           ${r.is_blocked ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleRiderOnline('${r.id}', ${!r.is_online})">${r.is_online ? 'Set Offline' : 'Set Online'}</button>`}
           <button class="btn ${r.is_blocked ? 'btn-green' : 'btn-outline'} btn-sm" style="${r.is_blocked ? '' : 'color:var(--amber); border-color:#fcd34d;'}" onclick="toggleRiderBlock('${r.id}', ${!r.is_blocked})">
@@ -1188,8 +1411,23 @@
           </button>
           <button class="btn btn-red btn-sm" onclick="deleteRider('${r.id}')">🗑️ Delete</button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
+  }
+
+  async function decideRiderKyc(riderId, status) {
+    const rider = cachedRiders.find(r => r.id === riderId);
+    const { error } = await db.from('delivery_boys').update({
+      kyc_status: status,
+      is_online: status === 'APPROVED'
+    }).eq('id', riderId);
+    if (error) return toast('Update failed: ' + error.message);
+    toast(status === 'APPROVED' ? '🎉 Rider KYC Approved!' : 'Rider KYC Rejected');
+    loadRiders();
+    if (status === 'APPROVED' && rider?.phone) {
+      const msg = encodeURIComponent(`🎉 Congratulations ${rider.name}! Mee Rider KYC ${APP_NAME} lo APPROVE ayyindi. Duty ONLINE chesi orders start cheyandi:\n${RIDER_PANEL_URL}`);
+      window.open(`https://wa.me/${waPhone(rider.phone)}?text=${msg}`, '_blank');
+    }
   }
 
   async function resetRiderPin(riderId) {
@@ -1209,18 +1447,16 @@
     }).eq('id', riderId);
     if (error) return toast('Reset failed: ' + error.message);
 
-    toast(`Rider Temp PIN ${tempPin} set ✓`);
     const msg = [
       `🔑 *${APP_NAME} — Delivery Partner Temp PIN*`,
       `Hi ${rider.name}, mee temporary reset PIN: *${tempPin}*`,
       ``,
-      `⚠️ Privacy kosam Rider App lo *"Change PIN"* option open chesi ee temporary PIN (${tempPin}) enter chesi mee own private 4-digit PIN set chesukondi.`,
+      `Rider App lo ee temporary PIN (${tempPin}) tho login ayyi mee own private 4-digit PIN set chesukondi.`,
       `Rider Panel: ${RIDER_PANEL_URL}`
     ].join('\n');
-    document.getElementById('rwa-' + riderId).innerHTML = `
-      <a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}">
-        📲 Send Temp PIN (${tempPin}) on WhatsApp
-      </a>`;
+    const waUrl = `https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}`;
+    showTempPinFor1Min('RIDER_' + riderId, tempPin, waUrl);
+    toast(`Rider Temp PIN ${tempPin} visible for 1 min ✓`);
   }
 
   document.getElementById('riderForm').addEventListener('submit', async (e) => {
@@ -1230,6 +1466,7 @@
       phone: document.getElementById('rPhone').value.trim(),
       login_pin: document.getElementById('rPin').value.trim(),
       force_pin_change: true,
+      kyc_status: 'APPROVED',
       per_order_payout: Number(document.getElementById('rPayout').value || 25),
       telegram_chat_id: document.getElementById('rTg').value.trim() || null,
       is_online: true
@@ -1248,10 +1485,7 @@
   }
 
   async function toggleRiderBlock(id, block) {
-    const msg = block
-      ? 'Ee Rider ni BLOCK cheyala? Offline ayyi order assign list nundi pothadu.'
-      : 'Ee Rider ni UNBLOCK cheyala?';
-    if (!confirm(msg)) return;
+    if (!confirm(block ? 'Ee Rider ni BLOCK cheyala?' : 'Ee Rider ni UNBLOCK cheyala?')) return;
     const patch = { is_blocked: block };
     if (block) patch.is_online = false;
     const { error } = await db.from('delivery_boys').update(patch).eq('id', id);
@@ -1268,6 +1502,85 @@
     if (error) return toast('Delete failed: ' + error.message);
     toast('Rider Deleted 🗑️');
     loadRiders();
+  }
+
+  // SETTINGS TAB: ACCOUNT DELETE REQUESTS + PRICING RULES
+  async function loadDeleteRequests() {
+    const { data, error } = await db
+      .from('account_delete_requests')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) return;
+    cachedDeleteReqs = data || [];
+
+    const pending = cachedDeleteReqs.filter(x => x.status === 'PENDING');
+    const navDot = document.getElementById('nav-settings');
+    if (navDot) {
+      const existingDot = navDot.querySelector('.nav-dot');
+      if (pending.length && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
+      if (!pending.length && existingDot) existingDot.remove();
+    }
+
+    const box = document.getElementById('deleteRequestsList');
+    if (!cachedDeleteReqs.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:14px;">Account delete requests emi levu.</div>`;
+      return;
+    }
+
+    box.innerHTML = cachedDeleteReqs.map(req => {
+      const isPending = req.status === 'PENDING';
+      return `
+      <div class="card" style="padding:11px; margin-bottom:8px; ${isPending ? 'background:#fef2f2; border:1px solid #fecaca;' : ''}">
+        <div class="card-hdr" style="margin-bottom:4px;">
+          <div>
+            <span class="badge b-blue">${esc(req.role)}</span>
+            <strong style="margin-left:5px;">${esc(req.name || 'User')}</strong> — <a href="tel:${esc(req.phone)}">${esc(req.phone)}</a>
+          </div>
+          <span class="badge ${req.status === 'APPROVED' ? 'b-green' : req.status === 'REJECTED' ? 'b-gray' : 'b-red'}">${req.status}</span>
+        </div>
+        ${req.reason ? `<div style="font-size:12px; color:#374151; margin-bottom:6px;">Reason: "${esc(req.reason)}"</div>` : ''}
+        ${isPending ? `
+          <div class="row-actions">
+            <button class="btn btn-red btn-sm" onclick="approveDeleteAccount('${req.id}')">✓ Accept &amp; Delete Account</button>
+            <button class="btn btn-outline btn-sm" onclick="rejectDeleteAccount('${req.id}')">✕ Reject</button>
+          </div>
+        ` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  async function approveDeleteAccount(reqId) {
+    const req = cachedDeleteReqs.find(r => r.id === reqId);
+    if (!req) return;
+    if (!confirm(`⚠️ "${req.name || req.phone}" (${req.role}) account ni permanent ga DELETE cheyala?`)) return;
+
+    if (req.role === 'CUSTOMER') {
+      await db.from('orders').update({ customer_id: null }).eq('customer_id', req.entity_id);
+      await db.from('customers').delete().eq('id', req.entity_id);
+    } else if (req.role === 'HOTEL') {
+      await deleteHotel(req.entity_id);
+    } else if (req.role === 'RIDER') {
+      await deleteRider(req.entity_id);
+    }
+
+    await db.from('account_delete_requests').update({
+      status: 'APPROVED',
+      resolved_at: new Date().toISOString()
+    }).eq('id', reqId);
+
+    toast('Account Deleted & Request Approved ✓');
+    loadDeleteRequests();
+    loadCustomers();
+  }
+
+  async function rejectDeleteAccount(reqId) {
+    await db.from('account_delete_requests').update({
+      status: 'REJECTED',
+      resolved_at: new Date().toISOString()
+    }).eq('id', reqId);
+    toast('Delete request rejected');
+    loadDeleteRequests();
   }
 
   async function loadSettings() {
