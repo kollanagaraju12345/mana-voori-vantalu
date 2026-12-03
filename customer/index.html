@@ -620,7 +620,7 @@
 </div>
 
 <!-- FORCED / SELF-SERVICE CHANGE MPIN MODAL -->
-<div id="changeMpinModal" class="modal-backdrop hidden">
+<div id="changeMpinModal" class="modal-backdrop hidden" style="z-index:110;">
   <div class="modal-sheet">
     <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" id="cmTitle">🔑 Change Your 4-Digit MPIN</h3>
     <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
@@ -1493,18 +1493,26 @@
   }
 
   // CHANGE MPIN (TEMP-TO-PRIVATE OR SELF-SERVICE)
+  let reopenedFromSettings = false;
   function openChangeMpinModal(forced) {
+    reopenedFromSettings = !document.getElementById('settingsModal').classList.contains('hidden');
+    if (reopenedFromSettings) document.getElementById('settingsModal').classList.add('hidden');
     document.getElementById('cmOldPin').value = '';
     document.getElementById('cmNewPin').value = '';
     document.getElementById('cmConfPin').value = '';
     document.getElementById('cmCancelBtn').style.display = forced ? 'none' : 'block';
-    document.getElementById('cmTitle').textContent = forced
-      ? '⚠️ Set Your Own Private 4-Digit MPIN'
-      : '🔑 Change Your 4-Digit MPIN';
+    document.getElementById('cmTitle').textContent = appLang === 'te'
+      ? (forced ? '⚠️ మీ సొంత 4-అంకెల MPIN సెట్ చేయండి' : '🔑 4-అంకెల MPIN మార్చండి')
+      : (forced ? '⚠️ Set Your Own Private 4-Digit MPIN' : '🔑 Change Your 4-Digit MPIN');
     document.getElementById('changeMpinModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('cmOldPin')?.focus(), 50);
   }
   function closeChangeMpinModal() {
     document.getElementById('changeMpinModal').classList.add('hidden');
+    if (reopenedFromSettings) {
+      reopenedFromSettings = false;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
   }
 
   document.getElementById('customerChangePinForm').addEventListener('submit', async (e) => {
