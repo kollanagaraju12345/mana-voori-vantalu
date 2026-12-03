@@ -37,7 +37,7 @@ build_app() {
 
   local WORK="/tmp/build-$APP_KEY"
   rm -rf "$WORK"
-  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml" "$WORK/app/src/main/res/drawable"
+  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml" "$WORK/app/src/main/res/drawable" "$WORK/app/src/main/res/mipmap-anydpi-v26"
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
 
@@ -49,27 +49,38 @@ import os
 repo = os.environ["REPO_DIR"]
 key = os.environ["APP_KEY"].lower()
 valid_exts = (".png", ".jpg", ".jpeg", ".webp")
-files = os.listdir(repo)
 
-# Priority 1: exact match like logo_hotel.png, Logo_Hotel.jpg, logo_hotel.png.jpg
-for f in sorted(files):
-    fl = f.lower()
-    if fl.startswith(f"logo_{key}") and fl.endswith(valid_exts):
-        print(os.path.join(repo, f))
+all_images = []
+for root, dirs, files in os.walk(repo):
+    dirs[:] = [d for d in dirs if not d.startswith(".")]
+    for f in sorted(files):
+        if f.lower().endswith(valid_exts):
+            full = os.path.join(root, f)
+            rel = os.path.relpath(full, repo).replace("\\", "/").lower()
+            all_images.append((rel, f.lower(), full))
+
+# Priority 1: root file starting with logo_<key> (supports logo_hotel.png, logo_hotel.png.png, etc.)
+for rel, fl, full in all_images:
+    if "/" not in rel and fl.startswith(f"logo_{key}"):
+        print(full)
         raise SystemExit(0)
 
-# Priority 2: any image containing both "logo" and the key (e.g. hotel_logo.png, logo-hotel.jpg)
-for f in sorted(files):
-    fl = f.lower()
-    if "logo" in fl and key in fl and fl.endswith(valid_exts):
-        print(os.path.join(repo, f))
+# Priority 2: any file anywhere containing both "logo" and <key>
+for rel, fl, full in all_images:
+    if "logo" in rel and key in rel:
+        print(full)
         raise SystemExit(0)
 
-# Fallback: generic logo.png / logo.jpg
-for f in sorted(files):
-    fl = f.lower()
-    if fl.startswith("logo.") and fl.endswith(valid_exts):
-        print(os.path.join(repo, f))
+# Priority 3: any image matching <key>
+for rel, fl, full in all_images:
+    if key in rel:
+        print(full)
+        raise SystemExit(0)
+
+# Priority 4: fallback to any logo* image in repo
+for rel, fl, full in all_images:
+    if "logo" in fl:
+        print(full)
         raise SystemExit(0)
 PYEOF
 )
@@ -104,7 +115,32 @@ for folder, size in densities.items():
     resized = img.resize((size, size), Image.Resampling.LANCZOS)
     resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
     resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+
+    # Adaptive icon foreground (108dp canvas with safe-zone padding)
+    fg_size = int(size * 108 / 48)
+    inner_size = int(fg_size * 0.72)
+    fg_canvas = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
+    inner = img.resize((inner_size, inner_size), Image.Resampling.LANCZOS)
+    offset = (fg_size - inner_size) // 2
+    fg_canvas.paste(inner, (offset, offset), inner)
+    fg_canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
 PYEOF
+
+    cat > "$WORK/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/mvv_accent" />
+  <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+EOF
+
+    cat > "$WORK/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/mvv_accent" />
+  <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+EOF
   else
     echo "WARNING: No logo image found for $APP_KEY in $REPO_DIR"
   fi
@@ -156,8 +192,8 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 6
-    versionName "2.2.0"
+    versionCode 8
+    versionName "2.4.0"
   }
 
   buildTypes {
@@ -392,7 +428,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.*
 import androidx.activity.OnBackPressedCallback
