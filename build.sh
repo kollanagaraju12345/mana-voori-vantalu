@@ -514,7 +514,7 @@ class MainActivity : AppCompatActivity() {
       databaseEnabled = true
       setGeolocationEnabled(true)
       mediaPlaybackRequiresUserGesture = false
-      cacheMode = WebSettings.LOAD_DEFAULT
+      cacheMode = WebSettings.LOAD_NO_CACHE
     }
 
     webView.addJavascriptInterface(object {
