@@ -37,7 +37,7 @@ build_app() {
 
   local WORK="/tmp/build-$APP_KEY"
   rm -rf "$WORK"
-  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml"
+  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml" "$WORK/app/src/main/res/drawable"
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
 
@@ -189,6 +189,25 @@ EOF
 </resources>
 EOF
 
+  cat > "$WORK/app/src/main/res/values/colors.xml" <<EOF
+<resources>
+  <color name="mvv_accent">#EA580C</color>
+</resources>
+EOF
+
+  cat > "$WORK/app/src/main/res/drawable/ic_stat_notify.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M12,3C7.58,3 4,6.58 4,11v1h16v-1C20,6.58 16.42,3 12,3zM3,14c0,3.87 3.13,7 7,7h4c3.87,0 7,-3.13 7,-7H3z"/>
+</vector>
+EOF
+
   cat > "$WORK/app/src/main/res/xml/file_paths.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
@@ -219,6 +238,12 @@ EOF
     <meta-data
       android:name="com.google.firebase.messaging.default_notification_channel_id"
       android:value="mvv_orders_channel" />
+    <meta-data
+      android:name="com.google.firebase.messaging.default_notification_icon"
+      android:resource="@drawable/ic_stat_notify" />
+    <meta-data
+      android:name="com.google.firebase.messaging.default_notification_color"
+      android:resource="@color/mvv_accent" />
 
     <activity
       android:name=".MainActivity"
@@ -261,6 +286,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -328,15 +354,25 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     )
 
     val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-    val notification = NotificationCompat.Builder(this, channelId)
-      .setSmallIcon(android.R.drawable.ic_dialog_info)
+    val largeLogo = try {
+      BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+    } catch (_: Exception) { null }
+
+    val builder = NotificationCompat.Builder(this, channelId)
+      .setSmallIcon(R.drawable.ic_stat_notify)
+      .setColor(0xFFEA580C.toInt())
       .setContentTitle(title)
       .setContentText(body)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(body))
       .setAutoCancel(true)
       .setSound(soundUri)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setContentIntent(pendingIntent)
-      .build()
+
+    if (largeLogo != null) {
+      builder.setLargeIcon(largeLogo)
+    }
+    val notification = builder.build()
 
     manager.notify(System.currentTimeMillis().toInt(), notification)
   }
@@ -536,7 +572,15 @@ class MainActivity : AppCompatActivity() {
     webView.webViewClient = object : WebViewClient() {
       override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
         val url = request?.url?.toString() ?: return false
-        if (url.startsWith("tel:") || url.startsWith("whatsapp:") || url.startsWith("upi:") || url.contains("wa.me") || url.contains("maps.google")) {
+        if (url.startsWith("intent://")) {
+          try {
+            val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+            startActivity(intent)
+          } catch (_: Exception) {}
+          return true
+        }
+        if (url.startsWith("tel:") || url.startsWith("whatsapp:") || url.startsWith("upi:") || url.startsWith("geo:") ||
+            url.contains("wa.me") || url.contains("maps.google") || url.contains("google.com/maps") || url.contains("maps.app.goo.gl")) {
           try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
           return true
         }
