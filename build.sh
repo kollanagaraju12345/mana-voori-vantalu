@@ -37,7 +37,7 @@ build_app() {
 
   local WORK="/tmp/build-$APP_KEY"
   rm -rf "$WORK"
-  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml" "$WORK/app/src/main/res/drawable" "$WORK/app/src/main/res/mipmap-anydpi-v26"
+  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml" "$WORK/app/src/main/res/drawable" "$WORK/app/src/main/res/drawable-nodpi" "$WORK/app/src/main/res/mipmap-anydpi-v26"
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
 
@@ -124,6 +124,15 @@ for folder, size in densities.items():
     offset = (fg_size - inner_size) // 2
     fg_canvas.paste(inner, (offset, offset), inner)
     fg_canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
+
+# FIX: dedicated plain PNG for the notification large icon.
+# BitmapFactory cannot decode the adaptive-icon XML that R.mipmap.ic_launcher
+# resolves to on Android 8+, so the logo never showed in notifications.
+nodpi_dir = os.path.join(work, "app", "src", "main", "res", "drawable-nodpi")
+os.makedirs(nodpi_dir, exist_ok=True)
+img.resize((256, 256), Image.Resampling.LANCZOS).save(
+    os.path.join(nodpi_dir, "notif_logo.png"), "PNG"
+)
 PYEOF
 
     cat > "$WORK/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" <<EOF
@@ -192,13 +201,14 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 8
-    versionName "2.4.0"
+    versionCode 9
+    versionName "2.5.0"
   }
 
   buildTypes {
     release {
       minifyEnabled false
+      shrinkResources false
       signingConfig signingConfigs.debug
     }
   }
@@ -322,6 +332,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.RingtoneManager
 import android.os.Build
@@ -365,6 +376,18 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     showNotification(title, body)
   }
 
+  // FIX: load logo from a plain PNG (drawable-nodpi/notif_logo.png).
+  // R.mipmap.ic_launcher is an adaptive-icon XML on Android 8+, which
+  // BitmapFactory cannot decode (returns null) -> no logo in notification.
+  private fun loadLargeLogo(): Bitmap? {
+    return try {
+      val id = resources.getIdentifier("notif_logo", "drawable", packageName)
+      if (id != 0) BitmapFactory.decodeResource(resources, id) else null
+    } catch (_: Exception) {
+      null
+    }
+  }
+
   private fun showNotification(title: String, body: String) {
     val channelId = "mvv_orders_channel"
     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -390,9 +413,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     )
 
     val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-    val largeLogo = try {
-      BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
-    } catch (_: Exception) { null }
+    val largeLogo = loadLargeLogo()
 
     val builder = NotificationCompat.Builder(this, channelId)
       .setSmallIcon(R.drawable.ic_stat_notify)
