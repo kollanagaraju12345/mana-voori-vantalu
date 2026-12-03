@@ -306,15 +306,6 @@
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
       white-space: nowrap;
     }
-    .lang-opts { display: grid; gap: 10px; }
-    .lang-opt {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px;
-      background: #fff; font-size: 18px; font-weight: 800; color: var(--dark); cursor: pointer; font-family: inherit;
-    }
-    .lang-opt .lang-tick { visibility: hidden; color: var(--primary); font-size: 20px; }
-    .lang-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
-    .lang-opt.selected .lang-tick { visibility: visible; }
     .hidden { display: none !important; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
@@ -334,7 +325,7 @@
     </div>
   </div>
   <div style="display:flex; gap:6px; align-items:center;">
-    <button type="button" class="user-chip" id="langBtnCust" onclick="openLangModal()">🌐 తెలుగు</button>
+    <button type="button" class="user-chip" id="langBtnCust" onclick="toggleAppLang()">🌐 తెలుగు</button>
     <button class="user-chip" id="headerUserBtn" onclick="openHeaderProfileAction()">
       <span>👤</span> <span id="headerUserText">Login / MPIN</span>
     </button>
@@ -506,7 +497,7 @@
             <div class="pay-opt" id="payOptUPI" onclick="selectPaymentMode('UPI')">📲 UPI Payment</div>
           </div>
           <div id="upiNoteBox" class="hidden" style="font-size:12px; background:#eff6ff; color:#1e40af; padding:9px 11px; border-radius:9px; margin-bottom:10px;">
-            Order place ayyaka UPI app lo pay cheyochu leda delivery boy QR scan chesi pay cheyochu.
+            Pay button nokkagane PhonePe / GPay / Paytm open avuthundi. Pay chesaka back vachi "Payment Done" nokkandi — mee cart safe ga untundi!
           </div>
 
           <button type="button" class="btn btn-green btn-block" id="placeOrderBtn" onclick="placeOrder()">
@@ -628,39 +619,24 @@
   </div>
 </div>
 
-<!-- LANGUAGE SELECT MODAL -->
-<div id="langModal" class="modal-backdrop hidden" style="z-index:115;" onclick="if(event.target===this) closeLangModal()">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <h3 style="font-size:18px; font-weight:800;">🌐 Select Language</h3>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeLangModal()">✕</button>
-    </div>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Choose the language for the whole app.</p>
-    <div class="lang-opts">
-      <button type="button" class="lang-opt" id="langOptTe" onclick="setAppLang('te')"><span>తెలుగు</span><span class="lang-tick">✓</span></button>
-      <button type="button" class="lang-opt" id="langOptEn" onclick="setAppLang('en')"><span>English</span><span class="lang-tick">✓</span></button>
-    </div>
-  </div>
-</div>
-
 <!-- FORCED / SELF-SERVICE CHANGE MPIN MODAL -->
 <div id="changeMpinModal" class="modal-backdrop hidden" style="z-index:110;">
   <div class="modal-sheet">
     <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" id="cmTitle">🔑 Change Your 4-Digit MPIN</h3>
     <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-      Enter your current MPIN first, then set a new 4-digit MPIN and re-enter it to confirm.
+      Current / Temporary 4-digit MPIN enter chesi mee own private MPIN set chesukondi.
     </p>
     <form id="customerChangePinForm">
       <div class="field">
-        <label>Current MPIN *</label>
+        <label>Current / Temporary 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="cmOldPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
       <div class="field">
-        <label>Enter New MPIN *</label>
+        <label>New Private 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="cmNewPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
       <div class="field">
-        <label>Re-enter New MPIN *</label>
+        <label>Re-enter New 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="cmConfPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
       <button type="submit" class="btn btn-green btn-block">Confirm New MPIN ✓</button>
@@ -695,7 +671,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveProfileDetails()">Save Profile ✓</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="openChangeMpinModal(false)">🔑 Change MPIN</button>
-        <button type="button" class="btn btn-outline btn-sm" id="setLangBtn" onclick="openLangModal()">🌐 Language: తెలుగు / EN</button>
+        <button type="button" class="btn btn-outline btn-sm" id="setLangBtn" onclick="toggleAppLang()">🌐 Language: తెలుగు / EN</button>
       </div>
     </div>
 
@@ -805,6 +781,33 @@
   </div>
 </div>
 
+<!-- UPI PAYMENT CONFIRMATION MODAL (ZERO-WASTE FLOW) -->
+<div id="upiPayModal" class="modal-backdrop hidden" style="z-index:115;">
+  <div class="modal-sheet">
+    <div style="text-align:center; margin-bottom:12px;">
+      <div style="font-size:38px; margin-bottom:6px;">📲</div>
+      <h3 style="font-size:18px; font-weight:800;">Complete UPI Payment</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">
+        UPI ID: <strong style="color:var(--dark);">kolla.ai@ptaxis</strong>
+      </p>
+    </div>
+
+    <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; text-align:center; margin-bottom:14px;">
+      <div style="font-size:12px; color:#9a3412; font-weight:700;">Amount to Pay</div>
+      <div id="upiModalAmt" style="font-size:26px; font-weight:900; color:var(--primary); margin-top:2px;">₹0</div>
+      <div style="font-size:11px; color:#7c2d12; margin-top:4px;">PhonePe / GPay / Paytm open avvakapothe kindha button nokkandi</div>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="reopenUpiApp()">📲 Open UPI App Again</button>
+    </div>
+
+    <button type="button" class="btn btn-green btn-block" id="upiConfirmPaidBtn" onclick="confirmUpiPaidAndPlace()">
+      ✓ Payment Done — Place Order
+    </button>
+    <button type="button" class="btn btn-outline btn-block" style="margin-top:8px; color:var(--red); border-color:#fecaca;" onclick="cancelUpiAndKeepCart()">
+      ✕ Cancel / Back to Cart (Cart Safe)
+    </button>
+  </div>
+</div>
+
 <!-- INVOICE / BILL MODAL -->
 <div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInvoiceModal()">
   <div class="modal-sheet">
@@ -829,7 +832,7 @@
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
   const APP_NAME = "Mana Voori Vantalu";
   const ADMIN_WHATSAPP = "919550232294";
-  const MERCHANT_UPI_ID = "";
+  const MERCHANT_UPI_ID = "kolla.ai@ptaxis";
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -856,381 +859,6 @@
   let customer = JSON.parse(localStorage.getItem('kfd_customer') || 'null');
   let cart = JSON.parse(localStorage.getItem('kfd_cart') || '{"hotel_id":null,"hotel_name":"","items":[]}');
 
-  // =====================================================================
-  // LANGUAGE ENGINE  (English <-> తెలుగు)  — whole app switches together
-  // =====================================================================
-  const LANG_KEY = 'mvv_lang';
-  let appLang = localStorage.getItem(LANG_KEY) === 'te' ? 'te' : 'en';
-
-  const ST_TE = { PLACED:'ఆర్డర్ అయింది', ACCEPTED:'అంగీకరించారు', PREPARING:'వండుతున్నారు', READY:'సిద్ధంగా ఉంది',
-                  PICKED_UP:'దారిలో ఉంది', DELIVERED:'డెలివరీ అయింది', CANCELLED:'రద్దయింది' };
-  const STATUS_RE = 'PLACED|ACCEPTED|PREPARING|READY|PICKED_UP|DELIVERED|CANCELLED';
-  const PAY_TE = { COD:'నగదు', UPI:'UPI', PENDING:'పెండింగ్', PAID:'చెల్లించారు' };
-  const LABEL_TE = { Primary:'ప్రాథమిక', Saved:'సేవ్ చేసినది', Address:'చిరునామా', Other:'ఇతర', Home:'ఇల్లు', Office:'ఆఫీస్' };
-
-  // [source text as written in the app, English, తెలుగు]   (null English = keep source)
-  const DICT = [
-    ['Hotel Rate Menu • Fast Delivery', null, 'హోటల్ ధరలు • ఫాస్ట్ డెలివరీ'],
-    ['Mana Voori Vantalu', null, 'మన ఊరి వంటలు'],
-    ['🌐 తెలుగు', '🌐 English', '🌐 తెలుగు'],
-    ['🌐 Language: తెలుగు / EN', '🌐 Language: English', '🌐 భాష: తెలుగు'],
-    ['Login / MPIN', null, 'లాగిన్ / MPIN'],
-    ['ZERO MENU MARKUP', null, 'మెనూ మార్కప్ లేదు'],
-    ['Meeku Nacchina Hotel Food Intike!', 'Your favourite hotel food, at your doorstep!', 'మీకు నచ్చిన హోటల్ ఫుడ్ ఇంటికే!'],
-    ['Direct hotel prices. Fast local delivery.', null, 'హోటల్ ధరలే. వేగవంతమైన లోకల్ డెలివరీ.'],
-    ['Search hotels or dishes (e.g. Biryani, Dosa)...', null, 'హోటళ్లు లేదా వంటకాలు వెతకండి (ఉదా. బిర్యానీ, దోశ)...'],
-    ['🟢 Veg Only', null, '🟢 శాకాహారం మాత్రమే'],
-    ['🟢 Veg', null, '🟢 శాకాహారం'],
-    ['Partner Hotels', null, 'భాగస్వామి హోటళ్లు'],
-    ['Hotels list loading or empty.', null, 'హోటళ్ల జాబితా లోడ్ అవుతోంది లేదా ఖాళీగా ఉంది.'],
-    ['OPEN', null, 'తెరిచి ఉంది'],
-    ['CLOSED', null, 'మూసివేశారు'],
-    ['Closed', null, 'మూసివేశారు'],
-    ['Sold Out', null, 'అయిపోయింది'],
-    ['Menu →', null, 'మెనూ →'],
-    ['No matching items found.', null, 'సరిపోయే వంటకాలు కనబడలేదు.'],
-    ['← Hotels', null, '← హోటళ్లు'],
-    ['All Items', null, 'అన్ని వంటకాలు'],
-    ['Ee filter lo items levu.', 'No items in this filter.', 'ఈ ఫిల్టర్‌లో వంటకాలు లేవు.'],
-    ['+ ADD', null, '+ చేర్చు'],
-    ['Ee hotel ipudu closed lo undi.', 'This hotel is currently closed.', 'ఈ హోటల్ ప్రస్తుతం మూసివేశారు.'],
-    ['Cart clear cheyala?', 'Clear the cart?', 'కార్ట్ ఖాళీ చేయాలా?'],
-    ['View Cart →', null, 'కార్ట్ చూడండి →'],
-    ['Mee Cart Khali ga Undi', 'Your cart is empty', 'మీ కార్ట్ ఖాళీగా ఉంది'],
-    ['Hotels menu nundi meeku nacchina items add cheyandi.', 'Add your favourite items from the hotel menus.', 'హోటల్ మెనూల నుండి మీకు నచ్చిన వంటకాలను చేర్చండి.'],
-    ['Browse Hotels', null, 'హోటళ్లు చూడండి'],
-    ['ORDERING FROM', null, 'ఆర్డర్ చేస్తున్న హోటల్'],
-    ['Clear', null, 'తీసివేయి'],
-    ['+ Add More Items', null, '+ మరిన్ని వంటకాలు చేర్చండి'],
-    ['🛵 Tip Your Delivery Rider (Optional)', null, '🛵 డెలివరీ రైడర్‌కు టిప్ ఇవ్వండి (ఐచ్ఛికం)'],
-    ['100% goes to rider', null, '100% రైడర్‌కే'],
-    ['Mee tip direct ga rider ki velthundi — thank you for supporting local riders!', 'Your tip goes directly to the rider — thank you for supporting local riders!', 'మీ టిప్ నేరుగా రైడర్‌కే వెళ్తుంది — స్థానిక రైడర్లకు మద్దతు ఇస్తున్నందుకు ధన్యవాదాలు!'],
-    ['No Tip', null, 'టిప్ వద్దు'],
-    ['Bill Summary', null, 'బిల్ వివరాలు'],
-    ['Item Total (Hotel Rate)', null, 'వంటకాల మొత్తం (హోటల్ ధర)'],
-    ['Delivery Fee', null, 'డెలివరీ ఛార్జ్'],
-    ['Rider Tip (100% to Rider)', null, 'రైడర్ టిప్ (100% రైడర్‌కే)'],
-    ['To Pay', null, 'చెల్లించవలసినది'],
-    ['Delivery Details', null, 'డెలివరీ వివరాలు'],
-    ['Quick Login / 1-Time MPIN', null, 'త్వరిత లాగిన్ / ఒక్కసారి MPIN'],
-    ['10-Digit Mobile Number *', null, '10 అంకెల మొబైల్ నంబర్ *'],
-    ['Enter 10-digit mobile', null, '10 అంకెల మొబైల్ నంబర్ ఇవ్వండి'],
-    ['Next →', null, 'తర్వాత →'],
-    ['Enter Your 4-Digit MPIN *', null, 'మీ 4 అంకెల MPIN ఇవ్వండి *'],
-    ['Verify & Unlock Address', null, 'ధృవీకరించి చిరునామా తెరవండి'],
-    ['MPIN Reset (WhatsApp)', null, 'MPIN రీసెట్ (WhatsApp)'],
-    ['🔑 MPIN Reset (WhatsApp)', null, '🔑 MPIN రీసెట్ (WhatsApp)'],
-    ['New Number! Create 1-Time MPIN:', null, 'కొత్త నంబర్! ఒక్కసారి MPIN సృష్టించండి:'],
-    ['Your Full Name *', null, 'మీ పూర్తి పేరు *'],
-    ['e.g. Suresh Kumar', null, 'ఉదా. సురేష్ కుమార్'],
-    ['Create 4-Digit MPIN *', null, '4 అంకెల MPIN సృష్టించండి *'],
-    ['Saved Locations (Tap to select)', null, 'సేవ్ చేసిన చిరునామాలు (ఎంచుకోడానికి నొక్కండి)'],
-    ['+ Add Address', null, '+ చిరునామా చేర్చండి'],
-    ['Complete Address / House No / Landmark *', null, 'పూర్తి చిరునామా / ఇంటి నంబర్ / ల్యాండ్‌మార్క్ *'],
-    ['Street name, House landmark, Near temple/school...', null, 'వీధి పేరు, ఇంటి గుర్తు, గుడి/స్కూల్ దగ్గర...'],
-    ['Google Maps Location Link (Optional)', null, 'గూగుల్ మ్యాప్స్ లొకేషన్ లింక్ (ఐచ్ఛికం)'],
-    ['Paste Maps link or tap GPS button', null, 'మ్యాప్స్ లింక్ పేస్ట్ చేయండి లేదా GPS నొక్కండి'],
-    ['📍 My GPS', null, '📍 నా GPS'],
-    ['📍 GPS', null, '📍 GPS'],
-    ['Payment Mode', null, 'చెల్లింపు విధానం'],
-    ['💵 Cash on Delivery', null, '💵 డెలివరీ సమయంలో నగదు'],
-    ['📲 UPI Payment', null, '📲 UPI చెల్లింపు'],
-    ['Order place ayyaka UPI app lo pay cheyochu leda delivery boy QR scan chesi pay cheyochu.', 'After placing the order, you can pay in your UPI app or scan the delivery partner’s QR code.', 'ఆర్డర్ చేసిన తర్వాత UPI యాప్‌లో చెల్లించవచ్చు లేదా డెలివరీ బాయ్ QR స్కాన్ చేసి చెల్లించవచ్చు.'],
-    ['Confirm & Place Order', null, 'నిర్ధారించి ఆర్డర్ చేయండి'],
-    ['Placing Order...', null, 'ఆర్డర్ చేస్తున్నాం...'],
-    ['Mee Past & Live Orders Chudandi', 'See Your Past & Live Orders', 'మీ పాత & ప్రస్తుత ఆర్డర్లు చూడండి'],
-    ['Mee Phone Number + 4-digit MPIN tho login avvandi.', 'Log in with your phone number + 4-digit MPIN.', 'మీ ఫోన్ నంబర్ + 4 అంకెల MPIN తో లాగిన్ అవ్వండి.'],
-    ['Login with MPIN', null, 'MPIN తో లాగిన్'],
-    ['Privacy Policy', null, 'గోప్యతా విధానం'],
-    ['Terms & Conditions', null, 'నియమాలు & షరతులు'],
-    ['⚙️ Settings', null, '⚙️ సెట్టింగ్‌లు'],
-    ['↻ Refresh', null, '↻ రిఫ్రెష్'],
-    ['Logout', null, 'లాగౌట్'],
-    ['Hotels', null, 'హోటళ్లు'],
-    ['Cart', null, 'కార్ట్'],
-    ['My Orders', null, 'నా ఆర్డర్లు'],
-    ['Customer Login / Signup', null, 'కస్టమర్ లాగిన్ / సైన్అప్'],
-    ['Continue →', null, 'కొనసాగించండి →'],
-    ['Checking...', null, 'చూస్తున్నాం...'],
-    ['Welcome back,', null, 'తిరిగి స్వాగతం,'],
-    ['Enter 4-Digit MPIN *', null, '4 అంకెల MPIN ఇవ్వండి *'],
-    ['Login →', null, 'లాగిన్ →'],
-    ['← Change Number', null, '← నంబర్ మార్చండి'],
-    ['New Account! Create your private 4-digit MPIN:', null, 'కొత్త ఖాతా! మీ ప్రైవేట్ 4 అంకెల MPIN సృష్టించండి:'],
-    ['Full Name *', null, 'పూర్తి పేరు *'],
-    ['Enter your name', null, 'మీ పేరు ఇవ్వండి'],
-    ['Delivery Address (Optional)', null, 'డెలివరీ చిరునామా (ఐచ్ఛికం)'],
-    ['Street / Landmark (Order appudu kuda pettachu)', 'Street / Landmark (you can also add it while ordering)', 'వీధి / ల్యాండ్‌మార్క్ (ఆర్డర్ చేసేటప్పుడు కూడా ఇవ్వవచ్చు)'],
-    ['Set 4-Digit MPIN *', null, '4 అంకెల MPIN సెట్ చేయండి *'],
-    ['Re-enter 4-Digit MPIN *', null, '4 అంకెల MPIN మళ్లీ ఇవ్వండి *'],
-    ['Create Account ✓', null, 'ఖాతా సృష్టించండి ✓'],
-    // ---- Change MPIN ----
-    ['🔑 Change Your 4-Digit MPIN', null, '🔑 మీ 4 అంకెల MPIN మార్చండి'],
-    ['⚠️ Set Your Own Private 4-Digit MPIN', null, '⚠️ మీ సొంత 4 అంకెల MPIN సెట్ చేయండి'],
-    ['Enter your current MPIN first, then set a new 4-digit MPIN and re-enter it to confirm.', null, 'ముందు ప్రస్తుత MPIN ఇవ్వండి, తర్వాత కొత్త 4 అంకెల MPIN సెట్ చేసి, నిర్ధారించడానికి మళ్లీ ఇవ్వండి.'],
-    ['Current MPIN *', null, 'ప్రస్తుత MPIN *'],
-    ['Enter New MPIN *', null, 'కొత్త MPIN ఇవ్వండి *'],
-    ['Re-enter New MPIN *', null, 'కొత్త MPIN మళ్లీ ఇవ్వండి *'],
-    ['Confirm New MPIN ✓', null, 'కొత్త MPIN నిర్ధారించండి ✓'],
-    ['Cancel', null, 'రద్దు చేయి'],
-    ['New MPIN & Re-enter MPIN match avvaledhu', 'New MPIN and Re-enter MPIN do not match', 'కొత్త MPIN, మళ్లీ ఇచ్చిన MPIN సరిపోలలేదు'],
-    ['Temporary MPIN kakunda kotha MPIN set cheyandi', 'Please set a new MPIN different from the current one', 'ప్రస్తుత MPIN కాకుండా కొత్త MPIN సెట్ చేయండి'],
-    ['Current / Temporary MPIN thappu ga undi', 'Current MPIN is incorrect', 'ప్రస్తుత MPIN తప్పుగా ఉంది'],
-    ['🎉 Private MPIN updated successfully!', null, '🎉 మీ MPIN విజయవంతంగా మార్చబడింది!'],
-    ['Enter current MPIN', null, 'ప్రస్తుత MPIN ఇవ్వండి'],
-    // ---- Language modal ----
-    ['🌐 Select Language', null, '🌐 భాషను ఎంచుకోండి'],
-    ['Choose the language for the whole app.', null, 'యాప్ మొత్తానికి భాషను ఎంచుకోండి.'],
-    // ---- Settings ----
-    ['⚙️ Profile & Settings', null, '⚙️ ప్రొఫైల్ & సెట్టింగ్‌లు'],
-    ['👤 Profile Details', null, '👤 ప్రొఫైల్ వివరాలు'],
-    ['Mobile Number (Registered)', null, 'మొబైల్ నంబర్ (నమోదైనది)'],
-    ['Email Address (Optional)', null, 'ఇమెయిల్ చిరునామా (ఐచ్ఛికం)'],
-    ['Save Profile ✓', null, 'ప్రొఫైల్ సేవ్ చేయండి ✓'],
-    ['🔑 Change MPIN', null, '🔑 MPIN మార్చండి'],
-    ['📍 Saved Addresses', null, '📍 సేవ్ చేసిన చిరునామాలు'],
-    ['Label (e.g. Home, Office, Amma House) *', null, 'పేరు (ఉదా. ఇల్లు, ఆఫీస్, అమ్మ ఇల్లు) *'],
-    ['Home / Office / Friend', null, 'ఇల్లు / ఆఫీస్ / స్నేహితుడు'],
-    ['Full Address & Landmark *', null, 'పూర్తి చిరునామా & ల్యాండ్‌మార్క్ *'],
-    ['Door No, Street, Area, Landmark...', null, 'ఇంటి నంబర్, వీధి, ప్రాంతం, ల్యాండ్‌మార్క్...'],
-    ['Location Link (Optional)', null, 'లొకేషన్ లింక్ (ఐచ్ఛికం)'],
-    ['Google Maps link', null, 'గూగుల్ మ్యాప్స్ లింక్'],
-    ['Save This Address ✓', null, 'ఈ చిరునామా సేవ్ చేయండి ✓'],
-    ['Inka saved addresses levu. Paina "+ Add Address" click cheyandi.', 'No saved addresses yet. Tap "+ Add Address" above.', 'ఇంకా సేవ్ చేసిన చిరునామాలు లేవు. పైన "+ చిరునామా చేర్చండి" నొక్కండి.'],
-    ['Use', null, 'వాడండి'],
-    ['🗑️ Account Delete Request', null, '🗑️ ఖాతా తొలగింపు అభ్యర్థన'],
-    ['Account delete cheyali ante mee Mobile Number & 4-digit MPIN enter chesi request pampandi. Admin verify chesi accept chesthe account delete avuthundi.', 'To delete your account, enter your mobile number & 4-digit MPIN and send a request. The account is deleted once the admin verifies and accepts it.', 'ఖాతా తొలగించాలంటే మీ మొబైల్ నంబర్ & 4 అంకెల MPIN ఇచ్చి అభ్యర్థన పంపండి. అడ్మిన్ ధృవీకరించి ఆమోదిస్తే ఖాతా తొలగించబడుతుంది.'],
-    ['Registered Mobile Number *', null, 'నమోదైన మొబైల్ నంబర్ *'],
-    ['4-Digit MPIN *', null, '4 అంకెల MPIN *'],
-    ['Reason (Optional)', null, 'కారణం (ఐచ్ఛికం)'],
-    ['Optional reason', null, 'ఐచ్ఛిక కారణం'],
-    ['Submit Account Delete Request', null, 'ఖాతా తొలగింపు అభ్యర్థన పంపండి'],
-    ['Submitting Request...', null, 'అభ్యర్థన పంపుతున్నాం...'],
-    ['10-digit Mobile Number & 4-digit MPIN enter cheyandi', 'Enter a 10-digit mobile number & 4-digit MPIN', '10 అంకెల మొబైల్ నంబర్ & 4 అంకెల MPIN ఇవ్వండి'],
-    ['Mee Account Delete Request Admin ki pampala?', 'Send your account delete request to the admin?', 'మీ ఖాతా తొలగింపు అభ్యర్థనను అడ్మిన్‌కు పంపాలా?'],
-    ['Request failed', null, 'అభ్యర్థన విఫలమైంది'],
-    ['✓ Delete request Admin ki pampabadindi', '✓ Delete request sent to the admin', '✓ తొలగింపు అభ్యర్థన అడ్మిన్‌కు పంపబడింది'],
-    ['Address enter cheyandi', 'Enter an address', 'చిరునామా ఇవ్వండి'],
-    ['New address saved ✓', null, 'కొత్త చిరునామా సేవ్ అయింది ✓'],
-    ['Update failed', null, 'అప్డేట్ విఫలమైంది'],
-    ['Address removed', null, 'చిరునామా తొలగించబడింది'],
-    ['Name enter cheyandi', 'Enter your name', 'పేరు ఇవ్వండి'],
-    ['Profile updated ✓', null, 'ప్రొఫైల్ అప్డేట్ అయింది ✓'],
-    // ---- Auth toasts ----
-    ['Exact 10-digit mobile number enter cheyandi', 'Enter exactly a 10-digit mobile number', 'సరిగ్గా 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి'],
-    ['Exact 10-digit number enter cheyandi', 'Enter exactly a 10-digit number', 'సరిగ్గా 10 అంకెల నంబర్ ఇవ్వండి'],
-    ['4-digit MPIN enter cheyandi', 'Enter a 4-digit MPIN', '4 అంకెల MPIN ఇవ్వండి'],
-    ['Wrong MPIN', null, 'తప్పు MPIN'],
-    ['Mee full name enter cheyandi', 'Enter your full name', 'మీ పూర్తి పేరు ఇవ్వండి'],
-    ['4-digit MPIN set cheyandi', 'Set a 4-digit MPIN', '4 అంకెల MPIN సెట్ చేయండి'],
-    ['Rendu MPINs match avvaledhu', 'The two MPINs do not match', 'రెండు MPINలు సరిపోలలేదు'],
-    ['Registration failed', null, 'నమోదు విఫలమైంది'],
-    ['Registration error', null, 'నమోదు లోపం'],
-    ['Account created! Welcome ✓', null, 'ఖాతా సృష్టించబడింది! స్వాగతం ✓'],
-    ['Logged out', null, 'లాగౌట్ అయ్యారు'],
-    ['GPS supported ledu', 'GPS is not supported', 'GPS సపోర్ట్ లేదు'],
-    ['Location teesukuntunnam...', 'Getting your location...', 'లొకేషన్ తీసుకుంటున్నాం...'],
-    ['GPS Location attached ✓', null, 'GPS లొకేషన్ జతచేయబడింది ✓'],
-    ['Location permission deny ayyindi — address type cheyandi', 'Location permission denied — please type the address', 'లొకేషన్ అనుమతి నిరాకరించబడింది — చిరునామా టైప్ చేయండి'],
-    ['Delivery address / landmark enter cheyandi', 'Enter the delivery address / landmark', 'డెలివరీ చిరునామా / ల్యాండ్‌మార్క్ ఇవ్వండి'],
-    ['Phone, Name, inka 4-digit MPIN complete cheyandi', 'Please complete phone, name and 4-digit MPIN', 'ఫోన్, పేరు, 4 అంకెల MPIN పూర్తి చేయండి'],
-    ['Sorry, ee hotel ipude close ayyindi.', 'Sorry, this hotel just closed.', 'క్షమించండి, ఈ హోటల్ ఇప్పుడే మూసివేశారు.'],
-    ['Order verification failed', null, 'ఆర్డర్ ధృవీకరణ విఫలమైంది'],
-    // ---- Orders ----
-    ['Meeru inka orders pettaledu. First order try cheyandi!', 'You haven’t placed any orders yet. Try your first order!', 'మీరు ఇంకా ఆర్డర్లు పెట్టలేదు. మొదటి ఆర్డర్ ప్రయత్నించండి!'],
-    ['PICKED_UP', 'PICKED UP', ST_TE.PICKED_UP],
-    ['PLACED', null, ST_TE.PLACED], ['ACCEPTED', null, ST_TE.ACCEPTED], ['PREPARING', null, ST_TE.PREPARING],
-    ['READY', null, ST_TE.READY], ['DELIVERED', null, ST_TE.DELIVERED], ['CANCELLED', null, ST_TE.CANCELLED],
-    ['Placed', null, 'ఆర్డర్ అయింది'], ['Accepted', null, 'అంగీకరించారు'], ['Cooking', null, 'వండుతున్నారు'],
-    ['On Way', null, 'దారిలో'], ['Delivered', null, 'డెలివరీ అయింది'],
-    ['🛵 Rider:', null, '🛵 రైడర్:'],
-    ['Call 📞', null, 'కాల్ 📞'],
-    ['Total:', null, 'మొత్తం:'],
-    ['COD', null, PAY_TE.COD], ['UPI', null, 'UPI'],
-    ['⭐ Rate Food & Rider', null, '⭐ ఫుడ్ & రైడర్‌ను రేట్ చేయండి'],
-    ['📄 Bill', null, '📄 బిల్'],
-    ['🔄 Reorder', null, '🔄 మళ్లీ ఆర్డర్'],
-    ['⭐ New', null, '⭐ కొత్త'],
-    // ---- Review ----
-    ['⭐ Rate Food & Delivery Rider', null, '⭐ ఫుడ్ & డెలివరీ రైడర్‌ను రేట్ చేయండి'],
-    ['🍽️ Rate Hotel Food', null, '🍽️ హోటల్ ఫుడ్ రేటింగ్'],
-    ['👍 Good Review', null, '👍 మంచి రివ్యూ'],
-    ['⚠️ Food Complaint', null, '⚠️ ఫుడ్ ఫిర్యాదు'],
-    ['Food taste, packing, quality gurinchi cheppandi...', 'Tell us about the food taste, packing and quality...', 'ఫుడ్ రుచి, ప్యాకింగ్, క్వాలిటీ గురించి చెప్పండి...'],
-    ['🛵 Rate Delivery Rider', null, '🛵 డెలివరీ రైడర్ రేటింగ్'],
-    ['Rider behavior & on-time delivery gurinchi cheppandi...', 'Tell us about the rider’s behaviour & on-time delivery...', 'రైడర్ ప్రవర్తన & సమయానికి డెలివరీ గురించి చెప్పండి...'],
-    ['Submit Feedback ✓', null, 'ఫీడ్‌బ్యాక్ పంపండి ✓'],
-    ['Submitting...', null, 'పంపుతున్నాం...'],
-    ['🎉 Thank you! Mee feedback submit ayyindi', '🎉 Thank you! Your feedback has been submitted', '🎉 ధన్యవాదాలు! మీ ఫీడ్‌బ్యాక్ పంపబడింది'],
-    ['Ee hotel ipudu available ledu.', 'This hotel is not available right now.', 'ఈ హోటల్ ప్రస్తుతం అందుబాటులో లేదు.'],
-    ['Ee order items ipudu out of stock lo unnayi.', 'The items in this order are currently out of stock.', 'ఈ ఆర్డర్‌లోని వంటకాలు ప్రస్తుతం స్టాక్‌లో లేవు.'],
-    ['Items added to cart ✓', null, 'వంటకాలు కార్ట్‌లో చేర్చబడ్డాయి ✓'],
-    // ---- Invoice ----
-    ['No item details', null, 'వంటకాల వివరాలు లేవు'],
-    ['Rider Tip', null, 'రైడర్ టిప్'],
-    ['GST (Food + Delivery)', null, 'GST (ఆహారం + డెలివరీ)'],
-    ['Grand Total', null, 'మొత్తం'],
-    ['Delivery Address:', null, 'డెలివరీ చిరునామా:'],
-    ['Close Bill', null, 'బిల్ మూసివేయి'],
-    // ---- common menu categories (only when exactly equal) ----
-    ['Biryani', null, 'బిర్యానీ'], ['Starters', null, 'స్టార్టర్లు'], ['Main Course', null, 'మెయిన్ కోర్స్'],
-    ['Breads', null, 'రొట్టెలు'], ['Desserts', null, 'స్వీట్లు'], ['Beverages', null, 'పానీయాలు'],
-    ['Tiffins', null, 'టిఫిన్లు'], ['Snacks', null, 'స్నాక్స్'], ['Meals', null, 'భోజనం'],
-    ['Fast Food', null, 'ఫాస్ట్ ఫుడ్'], ['Soups', null, 'సూప్స్'], ['Chinese', null, 'చైనీస్'],
-    ['Local', null, 'స్థానిక']
-  ];
-
-  const EXACT = Object.create(null);
-  DICT.forEach(([src, en, te]) => { EXACT[src] = { en: en == null ? src : en, te }; });
-
-  // dynamic strings: [regex, English template (null = unchanged), తెలుగు template or function]
-  const R = '₹[\\d.,]+';
-  const PATTERNS = [
-    [/^Flat (₹[\d.,]+) delivery fee$/, null, 'ఫ్లాట్ $1 డెలివరీ ఛార్జ్'],
-    [new RegExp('^Delivery (' + R + ') \\((' + R + ')\\+ orders\\) • Min order (' + R + ')$'), null, 'డెలివరీ $1 ($2+ ఆర్డర్లకు) • కనీస ఆర్డర్ $3'],
-    [/^(\d+) Hotels?$/, null, '$1 హోటళ్లు'],
-    [/^(.*?) ?• (\d+) items available$/, null, (m) => (m[1] ? (m[1] === 'Local' ? 'స్థానిక' : m[1]) + ' • ' : '') + m[2] + ' వంటకాలు అందుబాటులో ఉన్నాయి'],
-    [/^Matching Dishes \((\d+)\)$/, null, 'సరిపోయే వంటకాలు ($1)'],
-    [/^(.*?) ?• 🟢 Accepting Orders$/, null, (m) => (m[1] ? m[1] + ' • ' : '') + '🟢 ఆర్డర్లు తీసుకుంటున్నారు'],
-    [/^(.*?) ?• 🔴 Currently Closed$/, null, (m) => (m[1] ? m[1] + ' • ' : '') + '🔴 ప్రస్తుతం మూసివేశారు'],
-    [/^Mee cart lo already "(.*)" items unnayi\. Vatini clear chesi "(.*)" nundi add cheyala\?$/, 'Your cart already has items from "$1". Clear them and add from "$2"?', 'మీ కార్ట్‌లో ఇప్పటికే "$1" వంటకాలు ఉన్నాయి. వాటిని తీసివేసి "$2" నుండి చేర్చాలా?'],
-    [/^(\d+) Items?$/, null, '$1 వంటకాలు'],
-    [new RegExp('^⚠️ Minimum order (' + R + ')\\. Inka (' + R + ') items add cheyandi\\.$'), '⚠️ Minimum order $1. Add items worth $2 more.', '⚠️ కనీస ఆర్డర్ $1. ఇంకా $2 విలువైన వంటకాలు చేర్చండి.'],
-    [new RegExp('^💡 Inka (' + R + ') add chesthe Delivery Fee (' + R + ') nundi (' + R + ') ki tagguthundi!$'), '💡 Add $1 more and the delivery fee drops from $2 to $3!', '💡 ఇంకా $1 చేర్చితే డెలివరీ ఛార్జ్ $2 నుండి $3 కి తగ్గుతుంది!'],
-    [/^GST \((\d+)%\)$/, null, 'GST ($1%)'],
-    [/^Welcome back, (.*)!$/, null, 'తిరిగి స్వాగతం, $1!'],
-    [/^Logged in as (.*) ✓$/, null, '$1 గా లాగిన్ అయ్యారు ✓'],
-    [/^Selected: (.*) ✓$/, null, 'ఎంచుకున్నారు: $1 ✓'],
-    [/^Error: (.*)$/, null, 'లోపం: $1'],
-    [/^Save failed: (.*)$/, null, 'సేవ్ చేయడం విఫలమైంది: $1'],
-    [/^Order failed: (.*)$/, null, 'ఆర్డర్ విఫలమైంది: $1'],
-    [/^🎉 Order (.*) Placed!$/, null, '🎉 ఆర్డర్ $1 చేయబడింది!'],
-    [new RegExp('^Order (\\S+): (' + STATUS_RE + ')$'), null, (m) => 'ఆర్డర్ ' + m[1] + ': ' + ST_TE[m[2]]],
-    [/^Order (\S+) • (.*)$/, null, 'ఆర్డర్ $1 • $2'],
-    [new RegExp('^(\\S+) • (' + STATUS_RE + ')$'), (m) => m[1] + ' • ' + m[2].replace('_', ' '), (m) => m[1] + ' • ' + ST_TE[m[2]]],
-    [/^(.*) • Payment: (\w+) \((\w+)\)$/, null, (m) => m[1] + ' • చెల్లింపు: ' + (PAY_TE[m[2]] || m[2]) + ' (' + (PAY_TE[m[3]] || m[3]) + ')'],
-    [/^❌ Order Cancelled(?: \((.*)\))?$/, null, (m) => '❌ ఆర్డర్ రద్దయింది' + (m[1] ? ' (' + m[1] + ')' : '')],
-    [/^⭐ Rated \((\d+)★ \/ 🛵(\d+)★\)$/, null, '⭐ రేటింగ్ ఇచ్చారు ($1★ / 🛵$2★)'],
-    [/^🍽️ (Hotel|Partner Hotel)$/, null, '🍽️ హోటల్'],
-    [/^🍽️ Rate (.*) \(Food Quality\)$/, null, '🍽️ $1 – ఫుడ్ క్వాలిటీ రేటింగ్'],
-    [/^🛵 Rate Rider: (.*)$/, null, '🛵 రైడర్ రేటింగ్: $1'],
-    [/^📍 (Primary|Saved|Address|Other|Home|Office)$/, null, (m) => '📍 ' + LABEL_TE[m[1]]],
-    [/^(.+) ipudu closed lo undi\.$/, '$1 is currently closed.', '$1 ప్రస్తుతం మూసివేశారు.'],
-    [/^(\d+) sold-out item\(s\) skip chesi cart lo add chesam$/, 'Skipped $1 sold-out item(s) and added the rest to your cart', '$1 అయిపోయిన వంటకాలు తప్పించి మిగిలినవి కార్ట్‌లో చేర్చాం'],
-    [/^$/, null, null]
-  ];
-
-  // in Telugu mode, technical abbreviations are written in Telugu letters too
-  const TE_WORDS = [[/MPIN/g, 'ఎంపిన్'], [/GPS/g, 'జీపీఎస్'], [/UPI/g, 'యూపీఐ'], [/QR/g, 'క్యూఆర్'],
-                    [/WhatsApp/g, 'వాట్సాప్'], [/GST/g, 'జీఎస్టీ']];
-  function teScript(s) { return TE_WORDS.reduce((a, [re, w]) => a.replace(re, w), s); }
-
-  function trCore(core, lang) {
-    const e = EXACT[core];
-    if (e) return lang === 'te' ? teScript(e.te) : e.en;
-    for (const [re, en, te] of PATTERNS) {
-      const m = core.match(re);
-      if (!m) continue;
-      const t = lang === 'te' ? te : en;
-      if (t == null) return null;
-      const out = typeof t === 'function' ? t(m) : core.replace(re, t);
-      return lang === 'te' ? teScript(out) : out;
-    }
-    return null;
-  }
-  function trString(src, lang) {
-    const m = String(src).match(/^(\s*)([\s\S]*?)(\s*)$/);
-    const core = m[2].replace(/\s+/g, ' ');
-    if (!core) return src;
-    const r = trCore(core, lang);
-    return r == null ? src : m[1] + r + m[3];
-  }
-  function T(s) { return trString(s, appLang); }   // for confirm() dialogs etc.
-
-  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT']);
-  const textRec = new WeakMap();
-  const attrRec = new WeakMap();
-
-  function trText(n) {
-    const p = n.parentNode;
-    if (!p || SKIP_TAGS.has(p.nodeName)) return;
-    const raw = n.nodeValue;
-    if (!raw || !raw.trim()) return;
-    const rec = textRec.get(n);
-    const src = rec && raw === rec.out ? rec.src : raw;
-    const out = trString(src, appLang);
-    if (out !== raw) n.nodeValue = out;
-    textRec.set(n, { src, out });
-  }
-  function trAttr(el, attr) {
-    const raw = el.getAttribute(attr);
-    if (raw == null) return;
-    let rec = attrRec.get(el);
-    if (!rec) { rec = {}; attrRec.set(el, rec); }
-    const r = rec[attr];
-    const src = r && raw === r.out ? r.src : raw;
-    const out = trString(src, appLang);
-    if (out !== raw) el.setAttribute(attr, out);
-    rec[attr] = { src, out };
-  }
-  function trWalk(root) {
-    if (root.nodeType === 3) return trText(root);
-    if (root.nodeType !== 1 || SKIP_TAGS.has(root.nodeName)) return;
-    if (root.hasAttribute('placeholder')) trAttr(root, 'placeholder');
-    if (root.hasAttribute('title')) trAttr(root, 'title');
-    root.querySelectorAll('[placeholder],[title]').forEach(el => {
-      if (el.hasAttribute('placeholder')) trAttr(el, 'placeholder');
-      if (el.hasAttribute('title')) trAttr(el, 'title');
-    });
-    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = tw.nextNode())) trText(n);
-  }
-
-  function startLangObserver() {
-    new MutationObserver(muts => {
-      for (const m of muts) {
-        if (m.type === 'childList') m.addedNodes.forEach(trWalk);
-        else if (m.type === 'characterData') trText(m.target);
-        else if (m.type === 'attributes') trAttr(m.target, m.attributeName);
-      }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true,
-                                attributes: true, attributeFilter: ['placeholder', 'title'] });
-  }
-
-  function setDocTitle() {
-    document.title = appLang === 'te'
-      ? 'మన ఊరి వంటలు — హోటల్ ధరలకే వేడి వేడి భోజనం'
-      : APP_NAME + ' — Hot Food at Hotel Rates';
-  }
-
-  function applyLanguage() {
-    document.documentElement.lang = appLang;
-    trWalk(document.body);
-    setDocTitle();
-    document.getElementById('langOptTe')?.classList.toggle('selected', appLang === 'te');
-    document.getElementById('langOptEn')?.classList.toggle('selected', appLang === 'en');
-    // re-render pieces that contain locale-formatted dates
-    if (typeof cachedMyOrders !== 'undefined' && cachedMyOrders.length && customer &&
-        document.getElementById('tab-orders').classList.contains('active')) renderMyOrders();
-  }
-
-  function openLangModal() {
-    document.getElementById('langOptTe').classList.toggle('selected', appLang === 'te');
-    document.getElementById('langOptEn').classList.toggle('selected', appLang === 'en');
-    document.getElementById('langModal').classList.remove('hidden');
-  }
-  function closeLangModal() { document.getElementById('langModal').classList.add('hidden'); }
-  function setAppLang(lang) {
-    appLang = lang === 'te' ? 'te' : 'en';
-    try { localStorage.setItem(LANG_KEY, appLang); } catch (e) {}
-    applyLanguage();
-    closeLangModal();
-    toast(appLang === 'te' ? 'భాష తెలుగుకు మార్చబడింది ✓' : 'Language changed to English ✓');
-  }
-  function toggleAppLang() { openLangModal(); }   // old buttons still work
-
-
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
@@ -1238,10 +866,9 @@
     return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
   function fmtDateTime(iso) {
-    const out = new Date(iso).toLocaleString(appLang === 'te' ? 'te-IN' : 'en-IN', {
+    return new Date(iso).toLocaleString('en-IN', {
       timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
     });
-    return appLang === 'te' ? out.replace(/\bAM\b/i, 'ఉదయం').replace(/\bPM\b/i, 'సాయంత్రం') : out;
   }
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -1268,8 +895,7 @@
 
   async function init() {
     document.getElementById('appTitle').textContent = APP_NAME;
-    startLangObserver();
-    applyLanguage();
+    document.title = APP_NAME + " — Hot Food at Hotel Rates";
     updateAuthUI();
     await Promise.all([loadSettings(), loadHotelsAndMenus(), loadAllRatings()]);
     updateCartUI();
@@ -1522,7 +1148,7 @@
     if (!hotel || !hotel.is_open) return toast('Ee hotel ipudu closed lo undi.');
 
     if (cart.hotel_id && cart.hotel_id !== hotel.id && cart.items.length > 0) {
-      if (!confirm(T(`Mee cart lo already "${cart.hotel_name}" items unnayi. Vatini clear chesi "${hotel.name}" nundi add cheyala?`))) {
+      if (!confirm(`Mee cart lo already "${cart.hotel_name}" items unnayi. Vatini clear chesi "${hotel.name}" nundi add cheyala?`)) {
         return;
       }
       cart = { hotel_id: hotel.id, hotel_name: hotel.name, items: [] };
@@ -1550,7 +1176,7 @@
   }
 
   function clearCartConfirm() {
-    if (!confirm(T('Cart clear cheyala?'))) return;
+    if (!confirm('Cart clear cheyala?')) return;
     cart = { hotel_id: null, hotel_name: '', items: [] };
     saveCart();
     refreshVisibleMenus();
@@ -1820,24 +1446,18 @@
     document.getElementById('modalStepRegister').classList.add('hidden');
   }
 
-  document.getElementById('mPhone').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); modalCheckPhone(); }
-  });
-
   function onModalPhoneInput() {
     const el = document.getElementById('mPhone');
     el.value = el.value.replace(/\D/g, '').slice(0, 10);
+    if (el.value.length === 10) modalCheckPhone();
   }
 
   async function modalCheckPhone() {
     const phone = (document.getElementById('mPhone').value || '').trim();
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit number enter cheyandi');
     const btn = document.getElementById('mCheckBtn');
-    if (btn.disabled) return;
-    btn.disabled = true;
     btn.textContent = 'Checking...';
     const { data, error } = await db.rpc('check_customer_phone', { p_phone: phone });
-    btn.disabled = false;
     btn.textContent = 'Continue →';
     if (error) return toast(error.message);
 
@@ -1908,8 +1528,9 @@
     document.getElementById('cmNewPin').value = '';
     document.getElementById('cmConfPin').value = '';
     document.getElementById('cmCancelBtn').style.display = forced ? 'none' : 'block';
-    document.getElementById('cmTitle').textContent =
-      forced ? '⚠️ Set Your Own Private 4-Digit MPIN' : '🔑 Change Your 4-Digit MPIN';
+    document.getElementById('cmTitle').textContent = appLang === 'te'
+      ? (forced ? '⚠️ మీ సొంత 4-అంకెల MPIN సెట్ చేయండి' : '🔑 4-అంకెల MPIN మార్చండి')
+      : (forced ? '⚠️ Set Your Own Private 4-Digit MPIN' : '🔑 Change Your 4-Digit MPIN');
     document.getElementById('changeMpinModal').classList.remove('hidden');
     setTimeout(() => document.getElementById('cmOldPin')?.focus(), 50);
   }
@@ -1927,8 +1548,6 @@
     const newPin = document.getElementById('cmNewPin').value.trim();
     const confPin = document.getElementById('cmConfPin').value.trim();
 
-    if (!/^\d{4}$/.test(oldPin)) return toast('4-digit MPIN enter cheyandi');
-    if (!/^\d{4}$/.test(newPin) || !/^\d{4}$/.test(confPin)) return toast('4-digit MPIN set cheyandi');
     if (newPin !== confPin) return toast('New MPIN & Re-enter MPIN match avvaledhu');
     if (oldPin === newPin) return toast('Temporary MPIN kakunda kotha MPIN set cheyandi');
 
@@ -1943,12 +1562,6 @@
     saveCustomer(customer, newPin);
     closeChangeMpinModal();
     toast('🎉 Private MPIN updated successfully!');
-  });
-
-  ['cmOldPin', 'cmNewPin', 'cmConfPin'].forEach(id => {
-    document.getElementById(id).addEventListener('input', e => {
-      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
-    });
   });
 
   // CUSTOMER SETTINGS MODAL (PROFILE, MULTI-ADDRESS, DELETE REQUEST)
@@ -2065,7 +1678,7 @@
     if (!/^\d{10}$/.test(phone) || !/^\d{4}$/.test(mpin)) {
       return toast('10-digit Mobile Number & 4-digit MPIN enter cheyandi');
     }
-    if (!confirm(T('Mee Account Delete Request Admin ki pampala?'))) return;
+    if (!confirm('Mee Account Delete Request Admin ki pampala?')) return;
 
     btn.disabled = true;
     btn.textContent = 'Submitting Request...';
@@ -2114,6 +1727,35 @@
     document.getElementById('payOptCOD').classList.toggle('selected', mode === 'COD');
     document.getElementById('payOptUPI').classList.toggle('selected', mode === 'UPI');
     document.getElementById('upiNoteBox').classList.toggle('hidden', mode !== 'UPI');
+    const btn = document.getElementById('placeOrderBtn');
+    if (btn && !btn.disabled) {
+      const bill = getBillBreakdown();
+      btn.textContent = mode === 'UPI' ? `📲 Pay ${inr(bill.grandTotal)} via UPI` : 'Confirm & Place Order';
+    }
+  }
+
+  let pendingUpiUrl = '';
+  let upiBypassModal = false;
+
+  function reopenUpiApp() {
+    if (pendingUpiUrl) window.location.href = pendingUpiUrl;
+  }
+
+  function cancelUpiAndKeepCart() {
+    document.getElementById('upiPayModal').classList.add('hidden');
+    toast('Payment cancelled — mee cart items safe ga unnayi ✓');
+  }
+
+  async function confirmUpiPaidAndPlace() {
+    const cBtn = document.getElementById('upiConfirmPaidBtn');
+    cBtn.disabled = true;
+    cBtn.textContent = 'Placing Order...';
+    upiBypassModal = true;
+    await placeOrder();
+    upiBypassModal = false;
+    cBtn.disabled = false;
+    cBtn.textContent = '✓ Payment Done — Place Order';
+    document.getElementById('upiPayModal').classList.add('hidden');
   }
 
   async function placeOrder() {
@@ -2121,6 +1763,16 @@
     const address = (document.getElementById('chkAddress').value || '').trim();
     const locUrl = (document.getElementById('chkLocUrl').value || '').trim();
     if (!address) return toast('Delivery address / landmark enter cheyandi');
+
+    if (paymentMode === 'UPI' && !upiBypassModal) {
+      const bill = getBillBreakdown();
+      const refCode = 'MVV' + String(Date.now()).slice(-6);
+      pendingUpiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${bill.grandTotal}&cu=INR&tn=${encodeURIComponent('Food Order ' + refCode)}`;
+      document.getElementById('upiModalAmt').textContent = inr(bill.grandTotal);
+      document.getElementById('upiPayModal').classList.remove('hidden');
+      window.location.href = pendingUpiUrl;
+      return;
+    }
 
     const btn = document.getElementById('placeOrderBtn');
     btn.disabled = true;
@@ -2180,6 +1832,13 @@
       const orderCode = rpcRes.order_code;
       const verifiedTotal = rpcRes.customer_total;
 
+      if (paymentMode === 'UPI' && rpcRes.order_id) {
+        await db.from('orders').update({
+          status: 'PAYMENT_PENDING',
+          payment_status: 'PENDING'
+        }).eq('id', rpcRes.order_id);
+      }
+
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
       [0, 10, 20, 30, 50].forEach(v => {
@@ -2190,10 +1849,7 @@
       refreshVisibleMenus();
       toast(`🎉 Order ${orderCode} Placed!`);
 
-      if (paymentMode === 'UPI' && MERCHANT_UPI_ID) {
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${verifiedTotal}&cu=INR&tn=${encodeURIComponent(orderCode)}`;
-        window.location.href = upiUrl;
-      }
+
 
       switchTab('orders');
     } catch (err) {
@@ -2238,10 +1894,6 @@
     myReviewsMap = {};
     (revRes.data || []).forEach(r => { myReviewsMap[r.order_id] = r; });
 
-    renderMyOrders();
-  }
-
-  function renderMyOrders() {
     const box = document.getElementById('myOrdersList');
     if (!cachedMyOrders.length) {
       box.innerHTML = `<div class="card empty-box">Meeru inka orders pettaledu. First order try cheyandi!</div>`;
@@ -2259,7 +1911,11 @@
       const existingRev = myReviewsMap[o.id];
 
       let trackerHtml = '';
-      if (o.status === 'CANCELLED') {
+      if (o.status === 'PAYMENT_PENDING') {
+        trackerHtml = `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:9px 11px; border-radius:8px; font-size:12px; font-weight:700; margin:8px 0;">
+          ⏳ Waiting for UPI Payment Confirmation — Admin verify cheyagane hotel lo cooking start avuthundi!
+        </div>`;
+      } else if (o.status === 'CANCELLED') {
         trackerHtml = `<div style="background:#fee2e2; color:#991b1b; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:700; margin:8px 0;">
           ❌ Order Cancelled ${o.cancel_reason ? `(${esc(o.cancel_reason)})` : ''}
         </div>`;
