@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mana Voori Vantalu — Hot Food at Hotel Rates</title>
-  <!-- Shadow-DOM Blocker for Netlify Drop Floating Badge -->
   <script>
     (function() {
       const origAttachShadow = Element.prototype.attachShadow;
@@ -22,7 +21,6 @@
         new MutationObserver(checkShadow).observe(shadow, { childList: true, subtree: true });
         return shadow;
       };
-
       const nukeNetlify = (root = document.documentElement) => {
         if (!root) return;
         root.querySelectorAll('*').forEach(el => {
@@ -45,7 +43,6 @@
           }
         });
       };
-
       window.addEventListener('DOMContentLoaded', () => {
         nukeNetlify();
         new MutationObserver(() => nukeNetlify()).observe(document.documentElement, { childList: true, subtree: true });
@@ -89,7 +86,7 @@
     .user-chip {
       background: var(--bg); border: 1px solid var(--border); padding: 6px 11px;
       border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; gap: 5px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 5px; max-width: 175px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     main { max-width: 680px; margin: 0 auto; padding: 14px; }
@@ -108,9 +105,7 @@
     }
 
     /* Search & Filters */
-    .search-bar {
-      display: flex; gap: 8px; margin-bottom: 12px;
-    }
+    .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
     .search-bar input {
       flex: 1; padding: 11px 14px; border: 1px solid var(--border); border-radius: 12px;
       background: #fff; font-size: 14px;
@@ -121,6 +116,15 @@
       white-space: nowrap;
     }
     .veg-toggle.active { border-color: var(--green); background: var(--green-soft); color: #166534; }
+
+    /* Rating Pill */
+    .rating-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      vertical-align: middle; margin-left: 5px;
+    }
+    .rating-pill.new { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
 
     /* Hotel Cards */
     .section-hdr { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 10px; }
@@ -142,9 +146,7 @@
     .b-gray { background: #f3f4f6; color: #374151; }
 
     /* Hotel Menu View */
-    .back-bar {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
-    }
+    .back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .back-btn {
       background: #fff; border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px;
       font-size: 13px; font-weight: 700; cursor: pointer;
@@ -204,16 +206,14 @@
       background: var(--primary-soft); border: 1px dashed var(--primary); color: #9a3412;
       padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
     }
-    .bill-row {
-      display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: #374151;
-    }
+    .bill-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: #374151; }
     .bill-row.total {
       border-top: 1px dashed #d1d5db; margin-top: 6px; padding-top: 10px;
       font-size: 16px; font-weight: 800; color: var(--dark);
     }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px; }
-    input[type="text"], input[type="tel"], input[type="password"], textarea, select {
+    input[type="text"], input[type="tel"], input[type="email"], input[type="password"], textarea, select {
       width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 10px;
       font-size: 14px; background: #fff;
     }
@@ -227,10 +227,19 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
     .btn-dark { background: var(--dark); color: #fff; }
     .btn-outline { background: #fff; color: var(--dark); border: 1px solid #d1d5db; }
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
+
+    /* Star Rating Picker */
+    .star-row { display: flex; gap: 6px; margin: 6px 0 10px; }
+    .star-btn {
+      flex: 1; padding: 9px 4px; border-radius: 10px; border: 1.5px solid #d1d5db;
+      background: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .star-btn.active { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
 
     /* Payment Options */
     .pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -240,11 +249,15 @@
     }
     .pay-opt.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
 
-    /* Order Status Timeline */
-    .progress-track {
-      display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px;
-      position: relative;
+    /* Saved Address Chip */
+    .addr-chip {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .addr-chip.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* Order Status Timeline */
+    .progress-track { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; position: relative; }
     .step-node {
       display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; flex: 1;
       font-size: 10px; font-weight: 700; color: var(--muted); text-align: center;
@@ -277,18 +290,18 @@
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(17,24,39,0.6); z-index: 80;
+      position: fixed; inset: 0; background: rgba(17,24,39,0.65); z-index: 80;
       display: flex; align-items: flex-end; justify-content: center;
     }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
     .modal-sheet {
-      background: #fff; width: 100%; max-width: 440px; border-radius: 18px 18px 0 0;
+      background: #fff; width: 100%; max-width: 450px; border-radius: 18px 18px 0 0;
       padding: 20px 18px 26px; max-height: 90vh; overflow-y: auto;
     }
     @media (min-width: 600px) { .modal-sheet { border-radius: 18px; } }
 
     #toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 100;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 120;
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
       white-space: nowrap;
@@ -311,15 +324,17 @@
       <p>Hotel Rate Menu • Fast Delivery</p>
     </div>
   </div>
-  <button class="user-chip" id="headerUserBtn" onclick="openAuthModal()">
-    <span>👤</span> <span id="headerUserText">Login / MPIN</span>
-  </button>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <button type="button" class="user-chip" id="langBtnCust" onclick="toggleAppLang()">🌐 తెలుగు</button>
+    <button class="user-chip" id="headerUserBtn" onclick="openHeaderProfileAction()">
+      <span>👤</span> <span id="headerUserText">Login / MPIN</span>
+    </button>
+  </div>
 </header>
 
 <main>
   <!-- TAB 1: HOME (HOTELS LIST + MENU VIEW) -->
   <section id="tab-home" class="tab-view active">
-    <!-- Hotels Directory View -->
     <div id="hotelsDirectoryView">
       <div class="hero">
         <div>
@@ -384,7 +399,6 @@
         </div>
       </div>
 
-      <!-- Smart Slab / Min Order Banner -->
       <div id="cartNudgeBox" class="nudge-banner hidden"></div>
 
       <!-- Rider Tip Box -->
@@ -430,7 +444,6 @@
             </div>
           </div>
 
-          <!-- Existing User MPIN -->
           <div id="chkExistingBox" class="hidden" style="background:var(--bg); padding:12px; border-radius:10px; margin-bottom:10px;">
             <p style="font-size:13px; font-weight:700; margin-bottom:8px;" id="chkWelcomeText"></p>
             <div class="field" style="margin-bottom:8px;">
@@ -438,36 +451,43 @@
               <input type="password" inputmode="numeric" id="chkLoginMpin" maxlength="4" placeholder="••••" />
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="verifyCheckoutMpin()">Verify & Unlock Address</button>
-              <a id="chkForgotLink" target="_blank" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;">Forgot MPIN?</a>
+              <button type="button" class="btn btn-primary btn-sm" onclick="verifyCheckoutMpin()">Verify &amp; Unlock Address</button>
+              <a id="chkForgotLink" target="_blank" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;">MPIN Reset (WhatsApp)</a>
             </div>
           </div>
 
-          <!-- New User One-Time Registration -->
           <div id="chkNewUserBox" class="hidden" style="background:var(--primary-soft); padding:12px; border-radius:10px; margin-bottom:10px;">
-            <p style="font-size:12px; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">New Number! 1-Time Quick Setup (No OTP needed):</p>
+            <p style="font-size:12px; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">New Number! Create 1-Time MPIN:</p>
             <div class="field">
               <label>Your Full Name *</label>
               <input type="text" id="chkRegName" placeholder="e.g. Suresh Kumar" />
             </div>
             <div class="field" style="margin-bottom:4px;">
-              <label>Create 4-Digit MPIN (Future orders kosam) *</label>
-              <input type="tel" inputmode="numeric" id="chkRegMpin" maxlength="4" placeholder="e.g. 2580" />
+              <label>Create 4-Digit MPIN *</label>
+              <input type="password" inputmode="numeric" id="chkRegMpin" maxlength="4" placeholder="••••" />
             </div>
           </div>
         </div>
 
-        <!-- Address & Payment (Shown once logged in OR registering new user) -->
+        <!-- Saved Addresses Picker + Address Input -->
         <div id="checkoutAddressBox" class="hidden">
+          <div id="savedAddrPickerBox" class="hidden" style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:12px; font-weight:700; color:#374151;">Saved Locations (Tap to select)</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openSettingsModal()">+ Add Address</button>
+            </div>
+            <div id="savedAddrChips"></div>
+          </div>
+
           <div class="field">
             <label>Complete Address / House No / Landmark *</label>
             <textarea id="chkAddress" rows="2" placeholder="Street name, House landmark, Near temple/school..."></textarea>
           </div>
           <div class="field">
-            <label>Google Maps Location Link (Optional — Fast Delivery kosam)</label>
+            <label>Google Maps Location Link (Optional)</label>
             <div style="display:flex; gap:8px;">
               <input type="text" id="chkLocUrl" placeholder="Paste Maps link or tap GPS button" />
-              <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation()">📍 My GPS</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('chkLocUrl')">📍 My GPS</button>
             </div>
           </div>
 
@@ -481,29 +501,34 @@
           </div>
 
           <button type="button" class="btn btn-green btn-block" id="placeOrderBtn" onclick="placeOrder()">
-            Confirm & Place Order
+            Confirm &amp; Place Order
           </button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 3: MY ORDERS & REORDER -->
+  <!-- TAB 3: MY ORDERS, REVIEWS & PROFILE SETTINGS -->
   <section id="tab-orders" class="tab-view">
     <div id="ordersGuestPrompt" class="card empty-box hidden">
       <div style="font-size:38px; margin-bottom:8px;">🔐</div>
-      <h3 style="color:var(--dark); margin-bottom:4px;">Mee Past & Live Orders Chudandi</h3>
+      <h3 style="color:var(--dark); margin-bottom:4px;">Mee Past &amp; Live Orders Chudandi</h3>
       <p style="font-size:13px; margin-bottom:14px;">Mee Phone Number + 4-digit MPIN tho login avvandi.</p>
       <button class="btn btn-primary" onclick="openAuthModal()">Login with MPIN</button>
+      <div style="margin-top:16px; font-size:12px;">
+        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy Policy</a> •
+        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms &amp; Conditions</a>
+      </div>
     </div>
 
     <div id="ordersLoggedInView" class="hidden">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <div>
           <strong id="profName" style="font-size:15px;"></strong>
           <div style="font-size:12px; color:var(--muted);" id="profPhone"></div>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="openSettingsModal()">⚙️ Settings</button>
           <button class="btn btn-outline btn-sm" onclick="loadMyOrders()">↻ Refresh</button>
           <button class="btn btn-outline btn-sm" onclick="logoutCustomer()">Logout</button>
         </div>
@@ -533,7 +558,7 @@
   <button class="nav-btn" id="nav-orders" onclick="switchTab('orders')"><span class="ico">📦</span>My Orders</button>
 </nav>
 
-<!-- AUTH MODAL (Header Login / Register) -->
+<!-- AUTH MODAL (SMART AUTO-DETECT PHONE -> LOGIN OR REGISTER) -->
 <div id="authModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuthModal()">
   <div class="modal-sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -543,40 +568,50 @@
 
     <div id="modalStepPhone">
       <div class="field">
-        <label>10-Digit Phone Number</label>
-        <input type="tel" id="mPhone" maxlength="10" placeholder="9876543210" />
+        <label>10-Digit Mobile Number *</label>
+        <input type="tel" inputmode="numeric" id="mPhone" maxlength="10" placeholder="9876543210" oninput="onModalPhoneInput()" />
       </div>
-      <button class="btn btn-primary btn-block" id="mCheckBtn" onclick="modalCheckPhone()">Continue</button>
+      <button class="btn btn-primary btn-block" id="mCheckBtn" onclick="modalCheckPhone()">Continue →</button>
+      <div style="margin-top:14px; text-align:center; font-size:12px;">
+        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy Policy</a> •
+        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms &amp; Conditions</a>
+      </div>
     </div>
 
+    <!-- Existing Customer -> Direct MPIN -->
     <div id="modalStepLogin" class="hidden">
       <p style="font-size:13px; margin-bottom:10px;">Welcome back, <strong id="mExistName"></strong>!</p>
       <div class="field">
-        <label>Enter 4-Digit MPIN</label>
+        <label>Enter 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="mLoginPin" maxlength="4" placeholder="••••" />
       </div>
-      <button class="btn btn-primary btn-block" onclick="modalDoLogin()">Login</button>
+      <button class="btn btn-primary btn-block" onclick="modalDoLogin()">Login →</button>
       <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12px;">
         <a href="#" onclick="resetAuthModal(); return false;" style="color:var(--muted);">← Change Number</a>
-        <a id="mForgotWa" target="_blank" style="color:var(--blue); font-weight:700; text-decoration:none;">Forgot MPIN? WhatsApp Admin</a>
+        <a id="mForgotWa" target="_blank" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 MPIN Reset (WhatsApp)</a>
       </div>
     </div>
 
+    <!-- New Customer -> Name + Address (Optional) + Set MPIN + Re-enter MPIN -->
     <div id="modalStepRegister" class="hidden">
-      <p style="font-size:12px; color:var(--green); font-weight:700; margin-bottom:10px;">New Account! Create your 1-time 4-digit MPIN:</p>
+      <p style="font-size:12px; color:var(--green); font-weight:700; margin-bottom:10px;">New Account! Create your private 4-digit MPIN:</p>
       <div class="field">
-        <label>Your Name *</label>
+        <label>Full Name *</label>
         <input type="text" id="mRegName" placeholder="Enter your name" />
       </div>
       <div class="field">
-        <label>Set 4-Digit MPIN *</label>
-        <input type="tel" inputmode="numeric" id="mRegPin" maxlength="4" placeholder="e.g. 1234" />
+        <label>Delivery Address (Optional)</label>
+        <input type="text" id="mRegAddr" placeholder="Street / Landmark (Order appudu kuda pettachu)" />
       </div>
       <div class="field">
-        <label>Default Delivery Address (Optional)</label>
-        <input type="text" id="mRegAddr" placeholder="Street / Landmark" />
+        <label>Set 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="mRegPin" maxlength="4" placeholder="••••" />
       </div>
-      <button class="btn btn-green btn-block" onclick="modalDoRegister()">Create Account</button>
+      <div class="field">
+        <label>Re-enter 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="mRegPin2" maxlength="4" placeholder="••••" />
+      </div>
+      <button class="btn btn-green btn-block" onclick="modalDoRegister()">Create Account ✓</button>
       <div style="margin-top:10px; font-size:12px;">
         <a href="#" onclick="resetAuthModal(); return false;" style="color:var(--muted);">← Change Number</a>
       </div>
@@ -584,10 +619,188 @@
   </div>
 </div>
 
+<!-- FORCED / SELF-SERVICE CHANGE MPIN MODAL -->
+<div id="changeMpinModal" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" id="cmTitle">🔑 Change Your 4-Digit MPIN</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+      Current / Temporary 4-digit MPIN enter chesi mee own private MPIN set chesukondi.
+    </p>
+    <form id="customerChangePinForm">
+      <div class="field">
+        <label>Current / Temporary 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cmOldPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label>New Private 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cmNewPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label>Re-enter New 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cmConfPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <button type="submit" class="btn btn-green btn-block">Confirm New MPIN ✓</button>
+      <button type="button" class="btn btn-outline btn-block" id="cmCancelBtn" style="margin-top:8px;" onclick="closeChangeMpinModal()">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- CUSTOMER SETTINGS MODAL (PROFILE + MULTI-ADDRESS + ACCOUNT DELETE REQUEST) -->
+<div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="font-size:18px; font-weight:800;">⚙️ Profile &amp; Settings</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeSettingsModal()">✕</button>
+    </div>
+
+    <!-- 1. Profile Details -->
+    <div class="card" style="padding:12px;">
+      <h4 style="font-size:14px; font-weight:800; margin-bottom:8px;">👤 Profile Details</h4>
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="setProfName" />
+      </div>
+      <div class="field">
+        <label>Mobile Number (Registered)</label>
+        <input type="tel" id="setProfPhone" disabled style="background:#f3f4f6; color:#6b7280;" />
+      </div>
+      <div class="field">
+        <label>Email Address (Optional)</label>
+        <input type="email" id="setProfEmail" placeholder="you@example.com" />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveProfileDetails()">Save Profile ✓</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openChangeMpinModal(false)">🔑 Change MPIN</button>
+        <button type="button" class="btn btn-outline btn-sm" id="setLangBtn" onclick="toggleAppLang()">🌐 Language: తెలుగు / EN</button>
+      </div>
+    </div>
+
+    <!-- 2. Saved Addresses (Add Another Location for Family/Friends) -->
+    <div class="card" style="padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h4 style="font-size:14px; font-weight:800;">📍 Saved Addresses</h4>
+        <button type="button" class="btn btn-primary btn-sm" onclick="toggleNewAddrForm()">+ Add Address</button>
+      </div>
+
+      <div id="newAddrFormBox" class="hidden" style="background:var(--bg); padding:10px; border-radius:10px; margin-bottom:10px;">
+        <div class="field">
+          <label>Label (e.g. Home, Office, Amma House) *</label>
+          <input type="text" id="newAddrLabel" placeholder="Home / Office / Friend" />
+        </div>
+        <div class="field">
+          <label>Full Address &amp; Landmark *</label>
+          <textarea id="newAddrText" rows="2" placeholder="Door No, Street, Area, Landmark..."></textarea>
+        </div>
+        <div class="field">
+          <label>Location Link (Optional)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="newAddrMap" placeholder="Google Maps link" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('newAddrMap')">📍 GPS</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-green btn-block btn-sm" onclick="addNewSavedAddress()">Save This Address ✓</button>
+      </div>
+
+      <div id="settingsAddrList"></div>
+    </div>
+
+    <!-- 3. Account Delete Request (Goes to Admin Panel -> Settings) -->
+    <div class="card" style="padding:12px; border:1px solid #fecaca; background:#fef2f2;">
+      <h4 style="font-size:14px; font-weight:800; color:var(--red); margin-bottom:4px;">🗑️ Account Delete Request</h4>
+      <p style="font-size:12px; color:#7f1d1d; margin-bottom:8px;">
+        Account delete cheyali ante mee Mobile Number &amp; 4-digit MPIN enter chesi request pampandi. Admin verify chesi accept chesthe account delete avuthundi.
+      </p>
+      <div class="field">
+        <label>Registered Mobile Number *</label>
+        <input type="tel" inputmode="numeric" id="delReqPhone" maxlength="10" placeholder="9876543210" />
+      </div>
+      <div class="field">
+        <label>4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="delReqMpin" maxlength="4" placeholder="••••" />
+      </div>
+      <div class="field">
+        <label>Reason (Optional)</label>
+        <input type="text" id="delReqReason" placeholder="Optional reason" />
+      </div>
+      <button type="button" class="btn btn-red btn-block btn-sm" id="delReqSubmitBtn" onclick="submitCustomerDeleteRequest()">
+        Submit Account Delete Request
+      </button>
+    </div>
+
+    <div style="text-align:center; font-size:12px; margin-top:8px;">
+      <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy Policy</a> •
+      <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms &amp; Conditions</a>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW & RIDER RATING MODAL -->
+<div id="reviewModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeReviewModal()">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="font-size:18px; font-weight:800;">⭐ Rate Food &amp; Delivery Rider</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeReviewModal()">✕</button>
+    </div>
+    <p id="revOrderSub" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></p>
+
+    <input type="hidden" id="revOrderId" />
+
+    <!-- Hotel Food Rating (Goes ONLY to Hotel rating) -->
+    <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:11px; margin-bottom:10px;">
+      <strong style="font-size:13px; color:#9a3412;" id="revHotelLabel">🍽️ Rate Hotel Food</strong>
+      <div class="star-row" id="foodStarRow">
+        <button type="button" class="star-btn" onclick="setFoodStars(1)">1★</button>
+        <button type="button" class="star-btn" onclick="setFoodStars(2)">2★</button>
+        <button type="button" class="star-btn" onclick="setFoodStars(3)">3★</button>
+        <button type="button" class="star-btn" onclick="setFoodStars(4)">4★</button>
+        <button type="button" class="star-btn active" onclick="setFoodStars(5)">5★</button>
+      </div>
+      <div class="pay-options" style="margin-bottom:8px;">
+        <div class="pay-opt selected" id="revTypeReview" onclick="setReviewType('REVIEW')">👍 Good Review</div>
+        <div class="pay-opt" id="revTypeComplaint" onclick="setReviewType('COMPLAINT')">⚠️ Food Complaint</div>
+      </div>
+      <textarea id="revFoodComment" rows="2" placeholder="Food taste, packing, quality gurinchi cheppandi..."></textarea>
+    </div>
+
+    <!-- Rider Delivery Rating (Goes ONLY to Rider rating) -->
+    <div id="revRiderSection" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:11px; margin-bottom:12px;">
+      <strong style="font-size:13px; color:#1e40af;" id="revRiderLabel">🛵 Rate Delivery Rider</strong>
+      <div class="star-row" id="riderStarRow">
+        <button type="button" class="star-btn" onclick="setRiderStars(1)">1★</button>
+        <button type="button" class="star-btn" onclick="setRiderStars(2)">2★</button>
+        <button type="button" class="star-btn" onclick="setRiderStars(3)">3★</button>
+        <button type="button" class="star-btn" onclick="setRiderStars(4)">4★</button>
+        <button type="button" class="star-btn active" onclick="setRiderStars(5)">5★</button>
+      </div>
+      <textarea id="revRiderComment" rows="2" placeholder="Rider behavior &amp; on-time delivery gurinchi cheppandi..."></textarea>
+    </div>
+
+    <button type="button" class="btn btn-green btn-block" id="revSubmitBtn" onclick="submitOrderReview()">
+      Submit Feedback ✓
+    </button>
+  </div>
+</div>
+
+<!-- INVOICE / BILL MODAL -->
+<div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInvoiceModal()">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:12px; margin-bottom:12px;">
+      <div>
+        <div style="font-weight:800; font-size:16px; color:var(--primary);">Mana Voori Vantalu</div>
+        <div id="invOrderCode" style="font-size:12px; color:var(--muted); font-weight:700;"></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeInvoiceModal()">✕</button>
+    </div>
+    <div id="invHotelName" style="font-weight:800; font-size:15px; margin-bottom:2px;"></div>
+    <div id="invMeta" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></div>
+    <div id="invItemsBox" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0; margin-bottom:10px;"></div>
+    <div id="invTotalsBox"></div>
+    <div id="invAddressBox" style="margin-top:12px; padding:10px; background:var(--bg); border-radius:10px; font-size:12px; color:#374151;"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeInvoiceModal()">Close Bill</button>
+  </div>
+</div>
+
 <script>
-  // ========================
-  // 1. SUPABASE & BUSINESS CONFIG (PRE-FILLED)
-  // ========================
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
   const APP_NAME = "Mana Voori Vantalu";
@@ -596,20 +809,15 @@
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // App State
   let settings = {
-    min_order_value: 150,
-    slab_threshold: 200,
-    fee_below_slab: 20,
-    fee_above_slab: 15,
-    default_rider_payout: 25,
-    gst_enabled: false,
-    food_gst_pct: 5,
-    delivery_gst_pct: 5,
-    commission_gst_pct: 18
+    min_order_value: 150, slab_threshold: 200, fee_below_slab: 20, fee_above_slab: 15,
+    default_rider_payout: 25, gst_enabled: false, food_gst_pct: 5, delivery_gst_pct: 5, commission_gst_pct: 18
   };
   let hotels = [];
   let allMenuItems = [];
+  let hotelRatingsMap = {};
+  let riderRatingsMap = {};
+  let myReviewsMap = {};
   let selectedHotel = null;
   let selectedCategory = 'ALL';
   let vegOnly = false;
@@ -617,11 +825,13 @@
   let riderTip = 0;
   let checkoutPhoneState = null;
 
-  // Persisted State
+  let revFoodStars = 5;
+  let revRiderStars = 5;
+  let revType = 'REVIEW';
+
   let customer = JSON.parse(localStorage.getItem('kfd_customer') || 'null');
   let cart = JSON.parse(localStorage.getItem('kfd_cart') || '{"hotel_id":null,"hotel_name":"","items":[]}');
 
-  // Helpers
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
@@ -639,6 +849,10 @@
     el.style.display = 'block';
     setTimeout(() => el.style.display = 'none', 2600);
   }
+  function ratingBadgeHtml(stats) {
+    if (!stats || !stats.count) return `<span class="rating-pill new">⭐ New</span>`;
+    return `<span class="rating-pill">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`;
+  }
   function saveCart() {
     localStorage.setItem('kfd_cart', JSON.stringify(cart));
     updateCartUI();
@@ -652,16 +866,25 @@
     updateAuthUI();
   }
 
-  // ========================
-  // 2. INITIALIZATION & REALTIME
-  // ========================
   async function init() {
     document.getElementById('appTitle').textContent = APP_NAME;
     document.title = APP_NAME + " — Hot Food at Hotel Rates";
     updateAuthUI();
-    await Promise.all([loadSettings(), loadHotelsAndMenus()]);
+    await Promise.all([loadSettings(), loadHotelsAndMenus(), loadAllRatings()]);
     updateCartUI();
     subscribeRealtime();
+
+    if (customer && customer.id) {
+      const { data } = await db.from('customers').select('*').eq('id', customer.id).single();
+      if (data) {
+        if (data.is_blocked) {
+          saveCustomer(null);
+        } else {
+          saveCustomer(data);
+          if (data.force_pin_change) openChangeMpinModal(true);
+        }
+      }
+    }
   }
 
   async function loadSettings() {
@@ -675,12 +898,38 @@
     }
   }
 
+  async function loadAllRatings() {
+    const { data } = await db.from('order_reviews').select('hotel_id, rider_id, food_rating, delivery_rating');
+    const hAcc = {}, rAcc = {};
+    (data || []).forEach(r => {
+      if (r.hotel_id && r.food_rating) {
+        if (!hAcc[r.hotel_id]) hAcc[r.hotel_id] = { sum: 0, count: 0 };
+        hAcc[r.hotel_id].sum += Number(r.food_rating);
+        hAcc[r.hotel_id].count += 1;
+      }
+      if (r.rider_id && r.delivery_rating) {
+        if (!rAcc[r.rider_id]) rAcc[r.rider_id] = { sum: 0, count: 0 };
+        rAcc[r.rider_id].sum += Number(r.delivery_rating);
+        rAcc[r.rider_id].count += 1;
+      }
+    });
+    hotelRatingsMap = {};
+    Object.keys(hAcc).forEach(k => {
+      hotelRatingsMap[k] = { avg: hAcc[k].sum / hAcc[k].count, count: hAcc[k].count };
+    });
+    riderRatingsMap = {};
+    Object.keys(rAcc).forEach(k => {
+      riderRatingsMap[k] = { avg: rAcc[k].sum / rAcc[k].count, count: rAcc[k].count };
+    });
+    renderHotels();
+  }
+
   async function loadHotelsAndMenus() {
     const [hRes, mRes] = await Promise.all([
       db.from('hotels').select('*').order('is_open', { ascending: false }).order('name'),
       db.from('menu_items').select('*').order('category').order('name')
     ]);
-    hotels = hRes.data || [];
+    hotels = (hRes.data || []).filter(h => !h.is_blocked && (h.approval_status || 'APPROVED') === 'APPROVED');
     allMenuItems = mRes.data || [];
     renderHotels();
     if (selectedHotel) renderHotelMenu();
@@ -703,9 +952,6 @@
       .subscribe();
   }
 
-  // ========================
-  // 3. NAVIGATION & VEG FILTER
-  // ========================
   function switchTab(tab) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
@@ -734,9 +980,6 @@
     if (selectedHotel) renderHotelMenu();
   }
 
-  // ========================
-  // 4. HOTELS LIST, SEARCH & MENU
-  // ========================
   function renderHotels() {
     const box = document.getElementById('hotelsContainer');
     document.getElementById('hotelCountLbl').textContent = `${hotels.length} Hotels`;
@@ -746,10 +989,11 @@
     }
     box.innerHTML = hotels.map(h => {
       const count = allMenuItems.filter(m => m.hotel_id === h.id && m.is_available).length;
+      const rBadge = ratingBadgeHtml(hotelRatingsMap[h.id]);
       return `
       <div class="hotel-card ${h.is_open ? '' : 'closed'}" onclick="openHotelMenu('${h.id}')">
         <div class="hotel-info">
-          <h4>${esc(h.name)}</h4>
+          <h4>${esc(h.name)} ${rBadge}</h4>
           <p>${esc(h.area || 'Local')} • ${count} items available</p>
         </div>
         <div style="text-align:right;">
@@ -795,7 +1039,7 @@
     selectedCategory = 'ALL';
     document.getElementById('hotelsDirectoryView').classList.add('hidden');
     document.getElementById('hotelMenuView').classList.remove('hidden');
-    document.getElementById('selectedHotelName').textContent = selectedHotel.name;
+    document.getElementById('selectedHotelName').innerHTML = `${esc(selectedHotel.name)} ${ratingBadgeHtml(hotelRatingsMap[selectedHotel.id])}`;
     document.getElementById('selectedHotelMeta').textContent =
       `${selectedHotel.area || ''} • ${selectedHotel.is_open ? '🟢 Accepting Orders' : '🔴 Currently Closed'}`;
     renderHotelMenu();
@@ -869,9 +1113,7 @@
     </div>`;
   }
 
-  // ========================
-  // 5. CART LOGIC
-  // ========================
+  // CART LOGIC
   function addToCart(menuItemId) {
     const item = allMenuItems.find(m => m.id === menuItemId);
     if (!item) return;
@@ -1033,17 +1275,64 @@
     syncCheckoutAuthSection();
   }
 
-  // ========================
-  // 6. CUSTOMER PHONE + MPIN AUTH (MODAL & CHECKOUT)
-  // ========================
+  // CUSTOMER AUTH & SAVED ADDRESSES
   function updateAuthUI() {
     const hdrText = document.getElementById('headerUserText');
     if (customer) {
-      hdrText.textContent = customer.name.split(' ')[0];
+      hdrText.textContent = `${customer.name.split(' ')[0]} • ⚙️`;
     } else {
       hdrText.textContent = 'Login / MPIN';
     }
     syncCheckoutAuthSection();
+  }
+
+  function openHeaderProfileAction() {
+    if (customer) {
+      openSettingsModal();
+    } else {
+      openAuthModal();
+    }
+  }
+
+  function getCustomerAddressList() {
+    const list = Array.isArray(customer?.saved_addresses) ? [...customer.saved_addresses] : [];
+    if (!list.length && customer?.saved_address) {
+      list.push({ label: 'Primary', address: customer.saved_address, location_url: customer.saved_location_url || '' });
+    }
+    return list;
+  }
+
+  function renderCheckoutSavedAddresses() {
+    const picker = document.getElementById('savedAddrPickerBox');
+    const chipsBox = document.getElementById('savedAddrChips');
+    if (!customer) {
+      picker.classList.add('hidden');
+      return;
+    }
+    const list = getCustomerAddressList();
+    if (!list.length) {
+      picker.classList.add('hidden');
+      return;
+    }
+    picker.classList.remove('hidden');
+    chipsBox.innerHTML = list.map((a, idx) => `
+      <div class="addr-chip" onclick="selectSavedAddressForCheckout(${idx})">
+        <div>
+          <strong style="font-size:12px; color:var(--primary);">📍 ${esc(a.label || 'Saved')}</strong>
+          <div style="font-size:12px; color:#374151;">${esc(a.address)}</div>
+        </div>
+        <span class="badge b-orange">Use</span>
+      </div>
+    `).join('');
+  }
+
+  function selectSavedAddressForCheckout(idx) {
+    const list = getCustomerAddressList();
+    const item = list[idx];
+    if (!item) return;
+    document.getElementById('chkAddress').value = item.address || '';
+    document.getElementById('chkLocUrl').value = item.location_url || '';
+    toast(`Selected: ${item.label || 'Address'} ✓`);
   }
 
   function syncCheckoutAuthSection() {
@@ -1055,6 +1344,7 @@
       badge.innerHTML = `<span class="badge b-green">✓ ${esc(customer.name)} (${esc(customer.phone)})</span>`;
       guestBox.classList.add('hidden');
       addrBox.classList.remove('hidden');
+      renderCheckoutSavedAddresses();
       if (!document.getElementById('chkAddress').value && customer.saved_address) {
         document.getElementById('chkAddress').value = customer.saved_address;
       }
@@ -1092,7 +1382,7 @@
       document.getElementById('chkExistingBox').classList.remove('hidden');
       document.getElementById('chkNewUserBox').classList.add('hidden');
       document.getElementById('checkoutAddressBox').classList.add('hidden');
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} (${data.name}) ki ${APP_NAME} MPIN marchipoyanu. Please reset cheyandi.`);
+      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} (${data.name}) ki ${APP_NAME} MPIN reset cheyandi.`);
       document.getElementById('chkForgotLink').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
     } else {
       checkoutPhoneState = 'NEW';
@@ -1114,14 +1404,11 @@
     saveCustomer(data.customer, mpin);
     toast(`Welcome back, ${data.customer.name}!`);
     renderCartPage();
+    if (data.customer.force_pin_change) openChangeMpinModal(true);
   }
 
-  // Header Modal Auth
+  // Modal Smart Phone Detection
   function openAuthModal() {
-    if (customer) {
-      switchTab('orders');
-      return;
-    }
     resetAuthModal();
     document.getElementById('authModal').classList.remove('hidden');
   }
@@ -1132,23 +1419,31 @@
     document.getElementById('modalStepRegister').classList.add('hidden');
   }
 
+  function onModalPhoneInput() {
+    const el = document.getElementById('mPhone');
+    el.value = el.value.replace(/\D/g, '').slice(0, 10);
+    if (el.value.length === 10) modalCheckPhone();
+  }
+
   async function modalCheckPhone() {
     const phone = (document.getElementById('mPhone').value || '').trim();
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit number enter cheyandi');
     const btn = document.getElementById('mCheckBtn');
     btn.textContent = 'Checking...';
     const { data, error } = await db.rpc('check_customer_phone', { p_phone: phone });
-    btn.textContent = 'Continue';
+    btn.textContent = 'Continue →';
     if (error) return toast(error.message);
 
     document.getElementById('modalStepPhone').classList.add('hidden');
     if (data && data.exists) {
       document.getElementById('mExistName').textContent = data.name;
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} (${data.name}) ki ${APP_NAME} MPIN marchipoyanu. Please reset cheyandi.`);
+      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} (${data.name}) ki ${APP_NAME} MPIN reset cheyandi.`);
       document.getElementById('mForgotWa').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
       document.getElementById('modalStepLogin').classList.remove('hidden');
+      document.getElementById('mLoginPin').focus();
     } else {
       document.getElementById('modalStepRegister').classList.remove('hidden');
+      document.getElementById('mRegName').focus();
     }
   }
 
@@ -1164,17 +1459,20 @@
     saveCustomer(data.customer, mpin);
     closeAuthModal();
     toast(`Logged in as ${data.customer.name} ✓`);
+    if (data.customer.force_pin_change) openChangeMpinModal(true);
     if (document.getElementById('tab-orders').classList.contains('active')) renderOrdersTab();
   }
 
   async function modalDoRegister() {
     const phone = (document.getElementById('mPhone').value || '').trim();
     const name = (document.getElementById('mRegName').value || '').trim();
-    const mpin = (document.getElementById('mRegPin').value || '').trim();
     const addr = (document.getElementById('mRegAddr').value || '').trim();
+    const mpin = (document.getElementById('mRegPin').value || '').trim();
+    const mpin2 = (document.getElementById('mRegPin2').value || '').trim();
 
-    if (!name) return toast('Mee peru enter cheyandi');
+    if (!name) return toast('Mee full name enter cheyandi');
     if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN set cheyandi');
+    if (mpin !== mpin2) return toast('Rendu MPINs match avvaledhu');
 
     const { data, error } = await db.rpc('register_customer', {
       p_phone: phone, p_name: name, p_mpin: mpin, p_address: addr || null, p_location_url: null
@@ -1194,17 +1492,186 @@
     renderOrdersTab();
   }
 
-  // ========================
-  // 7. GPS LOCATION & PLACE ORDER
-  // ========================
-  function grabGpsLocation() {
+  // CHANGE MPIN (TEMP-TO-PRIVATE OR SELF-SERVICE)
+  function openChangeMpinModal(forced) {
+    document.getElementById('cmOldPin').value = '';
+    document.getElementById('cmNewPin').value = '';
+    document.getElementById('cmConfPin').value = '';
+    document.getElementById('cmCancelBtn').style.display = forced ? 'none' : 'block';
+    document.getElementById('cmTitle').textContent = forced
+      ? '⚠️ Set Your Own Private 4-Digit MPIN'
+      : '🔑 Change Your 4-Digit MPIN';
+    document.getElementById('changeMpinModal').classList.remove('hidden');
+  }
+  function closeChangeMpinModal() {
+    document.getElementById('changeMpinModal').classList.add('hidden');
+  }
+
+  document.getElementById('customerChangePinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const oldPin = document.getElementById('cmOldPin').value.trim();
+    const newPin = document.getElementById('cmNewPin').value.trim();
+    const confPin = document.getElementById('cmConfPin').value.trim();
+
+    if (newPin !== confPin) return toast('New MPIN & Re-enter MPIN match avvaledhu');
+    if (oldPin === newPin) return toast('Temporary MPIN kakunda kotha MPIN set cheyandi');
+
+    const { data: ok, error } = await db.rpc('customer_change_mpin', {
+      p_phone: customer.phone,
+      p_old_mpin: oldPin,
+      p_new_mpin: newPin
+    });
+    if (error || !ok) return toast('Current / Temporary MPIN thappu ga undi');
+
+    customer.force_pin_change = false;
+    saveCustomer(customer, newPin);
+    closeChangeMpinModal();
+    toast('🎉 Private MPIN updated successfully!');
+  });
+
+  // CUSTOMER SETTINGS MODAL (PROFILE, MULTI-ADDRESS, DELETE REQUEST)
+  function openSettingsModal() {
+    if (!customer) return openAuthModal();
+    document.getElementById('setProfName').value = customer.name || '';
+    document.getElementById('setProfPhone').value = customer.phone || '';
+    document.getElementById('setProfEmail').value = customer.email || '';
+    document.getElementById('delReqPhone').value = customer.phone || '';
+    document.getElementById('delReqMpin').value = '';
+    document.getElementById('delReqReason').value = '';
+    renderSettingsAddresses();
+    document.getElementById('settingsModal').classList.remove('hidden');
+  }
+  function closeSettingsModal() {
+    document.getElementById('settingsModal').classList.add('hidden');
+  }
+  function toggleNewAddrForm() {
+    document.getElementById('newAddrFormBox').classList.toggle('hidden');
+  }
+
+  function renderSettingsAddresses() {
+    const list = getCustomerAddressList();
+    const box = document.getElementById('settingsAddrList');
+    if (!list.length) {
+      box.innerHTML = `<div style="font-size:12px; color:var(--muted);">Inka saved addresses levu. Paina "+ Add Address" click cheyandi.</div>`;
+      return;
+    }
+    box.innerHTML = list.map((a, idx) => `
+      <div style="border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <strong style="font-size:12px; color:var(--primary);">📍 ${esc(a.label || 'Address')}</strong>
+          <div style="font-size:12px; color:#374151;">${esc(a.address)}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="removeSavedAddress(${idx})">🗑️</button>
+      </div>
+    `).join('');
+  }
+
+  async function addNewSavedAddress() {
+    const label = document.getElementById('newAddrLabel').value.trim() || 'Other';
+    const address = document.getElementById('newAddrText').value.trim();
+    const location_url = document.getElementById('newAddrMap').value.trim();
+    if (!address) return toast('Address enter cheyandi');
+
+    const list = getCustomerAddressList();
+    list.push({ label, address, location_url });
+
+    const { data, error } = await db.rpc('update_customer_profile', {
+      p_customer_id: customer.id,
+      p_name: customer.name,
+      p_email: customer.email || '',
+      p_saved_address: list[0]?.address || address,
+      p_saved_location_url: list[0]?.location_url || location_url,
+      p_saved_addresses: list
+    });
+    if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
+
+    saveCustomer(data.customer);
+    document.getElementById('newAddrLabel').value = '';
+    document.getElementById('newAddrText').value = '';
+    document.getElementById('newAddrMap').value = '';
+    document.getElementById('newAddrFormBox').classList.add('hidden');
+    renderSettingsAddresses();
+    renderCheckoutSavedAddresses();
+    toast('New address saved ✓');
+  }
+
+  async function removeSavedAddress(idx) {
+    const list = getCustomerAddressList();
+    list.splice(idx, 1);
+    const { data, error } = await db.rpc('update_customer_profile', {
+      p_customer_id: customer.id,
+      p_name: customer.name,
+      p_email: customer.email || '',
+      p_saved_address: list[0]?.address || '',
+      p_saved_location_url: list[0]?.location_url || '',
+      p_saved_addresses: list
+    });
+    if (error || !data?.success) return toast('Update failed');
+    saveCustomer(data.customer);
+    renderSettingsAddresses();
+    renderCheckoutSavedAddresses();
+    toast('Address removed');
+  }
+
+  async function saveProfileDetails() {
+    const name = document.getElementById('setProfName').value.trim();
+    const email = document.getElementById('setProfEmail').value.trim();
+    if (!name) return toast('Name enter cheyandi');
+
+    const list = getCustomerAddressList();
+    const { data, error } = await db.rpc('update_customer_profile', {
+      p_customer_id: customer.id,
+      p_name: name,
+      p_email: email,
+      p_saved_address: customer.saved_address || '',
+      p_saved_location_url: customer.saved_location_url || '',
+      p_saved_addresses: list
+    });
+    if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
+
+    saveCustomer(data.customer);
+    document.getElementById('profName').textContent = data.customer.name;
+    toast('Profile updated ✓');
+  }
+
+  async function submitCustomerDeleteRequest() {
+    const phone = document.getElementById('delReqPhone').value.trim();
+    const mpin = document.getElementById('delReqMpin').value.trim();
+    const reason = document.getElementById('delReqReason').value.trim();
+    const btn = document.getElementById('delReqSubmitBtn');
+
+    if (!/^\d{10}$/.test(phone) || !/^\d{4}$/.test(mpin)) {
+      return toast('10-digit Mobile Number & 4-digit MPIN enter cheyandi');
+    }
+    if (!confirm('Mee Account Delete Request Admin ki pampala?')) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting Request...';
+    const { data, error } = await db.rpc('submit_account_delete_request', {
+      p_role: 'CUSTOMER',
+      p_phone: phone,
+      p_mpin: mpin,
+      p_reason: reason
+    });
+    btn.disabled = false;
+    btn.textContent = 'Submit Account Delete Request';
+
+    if (error || !data?.success) {
+      return toast(data?.error || error?.message || 'Request failed');
+    }
+    toast('✓ Delete request Admin ki pampabadindi');
+    closeSettingsModal();
+  }
+
+  // GPS & PLACE ORDER
+  function grabGpsLocation(targetInputId) {
     if (!navigator.geolocation) return toast('GPS supported ledu');
     toast('Location teesukuntunnam...');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = pos.coords.latitude.toFixed(6);
         const lng = pos.coords.longitude.toFixed(6);
-        document.getElementById('chkLocUrl').value = `https://maps.google.com/?q=${lat},${lng}`;
+        document.getElementById(targetInputId).value = `https://maps.google.com/?q=${lat},${lng}`;
         toast('GPS Location attached ✓');
       },
       () => toast('Location permission deny ayyindi — address type cheyandi')
@@ -1272,10 +1739,7 @@
       }
 
       const bill = getBillBreakdown();
-      const secureItems = cart.items.map(i => ({
-        menu_item_id: i.menu_item_id,
-        qty: i.qty
-      }));
+      const secureItems = cart.items.map(i => ({ menu_item_id: i.menu_item_id, qty: i.qty }));
 
       const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure', {
         p_customer_id: customer.id,
@@ -1289,9 +1753,7 @@
       });
 
       if (ordErr) throw ordErr;
-      if (!rpcRes || !rpcRes.success) {
-        throw new Error(rpcRes?.error || 'Order verification failed');
-      }
+      if (!rpcRes || !rpcRes.success) throw new Error(rpcRes?.error || 'Order verification failed');
 
       const orderCode = rpcRes.order_code;
       const verifiedTotal = rpcRes.customer_total;
@@ -1320,9 +1782,7 @@
     }
   }
 
-  // ========================
-  // 8. MY ORDERS & 1-TAP REORDER
-  // ========================
+  // MY ORDERS, REVIEWS & REORDER
   function renderOrdersTab() {
     if (!customer) {
       document.getElementById('ordersGuestPrompt').classList.remove('hidden');
@@ -1340,15 +1800,22 @@
 
   async function loadMyOrders() {
     if (!customer) return;
-    const { data, error } = await db
-      .from('orders')
-      .select('*, hotels(id, name, is_open), delivery_boys(name, phone), order_items(*)')
-      .eq('customer_id', customer.id)
-      .order('created_at', { ascending: false })
-      .limit(30);
+    const [ordRes, revRes] = await Promise.all([
+      db.from('orders')
+        .select('*, hotels(id, name, is_open), delivery_boys(id, name, phone), order_items(*)')
+        .eq('customer_id', customer.id)
+        .order('created_at', { ascending: false })
+        .limit(40),
+      db.from('order_reviews')
+        .select('*')
+        .eq('customer_id', customer.id)
+    ]);
 
-    if (error) return toast(error.message);
-    cachedMyOrders = data || [];
+    if (ordRes.error) return toast(ordRes.error.message);
+    cachedMyOrders = ordRes.data || [];
+    myReviewsMap = {};
+    (revRes.data || []).forEach(r => { myReviewsMap[r.order_id] = r; });
+
     const box = document.getElementById('myOrdersList');
     if (!cachedMyOrders.length) {
       box.innerHTML = `<div class="card empty-box">Meeru inka orders pettaledu. First order try cheyandi!</div>`;
@@ -1360,8 +1827,10 @@
 
     box.innerHTML = cachedMyOrders.map(o => {
       const isLive = !['DELIVERED', 'CANCELLED'].includes(o.status);
+      const isDelivered = o.status === 'DELIVERED';
       const effectiveStatus = o.status === 'READY' ? 'PREPARING' : o.status;
       const currentIdx = steps.indexOf(effectiveStatus);
+      const existingRev = myReviewsMap[o.id];
 
       let trackerHtml = '';
       if (o.status === 'CANCELLED') {
@@ -1380,12 +1849,19 @@
           </div>`;
       }
 
-      const riderHtml = (isLive && o.delivery_boys)
-        ? `<div style="font-size:12px; background:#eff6ff; padding:7px 10px; border-radius:8px; margin-top:8px;">
-            🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong> — <a href="tel:${esc(o.delivery_boys.phone)}">Call Rider 📞</a>
+      const riderHtml = o.delivery_boys
+        ? `<div style="font-size:12px; background:#eff6ff; padding:7px 10px; border-radius:8px; margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+            <span>🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong> ${ratingBadgeHtml(riderRatingsMap[o.delivery_boys.id])}</span>
+            ${isLive ? `<a href="tel:${esc(o.delivery_boys.phone)}" style="font-weight:700; color:var(--blue); text-decoration:none;">Call 📞</a>` : ''}
           </div>` : '';
 
       const itemsStr = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
+
+      const reviewActionHtml = isDelivered
+        ? (existingRev
+            ? `<button class="btn btn-outline btn-sm" onclick="openReviewModal('${o.id}')">⭐ Rated (${existingRev.food_rating}★ / 🛵${existingRev.delivery_rating || 5}★)</button>`
+            : `<button class="btn btn-green btn-sm" onclick="openReviewModal('${o.id}')">⭐ Rate Food &amp; Rider</button>`)
+        : '';
 
       return `
       <div class="card" style="${isLive ? 'border:2px solid var(--primary);' : ''}">
@@ -1394,26 +1870,108 @@
             <strong>${esc(o.order_code)}</strong>
             <span style="font-size:11px; color:var(--muted); margin-left:6px;">${fmtDateTime(o.created_at)}</span>
           </div>
-          <span class="badge ${o.status === 'DELIVERED' ? 'b-green' : o.status === 'CANCELLED' ? 'b-red' : 'b-orange'}">${o.status}</span>
+          <span class="badge ${isDelivered ? 'b-green' : o.status === 'CANCELLED' ? 'b-red' : 'b-orange'}">${o.status}</span>
         </div>
 
-        <div style="font-size:14px; font-weight:700; margin-bottom:3px;">🍽️ ${esc(o.hotels?.name || 'Hotel')}</div>
+        <div style="font-size:14px; font-weight:700; margin-bottom:3px;">🍽️ ${esc(o.hotels?.name || 'Hotel')} ${ratingBadgeHtml(hotelRatingsMap[o.hotel_id])}</div>
         <div style="font-size:13px; color:#374151; margin-bottom:6px;">${itemsStr}</div>
 
         ${trackerHtml}
         ${riderHtml}
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px solid var(--border); flex-wrap:wrap; gap:6px;">
           <div style="font-size:13px;">
             Total: <strong>${inr(o.customer_total)}</strong> <span class="badge b-gray">${o.payment_mode}</span>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${reviewActionHtml}
             <button class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
             <button class="btn btn-primary btn-sm" onclick="reorderPastOrder('${o.id}')">🔄 Reorder</button>
           </div>
         </div>
       </div>`;
     }).join('');
+  }
+
+  // REVIEW MODAL LOGIC
+  function setFoodStars(n) {
+    revFoodStars = n;
+    document.querySelectorAll('#foodStarRow .star-btn').forEach((b, idx) => {
+      b.classList.toggle('active', idx + 1 === n);
+    });
+  }
+  function setRiderStars(n) {
+    revRiderStars = n;
+    document.querySelectorAll('#riderStarRow .star-btn').forEach((b, idx) => {
+      b.classList.toggle('active', idx + 1 === n);
+    });
+  }
+  function setReviewType(t) {
+    revType = t;
+    document.getElementById('revTypeReview').classList.toggle('selected', t === 'REVIEW');
+    document.getElementById('revTypeComplaint').classList.toggle('selected', t === 'COMPLAINT');
+  }
+
+  function openReviewModal(orderId) {
+    const o = cachedMyOrders.find(x => x.id === orderId);
+    if (!o) return;
+    const prev = myReviewsMap[orderId];
+
+    document.getElementById('revOrderId').value = orderId;
+    document.getElementById('revOrderSub').textContent = `Order ${o.order_code} • ${fmtDateTime(o.created_at)}`;
+    document.getElementById('revHotelLabel').textContent = `🍽️ Rate ${o.hotels?.name || 'Hotel'} (Food Quality)`;
+
+    if (o.delivery_boys) {
+      document.getElementById('revRiderSection').classList.remove('hidden');
+      document.getElementById('revRiderLabel').textContent = `🛵 Rate Rider: ${o.delivery_boys.name}`;
+    } else {
+      document.getElementById('revRiderSection').classList.add('hidden');
+    }
+
+    setFoodStars(prev ? Number(prev.food_rating || 5) : 5);
+    setRiderStars(prev ? Number(prev.delivery_rating || 5) : 5);
+    setReviewType(prev ? (prev.review_type || 'REVIEW') : 'REVIEW');
+    document.getElementById('revFoodComment').value = prev?.comment || '';
+    document.getElementById('revRiderComment').value = prev?.rider_comment || '';
+
+    document.getElementById('reviewModal').classList.remove('hidden');
+  }
+  function closeReviewModal() {
+    document.getElementById('reviewModal').classList.add('hidden');
+  }
+
+  async function submitOrderReview() {
+    const orderId = document.getElementById('revOrderId').value;
+    const o = cachedMyOrders.find(x => x.id === orderId);
+    if (!o) return;
+
+    const btn = document.getElementById('revSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    const payload = {
+      order_id: o.id,
+      order_code: o.order_code,
+      hotel_id: o.hotel_id,
+      rider_id: o.rider_id || null,
+      customer_id: customer.id,
+      customer_name: customer.name,
+      customer_phone: customer.phone,
+      food_rating: revFoodStars,
+      delivery_rating: revRiderStars,
+      review_type: revType,
+      comment: document.getElementById('revFoodComment').value.trim() || null,
+      rider_comment: document.getElementById('revRiderComment').value.trim() || null
+    };
+
+    const { error } = await db.from('order_reviews').upsert([payload], { onConflict: 'order_id' });
+    btn.disabled = false;
+    btn.textContent = 'Submit Feedback ✓';
+
+    if (error) return toast('Save failed: ' + error.message);
+    closeReviewModal();
+    toast('🎉 Thank you! Mee feedback submit ayyindi');
+    await Promise.all([loadMyOrders(), loadAllRatings()]);
   }
 
   function reorderPastOrder(orderId) {
@@ -1489,24 +2047,5 @@
 
   init();
 </script>
-<!-- INVOICE / BILL MODAL -->
-<div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInvoiceModal()">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:12px; margin-bottom:12px;">
-      <div>
-        <div style="font-weight:800; font-size:16px; color:var(--primary);">Mana Voori Vantalu</div>
-        <div id="invOrderCode" style="font-size:12px; color:var(--muted); font-weight:700;"></div>
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="closeInvoiceModal()">✕</button>
-    </div>
-    <div id="invHotelName" style="font-weight:800; font-size:15px; margin-bottom:2px;"></div>
-    <div id="invMeta" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></div>
-    <div id="invItemsBox" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0; margin-bottom:10px;"></div>
-    <div id="invTotalsBox"></div>
-    <div id="invAddressBox" style="margin-top:12px; padding:10px; background:var(--bg); border-radius:10px; font-size:12px; color:#374151;"></div>
-    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeInvoiceModal()">Close Bill</button>
-  </div>
-</div>
-
 </body>
 </html>
