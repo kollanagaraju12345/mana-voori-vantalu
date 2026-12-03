@@ -25,22 +25,23 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--dark); padding-bottom: 84px; }
 
-    /* Premium Partner Login View */
-    #loginView {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    /* Auth / Onboarding Screens */
+    .auth-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
       background: radial-gradient(circle at top right, #291811, #111827 65%);
     }
     .login-box {
-      width: 100%; max-width: 400px; background: #fff; padding: 30px 24px; border-radius: 22px;
+      width: 100%; max-width: 420px; background: #fff; padding: 26px 22px; border-radius: 22px;
       box-shadow: 0 25px 50px rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.1);
     }
     .brand-pill {
       display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
       color: var(--primary); background: #fff7ed; border: 1px solid #fed7aa;
-      padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
     }
-    .login-box h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; }
-    .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.45; }
+    .login-box h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 5px; }
+    .login-box p.sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
+
     .phone-wrap {
       display: flex; align-items: center; border: 1.5px solid #d1d5db; border-radius: 12px;
       overflow: hidden; background: #f9fafb; transition: 0.2s;
@@ -56,7 +57,7 @@
     }
     .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .pin-box {
-      height: 54px; text-align: center; font-size: 22px !important; font-weight: 800;
+      height: 52px; text-align: center; font-size: 22px !important; font-weight: 800;
       border: 1.5px solid #d1d5db !important; border-radius: 12px !important; background: #f9fafb !important;
       transition: 0.2s; padding: 0 !important;
     }
@@ -64,23 +65,38 @@
       border-color: var(--primary) !important; background: #fff !important;
       box-shadow: 0 0 0 3px rgba(234,88,12,0.12);
     }
+
+    .join-cta-box {
+      margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+      background: #fff7ed; border: 1.5px dashed #fdba74;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
     .login-footer {
-      margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e5e7eb;
-      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid #f3f4f6;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 6px;
+    }
+
+    /* Location Row */
+    .loc-row { display: flex; gap: 8px; align-items: stretch; }
+    .loc-row input { flex: 1; font-size: 13px; }
+    .btn-map {
+      background: #eff6ff; color: var(--blue); border: 1.5px solid #93c5fd;
+      border-radius: 10px; padding: 0 12px; font-size: 12px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
     }
 
     /* Header */
     header {
       position: sticky; top: 0; z-index: 50; background: var(--dark); color: #fff;
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.18);
     }
     .hdr-title h2 { font-size: 16px; font-weight: 800; line-height: 1.2; }
     .hdr-title span { font-size: 11px; color: #9ca3af; }
-    .hdr-btns { display: flex; gap: 7px; align-items: center; }
+    .hdr-btns { display: flex; gap: 6px; align-items: center; }
     .btn-dark-sm {
-      background: #374151; color: #fff; border: none; padding: 7px 10px; border-radius: 8px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #374151; color: #fff; border: none; padding: 7px 9px; border-radius: 8px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .btn-dark-sm.sound-on { background: var(--green); }
 
@@ -113,7 +129,7 @@
     .btn-red { background: var(--red); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-outline { background: #fff; color: var(--dark); border: 1px solid #d1d5db; }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
     /* Cards & Badges */
@@ -147,12 +163,29 @@
     .item-line:last-child { border-bottom: none; }
     .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 
-    /* Menu Stock Switch */
+    /* Veg / Non-Veg Toggle Pills */
+    .veg-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .veg-choice {
+      padding: 10px; border-radius: 10px; border: 1.5px solid #d1d5db; background: #fff;
+      font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .veg-choice.active-veg { border-color: var(--green); background: #dcfce7; color: #166534; }
+    .veg-choice.active-nonveg { border-color: var(--red); background: #fee2e2; color: #991b1b; }
+
+    /* Menu Row with Edit, Delete & Stock Switch */
+    .cat-header {
+      font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--primary-dark); margin: 14px 0 7px; padding-left: 2px;
+    }
     .menu-row {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 13px; margin-bottom: 9px;
     }
     .menu-row.off { background: #fef2f2; border-color: #fecaca; }
+    .menu-row-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .menu-row-actions {
+      display: flex; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed #e5e7eb;
+    }
     .switch { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
@@ -164,6 +197,16 @@
     }
     input:checked + .slider { background: var(--green); }
     input:checked + .slider:before { transform: translateX(24px); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 90; background: rgba(17,24,39,0.75);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-card {
+      width: 100%; max-width: 400px; background: #fff; border-radius: 18px; padding: 22px 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
 
     /* KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
@@ -191,7 +234,7 @@
     }
 
     #toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 100;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 120;
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
@@ -205,12 +248,12 @@
 
 <div id="toast"></div>
 
-<!-- PHONE + 4-DIGIT MPIN LOGIN SCREEN -->
-<section id="loginView">
+<!-- 1. HOTEL PARTNER LOGIN SCREEN -->
+<section id="loginView" class="auth-screen">
   <div class="login-box">
     <div class="brand-pill">🍲 Mana Voori Vantalu • Partner</div>
     <h1>Hotel Kitchen Login</h1>
-    <p>Mee registered 10-digit mobile number & 4-digit MPIN tho login avvandi.</p>
+    <p class="sub">Mee registered 10-digit mobile number &amp; 4-digit MPIN tho login avvandi.</p>
 
     <form id="hotelLoginForm">
       <div class="field">
@@ -235,14 +278,194 @@
       <p id="pinErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:10px; text-align:center; display:none;"></p>
     </form>
 
+    <!-- Register as Hotel CTA -->
+    <div class="join-cta-box">
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#9a3412;">🍽️ Own a Restaurant / Hotel?</div>
+        <div style="font-size:11px; color:#7c2d12;">Mana Voori Vantalu lo join ayyi local orders penchukondi!</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="showScreen('regStep1View')">Register as Hotel?</button>
+    </div>
+
     <div class="login-footer">
-      <span style="color:var(--muted);">🔒 Encrypted Login</span>
-      <a href="#" onclick="forgotHotelPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">Forgot MPIN? WhatsApp Admin</a>
+      <a href="#" onclick="forgotHotelPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 MPIN Reset (WhatsApp)</a>
+      <div>
+        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy</a> •
+        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms</a>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- MAIN HOTEL PANEL -->
+<!-- 2. REGISTER AS HOTEL — PAGE 1 (HOTEL DETAILS + FSSAI + LIVE LOCATION) -->
+<section id="regStep1View" class="auth-screen hidden">
+  <div class="login-box" style="max-width:440px;">
+    <div class="brand-pill">🍽️ Step 1 of 2 • Register as Hotel</div>
+    <h1>Hotel Partner Registration</h1>
+    <p class="sub">Mee Hotel details, FSSAI License &amp; Live Kitchen Location enter cheyandi.</p>
+
+    <form id="hotelRegStep1Form">
+      <div class="field">
+        <label>Owner Mobile Number *</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" inputmode="numeric" id="regHPhone" maxlength="10" placeholder="9876543210" required />
+        </div>
+      </div>
+      <div class="field">
+        <label>Hotel / Restaurant Name *</label>
+        <input type="text" id="regHName" placeholder="Sri Sai Family Restaurant" required />
+      </div>
+      <div class="field">
+        <label>Owner Full Name *</label>
+        <input type="text" id="regHOwner" placeholder="Srinivas Rao" required />
+      </div>
+      <div class="field">
+        <label>Hotel FSSAI License Number (14 Digits) *</label>
+        <input type="tel" inputmode="numeric" id="regHFssai" maxlength="14" placeholder="10124001000123" required />
+      </div>
+      <div class="field">
+        <label>Area / Landmark *</label>
+        <input type="text" id="regHArea" placeholder="Main Road, Bobbili" required />
+      </div>
+      <div class="field">
+        <label>Location Live (Map Link or GPS) *</label>
+        <div class="loc-row">
+          <input type="text" id="regHLoc" placeholder="Paste Google Map link or tap Map →" required />
+          <button type="button" class="btn-map" id="gpsBtn" onclick="captureHotelGPS()">📍 Map</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;">
+        Next for MPIN Set →
+      </button>
+      <p id="reg1Err" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+    </form>
+
+    <div style="text-align:center; margin-top:14px;">
+      <a href="#" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;">← Back to Hotel Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. REGISTER AS HOTEL — PAGE 2 (SET 4-DIGIT MPIN) -->
+<section id="regStep2View" class="auth-screen hidden">
+  <div class="login-box">
+    <div class="brand-pill">🔑 Step 2 of 2 • Set Kitchen MPIN</div>
+    <h1>Set Your 4-Digit MPIN</h1>
+    <p class="sub">Kitchen dashboard login kosam mee own private 4-digit MPIN set chesukondi.</p>
+
+    <form id="hotelRegStep2Form">
+      <div class="field">
+        <label>Set 4-Digit MPIN *</label>
+        <div class="pin-grid">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p1" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p1" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p1" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p1" required />
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label>Re-enter 4-Digit MPIN *</label>
+        <div class="pin-grid">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p2" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p2" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p2" required />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box reg-p2" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-green btn-block" id="regSubmitBtn" style="margin-top:16px;">
+        Submit Hotel Application ✓
+      </button>
+      <p id="reg2Err" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+    </form>
+
+    <div style="text-align:center; margin-top:14px;">
+      <a href="#" onclick="showScreen('regStep1View'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;">← Edit Hotel Details</a>
+    </div>
+  </div>
+</section>
+
+<!-- 4. WAITING FOR ADMIN APPROVAL SCREEN -->
+<section id="pendingView" class="auth-screen hidden">
+  <div class="login-box" style="text-align:center;">
+    <div style="font-size:48px; margin-bottom:10px;">⏳</div>
+    <div class="brand-pill" id="pendingBadge">Waiting for Admin Approval</div>
+    <h1 id="pendingHotelTitle">Application Submitted!</h1>
+    <p class="sub" id="pendingHotelDesc" style="margin-top:8px;">
+      Mee Hotel details, FSSAI number &amp; Location Admin verification ki pampabadayi. Admin approve cheyagane meeru menu add chesi orders receive chesukovachu!
+    </p>
+
+    <div style="display:grid; gap:8px; margin-top:14px;">
+      <button type="button" class="btn btn-primary btn-block" onclick="checkHotelApproval()">↻ Refresh Approval Status</button>
+      <button type="button" class="btn btn-green btn-block" onclick="notifyAdminHotelWhatsApp()">📲 Notify Admin on WhatsApp</button>
+      <button type="button" class="btn btn-outline btn-block" onclick="logoutHotel()">Logout</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5. CHANGE MPIN MODAL (TEMP-TO-PRIVATE OR SELF-SERVICE) -->
+<div id="changePinModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <div class="brand-pill">🔑 Private MPIN Security</div>
+    <h3 style="font-size:19px; font-weight:800; margin-bottom:5px;" id="cpTitle">Set New Kitchen MPIN</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">
+      Temporary / Current 4-digit MPIN enter chesi mee own private 4-digit MPIN set chesukondi.
+    </p>
+    <form id="changePinForm">
+      <div class="field">
+        <label>Current / Temporary 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cpOldPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label>New Private 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cpNewPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label>Re-enter New 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cpConfirmPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <button type="submit" class="btn btn-green btn-block" id="cpSaveBtn">Confirm New MPIN ✓</button>
+      <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" style="margin-top:8px;" onclick="closeChangePinModal()">Cancel</button>
+      <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+    </form>
+  </div>
+</div>
+
+<!-- 6. EDIT MENU ITEM MODAL -->
+<div id="editMenuModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <div class="brand-pill">✏️ Edit Menu Item</div>
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:12px;">Update Item Details</h3>
+    <form id="editMenuForm">
+      <input type="hidden" id="editItemId" />
+      <div class="field">
+        <label>Item Name *</label>
+        <input type="text" id="editItemName" required />
+      </div>
+      <div class="field">
+        <label>Hotel Rate (₹) *</label>
+        <input type="number" id="editItemPrice" step="1" min="1" required />
+      </div>
+      <div class="field">
+        <label>Category *</label>
+        <select id="editItemCat"></select>
+      </div>
+      <div class="field">
+        <label>Food Type *</label>
+        <div class="veg-toggle-grid">
+          <button type="button" class="veg-choice" id="editBtnNonVeg" onclick="setEditVeg(false)">🔴 Non-Veg</button>
+          <button type="button" class="veg-choice" id="editBtnVeg" onclick="setEditVeg(true)">🟢 Veg</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;">Save Changes ✓</button>
+      <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeEditMenuModal()">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- 7. MAIN HOTEL PANEL -->
 <div id="appView" class="hidden">
   <header>
     <div class="hdr-title">
@@ -251,12 +474,12 @@
     </div>
     <div class="hdr-btns">
       <button class="btn-dark-sm" id="soundBtn" onclick="enableSound()">🔇 Sound</button>
+      <button class="btn-dark-sm" onclick="openChangePinModal(false)">🔑 PIN</button>
       <button class="btn-dark-sm" onclick="refreshAll()">↻</button>
       <button class="btn-dark-sm" onclick="logoutHotel()">Exit</button>
     </div>
   </header>
 
-  <!-- Shop Open / Closed Toggle Strip -->
   <div class="shop-bar">
     <div class="shop-status-txt" id="shopStatusText">Shop Status: OPEN</div>
     <label class="switch">
@@ -277,13 +500,48 @@
       </div>
     </section>
 
-    <!-- TAB 2: MENU STOCK ON/OFF -->
+    <!-- TAB 2: MENU & STOCK ON/OFF REBUILD -->
     <section id="tab-menu" class="tab-view">
-      <div class="card" style="padding:10px 12px;">
-        <input type="text" id="menuSearch" placeholder="Search item to turn Stock ON / OFF..." oninput="renderMenuStock()" />
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 style="font-size:16px; font-weight:800;" id="menuHotelHeading">Menu &amp; Stock</h3>
+        <button type="button" class="btn btn-primary btn-sm" onclick="toggleAddMenuBox()">+ Add New Item</button>
       </div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Item aipothe switch <strong>OFF (Red)</strong> cheyandi — customer app lo ventane "Sold Out" avuthundi.
+
+      <!-- Self-Service Add Menu Item Box -->
+      <div id="addMenuBox" class="card hidden" style="border:2px solid var(--primary);">
+        <div class="card-hdr">
+          <strong style="font-size:15px;">➕ Add New Item to Menu</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddMenuBox()">✕ Close</button>
+        </div>
+        <form id="addMenuForm">
+          <div class="field">
+            <label>Item Name *</label>
+            <input type="text" id="newItemName" placeholder="Chicken Dum Biryani" required />
+          </div>
+          <div class="field">
+            <label>Hotel Rate (₹) *</label>
+            <input type="number" id="newItemPrice" step="1" min="1" placeholder="180" required />
+          </div>
+          <div class="field">
+            <label>Category (Main Items First) *</label>
+            <select id="newItemCat"></select>
+          </div>
+          <div class="field">
+            <label>Type *</label>
+            <div class="veg-toggle-grid">
+              <button type="button" class="veg-choice active-nonveg" id="addBtnNonVeg" onclick="setAddVeg(false)">🔴 Non-Veg</button>
+              <button type="button" class="veg-choice" id="addBtnVeg" onclick="setAddVeg(true)">🟢 Veg</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-green btn-block" id="addItemSaveBtn">Save Item (Stock ON) ✓</button>
+        </form>
+      </div>
+
+      <div class="card" style="padding:10px 12px;">
+        <input type="text" id="menuSearch" placeholder="Search item or category to Stock ON/OFF, Edit, Delete..." oninput="renderMenuStock()" />
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+        Switch <strong>OFF (Red)</strong> chesthe customer app lo ventane "Sold Out" avuthundi.
       </p>
       <div id="menuStockList"></div>
     </section>
@@ -297,7 +555,7 @@
         <div class="kpi"><div class="lbl">Net Receivable</div><div class="val" style="color:var(--green);" id="eNetPayout">₹0</div></div>
       </div>
 
-      <h3 style="font-size:15px; margin-bottom:10px;">Today's Completed & Cancelled Orders</h3>
+      <h3 style="font-size:15px; margin-bottom:10px;">Today's Completed &amp; Cancelled Orders</h3>
       <div id="historyOrdersList"></div>
     </section>
   </main>
@@ -307,30 +565,43 @@
       <span class="ico">🔔</span>Orders
       <span class="nav-badge hidden" id="newOrderBadge">0</span>
     </button>
-    <button class="nav-btn" id="nav-menu" onclick="switchTab('menu')"><span class="ico">📋</span>Stock ON/OFF</button>
+    <button class="nav-btn" id="nav-menu" onclick="switchTab('menu')"><span class="ico">📋</span>Menu &amp; Stock</button>
     <button class="nav-btn" id="nav-earnings" onclick="switchTab('earnings')"><span class="ico">💰</span>Today Payout</button>
   </nav>
 </div>
 
 <script>
-  // ========================
-  // 1. SUPABASE CONFIG (PRE-FILLED)
-  // ========================
   const APP_NAME = "Mana Voori Vantalu";
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
+  const ADMIN_WHATSAPP = "919550232294";
+
+  // Important main meal categories first, drinks & desserts last
+  const MENU_CATEGORIES = [
+    "Biryani",
+    "Main Course",
+    "Starters",
+    "Rice",
+    "Tiffins",
+    "Snacks",
+    "Sandwiches",
+    "Pasta",
+    "Drinks & Beverages",
+    "Ice Creams & Desserts"
+  ];
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // State
   let currentHotel = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null');
+  let pendingRegData = null;
   let todayOrders = [];
   let hotelMenu = [];
   let audioCtx = null;
   let soundEnabled = false;
   let lastNewOrderCount = 0;
+  let addIsVeg = false;
+  let editIsVeg = false;
 
-  // Helpers
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
@@ -350,10 +621,23 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 2600);
+    setTimeout(() => el.style.display = 'none', 2800);
+  }
+  function showScreen(screenId) {
+    ['loginView', 'regStep1View', 'regStep2View', 'pendingView', 'appView'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(screenId).classList.remove('hidden');
   }
 
-  // Ringtone via Web Audio API (Zero external MP3 dependency)
+  // Populate category dropdowns in priority order
+  function populateCategorySelects() {
+    const opts = MENU_CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    document.getElementById('newItemCat').innerHTML = opts;
+    document.getElementById('editItemCat').innerHTML = opts;
+  }
+
+  // Audio Bell
   function enableSound() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -384,25 +668,29 @@
     } catch (e) {}
   }
 
-  // ========================
-  // 2. INIT & PHONE + 4-BOX MPIN LOGIN
-  // ========================
-  const ADMIN_WHATSAPP = "919550232294";
-  const pinInputs = ['hPin1', 'hPin2', 'hPin3', 'hPin4'].map(id => document.getElementById(id));
+  // Wire up 4-box PIN inputs
+  function wirePinBoxes(boxes) {
+    boxes.forEach((box, idx) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/\D/g, '').slice(0, 1);
+        if (box.value && idx < 3) boxes[idx + 1].focus();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) boxes[idx - 1].focus();
+      });
+    });
+  }
 
-  pinInputs.forEach((box, idx) => {
-    box.addEventListener('input', () => {
-      box.value = box.value.replace(/\D/g, '').slice(0, 1);
-      if (box.value && idx < 3) pinInputs[idx + 1].focus();
-    });
-    box.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && !box.value && idx > 0) pinInputs[idx - 1].focus();
-    });
-  });
+  const loginPinBoxes = ['hPin1', 'hPin2', 'hPin3', 'hPin4'].map(id => document.getElementById(id));
+  const regPin1Boxes = Array.from(document.querySelectorAll('.reg-p1'));
+  const regPin2Boxes = Array.from(document.querySelectorAll('.reg-p2'));
+  wirePinBoxes(loginPinBoxes);
+  wirePinBoxes(regPin1Boxes);
+  wirePinBoxes(regPin2Boxes);
 
   document.getElementById('hotelPhoneInput').addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
-    if (e.target.value.length === 10) pinInputs[0].focus();
+    if (e.target.value.length === 10) loginPinBoxes[0].focus();
   });
 
   function forgotHotelPin(e) {
@@ -412,22 +700,47 @@
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
-  async function init() {
-    if (currentHotel && currentHotel.id) {
-      const { data } = await db.from('hotels').select('id, name, area, phone, is_open, commission_pct').eq('id', currentHotel.id).single();
-      if (data) {
-        currentHotel = data;
-        localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
-        enterDashboard();
-        return;
-      }
+  function routeHotelState(hotel) {
+    currentHotel = hotel;
+    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+
+    if (hotel.is_blocked) {
+      toast('Mee Hotel account block cheyabadindi.');
+      logoutHotel();
+      return;
+    }
+    if (hotel.approval_status === 'PENDING_APPROVAL' || hotel.approval_status === 'REJECTED') {
+      renderPendingScreen(hotel);
+      showScreen('pendingView');
+      return;
+    }
+    enterDashboard();
+    if (hotel.force_pin_change) {
+      openChangePinModal(true);
     }
   }
 
+  async function init() {
+    populateCategorySelects();
+    if (currentHotel && currentHotel.id) {
+      const { data } = await db
+        .from('hotels')
+        .select('id, name, owner_name, area, phone, fssai_number, location_url, is_open, commission_pct, is_blocked, approval_status, force_pin_change')
+        .eq('id', currentHotel.id)
+        .single();
+      if (data) {
+        routeHotelState(data);
+        return;
+      }
+    }
+    showScreen('loginView');
+  }
+
+  // LOGIN
   document.getElementById('hotelLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const phone = document.getElementById('hotelPhoneInput').value.trim();
-    const pin = pinInputs.map(b => b.value).join('');
+    const pin = loginPinBoxes.map(b => b.value).join('');
     const errEl = document.getElementById('pinErr');
     const btn = document.getElementById('pinLoginBtn');
 
@@ -454,15 +767,218 @@
     if (error || !rpcRes || !rpcRes.success) {
       errEl.textContent = rpcRes?.error || 'Wrong Mobile Number or 4-Digit MPIN!';
       errEl.style.display = 'block';
-      pinInputs.forEach(b => b.value = '');
-      pinInputs[0].focus();
+      loginPinBoxes.forEach(b => b.value = '');
+      loginPinBoxes[0].focus();
       return;
     }
 
-    currentHotel = rpcRes.hotel;
+    routeHotelState(rpcRes.hotel);
+  });
+
+  // REGISTER AS HOTEL — STEP 1
+  function captureHotelGPS() {
+    if (!navigator.geolocation) {
+      return toast('GPS support ledu — Google Map link paste cheyandi');
+    }
+    const btn = document.getElementById('gpsBtn');
+    btn.textContent = 'Locating...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        document.getElementById('regHLoc').value = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+        btn.textContent = '✓ GPS Set';
+        toast('Live Hotel Location captured ✓');
+      },
+      () => {
+        btn.textContent = '📍 Map';
+        toast('Location permission allow cheyandi leda Map link paste cheyandi');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  document.getElementById('hotelRegStep1Form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const phone = document.getElementById('regHPhone').value.replace(/\D/g, '');
+    const name = document.getElementById('regHName').value.trim();
+    const owner = document.getElementById('regHOwner').value.trim();
+    const fssai = document.getElementById('regHFssai').value.replace(/\D/g, '');
+    const area = document.getElementById('regHArea').value.trim();
+    const loc = document.getElementById('regHLoc').value.trim();
+    const errEl = document.getElementById('reg1Err');
+
+    errEl.style.display = 'none';
+    if (!/^\d{10}$/.test(phone)) {
+      errEl.textContent = 'Exact 10-digit mobile number enter cheyandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (!/^\d{14}$/.test(fssai)) {
+      errEl.textContent = 'Exact 14-digit FSSAI License number enter cheyandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    pendingRegData = { phone, name, owner, fssai, area, loc };
+    regPin1Boxes.forEach(b => b.value = '');
+    regPin2Boxes.forEach(b => b.value = '');
+    showScreen('regStep2View');
+    regPin1Boxes[0].focus();
+  });
+
+  // REGISTER AS HOTEL — STEP 2 (SUBMIT)
+  document.getElementById('hotelRegStep2Form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!pendingRegData) return showScreen('regStep1View');
+    const pin1 = regPin1Boxes.map(b => b.value).join('');
+    const pin2 = regPin2Boxes.map(b => b.value).join('');
+    const errEl = document.getElementById('reg2Err');
+    const btn = document.getElementById('regSubmitBtn');
+
+    errEl.style.display = 'none';
+    if (!/^\d{4}$/.test(pin1) || pin1 !== pin2) {
+      errEl.textContent = 'Rendu 4-digit MPINs same ga enter cheyandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting Application...';
+
+    const { data: res, error } = await db.rpc('register_hotel_self', {
+      p_phone: pendingRegData.phone,
+      p_hotel_name: pendingRegData.name,
+      p_owner_name: pendingRegData.owner,
+      p_fssai_number: pendingRegData.fssai,
+      p_location_url: pendingRegData.loc,
+      p_area: pendingRegData.area,
+      p_pin: pin1
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Submit Hotel Application ✓';
+
+    if (error || !res || !res.success) {
+      errEl.textContent = res?.error || error?.message || 'Registration failed';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentHotel = {
+      id: res.hotel_id,
+      name: pendingRegData.name,
+      owner_name: pendingRegData.owner,
+      phone: pendingRegData.phone,
+      fssai_number: pendingRegData.fssai,
+      location_url: pendingRegData.loc,
+      area: pendingRegData.area,
+      approval_status: 'PENDING_APPROVAL',
+      is_open: false
+    };
     localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
-    enableSound();
-    enterDashboard();
+    renderPendingScreen(currentHotel);
+    showScreen('pendingView');
+    toast('Hotel application submitted! Waiting for Admin approval');
+  });
+
+  // PENDING APPROVAL SCREEN
+  function renderPendingScreen(hotel) {
+    const isRejected = hotel.approval_status === 'REJECTED';
+    document.getElementById('pendingBadge').textContent = isRejected
+      ? '❌ Application Rejected'
+      : '⏳ Waiting for Admin Approval';
+    document.getElementById('pendingHotelTitle').textContent = isRejected
+      ? `${hotel.name} — Rejected`
+      : 'Waiting for Admin Approval';
+    document.getElementById('pendingHotelDesc').textContent = isRejected
+      ? 'Mee FSSAI leda Hotel details verify avvaledhu. Admin ni WhatsApp lo contact cheyandi.'
+      : `Hi ${hotel.owner_name || hotel.name}, mee Hotel & FSSAI details submit ayyayi. Admin approve cheyagane Refresh nokkithe mee Kitchen Dashboard open avuthundi!`;
+  }
+
+  async function checkHotelApproval() {
+    if (!currentHotel?.id) return;
+    const { data } = await db
+      .from('hotels')
+      .select('id, name, owner_name, area, phone, fssai_number, location_url, is_open, commission_pct, is_blocked, approval_status, force_pin_change')
+      .eq('id', currentHotel.id)
+      .single();
+    if (!data) return;
+    if (data.approval_status === 'APPROVED') {
+      toast('🎉 Hotel Approved! Welcome to Mana Voori Vantalu!');
+      routeHotelState(data);
+    } else {
+      renderPendingScreen(data);
+      toast('Inka Admin approval pending lo undi...');
+    }
+  }
+
+  function notifyAdminHotelWhatsApp() {
+    const msg = encodeURIComponent(
+      `🍽️ *New Hotel Partner Approval Request*\n` +
+      `Hotel: ${currentHotel?.name || ''}\n` +
+      `Owner: ${currentHotel?.owner_name || ''}\n` +
+      `Phone: ${currentHotel?.phone || ''}\n` +
+      `FSSAI: ${currentHotel?.fssai_number || ''}\n` +
+      `Please approve our Hotel Partner account!`
+    );
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+  }
+
+  // CHANGE MPIN MODAL
+  function openChangePinModal(forced) {
+    document.getElementById('cpErr').style.display = 'none';
+    document.getElementById('cpOldPin').value = '';
+    document.getElementById('cpNewPin').value = '';
+    document.getElementById('cpConfirmPin').value = '';
+    document.getElementById('cpCancelBtn').style.display = forced ? 'none' : 'block';
+    document.getElementById('cpTitle').textContent = forced
+      ? '⚠️ Set Your Private Kitchen MPIN'
+      : '🔑 Change Kitchen MPIN';
+    document.getElementById('changePinModal').classList.remove('hidden');
+  }
+
+  function closeChangePinModal() {
+    document.getElementById('changePinModal').classList.add('hidden');
+  }
+
+  document.getElementById('changePinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const oldPin = document.getElementById('cpOldPin').value.trim();
+    const newPin = document.getElementById('cpNewPin').value.trim();
+    const confPin = document.getElementById('cpConfirmPin').value.trim();
+    const errEl = document.getElementById('cpErr');
+    const btn = document.getElementById('cpSaveBtn');
+
+    errEl.style.display = 'none';
+    if (newPin !== confPin) {
+      errEl.textContent = 'New MPIN & Re-enter MPIN match avvaledhu.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (oldPin === newPin) {
+      errEl.textContent = 'Temporary MPIN kakunda kotha private 4-digit MPIN pettandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.textContent = 'Updating MPIN...';
+    const { data: ok, error } = await db.rpc('hotel_change_pin', {
+      p_phone: currentHotel.phone,
+      p_old_pin: oldPin,
+      p_new_pin: newPin
+    });
+    btn.textContent = 'Confirm New MPIN ✓';
+
+    if (error || !ok) {
+      errEl.textContent = 'Current / Temporary MPIN thappu ga undi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentHotel.force_pin_change = false;
+    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    closeChangePinModal();
+    toast('🎉 Private Kitchen MPIN updated!');
   });
 
   function logoutHotel() {
@@ -471,14 +987,13 @@
   }
 
   async function enterDashboard() {
-    document.getElementById('loginView').classList.add('hidden');
-    document.getElementById('appView').classList.remove('hidden');
+    showScreen('appView');
     document.getElementById('hdrHotelName').textContent = currentHotel.name;
+    document.getElementById('menuHotelHeading').textContent = `Menu — ${currentHotel.name}`;
     syncShopStatusUI(currentHotel.is_open);
 
     await refreshAll();
     subscribeRealtime();
-    // Backup poll every 15s for mobile reliability
     setInterval(loadHotelOrders, 15000);
   }
 
@@ -522,9 +1037,7 @@
     if (tab === 'earnings') renderEarnings();
   }
 
-  // ========================
-  // 3. LIVE KITCHEN ORDERS
-  // ========================
+  // LIVE ORDERS
   async function loadHotelOrders() {
     const { start, end } = istRange(getTodayIST());
     const { data, error } = await db
@@ -579,7 +1092,7 @@
       : '';
 
     actSec.innerHTML = activeOrders.length
-      ? `<h3 style="font-size:15px; margin:12px 0 8px;">🍳 Kitchen & Pickup Queue (${activeOrders.length})</h3>` +
+      ? `<h3 style="font-size:15px; margin:12px 0 8px;">🍳 Kitchen &amp; Pickup Queue (${activeOrders.length})</h3>` +
         activeOrders.map(o => renderOrderCard(o, false)).join('')
       : '';
   }
@@ -672,50 +1185,115 @@
     loadHotelOrders();
   }
 
-  // ========================
-  // 4. INSTANT MENU STOCK ON/OFF
-  // ========================
+  // MENU & STOCK ON/OFF + SELF ADD + EDIT + DELETE
+  function toggleAddMenuBox() {
+    document.getElementById('addMenuBox').classList.toggle('hidden');
+  }
+
+  function setAddVeg(isVeg) {
+    addIsVeg = isVeg;
+    document.getElementById('addBtnVeg').className = 'veg-choice' + (isVeg ? ' active-veg' : '');
+    document.getElementById('addBtnNonVeg').className = 'veg-choice' + (!isVeg ? ' active-nonveg' : '');
+  }
+
+  function setEditVeg(isVeg) {
+    editIsVeg = isVeg;
+    document.getElementById('editBtnVeg').className = 'veg-choice' + (isVeg ? ' active-veg' : '');
+    document.getElementById('editBtnNonVeg').className = 'veg-choice' + (!isVeg ? ' active-nonveg' : '');
+  }
+
+  document.getElementById('addMenuForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('newItemName').value.trim();
+    const price = Number(document.getElementById('newItemPrice').value);
+    const category = document.getElementById('newItemCat').value;
+    const btn = document.getElementById('addItemSaveBtn');
+
+    if (!name || price <= 0) return toast('Item name & valid rate enter cheyandi');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const { error } = await db.from('menu_items').insert([{
+      hotel_id: currentHotel.id,
+      name,
+      price,
+      category,
+      is_veg: addIsVeg,
+      is_available: true
+    }]);
+
+    btn.disabled = false;
+    btn.textContent = 'Save Item (Stock ON) ✓';
+
+    if (error) return toast('Save failed: ' + error.message);
+    document.getElementById('newItemName').value = '';
+    document.getElementById('newItemPrice').value = '';
+    toast(`${name} added (Stock ON) ✓`);
+    loadHotelMenu();
+  });
+
   async function loadHotelMenu() {
     const { data, error } = await db
       .from('menu_items')
       .select('*')
       .eq('hotel_id', currentHotel.id)
-      .order('category')
       .order('name');
     if (error) return;
     hotelMenu = data || [];
     renderMenuStock();
   }
 
+  function categoryRank(cat) {
+    const idx = MENU_CATEGORIES.findIndex(c => c.toLowerCase() === String(cat || '').toLowerCase());
+    return idx === -1 ? 99 : idx;
+  }
+
   function renderMenuStock() {
     const q = (document.getElementById('menuSearch').value || '').trim().toLowerCase();
-    const list = hotelMenu.filter(m => m.name.toLowerCase().includes(q) || (m.category || '').toLowerCase().includes(q));
-    const box = document.getElementById('menuStockList');
+    const filtered = hotelMenu
+      .filter(m => m.name.toLowerCase().includes(q) || (m.category || '').toLowerCase().includes(q))
+      .sort((a, b) => {
+        const rDiff = categoryRank(a.category) - categoryRank(b.category);
+        return rDiff !== 0 ? rDiff : a.name.localeCompare(b.name);
+      });
 
-    if (!list.length) {
-      box.innerHTML = `<div class="card empty-msg">Menu items kanipinchaledu.</div>`;
+    const box = document.getElementById('menuStockList');
+    if (!filtered.length) {
+      box.innerHTML = `<div class="card empty-msg">Menu items levu. Paina <strong>"+ Add New Item"</strong> click chesi mee items add chesukondi!</div>`;
       return;
     }
 
-    box.innerHTML = list.map(m => `
+    let lastCat = '';
+    box.innerHTML = filtered.map(m => {
+      const cat = m.category || 'Main Course';
+      const catHdr = cat !== lastCat ? `<div class="cat-header">${esc(cat)}</div>` : '';
+      lastCat = cat;
+
+      return `${catHdr}
       <div class="menu-row ${m.is_available ? '' : 'off'}">
-        <div>
-          <div style="font-size:15px; font-weight:700;">
-            ${m.is_veg ? '🟢' : '🔴'} ${esc(m.name)}
+        <div class="menu-row-top">
+          <div>
+            <div style="font-size:15px; font-weight:800;">
+              ${m.is_veg ? '🟢' : '🔴'} ${esc(m.name)}
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+              Rate: <strong>${inr(m.price)}</strong> •
+              <strong style="color:${m.is_available ? 'var(--green)' : 'var(--red)'};">
+                ${m.is_available ? 'IN STOCK' : 'SOLD OUT'}
+              </strong>
+            </div>
           </div>
-          <div style="font-size:12px; color:var(--muted);">
-            ${esc(m.category)} • <strong>${inr(m.price)}</strong> •
-            <strong style="color:${m.is_available ? 'var(--green)' : 'var(--red)'};">
-              ${m.is_available ? 'IN STOCK' : 'SOLD OUT'}
-            </strong>
-          </div>
+          <label class="switch">
+            <input type="checkbox" ${m.is_available ? 'checked' : ''} onchange="toggleItemStock('${m.id}', this.checked)" />
+            <span class="slider"></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" ${m.is_available ? 'checked' : ''} onchange="toggleItemStock('${m.id}', this.checked)" />
-          <span class="slider"></span>
-        </label>
-      </div>
-    `).join('');
+        <div class="menu-row-actions">
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openEditMenuModal('${m.id}')">✏️ Edit</button>
+          <button type="button" class="btn btn-red btn-sm" style="flex:1;" onclick="deleteMenuItem('${m.id}')">🗑️ Delete</button>
+        </div>
+      </div>`;
+    }).join('');
   }
 
   async function toggleItemStock(itemId, isAvail) {
@@ -727,9 +1305,57 @@
     toast(isAvail ? 'Stock ON ✓' : 'Marked SOLD OUT');
   }
 
-  // ========================
-  // 5. TODAY'S PAYOUT SUMMARY
-  // ========================
+  function openEditMenuModal(itemId) {
+    const item = hotelMenu.find(i => i.id === itemId);
+    if (!item) return;
+    document.getElementById('editItemId').value = item.id;
+    document.getElementById('editItemName').value = item.name;
+    document.getElementById('editItemPrice').value = item.price;
+
+    const sel = document.getElementById('editItemCat');
+    const matched = MENU_CATEGORIES.find(c => c.toLowerCase() === String(item.category || '').toLowerCase());
+    sel.value = matched || MENU_CATEGORIES[0];
+
+    setEditVeg(Boolean(item.is_veg));
+    document.getElementById('editMenuModal').classList.remove('hidden');
+  }
+
+  function closeEditMenuModal() {
+    document.getElementById('editMenuModal').classList.add('hidden');
+  }
+
+  document.getElementById('editMenuForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('editItemId').value;
+    const name = document.getElementById('editItemName').value.trim();
+    const price = Number(document.getElementById('editItemPrice').value);
+    const category = document.getElementById('editItemCat').value;
+
+    if (!name || price <= 0) return toast('Valid name & rate enter cheyandi');
+    const { error } = await db.from('menu_items').update({
+      name,
+      price,
+      category,
+      is_veg: editIsVeg
+    }).eq('id', id);
+
+    if (error) return toast('Edit failed: ' + error.message);
+    closeEditMenuModal();
+    toast('Item updated ✓');
+    loadHotelMenu();
+  });
+
+  async function deleteMenuItem(itemId) {
+    const item = hotelMenu.find(i => i.id === itemId);
+    if (!confirm(`⚠️ "${item?.name || 'Item'}" ni menu nundi DELETE cheyala?`)) return;
+    await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', itemId);
+    const { error } = await db.from('menu_items').delete().eq('id', itemId);
+    if (error) return toast('Delete failed: ' + error.message);
+    toast('Item deleted 🗑️');
+    loadHotelMenu();
+  }
+
+  // TODAY'S PAYOUT SUMMARY
   function renderEarnings() {
     const delivered = todayOrders.filter(o => o.status === 'DELIVERED');
     const foodSales = delivered.reduce((s, o) => s + Number(o.food_subtotal || 0), 0);
