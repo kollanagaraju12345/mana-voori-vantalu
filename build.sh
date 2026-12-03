@@ -201,8 +201,8 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 9
-    versionName "2.5.0"
+    versionCode 10
+    versionName "2.6.0"
   }
 
   buildTypes {
@@ -367,6 +367,27 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         } catch (_: Exception) {}
       }.start()
     }
+  }
+
+  // FIX: when the app is in background/closed and FCM carries a "notification"
+  // payload, the system tray shows it itself and onMessageReceived is NEVER called,
+  // so our large logo was missing. Intercept here and show it ourselves.
+  override fun handleIntent(intent: Intent) {
+    try {
+      val action = intent.action ?: ""
+      val extras = intent.extras
+      val isMessage = action == "com.google.firebase.messaging.RECEIVE" || action == "com.google.android.c2dm.intent.RECEIVE"
+      if (isMessage && extras != null) {
+        val nTitle = extras.getString("gcm.notification.title")
+        val nBody = extras.getString("gcm.notification.body")
+        if (!nTitle.isNullOrBlank() || !nBody.isNullOrBlank()) {
+          showNotification(nTitle ?: "$APP_NAME", nBody ?: "New update received!")
+          return
+        }
+      }
+    } catch (_: Exception) {
+    }
+    super.handleIntent(intent)
   }
 
   override fun onMessageReceived(remoteMessage: RemoteMessage) {
