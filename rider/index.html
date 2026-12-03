@@ -26,22 +26,23 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--dark); padding-bottom: 84px; }
 
-    /* Premium Partner Login View */
-    #loginView {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    /* Auth / Onboarding Screens */
+    .auth-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
       background: radial-gradient(circle at top right, #291811, #111827 65%);
     }
     .login-box {
-      width: 100%; max-width: 400px; background: #fff; padding: 30px 24px; border-radius: 22px;
+      width: 100%; max-width: 420px; background: #fff; padding: 26px 22px; border-radius: 22px;
       box-shadow: 0 25px 50px rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.1);
     }
     .brand-pill {
       display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
       color: var(--primary); background: #fff7ed; border: 1px solid #fed7aa;
-      padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
     }
-    .login-box h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; }
-    .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.45; }
+    .login-box h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 5px; }
+    .login-box p.sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
+
     .phone-wrap {
       display: flex; align-items: center; border: 1.5px solid #d1d5db; border-radius: 12px;
       overflow: hidden; background: #f9fafb; transition: 0.2s;
@@ -57,7 +58,7 @@
     }
     .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .pin-box {
-      height: 54px; text-align: center; font-size: 22px !important; font-weight: 800;
+      height: 52px; text-align: center; font-size: 22px !important; font-weight: 800;
       border: 1.5px solid #d1d5db !important; border-radius: 12px !important; background: #f9fafb !important;
       transition: 0.2s; padding: 0 !important;
     }
@@ -65,23 +66,62 @@
       border-color: var(--primary) !important; background: #fff !important;
       box-shadow: 0 0 0 3px rgba(234,88,12,0.12);
     }
-    .login-footer {
-      margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e5e7eb;
-      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+
+    .join-cta-box {
+      margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+      background: #fff7ed; border: 1.5px dashed #fdba74;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
+    .login-footer {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid #f3f4f6;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 6px;
+    }
+
+    /* KYC Upload Cards */
+    .kyc-item {
+      border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 11px 12px;
+      margin-bottom: 10px; background: #f8fafc;
+    }
+    .kyc-item.done { border-color: var(--green); background: #f0fdf4; border-style: solid; }
+    .kyc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kyc-title { font-size: 13px; font-weight: 800; color: var(--dark); }
+    .kyc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kyc-preview {
+      margin-top: 8px; width: 100%; max-height: 120px; object-fit: cover;
+      border-radius: 8px; border: 1px solid #d1d5db; display: none;
+    }
+
+    /* Insurance Progress Banner */
+    .ins-card {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff; border-radius: 14px; padding: 13px 14px; margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+    }
+    .ins-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ins-badge {
+      background: rgba(255,255,255,0.18); padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .ins-bar-bg {
+      height: 8px; background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; margin: 7px 0;
+    }
+    .ins-bar-fill {
+      height: 100%; background: #4ade80; border-radius: 999px; transition: width 0.4s ease;
+    }
+    .ins-note { font-size: 12px; line-height: 1.45; color: #dbeafe; }
 
     /* Header */
     header {
       position: sticky; top: 0; z-index: 50; background: var(--dark); color: #fff;
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.18);
     }
     .hdr-title h2 { font-size: 16px; font-weight: 800; line-height: 1.2; }
     .hdr-title span { font-size: 11px; color: #9ca3af; }
-    .hdr-btns { display: flex; gap: 7px; align-items: center; }
+    .hdr-btns { display: flex; gap: 6px; align-items: center; }
     .btn-dark-sm {
-      background: #374151; color: #fff; border: none; padding: 7px 10px; border-radius: 8px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #374151; color: #fff; border: none; padding: 7px 9px; border-radius: 8px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .btn-dark-sm.sound-on { background: var(--green); }
 
@@ -148,7 +188,6 @@
     .b-blue { background: #dbeafe; color: #1e40af; }
     .b-amber { background: #fef3c7; color: #92400e; }
 
-    /* Pickup & Drop Blocks */
     .leg-box {
       border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; margin-bottom: 10px;
       background: #fafafa;
@@ -162,7 +201,6 @@
     .leg-addr { font-size: 13px; color: #374151; line-height: 1.4; margin-bottom: 8px; }
     .leg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Cash Collect Banner */
     .cash-banner {
       padding: 11px 12px; border-radius: 10px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center;
@@ -176,7 +214,6 @@
       padding: 8px 10px; font-size: 12px; color: #7c2d12; margin-bottom: 10px; font-weight: 600;
     }
 
-    /* KPI & Tally */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
@@ -188,7 +225,16 @@
     }
     .verdict-card .big { font-size: 21px; font-weight: 800; margin-top: 3px; }
 
-    /* Bottom Nav */
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 90; background: rgba(17,24,39,0.75);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px; background: #fff; border-radius: 18px; padding: 22px 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: #fff; border-top: 1px solid var(--border);
@@ -208,26 +254,26 @@
     }
 
     #toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 100;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 120;
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
     .hidden { display: none !important; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
-    .empty-msg { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+    .empty-msg { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
 
 <div id="toast"></div>
 
-<!-- PHONE + 4-DIGIT MPIN LOGIN SCREEN -->
-<section id="loginView">
+<!-- 1. LOGIN SCREEN -->
+<section id="loginView" class="auth-screen">
   <div class="login-box">
     <div class="brand-pill">🍲 Mana Voori Vantalu • Delivery</div>
     <h1>Rider Partner Login</h1>
-    <p>Mee registered 10-digit mobile number & 4-digit MPIN tho duty start cheyandi.</p>
+    <p class="sub">Mee registered 10-digit mobile number &amp; 4-digit MPIN tho duty start cheyandi.</p>
 
     <form id="riderLoginForm">
       <div class="field">
@@ -252,14 +298,195 @@
       <p id="pinErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:10px; text-align:center; display:none;"></p>
     </form>
 
+    <!-- Join as Rider CTA -->
+    <div class="join-cta-box">
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#9a3412;">🛵 New Delivery Partner?</div>
+        <div style="font-size:11px; color:#7c2d12;">50 orders complete chesthe ₹5–10 Lakh Accidental Insurance!</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="showScreen('registerView')">Join as Rider?</button>
+    </div>
+
     <div class="login-footer">
-      <span style="color:var(--muted);">🔒 Encrypted Login</span>
-      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">Forgot MPIN? WhatsApp Admin</a>
+      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 MPIN Reset (WhatsApp)</a>
+      <div>
+        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy</a> •
+        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms</a>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- MAIN RIDER DASHBOARD -->
+<!-- 2. JOIN AS RIDER (STEP 1: BASIC DETAILS + MPIN) -->
+<section id="registerView" class="auth-screen hidden">
+  <div class="login-box">
+    <div class="brand-pill">🛵 Step 1 of 2 • Join as Rider</div>
+    <h1>Create Rider Account</h1>
+    <p class="sub">Mee details &amp; own 4-digit private MPIN set chesukondi.</p>
+
+    <form id="riderRegisterForm">
+      <div class="field">
+        <label>Full Name (As per Aadhaar) *</label>
+        <input type="text" id="regName" placeholder="Ravi Kumar" required />
+      </div>
+      <div class="field">
+        <label>Mobile Number *</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" inputmode="numeric" id="regPhone" maxlength="10" placeholder="9876543210" required />
+        </div>
+      </div>
+      <div class="field">
+        <label>Set 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="regPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label>Re-enter 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="regPinConfirm" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <button type="submit" class="btn btn-green btn-block" id="regBtn">Confirm &amp; Next (Submit KYC) →</button>
+      <p id="regErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+    </form>
+
+    <div style="text-align:center; margin-top:14px;">
+      <a href="#" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;">← Back to Rider Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SUBMIT KYC SCREEN (STEP 2: AADHAAR + DL + LIVE SELFIE) -->
+<section id="kycView" class="auth-screen hidden">
+  <div class="login-box" style="max-width:450px;">
+    <div class="brand-pill">🪪 Step 2 of 2 • KYC Verification</div>
+    <h1>Submit KYC &amp; Live Selfie</h1>
+    <p class="sub">Safety &amp; insurance eligibility kosam ee 4 proofs upload cheyandi.</p>
+
+    <form id="kycForm">
+      <div class="field">
+        <label>12-Digit Aadhaar Number *</label>
+        <input type="tel" inputmode="numeric" id="kycAadhaar" maxlength="12" placeholder="123456789012" required />
+      </div>
+
+      <!-- Live Selfie -->
+      <div class="kyc-item" id="box-selfie">
+        <div class="kyc-top">
+          <div>
+            <div class="kyc-title">🤳 Live Selfie Photo *</div>
+            <div class="kyc-sub" id="lbl-selfie">Front camera nundi clear face selfie teeyandi</div>
+          </div>
+          <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+            📷 Take Selfie
+            <input type="file" accept="image/*" capture="user" id="file-selfie" hidden onchange="handleKycFile('selfie', this)" />
+          </label>
+        </div>
+        <img id="prev-selfie" class="kyc-preview" alt="Selfie preview" />
+      </div>
+
+      <!-- Aadhaar Front -->
+      <div class="kyc-item" id="box-front">
+        <div class="kyc-top">
+          <div>
+            <div class="kyc-title">🪪 Aadhaar Front Photo *</div>
+            <div class="kyc-sub" id="lbl-front">Camera or Album nundi select cheyandi</div>
+          </div>
+          <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+            Upload
+            <input type="file" accept="image/*" id="file-front" hidden onchange="handleKycFile('front', this)" />
+          </label>
+        </div>
+        <img id="prev-front" class="kyc-preview" alt="Aadhaar front preview" />
+      </div>
+
+      <!-- Aadhaar Back -->
+      <div class="kyc-item" id="box-back">
+        <div class="kyc-top">
+          <div>
+            <div class="kyc-title">🪪 Aadhaar Back Photo *</div>
+            <div class="kyc-sub" id="lbl-back">Address side clear photo upload cheyandi</div>
+          </div>
+          <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+            Upload
+            <input type="file" accept="image/*" id="file-back" hidden onchange="handleKycFile('back', this)" />
+          </label>
+        </div>
+        <img id="prev-back" class="kyc-preview" alt="Aadhaar back preview" />
+      </div>
+
+      <!-- Driving Licence -->
+      <div class="kyc-item" id="box-dl">
+        <div class="kyc-top">
+          <div>
+            <div class="kyc-title">🏍️ Driving Licence Photo *</div>
+            <div class="kyc-sub" id="lbl-dl">Valid 2-wheeler Driving Licence photo</div>
+          </div>
+          <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+            Upload
+            <input type="file" accept="image/*" id="file-dl" hidden onchange="handleKycFile('dl', this)" />
+          </label>
+        </div>
+        <img id="prev-dl" class="kyc-preview" alt="DL preview" />
+      </div>
+
+      <button type="submit" class="btn btn-green btn-block" id="kycSubmitBtn" style="margin-top:8px;">
+        Submit KYC for Approval ✓
+      </button>
+      <p id="kycErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+    </form>
+  </div>
+</section>
+
+<!-- 4. VERIFICATION PENDING FROM ADMIN SCREEN -->
+<section id="pendingView" class="auth-screen hidden">
+  <div class="login-box" style="text-align:center;">
+    <div style="font-size:48px; margin-bottom:10px;">⏳</div>
+    <div class="brand-pill" id="pendingStatusBadge">Verification Pending from Admin</div>
+    <h1 id="pendingRiderTitle">KYC Submitted!</h1>
+    <p class="sub" id="pendingDesc" style="margin-top:8px;">
+      Mee Selfie, Aadhaar &amp; Driving Licence details Admin verification ki pampabadayi. Admin approve cheyagane mee Rider ID active avuthundi!
+    </p>
+
+    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px; font-size:12px; color:#1e40af; text-align:left; margin-bottom:16px;">
+      <strong>🛡️ Rider Welfare Benefit:</strong><br/>
+      Mana Voori Vantalu lo join ayyi <strong>50 orders</strong> complete chesaka meeku company nundi <strong>₹5 Lakh nundi ₹10 Lakh varaku 1 Year Accidental Insurance</strong> cheyabaduthundi!
+    </div>
+
+    <div style="display:grid; gap:8px;">
+      <button type="button" class="btn btn-primary btn-block" onclick="checkApprovalStatus()">↻ Check Approval Status</button>
+      <button type="button" class="btn btn-green btn-block" onclick="notifyAdminKycWhatsApp()">📲 Notify Admin on WhatsApp</button>
+      <button type="button" class="btn btn-outline btn-block" onclick="logoutRider()">Logout</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5. CHANGE MPIN MODAL (FORCED AFTER TEMP PIN OR SELF-SERVICE) -->
+<div id="changePinModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <div class="brand-pill">🔑 Private MPIN Security</div>
+    <h3 style="font-size:19px; font-weight:800; margin-bottom:5px;" id="cpTitle">Set Your New Private MPIN</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" id="cpSub">
+      Mee reset request dwara vachina Temporary MPIN enter chesi, mee own private 4-digit MPIN set chesukondi.
+    </p>
+    <form id="changePinForm">
+      <div class="field">
+        <label>Current / Temporary 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cpOldPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label>New Private 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cpNewPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label>Re-enter New 4-Digit MPIN *</label>
+        <input type="password" inputmode="numeric" id="cpConfirmPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <button type="submit" class="btn btn-green btn-block" id="cpSaveBtn">Confirm New MPIN ✓</button>
+      <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" style="margin-top:8px;" onclick="closeChangePinModal()">Cancel</button>
+      <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+    </form>
+  </div>
+</div>
+
+<!-- 6. MAIN RIDER DASHBOARD -->
 <div id="appView" class="hidden">
   <header>
     <div class="hdr-title">
@@ -268,12 +495,12 @@
     </div>
     <div class="hdr-btns">
       <button class="btn-dark-sm" id="soundBtn" onclick="enableSound()">🔇 Sound</button>
+      <button class="btn-dark-sm" onclick="openChangePinModal(false)">🔑 PIN</button>
       <button class="btn-dark-sm" onclick="refreshAll()">↻</button>
       <button class="btn-dark-sm" onclick="logoutRider()">Exit</button>
     </div>
   </header>
 
-  <!-- Online / Offline Duty Switch -->
   <div class="duty-bar">
     <div class="duty-txt" id="dutyStatusText">Duty: ONLINE</div>
     <label class="switch">
@@ -283,7 +510,21 @@
   </div>
 
   <main>
-    <!-- TAB 1: AVAILABLE POOL + ASSIGNED ACTIVE DELIVERIES -->
+    <!-- 50 Orders Accidental Insurance Milestone Banner -->
+    <div class="ins-card">
+      <div class="ins-top">
+        <strong style="font-size:13px;">🛡️ ₹5–10 Lakh Accidental Insurance</strong>
+        <span class="ins-badge" id="insProgressText">0 / 50 Orders</span>
+      </div>
+      <div class="ins-bar-bg">
+        <div class="ins-bar-fill" id="insProgressBar" style="width:0%;"></div>
+      </div>
+      <div class="ins-note" id="insNoteText">
+        50 orders complete chesaka meeku company nundi ₹5 Lakh nundi ₹10 Lakh varaku 1 Year patu Accidental Insurance cheyabaduthundi!
+      </div>
+    </div>
+
+    <!-- TAB 1: ACTIVE & POOL DELIVERIES -->
     <section id="tab-active" class="tab-view active">
       <div id="availableOrdersSection"></div>
       <div id="activeOrdersList"></div>
@@ -338,24 +579,21 @@
 </div>
 
 <script>
-  // ========================
-  // 1. SUPABASE CONFIG (PRE-FILLED)
-  // ========================
   const APP_NAME = "Mana Voori Vantalu";
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
+  const ADMIN_WHATSAPP = "919550232294";
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // State
   let currentRider = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null');
   let availableOrders = [];
   let activeOrders = [];
   let audioCtx = null;
   let soundEnabled = false;
   let lastAlertTotal = 0;
+  const kycFiles = { selfie: null, front: null, back: null, dl: null };
 
-  // Helpers
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
@@ -375,11 +613,18 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 2600);
+    setTimeout(() => el.style.display = 'none', 2800);
   }
   function mapsLink(url, fallbackQuery) {
     if (url && /^https?:\/\//i.test(url.trim())) return url.trim();
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fallbackQuery || '')}`;
+  }
+
+  function showScreen(screenId) {
+    ['loginView', 'registerView', 'kycView', 'pendingView', 'appView'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(screenId).classList.remove('hidden');
   }
 
   // Audio Bell
@@ -413,12 +658,8 @@
     } catch (e) {}
   }
 
-  // ========================
-  // 2. INIT & PHONE + 4-BOX MPIN LOGIN
-  // ========================
-  const ADMIN_WHATSAPP = "919550232294";
+  // PIN Input UX
   const pinInputs = ['rPin1', 'rPin2', 'rPin3', 'rPin4'].map(id => document.getElementById(id));
-
   pinInputs.forEach((box, idx) => {
     box.addEventListener('input', () => {
       box.value = box.value.replace(/\D/g, '').slice(0, 1);
@@ -441,22 +682,47 @@
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
+  // Route rider based on kyc_status & force_pin_change
+  function routeRiderState(rider) {
+    currentRider = rider;
+    localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+
+    if (rider.is_blocked) {
+      toast('Mee Rider account block cheyabadindi.');
+      logoutRider();
+      return;
+    }
+    if (rider.kyc_status === 'KYC_INCOMPLETE') {
+      showScreen('kycView');
+      return;
+    }
+    if (rider.kyc_status === 'PENDING_APPROVAL' || rider.kyc_status === 'REJECTED') {
+      renderPendingScreen(rider);
+      showScreen('pendingView');
+      return;
+    }
+    enterDashboard();
+    if (rider.force_pin_change) {
+      openChangePinModal(true);
+    }
+  }
+
   async function init() {
     if (currentRider && currentRider.id) {
       const { data } = await db
         .from('delivery_boys')
-        .select('id, name, phone, is_online, per_order_payout')
+        .select('id, name, phone, is_online, per_order_payout, is_blocked, kyc_status, force_pin_change')
         .eq('id', currentRider.id)
         .single();
       if (data) {
-        currentRider = data;
-        localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
-        enterDashboard();
+        routeRiderState(data);
         return;
       }
     }
+    showScreen('loginView');
   }
 
+  // LOGIN SUBMIT
   document.getElementById('riderLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const phone = document.getElementById('riderPhoneInput').value.trim();
@@ -492,10 +758,252 @@
       return;
     }
 
-    currentRider = rpcRes.rider;
+    routeRiderState(rpcRes.rider);
+  });
+
+  // JOIN AS RIDER (STEP 1)
+  document.getElementById('riderRegisterForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const pin = document.getElementById('regPin').value.trim();
+    const pin2 = document.getElementById('regPinConfirm').value.trim();
+    const errEl = document.getElementById('regErr');
+    const btn = document.getElementById('regBtn');
+
+    errEl.style.display = 'none';
+    if (pin !== pin2) {
+      errEl.textContent = 'Rendu MPINs match avvaledhu. Malli check cheyandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.textContent = 'Creating Account...';
+    const { data: res, error } = await db.rpc('register_rider_self', {
+      p_name: name,
+      p_phone: phone,
+      p_pin: pin
+    });
+    btn.textContent = 'Confirm & Next (Submit KYC) →';
+
+    if (error || !res || !res.success) {
+      errEl.textContent = res?.error || error?.message || 'Registration failed';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentRider = {
+      id: res.rider_id,
+      name,
+      phone,
+      kyc_status: 'KYC_INCOMPLETE',
+      is_online: false,
+      per_order_payout: 25
+    };
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
-    enableSound();
-    enterDashboard();
+    toast('Account created! Ippudu KYC & Selfie submit cheyandi');
+    showScreen('kycView');
+  });
+
+  // KYC FILE PREVIEW & COMPRESSION
+  function handleKycFile(key, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    kycFiles[key] = file;
+    document.getElementById('box-' + key).classList.add('done');
+    document.getElementById('lbl-' + key).textContent = '✓ Selected: ' + file.name;
+    const prev = document.getElementById('prev-' + key);
+    prev.src = URL.createObjectURL(file);
+    prev.style.display = 'block';
+  }
+
+  async function compressImage(file) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1000;
+        let w = img.width, h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', 0.78);
+      };
+      img.onerror = () => resolve(file);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  async function uploadKycDoc(key, file) {
+    const blob = await compressImage(file);
+    const path = `${currentRider.id}/${key}_${Date.now()}.jpg`;
+    const { error } = await db.storage.from('rider-kyc').upload(path, blob, {
+      contentType: 'image/jpeg',
+      upsert: true
+    });
+    if (error) throw new Error(`${key} upload failed: ${error.message}`);
+    const { data } = db.storage.from('rider-kyc').getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  // KYC FORM SUBMIT (STEP 2)
+  document.getElementById('kycForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('kycErr');
+    const btn = document.getElementById('kycSubmitBtn');
+    const aadhaar = document.getElementById('kycAadhaar').value.replace(/\D/g, '');
+
+    errEl.style.display = 'none';
+    if (!/^\d{12}$/.test(aadhaar)) {
+      errEl.textContent = 'Exact 12-digit Aadhaar number enter cheyandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (!kycFiles.selfie || !kycFiles.front || !kycFiles.back || !kycFiles.dl) {
+      errEl.textContent = 'Selfie, Aadhaar Front, Aadhaar Back & Driving Licence — 4 photos upload cheyali.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    try {
+      btn.disabled = true;
+      btn.textContent = 'Uploading Selfie & KYC Photos...';
+
+      const [selfieUrl, frontUrl, backUrl, dlUrl] = await Promise.all([
+        uploadKycDoc('selfie', kycFiles.selfie),
+        uploadKycDoc('aadhaar_front', kycFiles.front),
+        uploadKycDoc('aadhaar_back', kycFiles.back),
+        uploadKycDoc('dl', kycFiles.dl)
+      ]);
+
+      btn.textContent = 'Saving KYC Details...';
+      const { data: res, error } = await db.rpc('submit_rider_kyc', {
+        p_rider_id: currentRider.id,
+        p_aadhaar_number: aadhaar,
+        p_aadhaar_front_url: frontUrl,
+        p_aadhaar_back_url: backUrl,
+        p_dl_photo_url: dlUrl,
+        p_selfie_url: selfieUrl
+      });
+
+      if (error || !res || !res.success) {
+        throw new Error(res?.error || error?.message || 'KYC save failed');
+      }
+
+      currentRider.kyc_status = 'PENDING_APPROVAL';
+      localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+      renderPendingScreen(currentRider);
+      showScreen('pendingView');
+      toast('KYC Submitted! Admin verification pending');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit KYC for Approval ✓';
+    }
+  });
+
+  // PENDING APPROVAL SCREEN
+  function renderPendingScreen(rider) {
+    const isRejected = rider.kyc_status === 'REJECTED';
+    document.getElementById('pendingStatusBadge').textContent = isRejected
+      ? '❌ KYC Rejected — Re-submit Needed'
+      : '⏳ Verification Pending from Admin';
+    document.getElementById('pendingRiderTitle').textContent = isRejected
+      ? `Hi ${rider.name}, KYC Rejected`
+      : `Verification Pending from Admin`;
+    document.getElementById('pendingDesc').textContent = isRejected
+      ? 'Mee KYC documents clear ga lekapovadam valla reject ayyayi. Admin ni contact chesi clear photos tho malli apply cheyandi.'
+      : `Hi ${rider.name}, mee Live Selfie, Aadhaar & Driving Licence Admin verification ki vellayi. Admin approve cheyagane duty start cheyochu!`;
+  }
+
+  async function checkApprovalStatus() {
+    if (!currentRider?.id) return;
+    const { data } = await db
+      .from('delivery_boys')
+      .select('id, name, phone, is_online, per_order_payout, is_blocked, kyc_status, force_pin_change')
+      .eq('id', currentRider.id)
+      .single();
+    if (!data) return;
+    if (data.kyc_status === 'APPROVED') {
+      toast('🎉 Approved! Welcome to Mana Voori Vantalu!');
+      routeRiderState(data);
+    } else {
+      renderPendingScreen(data);
+      toast('Inka Admin approval pending lo undi...');
+    }
+  }
+
+  function notifyAdminKycWhatsApp() {
+    const msg = encodeURIComponent(
+      `🛵 *New Rider KYC Verification Request*\n` +
+      `Name: ${currentRider?.name || ''}\n` +
+      `Phone: ${currentRider?.phone || ''}\n` +
+      `Selfie, Aadhaar & Driving Licence submit chesanu. Please approve my Rider ID!`
+    );
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+  }
+
+  // CHANGE MPIN MODAL (TEMP-TO-PRIVATE OR SELF-SERVICE)
+  function openChangePinModal(forced) {
+    document.getElementById('cpErr').style.display = 'none';
+    document.getElementById('cpOldPin').value = '';
+    document.getElementById('cpNewPin').value = '';
+    document.getElementById('cpConfirmPin').value = '';
+    document.getElementById('cpCancelBtn').style.display = forced ? 'none' : 'block';
+    document.getElementById('cpTitle').textContent = forced
+      ? '⚠️ Set Your Own Private MPIN'
+      : '🔑 Change Rider MPIN';
+    document.getElementById('changePinModal').classList.remove('hidden');
+  }
+
+  function closeChangePinModal() {
+    document.getElementById('changePinModal').classList.add('hidden');
+  }
+
+  document.getElementById('changePinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const oldPin = document.getElementById('cpOldPin').value.trim();
+    const newPin = document.getElementById('cpNewPin').value.trim();
+    const confPin = document.getElementById('cpConfirmPin').value.trim();
+    const errEl = document.getElementById('cpErr');
+    const btn = document.getElementById('cpSaveBtn');
+
+    errEl.style.display = 'none';
+    if (newPin !== confPin) {
+      errEl.textContent = 'New MPIN & Re-enter MPIN match avvaledhu.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (oldPin === newPin) {
+      errEl.textContent = 'Temporary MPIN kakunda kotha private 4-digit MPIN pettandi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.textContent = 'Updating MPIN...';
+    const { data: ok, error } = await db.rpc('rider_change_pin', {
+      p_phone: currentRider.phone,
+      p_old_pin: oldPin,
+      p_new_pin: newPin
+    });
+    btn.textContent = 'Confirm New MPIN ✓';
+
+    if (error || !ok) {
+      errEl.textContent = 'Current / Temporary MPIN thappu ga undi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentRider.force_pin_change = false;
+    localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+    closeChangePinModal();
+    toast('🎉 Private MPIN updated successfully!');
   });
 
   function logoutRider() {
@@ -503,9 +1011,32 @@
     location.reload();
   }
 
+  // DASHBOARD & INSURANCE PROGRESS
+  async function updateInsuranceMilestone() {
+    if (!currentRider?.id) return;
+    const { count } = await db
+      .from('orders')
+      .select('id', { count: 'exact', head: true })
+      .eq('rider_id', currentRider.id)
+      .eq('status', 'DELIVERED');
+
+    const done = Number(count || 0);
+    const pct = Math.min(100, Math.round((done / 50) * 100));
+    document.getElementById('insProgressText').textContent = `${done} / 50 Orders`;
+    document.getElementById('insProgressBar').style.width = `${pct}%`;
+
+    if (done >= 50) {
+      document.getElementById('insNoteText').innerHTML =
+        `🎉 <strong>Congratulations!</strong> Meeru 50+ orders complete chesaru — ₹5–10 Lakh 1 Year Accidental Insurance ki eligible ayyaru!`;
+    } else {
+      const rem = 50 - done;
+      document.getElementById('insNoteText').innerHTML =
+        `Inka <strong>${rem} orders</strong> complete chesthe meeku company nundi <strong>₹5 Lakh – ₹10 Lakh</strong> varaku 1 Year patu Accidental Insurance cheyabaduthundi!`;
+    }
+  }
+
   async function enterDashboard() {
-    document.getElementById('loginView').classList.add('hidden');
-    document.getElementById('appView').classList.remove('hidden');
+    showScreen('appView');
     document.getElementById('hdrRiderName').textContent = currentRider.name;
     document.getElementById('hdrPayoutRate').textContent = `${APP_NAME} • ${inr(currentRider.per_order_payout)} / order`;
     document.getElementById('tallyDate').value = getTodayIST();
@@ -546,7 +1077,7 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadActiveOrders(), loadTallyOrders()]);
+    await Promise.all([loadActiveOrders(), loadTallyOrders(), updateInsuranceMilestone()]);
   }
 
   function switchTab(tab) {
@@ -557,9 +1088,6 @@
     if (tab === 'tally') loadTallyOrders();
   }
 
-  // ========================
-  // 3. AVAILABLE POOL & ASSIGNED ACTIVE ORDERS
-  // ========================
   async function loadActiveOrders() {
     const [myRes, poolRes] = await Promise.all([
       db.from('orders')
@@ -706,7 +1234,6 @@
             🛍️ Parcel Check: ${itemsSummary || 'Check bill at counter'}
           </div>
 
-          <!-- STEP 1: PICKUP FROM HOTEL -->
           <div class="leg-box">
             <div class="leg-tag">1. Pickup From Hotel</div>
             <div class="leg-name">🍽️ ${esc(hotelName)}</div>
@@ -717,7 +1244,6 @@
             </div>
           </div>
 
-          <!-- STEP 2: DELIVER TO CUSTOMER -->
           <div class="leg-box drop">
             <div class="leg-tag">2. Deliver To Customer</div>
             <div class="leg-name">👤 ${esc(o.customer_name)}</div>
@@ -758,7 +1284,6 @@
 
     if (error) return toast('Error: ' + error.message);
 
-    // Auto-verify customer & increment order count
     if (customerId) {
       const { data: cust } = await db.from('customers').select('total_orders').eq('id', customerId).single();
       if (cust) {
@@ -773,9 +1298,6 @@
     refreshAll();
   }
 
-  // ========================
-  // 4. COD CASH TALLY & EARNINGS
-  // ========================
   async function loadTallyOrders() {
     const dateStr = document.getElementById('tallyDate').value || getTodayIST();
     const { start, end } = istRange(dateStr);
