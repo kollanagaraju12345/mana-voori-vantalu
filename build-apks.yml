@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'build.sh'
+      - 'google-services.json'
+      - 'logo_*'
+      - '.github/workflows/build-apks.yml'
   workflow_dispatch:
 
 permissions:
@@ -23,13 +28,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build 4 APKs and Play Store AABs
         run: |
+          sed -i 's/\r$//' build.sh
           chmod +x build.sh
-          ./build.sh
+          bash build.sh
 
       - name: Publish Direct APKs to GitHub Releases
         env:
