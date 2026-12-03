@@ -711,7 +711,7 @@
       return;
     }
 
-    const statusOptions = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP', 'DELIVERED', 'CANCELLED'];
+    const statusOptions = ['PAYMENT_PENDING', 'PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP', 'DELIVERED', 'CANCELLED'];
     const riderOptsHtml = (selectedId) => {
       const sorted = [...cachedRiders]
         .filter(r => (!r.is_blocked && (r.kyc_status || 'APPROVED') === 'APPROVED') || r.id === selectedId)
@@ -731,8 +731,21 @@
       const statusClass = o.status === 'DELIVERED' ? 'b-green' : o.status === 'CANCELLED' ? 'b-red' : 'b-orange';
       const itemsHtml = (o.order_items || []).map(i => `<div>${i.qty} × ${esc(i.item_name)} — ${inr(i.line_total)}</div>`).join('');
 
+      const needsUpiVerify = o.payment_mode === 'UPI' && (o.status === 'PAYMENT_PENDING' || o.payment_status !== 'PAID') && o.status !== 'CANCELLED';
+      const upiVerifyBanner = needsUpiVerify ? `
+        <div style="background:#fef3c7; border:1.5px solid #f59e0b; border-radius:10px; padding:10px 11px; margin-bottom:10px;">
+          <div style="font-size:12px; font-weight:800; color:#92400e; margin-bottom:6px;">
+            ⚠️ UPI PAYMENT VERIFICATION REQUIRED — ${inr(o.customer_total)} (kolla.ai@ptaxis)
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="confirmUpiPayment('${o.id}')">✓ Payment Received — Send to Hotel</button>
+            <button type="button" class="btn btn-red btn-sm" onclick="rejectUpiPayment('${o.id}')">✕ Reject (No Pay)</button>
+          </div>
+        </div>` : (o.payment_mode === 'UPI' && o.payment_status === 'PAID' ? `<div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:8px;">✅ UPI PAYMENT CONFIRMED (${inr(o.customer_total)})</div>` : '');
+
       return `
-      <div class="card">
+      <div class="card" style="${needsUpiVerify ? 'border:2px solid #f59e0b;' : ''}">
+        ${upiVerifyBanner}
         <div class="card-hdr">
           <div>
             <strong>${esc(o.order_code)}</strong>
@@ -872,6 +885,32 @@
       }
     }
     toast(`Status → ${newStatus}`);
+    loadOrders();
+  }
+
+  async function confirmUpiPayment(orderId) {
+    const o = cachedOrders.find(x => x.id === orderId);
+    if (!o) return;
+    if (!confirm(`Mee UPI account lo ${inr(o.customer_total)} (${o.order_code}) vachinda? Confirm chesi Hotel ki pampala?`)) return;
+    const nextStatus = o.status === 'PAYMENT_PENDING' ? 'PLACED' : o.status;
+    const { error } = await db.from('orders').update({
+      status: nextStatus,
+      payment_status: 'PAID'
+    }).eq('id', orderId);
+    if (error) return toast('Update failed: ' + error.message);
+    toast('✅ UPI Confirmed & Sent to Hotel!');
+    loadOrders();
+  }
+
+  async function rejectUpiPayment(orderId) {
+    if (!confirm('Payment raledu ani ee order ni CANCEL cheyala?')) return;
+    const { error } = await db.from('orders').update({
+      status: 'CANCELLED',
+      payment_status: 'FAILED',
+      cancel_reason: 'UPI Payment Not Received'
+    }).eq('id', orderId);
+    if (error) return toast('Cancel failed: ' + error.message);
+    toast('❌ Order Cancelled (No Payment)');
     loadOrders();
   }
 
