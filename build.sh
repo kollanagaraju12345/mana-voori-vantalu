@@ -15,6 +15,67 @@ AAB_DIR="/tmp/mvv-aabs"
 rm -rf "$OUT_DIR" "$AAB_DIR"
 mkdir -p "$OUT_DIR" "$AAB_DIR"
 
+BUILD_NUM="${GITHUB_RUN_NUMBER:-10}"
+APP_VER_CODE=$((10 + BUILD_NUM))
+APP_VER_NAME="2.6.$BUILD_NUM"
+
+KEYSTORE_PATH="/tmp/mvv-release.jks"
+if [ -f "$(pwd)/mvv-release.jks" ]; then
+  cp "$(pwd)/mvv-release.jks" "$KEYSTORE_PATH"
+else
+  cat <<'EOF_KEYSTORE' | base64 -d > "$KEYSTORE_PATH"
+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
+EOF_KEYSTORE
+fi
+
 BASE_URL="https://kollanagaraju12345.github.io/mana-voori-vantalu"
 GS_JSON="$(pwd)/google-services.json"
 REPO_DIR="$(pwd)"
@@ -116,7 +177,6 @@ for folder, size in densities.items():
     resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
     resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
 
-    # Adaptive icon foreground (108dp canvas with safe-zone padding)
     fg_size = int(size * 108 / 48)
     inner_size = int(fg_size * 0.72)
     fg_canvas = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
@@ -125,9 +185,7 @@ for folder, size in densities.items():
     fg_canvas.paste(inner, (offset, offset), inner)
     fg_canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
 
-# FIX: dedicated plain PNG for the notification large icon.
-# BitmapFactory cannot decode the adaptive-icon XML that R.mipmap.ic_launcher
-# resolves to on Android 8+, so the logo never showed in notifications.
+# Dedicated plain PNG for notification large icon (avoids adaptive-icon XML decode issues)
 nodpi_dir = os.path.join(work, "app", "src", "main", "res", "drawable-nodpi")
 os.makedirs(nodpi_dir, exist_ok=True)
 img.resize((256, 256), Image.Resampling.LANCZOS).save(
@@ -201,15 +259,24 @@ android {
     applicationId "$PKG_NAME"
     minSdk 24
     targetSdk 34
-    versionCode 10
-    versionName "2.6.0"
+    versionCode $APP_VER_CODE
+    versionName "$APP_VER_NAME"
+  }
+
+  signingConfigs {
+    release {
+      storeFile file("$KEYSTORE_PATH")
+      storePassword "mvv2026release"
+      keyAlias "mvvkey"
+      keyPassword "mvv2026release"
+    }
   }
 
   buildTypes {
     release {
       minifyEnabled false
       shrinkResources false
-      signingConfig signingConfigs.debug
+      signingConfig signingConfigs.release
     }
   }
   compileOptions {
@@ -369,9 +436,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     }
   }
 
-  // FIX: when the app is in background/closed and FCM carries a "notification"
-  // payload, the system tray shows it itself and onMessageReceived is NEVER called,
-  // so our large logo was missing. Intercept here and show it ourselves.
   override fun handleIntent(intent: Intent) {
     try {
       val action = intent.action ?: ""
@@ -385,8 +449,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
           return
         }
       }
-    } catch (_: Exception) {
-    }
+    } catch (_: Exception) {}
     super.handleIntent(intent)
   }
 
@@ -397,9 +460,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     showNotification(title, body)
   }
 
-  // FIX: load logo from a plain PNG (drawable-nodpi/notif_logo.png).
-  // R.mipmap.ic_launcher is an adaptive-icon XML on Android 8+, which
-  // BitmapFactory cannot decode (returns null) -> no logo in notification.
   private fun loadLargeLogo(): Bitmap? {
     return try {
       val id = resources.getIdentifier("notif_logo", "drawable", packageName)
