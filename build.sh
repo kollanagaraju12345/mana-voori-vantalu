@@ -98,7 +98,7 @@ build_app() {
 
   local WORK="/tmp/build-$APP_KEY"
   rm -rf "$WORK"
-  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml" "$WORK/app/src/main/res/drawable" "$WORK/app/src/main/res/drawable-nodpi" "$WORK/app/src/main/res/mipmap-anydpi-v26"
+  mkdir -p "$WORK/app/src/main/java/${PKG_NAME//./\/}" "$WORK/app/src/main/res/values" "$WORK/app/src/main/res/xml" "$WORK/app/src/main/res/drawable" "$WORK/app/src/main/res/drawable" "$WORK/app/src/main/res/mipmap-anydpi-v26"
 
   cp "$GS_JSON" "$WORK/app/google-services.json"
 
@@ -186,7 +186,7 @@ for folder, size in densities.items():
     fg_canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
 
 # Dedicated plain PNG for notification large icon (avoids adaptive-icon XML decode issues)
-nodpi_dir = os.path.join(work, "app", "src", "main", "res", "drawable-nodpi")
+nodpi_dir = os.path.join(work, "app", "src", "main", "res", "drawable")
 os.makedirs(nodpi_dir, exist_ok=True)
 img.resize((256, 256), Image.Resampling.LANCZOS).save(
     os.path.join(nodpi_dir, "notif_logo.png"), "PNG"
