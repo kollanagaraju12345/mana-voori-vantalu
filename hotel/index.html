@@ -465,6 +465,24 @@
   </div>
 </div>
 
+<!-- 6B. CUSTOMER RATINGS & COMPLAINTS MODAL -->
+<div id="ratingsModal" class="modal-bg hidden">
+  <div class="modal-card" style="max-width:440px; max-height:85vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div class="brand-pill" style="margin:0;">⭐ Customer Ratings &amp; Feedback</div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeRatingsModal()">✕</button>
+    </div>
+    <div id="ratingsSummaryBox" style="background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:12px; color:#9a3412; font-weight:700;">Overall Hotel Rating</div>
+        <div style="font-size:22px; font-weight:800; color:#ea580c;" id="avgRatingText">New</div>
+      </div>
+      <div style="text-align:right; font-size:12px; color:#7c2d12;" id="ratingCountsText">0 Reviews</div>
+    </div>
+    <div id="hotelReviewsList"></div>
+  </div>
+</div>
+
 <!-- 7. MAIN HOTEL PANEL -->
 <div id="appView" class="hidden">
   <header>
@@ -473,7 +491,8 @@
       <span>Mana Voori Vantalu • Kitchen Panel</span>
     </div>
     <div class="hdr-btns">
-      <button class="btn-dark-sm" id="soundBtn" onclick="enableSound()">🔇 Sound</button>
+      <button class="btn-dark-sm" id="soundBtn" onclick="toggleSoundManual()">🔇 Sound</button>
+      <button class="btn-dark-sm" onclick="openRatingsModal()">⭐ Ratings</button>
       <button class="btn-dark-sm" onclick="openChangePinModal(false)">🔑 PIN</button>
       <button class="btn-dark-sm" onclick="refreshAll()">↻</button>
       <button class="btn-dark-sm" onclick="logoutHotel()">Exit</button>
@@ -597,7 +616,8 @@
   let todayOrders = [];
   let hotelMenu = [];
   let audioCtx = null;
-  let soundEnabled = false;
+  let userMutedSound = false;
+  let soundEnabled = Boolean(currentHotel?.is_open);
   let lastNewOrderCount = 0;
   let addIsVeg = false;
   let editIsVeg = false;
@@ -637,16 +657,40 @@
     document.getElementById('editItemCat').innerHTML = opts;
   }
 
-  // Audio Bell
-  function enableSound() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    soundEnabled = true;
+  // Audio Bell (Default ON when Shop is OPEN, Auto OFF when CLOSED)
+  function unlockAudioContext() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function updateSoundUI() {
     const btn = document.getElementById('soundBtn');
-    btn.textContent = '🔊 Sound ON';
-    btn.classList.add('sound-on');
-    playBell();
-    toast('Order ringtone enabled ✓');
+    if (!btn) return;
+    if (soundEnabled) {
+      btn.textContent = '🔊 Sound ON';
+      btn.classList.add('sound-on');
+    } else {
+      btn.textContent = '🔇 Sound OFF';
+      btn.classList.remove('sound-on');
+    }
+  }
+
+  function toggleSoundManual() {
+    if (!currentHotel?.is_open) {
+      return toast('Shop CLOSED lo undi — mundu OPEN cheyandi');
+    }
+    userMutedSound = soundEnabled;
+    soundEnabled = !soundEnabled;
+    updateSoundUI();
+    if (soundEnabled) {
+      unlockAudioContext();
+      playBell();
+      toast('Order ringtone ON ✓');
+    } else {
+      toast('Order ringtone muted');
+    }
   }
 
   function playBell() {
@@ -998,11 +1042,16 @@
   }
 
   function syncShopStatusUI(isOpen) {
-    document.getElementById('shopOpenSwitch').checked = Boolean(isOpen);
+    const active = Boolean(isOpen);
+    document.getElementById('shopOpenSwitch').checked = active;
     const txt = document.getElementById('shopStatusText');
-    txt.innerHTML = isOpen
+    txt.innerHTML = active
       ? `Shop Status: <span style="color:var(--green);">🟢 OPEN (Receiving Orders)</span>`
       : `Shop Status: <span style="color:var(--red);">🔴 CLOSED</span>`;
+
+    soundEnabled = active ? !userMutedSound : false;
+    if (soundEnabled) unlockAudioContext();
+    updateSoundUI();
   }
 
   async function toggleShopStatus(isOpen) {
@@ -1355,6 +1404,58 @@
     loadHotelMenu();
   }
 
+  // CUSTOMER RATINGS & COMPLAINTS
+  async function openRatingsModal() {
+    document.getElementById('ratingsModal').classList.remove('hidden');
+    const listBox = document.getElementById('hotelReviewsList');
+    listBox.innerHTML = '<div class="empty-msg">Loading customer reviews...</div>';
+
+    const { data, error } = await db
+      .from('order_reviews')
+      .select('*')
+      .eq('hotel_id', currentHotel.id)
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    if (error) {
+      listBox.innerHTML = `<div class="empty-msg">Error: ${esc(error.message)}</div>`;
+      return;
+    }
+
+    const rows = data || [];
+    if (!rows.length) {
+      document.getElementById('avgRatingText').textContent = 'No Ratings Yet';
+      document.getElementById('ratingCountsText').textContent = '0 Reviews';
+      listBox.innerHTML = `<div class="empty-msg">Inka customer reviews leda complaints raledhu.</div>`;
+      return;
+    }
+
+    const avg = (rows.reduce((s, r) => s + Number(r.food_rating || 5), 0) / rows.length).toFixed(1);
+    const complaints = rows.filter(r => r.review_type === 'COMPLAINT').length;
+    document.getElementById('avgRatingText').textContent = `⭐ ${avg} / 5.0`;
+    document.getElementById('ratingCountsText').innerHTML = `<strong>${rows.length}</strong> Total<br/><span style="color:var(--red);">${complaints} Complaints</span>`;
+
+    listBox.innerHTML = rows.map(r => {
+      const stars = '⭐'.repeat(Number(r.food_rating || 5));
+      const isComp = r.review_type === 'COMPLAINT';
+      return `
+      <div class="card" style="padding:11px; margin-bottom:9px; ${isComp ? 'border:1.5px solid #fca5a5; background:#fef2f2;' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <strong style="font-size:13px;">${esc(r.order_code || 'Order')} • ${esc(r.customer_name || 'Customer')}</strong>
+          <span class="badge ${isComp ? 'b-red' : 'b-green'}">${isComp ? '⚠️ COMPLAINT' : stars}</span>
+        </div>
+        <div style="font-size:12px; color:#374151; margin-bottom:4px;">
+          Food: <strong>${r.food_rating}/5</strong> • Delivery: <strong>${r.delivery_rating || 5}/5</strong> • ${fmtTime(r.created_at)}
+        </div>
+        ${r.comment ? `<div style="font-size:13px; color:#111827; background:#fff; padding:7px 9px; border-radius:8px; border:1px solid #e5e7eb;">"${esc(r.comment)}"</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function closeRatingsModal() {
+    document.getElementById('ratingsModal').classList.add('hidden');
+  }
+
   // TODAY'S PAYOUT SUMMARY
   function renderEarnings() {
     const delivered = todayOrders.filter(o => o.status === 'DELIVERED');
@@ -1394,6 +1495,7 @@
     `).join('');
   }
 
+  ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
   init();
 </script>
 </body>
