@@ -627,6 +627,10 @@
       </button>
       <p id="kycErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
+
+    <div style="text-align:center; margin-top:14px;">
+      <a href="#" onclick="backToLoginFromKyc(event)" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;" data-i18n="backLogin">← Back to Rider Login</a>
+    </div>
   </div>
 </section>
 
@@ -671,6 +675,9 @@
       <button type="submit" class="btn btn-green btn-block" id="cpSaveBtn" data-i18n="cpSave">Confirm New MPIN ✓</button>
       <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" style="margin-top:8px;" onclick="closeChangePinModal()" data-i18n="cancel">Cancel</button>
       <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+      <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px solid #f3f4f6;">
+        <a href="#" onclick="forgotRiderPin(event)" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="cpSupportReset">🔑 Forgot MPIN? Support (WhatsApp: 9346930149)</a>
+      </div>
     </form>
   </div>
 </div>
@@ -901,6 +908,7 @@
       cpSame: 'Please set a new private 4-digit MPIN different from the temporary one.',
       cpWrong: 'Current / Temporary MPIN is wrong.',
       cpUpdated: '🎉 Private MPIN updated successfully!',
+      cpSupportReset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
       // ratings
       ratingsTitle: '⭐ My Delivery Ratings',
       overallRating: 'Overall Rider Rating',
@@ -1107,6 +1115,7 @@
       cpSame: 'తాత్కాలిక ఎంపిన్ కాకుండా కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ పెట్టండి.',
       cpWrong: 'ప్రస్తుత / తాత్కాలిక ఎంపిన్ తప్పు.',
       cpUpdated: '🎉 ప్రైవేట్ ఎంపిన్ విజయవంతంగా అప్‌డేట్ అయింది!',
+      cpSupportReset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
       // ratings
       ratingsTitle: '⭐ నా డెలివరీ రేటింగ్‌లు',
       overallRating: 'మొత్తం రైడర్ రేటింగ్',
@@ -1821,10 +1830,20 @@
     if (e.target.value.length === 10) pinInputs[0].focus();
   });
 
-  function forgotRiderPin(e) {
+  async function forgotRiderPin(e) {
     e.preventDefault();
-    const ph = document.getElementById('riderPhoneInput').value.trim();
-    const msg = encodeURIComponent(tEn('waReset', { ph: ph || '', app: APP_NAME }));
+    const inputPh = (document.getElementById('riderPhoneInput')?.value || '').replace(/\D/g, '').slice(0, 10);
+    const ph = currentRider?.phone ? String(currentRider.phone).replace(/\D/g, '').slice(0, 10) : inputPh;
+    let riderName = currentRider?.name || '';
+    if (!riderName && /^\d{10}$/.test(ph)) {
+      try {
+        const { data: row } = await db.from('delivery_boys').select('name').eq('phone', ph).maybeSingle();
+        if (row?.name) riderName = row.name;
+      } catch (err) {}
+    }
+    const namePart = riderName ? ` (${riderName})` : '';
+    const numPart = ph ? ` ${ph}` : '';
+    const msg = encodeURIComponent(`Hi Admin, na Rider number${numPart}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
@@ -2205,6 +2224,13 @@
   function logoutRider() {
     localStorage.removeItem('mvv_rider_session');
     location.reload();
+  }
+
+  function backToLoginFromKyc(e) {
+    if (e) e.preventDefault();
+    localStorage.removeItem('mvv_rider_session');
+    currentRider = null;
+    showScreen('loginView');
   }
 
   /* =====================  DASHBOARD  ===================== */
