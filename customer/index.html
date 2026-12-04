@@ -1553,7 +1553,6 @@
         }
       }
     }
-    setTimeout(dismissBrandSplash, 900);
   }
 
   async function loadSettings() {
@@ -2984,19 +2983,26 @@
 
 
   let splashDismissed = false;
+  const BRAND_SPLASH_DURATION_MS = 4500;
+  const splashStartedAt = Date.now();
+
   function dismissBrandSplash() {
     if (splashDismissed) return;
+    const elapsed = Date.now() - splashStartedAt;
+    if (elapsed < BRAND_SPLASH_DURATION_MS) {
+      setTimeout(dismissBrandSplash, BRAND_SPLASH_DURATION_MS - elapsed);
+      return;
+    }
     splashDismissed = true;
     const sp = document.getElementById('brandSplashScreen');
     if (!sp) return;
     sp.classList.add('splash-fade-out');
     setTimeout(() => {
       sp.remove();
-    }, 520);
+    }, 500);
   }
 
-  setTimeout(dismissBrandSplash, 2600);
-  window.addEventListener('load', () => setTimeout(dismissBrandSplash, 1100));
+  setTimeout(dismissBrandSplash, BRAND_SPLASH_DURATION_MS);
   init();
 </script>
 </body>
