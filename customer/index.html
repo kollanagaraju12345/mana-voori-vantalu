@@ -4,109 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mana Voori Vantalu — Hot Food at Hotel Rates</title>
-  
-<!-- FULL-SCREEN REGISTRATION PAGE (FOR NEW MOBILE NUMBERS) -->
-<div id="fullRegisterScreen" class="full-reg-screen hidden">
-  <div class="full-reg-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-      <div>
-        <span class="badge b-green" style="margin-bottom:4px;">NEW CUSTOMER REGISTRATION</span>
-        <h2 style="font-size:20px; font-weight:800;">Create Your Account</h2>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeFullRegisterScreen()">← Back</button>
-    </div>
-
-    <div class="field">
-      <label>Name *</label>
-      <input type="text" id="frName" placeholder="Enter your full name" />
-    </div>
-
-    <div class="field">
-      <label>Ph No *</label>
-      <input type="tel" inputmode="numeric" id="frPhone" maxlength="10" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
-    </div>
-
-    <div class="field">
-      <label>Address (Optional)</label>
-      <input type="text" id="frAddress" placeholder="Street / Landmark (Optional — order appudu kuda pettachu)" />
-    </div>
-
-    <div class="field">
-      <label>MPIN *</label>
-      <input type="password" inputmode="numeric" id="frMpin" maxlength="4" placeholder="Create 4-digit MPIN (••••)" />
-    </div>
-
-    <div class="field">
-      <label>Confirm MPIN *</label>
-      <input type="password" inputmode="numeric" id="frConfirmMpin" maxlength="4" placeholder="Re-enter 4-digit MPIN (••••)" />
-    </div>
-
-    <div class="consent-row">
-      <input type="checkbox" id="frTermsCheck" />
-      <label for="frTermsCheck" style="cursor:pointer;">
-        I agree to the
-        <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('customer_terms.html', 'Customer Terms & Conditions')">Terms &amp; Conditions</span>
-        and
-        <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span>
-        of Mana Voori Vantalu.
-      </label>
-    </div>
-
-    <button type="button" class="btn btn-green btn-block" id="frSubmitBtn" onclick="submitFullRegistration()">
-      Register ✓
-    </button>
-
-    <div style="margin-top:12px; text-align:center;">
-      <button type="button" class="btn btn-outline btn-block btn-sm" onclick="closeFullRegisterScreen()">← Change Number / Login</button>
-    </div>
-  </div>
-</div>
-
-<!-- COD ORDER DOUBLE-CHECK CONFIRMATION POP-UP -->
-<div id="codConfirmModal" class="modal-backdrop hidden" style="z-index:118;">
-  <div class="modal-sheet">
-    <div style="text-align:center; margin-bottom:10px;">
-      <div style="font-size:36px; margin-bottom:6px;">💵</div>
-      <h3 style="font-size:18px; font-weight:800;">Confirm Again — COD Order</h3>
-    </div>
-
-    <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
-      <p style="margin-bottom:8px;"><strong>Meer nijangaane ee COD order cheyalanukuntunnara?</strong></p>
-      <p id="codConfirmSummary" style="font-weight:800; color:var(--primary); margin-bottom:8px;"></p>
-      <p style="font-size:12px; color:#7c2d12;">
-        • Hotel lo cooking start ayyaka order cancel chesthe refund undadu.<br />
-        • Delivery time ki cash ready ga undali.
-      </p>
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <button type="button" class="btn btn-outline" id="codNoBtn" onclick="cancelCodConfirmPopup()">
-        ✕ No / Cancel
-      </button>
-      <button type="button" class="btn btn-green" id="codYesBtn" onclick="confirmCodAndPlaceOrder()">
-        ✓ Yes, Confirm
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- IN-APP LEGAL DOCUMENT VIEWER (OPENS INSIDE APP, NEVER EXITS TO EXTERNAL BROWSER) -->
-<div id="inAppDocModal" class="modal-backdrop hidden" style="z-index:125;" onclick="if(event.target===this) closeInAppDoc()">
-  <div class="doc-modal-sheet">
-    <div class="doc-modal-hdr">
-      <strong id="inAppDocTitle" style="font-size:15px; font-weight:800;">Legal Document</strong>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="reloadInAppDoc()">↻ Reload</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="closeInAppDoc()">✕ Close</button>
-      </div>
-    </div>
-    <div class="doc-modal-body" id="inAppDocBody">
-      <iframe id="inAppDocFrame" title="In-App Policy Document"></iframe>
-    </div>
-  </div>
-</div>
-
-<script>
+  <script>
     (function() {
       const origAttachShadow = Element.prototype.attachShadow;
       Element.prototype.attachShadow = function(init) {
@@ -464,15 +362,193 @@
     .doc-modal-body {
       flex: 1; overflow-y: auto; padding: 14px 16px; background: #f9fafb;
     }
-    .doc-modal-body iframe {
-      width: 100%; height: 100%; min-height: 520px; border: 1px solid var(--border);
-      border-radius: 10px; background: #fff;
+    .mvv-doc-wrap {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    }
+
+    /* Brand Splash Screen (Overlay on open, smooth fade out to Hotels) */
+    #brandSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: linear-gradient(155deg, #c2410c 0%, #ea580c 52%, #9a3412 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #brandSplashScreen.splash-fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-badge-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+      margin-bottom: 18px;
+    }
+    .splash-brand-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .splash-brand-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffedd5;
+      letter-spacing: 0.2px;
+    }
+    .splash-loader-dots {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 22px;
+    }
+    .splash-loader-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      animation: splashPulse 1.1s infinite ease-in-out;
+    }
+    .splash-loader-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .splash-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes splashPulse {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1.15); opacity: 1; }
     }
   </style>
 </head>
 <body>
 
 <div id="toast"></div>
+
+<!-- BRAND SPLASH SCREEN -->
+<div id="brandSplashScreen" aria-hidden="true">
+  <div class="splash-badge-box">🍲</div>
+  <div class="splash-brand-title">Mana Voori Vantalu</div>
+  <div class="splash-brand-sub">Bobbili • Zero Menu Markup • Fast Delivery</div>
+  <div class="splash-loader-dots"><span></span><span></span><span></span></div>
+</div>
+
+
+<!-- FULL-SCREEN REGISTRATION PAGE (FOR NEW MOBILE NUMBERS) -->
+<div id="fullRegisterScreen" class="full-reg-screen hidden">
+  <div class="full-reg-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+      <div>
+        <span class="badge b-green" style="margin-bottom:4px;">NEW CUSTOMER REGISTRATION</span>
+        <h2 style="font-size:20px; font-weight:800;">Create Your Account</h2>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeFullRegisterScreen()">← Back</button>
+    </div>
+
+    <div class="field">
+      <label>Name *</label>
+      <input type="text" id="frName" placeholder="Enter your full name" />
+    </div>
+
+    <div class="field">
+      <label>Ph No *</label>
+      <input type="tel" inputmode="numeric" id="frPhone" maxlength="10" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
+    </div>
+
+    <div class="field">
+      <label>Address (Optional)</label>
+      <input type="text" id="frAddress" placeholder="Street / Landmark (Optional — order appudu kuda pettachu)" />
+    </div>
+
+    <div class="field">
+      <label>MPIN *</label>
+      <input type="password" inputmode="numeric" id="frMpin" maxlength="4" placeholder="Create 4-digit MPIN (••••)" />
+    </div>
+
+    <div class="field">
+      <label>Confirm MPIN *</label>
+      <input type="password" inputmode="numeric" id="frConfirmMpin" maxlength="4" placeholder="Re-enter 4-digit MPIN (••••)" />
+    </div>
+
+    <div class="consent-row">
+      <input type="checkbox" id="frTermsCheck" />
+      <label for="frTermsCheck" style="cursor:pointer;">
+        I agree to the
+        <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('customer_terms.html', 'Customer Terms & Conditions')">Terms &amp; Conditions</span>
+        and
+        <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span>
+        of Mana Voori Vantalu.
+      </label>
+    </div>
+
+    <button type="button" class="btn btn-green btn-block" id="frSubmitBtn" onclick="submitFullRegistration()">
+      Register ✓
+    </button>
+
+    <div style="margin-top:12px; text-align:center;">
+      <button type="button" class="btn btn-outline btn-block btn-sm" onclick="closeFullRegisterScreen()">← Change Number / Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- COD ORDER DOUBLE-CHECK CONFIRMATION POP-UP -->
+<div id="codConfirmModal" class="modal-backdrop hidden" style="z-index:118;">
+  <div class="modal-sheet">
+    <div style="text-align:center; margin-bottom:10px;">
+      <div style="font-size:36px; margin-bottom:6px;">💵</div>
+      <h3 style="font-size:18px; font-weight:800;">Confirm Again — COD Order</h3>
+    </div>
+
+    <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
+      <p style="margin-bottom:8px;"><strong>Meer nijangaane ee COD order cheyalanukuntunnara?</strong></p>
+      <p id="codConfirmSummary" style="font-weight:800; color:var(--primary); margin-bottom:8px;"></p>
+      <p style="font-size:12px; color:#7c2d12;">
+        • Hotel lo cooking start ayyaka order cancel chesthe refund undadu.<br />
+        • Delivery time ki cash ready ga undali.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="btn btn-outline" id="codNoBtn" onclick="cancelCodConfirmPopup()">
+        ✕ No / Cancel
+      </button>
+      <button type="button" class="btn btn-green" id="codYesBtn" onclick="confirmCodAndPlaceOrder()">
+        ✓ Yes, Confirm
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP LEGAL DOCUMENT VIEWER (DIRECT DOM RENDERING WITHOUT IFRAME DISTURBANCE) -->
+<div id="inAppDocModal" class="modal-backdrop hidden" style="z-index:125;" onclick="if(event.target===this) closeInAppDoc()">
+  <div class="doc-modal-sheet">
+    <div class="doc-modal-hdr">
+      <strong id="inAppDocTitle" style="font-size:15px; font-weight:800;">Legal Document</strong>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="reloadInAppDoc()">↻ Reload</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeInAppDoc()">✕ Close</button>
+      </div>
+    </div>
+    <div class="doc-modal-body" id="inAppDocBody">
+      <div id="inAppDocContent"></div>
+    </div>
+  </div>
+</div>
+
 
 <header>
   <div class="brand" onclick="goHome()">
@@ -1362,12 +1438,28 @@
     while ((n = tw.nextNode())) trText(n);
   }
 
+  let langRafId = null;
+  const pendingLangNodes = new Set();
+  function flushPendingLangNodes() {
+    langRafId = null;
+    pendingLangNodes.forEach(node => {
+      if (node && node.isConnected) trWalk(node);
+    });
+    pendingLangNodes.clear();
+  }
   function startLangObserver() {
     new MutationObserver(muts => {
       for (const m of muts) {
-        if (m.type === 'childList') m.addedNodes.forEach(trWalk);
-        else if (m.type === 'characterData') trText(m.target);
-        else if (m.type === 'attributes') trAttr(m.target, m.attributeName);
+        if (m.type === 'childList') {
+          m.addedNodes.forEach(n => pendingLangNodes.add(n));
+        } else if (m.type === 'characterData') {
+          pendingLangNodes.add(m.target);
+        } else if (m.type === 'attributes') {
+          pendingLangNodes.add(m.target);
+        }
+      }
+      if (!langRafId && pendingLangNodes.size > 0) {
+        langRafId = requestAnimationFrame(flushPendingLangNodes);
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true,
                                 attributes: true, attributeFilter: ['placeholder', 'title'] });
@@ -1461,6 +1553,7 @@
         }
       }
     }
+    setTimeout(dismissBrandSplash, 900);
   }
 
   async function loadSettings() {
@@ -1690,6 +1783,12 @@
   }
 
 
+  const EMBEDDED_DOCS = {
+    'customer_terms.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Customer Terms &amp; Conditions - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 {\n      font-size: 1.5rem;\n      margin-bottom: 6px;\n    }\n    header p {\n      font-size: 0.92rem;\n      opacity: 0.95;\n    }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main {\n      padding: 22px 20px;\n    }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child {\n      margin-top: 0;\n    }\n    p {\n      margin-bottom: 10px;\n      font-size: 0.95rem;\n    }\n    ul {\n      margin: 6px 0 12px 20px;\n      font-size: 0.95rem;\n    }\n    li {\n      margin-bottom: 6px;\n    }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong {\n      color: #991b1b;\n    }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Customer Terms &amp; Conditions of Use</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        Welcome to <strong>Mana Voori Vantalu</strong>. By downloading, registering on, or placing an order through the Mana Voori Vantalu Customer Application or Website (\"Platform\"), you (\"Customer\" or \"User\") agree to be bound by these Terms &amp; Conditions. Please read them carefully before using our services.\n      </p>\n\n      <h2>1. Role of the Platform (Intermediary)</h2>\n      <p>\n        Mana Voori Vantalu operates strictly as an online technology and food-ordering aggregator platform that connects Customers with independent local Restaurant Partners and independent Delivery Partners in and around Bobbili, Andhra Pradesh.\n      </p>\n      <ul>\n        <li>Mana Voori Vantalu does not cook, prepare, or manufacture any food items.</li>\n        <li>The respective Restaurant Partner is solely responsible for food quality, taste, freshness, hygiene, packaging, allergen disclosures, and compliance with the Food Safety and Standards Act, 2006 (FSSAI).</li>\n      </ul>\n\n      <h2>2. Eligibility, Account &amp; Security</h2>\n      <ul>\n        <li>You must be at least 18 years of age to create an account and place orders on the Platform.</li>\n        <li>You agree to provide accurate and complete information, including your active mobile number and precise delivery address/landmarks.</li>\n        <li>You are solely responsible for maintaining the confidentiality of your login credentials and MPIN. Any order placed through your account will be deemed authorized by you.</li>\n      </ul>\n\n      <h2>3. Menu Prices, Taxes &amp; Additional Charges</h2>\n      <ul>\n        <li>Food prices displayed on the Platform are set by the respective Restaurant Partners.</li>\n        <li>Applicable <strong>5% GST</strong> on restaurant services (collected and remitted under Section 9(5) of the CGST Act, 2017), delivery fees, packaging charges, and platform fees (if any) will be transparently displayed on the checkout screen before you confirm your order.</li>\n      </ul>\n\n      <h2>4. Payment Policy &amp; Night-Time No-COD Rule</h2>\n      <p>\n        We support online payments (UPI and other digital payment methods) as well as Cash on Delivery (COD), subject to the following rules:\n      </p>\n      <div class=\"highlight-box\">\n        <strong>Night-Time No-COD Policy (8:00 PM to 6:00 AM):</strong><br />\n        For the safety of our Delivery Partners and to prevent fraudulent or uncollected orders, <strong>Cash on Delivery (COD) is strictly unavailable every day between 8:00 PM and 6:00 AM</strong>. During these hours, only prepaid online/UPI orders will be accepted.\n      </div>\n      <ul>\n        <li>For UPI/Online orders, order confirmation is subject to successful payment verification.</li>\n        <li>Mana Voori Vantalu reserves the right to restrict or permanently disable the COD option for any customer account that has a history of refusing COD orders, providing fake addresses, or misbehaving with Delivery Partners.</li>\n      </ul>\n\n      <h2>5. Order Cancellation Policy</h2>\n      <ul>\n        <li>Once a Restaurant Partner accepts your order and begins food preparation, <strong>cancellation is not permitted</strong>. If you cancel after preparation starts, a 100% cancellation fee applies and no refund will be issued.</li>\n        <li>If an order is cancelled due to unavailability of items at the restaurant or inability to assign a Delivery Partner, a full refund of any prepaid amount will be processed.</li>\n        <li>Repeated refusal to accept confirmed COD orders may result in immediate account suspension or permanent ban.</li>\n      </ul>\n\n      <h2>6. Refund &amp; Replacement Policy</h2>\n      <p>Refunds or replacements are provided only in genuine cases where:</p>\n      <ul>\n        <li>Wrong or missing items were delivered;</li>\n        <li>The food delivered is spoiled, stale, or contaminated; or</li>\n        <li>The food packaging was severely damaged or spilled during transit.</li>\n      </ul>\n      <ul>\n        <li><strong>Reporting Window:</strong> Any issue must be reported to our customer support within <strong>30 minutes of delivery</strong> along with clear photographic proof of the items and bill/packaging.</li>\n        <li><strong>Processing Time:</strong> Approved refunds will be credited back to your original UPI/bank account within <strong>5 to 7 business days</strong>.</li>\n        <li>Subjective preferences (such as personal spice level or taste preference) are not eligible for refunds.</li>\n      </ul>\n\n      <h2>7. Delivery Timelines &amp; Force Majeure</h2>\n      <p>\n        Estimated delivery times shown in the app are approximate and not guaranteed. Delays caused by heavy rain, traffic congestion, local strikes/bandhs, festivals, or high restaurant rush do not qualify for order cancellations or refunds.\n      </p>\n\n      <h2>8. Customer Conduct &amp; Zero-Tolerance Policy</h2>\n      <p>We maintain a strict zero-tolerance policy toward abuse or harassment of our Delivery Partners, Restaurant Staff, and Support Team:</p>\n      <ul>\n        <li>Customers must treat Delivery Partners respectfully and be available at the provided delivery location and phone number.</li>\n        <li>Intoxicated misbehavior, verbal abuse, threats, physical intimidation, non-payment of COD dues, or placing fake/prank orders will result in <strong>immediate permanent account termination</strong> and, where necessary, reporting to local police authorities.</li>\n      </ul>\n\n      <h2>9. Limitation of Liability</h2>\n      <p>\n        To the maximum extent permitted by law, Mana Voori Vantalu shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Platform. Our maximum aggregate liability for any claim shall not exceed the total value of the specific order in dispute.\n      </p>\n\n      <h2>10. Grievance Redressal Officer</h2>\n      <p>\n        In accordance with the Consumer Protection (E-Commerce) Rules, 2020 and the Information Technology Act, 2000, if you have any complaints or grievances regarding orders, refunds, or privacy, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>11. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms &amp; Conditions are governed by the laws of India. Any dispute arising out of or in connection with the use of the Platform shall be subject to the exclusive jurisdiction of the competent courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <h2>12. Modifications</h2>\n      <p>\n        Mana Voori Vantalu reserves the right to modify or update these Terms &amp; Conditions at any time. Continued use of the Platform after updates constitutes your acceptance of the revised terms.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కేవలం కస్టమర్లు, లోకల్ హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే యాప్ మాత్రమే. ఆహారం నాణ్యత మరియు రుచికి సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>\n          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ <strong>రాత్రి 8:00 గంటల నుండి ఉదయం 6:00 గంటల వరకు Cash on Delivery (COD) అందుబాటులో ఉండదు</strong>. ఆ సమయంలో కేవలం ఆన్‌లైన్ / UPI పేమెంట్ ఆర్డర్లు మాత్రమే అంగీకరించబడతాయి.</li>\n          <li><strong>క్యాన్సిలేషన్:</strong> హోటల్ ఆర్డర్ యాక్సెప్ట్ చేసి వంట మొదలుపెట్టిన తర్వాత క్యాన్సిల్ చేస్తే రీఫండ్ ఇవ్వబడదు. COD ఆర్డర్లు తీసుకోకుండా తిరస్కరిస్తే అకౌంట్‌కు COD ఆప్షన్ బ్లాక్ చేయబడుతుంది.</li>\n          <li><strong>రీఫండ్:</strong> తప్పు ఐటమ్, మిస్సింగ్ ఐటమ్, లేదా పాడైన ఫుడ్ వస్తే డెలివరీ అయిన <strong>30 నిమిషాల్లోపు</strong> ఫోటో ప్రూఫ్‌తో సపోర్ట్‌కు తెలియజేయాలి. ఆమోదించిన రీఫండ్ 5–7 పని దినాల్లో జమ అవుతుంది.</li>\n          <li><strong>ప్రవర్తన:</strong> డెలివరీ పార్ట్‌నర్లతో అసభ్యంగా ప్రవర్తించడం, మద్యం మత్తులో గొడవ చేయడం, లేదా ఫేక్ ఆర్డర్లు పెట్టడం చేస్తే అకౌంట్ పర్మనెంట్‌గా బ్యాన్ చేసి అవసరమైతే చట్టపరమైన చర్యలు తీసుకుంటాము.</li>\n          <li><strong>కోర్టు పరిధి:</strong> ఏదైనా వివాదం వస్తే బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి మాత్రమే వస్తుంది.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం కస్టమర్ల అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n",
+    'privacy.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Privacy Policy - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 { font-size: 1.5rem; margin-bottom: 6px; }\n    header p { font-size: 0.92rem; opacity: 0.95; }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main { padding: 22px 20px; }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child { margin-top: 0; }\n    p { margin-bottom: 10px; font-size: 0.95rem; }\n    ul { margin: 6px 0 12px 20px; font-size: 0.95rem; }\n    li { margin-bottom: 6px; }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong { color: #991b1b; }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ప్రైవసీ ముఖ్య నిబంధనలు)</h2>\n        <ul>\n          <li><strong>సేకరించే వివరాలు:</strong> మీ పేరు, ఫోన్ నంబర్, డెలివరీ అడ్రస్, లొకేషన్, ఆర్డర్ వివరాలు, పేమెంట్ స్టేటస్, మరియు పార్ట్‌నర్/హోటల్ అయితే KYC/FSSAI/బ్యాంక్ వివరాలు సేకరిస్తాము.</li>\n          <li><strong>వివరాల వినియోగం:</strong> ఆర్డర్లు డెలివరీ చేయడం, పేమెంట్/రీఫండ్/పేఅవుట్ ప్రక్రియలు, రైడర్ల సేఫ్టీ (8:00 PM – 6:00 AM No-COD), మరియు కస్టమర్ సపోర్ట్ కోసం మాత్రమే మీ వివరాలను వాడతాము.</li>\n          <li><strong>వివరాల భద్రత &amp; షేరింగ్:</strong> ఆర్డర్ పూర్తి చేయడానికి అవసరమైన మేరకే హోటల్/డెలివరీ పార్ట్‌నర్‌కు వివరాలు కనిపిస్తాయి. మోసం లేదా చట్టపరమైన అవసరం ఉంటే పోలీసులకు/అధికారులకు అందించవచ్చు.</li>\n          <li><strong>గ్రీవెన్స్ ఆఫీసర్ &amp; కోర్టు పరిధి:</strong> ప్రైవసీ సమస్యలకు బొబ్బిలి ఆఫీస్ గ్రీవెన్స్ ఆఫీసర్‌ను సంప్రదించవచ్చు. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n",
+    'terms.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Terms &amp; Conditions - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 { font-size: 1.5rem; margin-bottom: 6px; }\n    header p { font-size: 0.92rem; opacity: 0.95; }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main { padding: 22px 20px; }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child { margin-top: 0; }\n    p { margin-bottom: 10px; font-size: 0.95rem; }\n    ul { margin: 6px 0 12px 20px; font-size: 0.95rem; }\n    li { margin-bottom: 6px; }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong { color: #991b1b; }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>General Terms &amp; Conditions</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        Welcome to <strong>Mana Voori Vantalu</strong>, operating in and around Bobbili, Vizianagaram District, Andhra Pradesh. These General Terms &amp; Conditions apply across our platform ecosystem for Customers, Restaurant Partners, and independent Delivery Partners.\n      </p>\n\n      <h2>1. Platform Role &amp; Ecosystem</h2>\n      <ul>\n        <li>Mana Voori Vantalu acts as an aggregator and technology facilitator connecting Customers with local Restaurant Partners and independent Delivery Partners.</li>\n        <li>Role-specific rules are provided in dedicated documents: <code>customer_terms.html</code> for Customers, <code>partner_terms.html</code> and <code>kyc.html</code> for Delivery Partners, and <code>restaurant_terms.html</code> for Restaurant Partners.</li>\n        <li>Food preparation, taste, hygiene, and FSSAI compliance rest with the respective Restaurant Partner.</li>\n      </ul>\n\n      <h2>2. Safety, COD &amp; Anti-Fraud Rules</h2>\n      <div class=\"highlight-box\">\n        <strong>Night-Time No-COD (8:00 PM to 6:00 AM):</strong><br />\n        For the safety of Delivery Partners and to prevent fraudulent orders, Cash on Delivery (COD) is unavailable daily between 8:00 PM and 6:00 AM; only prepaid online/UPI orders apply during these hours.\n      </div>\n      <ul>\n        <li>Delivery Partners operate as independent gig workers (not employees) and must settle collected COD cash within 24 hours.</li>\n        <li>Abuse, intoxicated misbehavior, fake orders, food tampering, or fraud may lead to immediate account termination and law enforcement reporting.</li>\n      </ul>\n\n      <h2>3. Grievance Officer &amp; Contact (Email Only)</h2>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>4. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms are governed by the laws of India, with exclusive court jurisdiction in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కస్టమర్లు, హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే ప్లాట్‌ఫామ్. ఆహారం నాణ్యతకు సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>\n          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ రాత్రి 8:00 నుండి ఉదయం 6:00 వరకు COD అందుబాటులో ఉండదు.</li>\n          <li><strong>గ్రీవెన్స్ &amp; కోర్టు పరిధి:</strong> ఫిర్యాదులకు <code>manavoorivantalu.official@gmail.com</code> ద్వారా మాత్రమే సంప్రదించాలి. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n"
+  };
+
   // =====================================================================
   // NIGHT NO-COD (8:00 PM - 6:00 AM IST), COD POPUP, FULL REGISTER & IN-APP DOCS
   // =====================================================================
@@ -1714,7 +1813,6 @@
     return { h, m, totalMins: h * 60 + m };
   }
 
-  // Strictly 8:00 PM (20:00 = 1200 mins) to 6:00 AM (06:00 = 360 mins) IST
   function isNightNoCodActive() {
     const { totalMins } = getIstHourMinute();
     return totalMins >= 1200 || totalMins < 360;
@@ -1747,25 +1845,23 @@
     }
   }
 
-
-  const EMBEDDED_DOCS = {
-    'customer_terms.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Customer Terms &amp; Conditions - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 {\n      font-size: 1.5rem;\n      margin-bottom: 6px;\n    }\n    header p {\n      font-size: 0.92rem;\n      opacity: 0.95;\n    }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main {\n      padding: 22px 20px;\n    }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child {\n      margin-top: 0;\n    }\n    p {\n      margin-bottom: 10px;\n      font-size: 0.95rem;\n    }\n    ul {\n      margin: 6px 0 12px 20px;\n      font-size: 0.95rem;\n    }\n    li {\n      margin-bottom: 6px;\n    }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong {\n      color: #991b1b;\n    }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Customer Terms &amp; Conditions of Use</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        Welcome to <strong>Mana Voori Vantalu</strong>. By downloading, registering on, or placing an order through the Mana Voori Vantalu Customer Application or Website (\"Platform\"), you (\"Customer\" or \"User\") agree to be bound by these Terms &amp; Conditions. Please read them carefully before using our services.\n      </p>\n\n      <h2>1. Role of the Platform (Intermediary)</h2>\n      <p>\n        Mana Voori Vantalu operates strictly as an online technology and food-ordering aggregator platform that connects Customers with independent local Restaurant Partners and independent Delivery Partners in and around Bobbili, Andhra Pradesh.\n      </p>\n      <ul>\n        <li>Mana Voori Vantalu does not cook, prepare, or manufacture any food items.</li>\n        <li>The respective Restaurant Partner is solely responsible for food quality, taste, freshness, hygiene, packaging, allergen disclosures, and compliance with the Food Safety and Standards Act, 2006 (FSSAI).</li>\n      </ul>\n\n      <h2>2. Eligibility, Account &amp; Security</h2>\n      <ul>\n        <li>You must be at least 18 years of age to create an account and place orders on the Platform.</li>\n        <li>You agree to provide accurate and complete information, including your active mobile number and precise delivery address/landmarks.</li>\n        <li>You are solely responsible for maintaining the confidentiality of your login credentials and MPIN. Any order placed through your account will be deemed authorized by you.</li>\n      </ul>\n\n      <h2>3. Menu Prices, Taxes &amp; Additional Charges</h2>\n      <ul>\n        <li>Food prices displayed on the Platform are set by the respective Restaurant Partners.</li>\n        <li>Applicable <strong>5% GST</strong> on restaurant services (collected and remitted under Section 9(5) of the CGST Act, 2017), delivery fees, packaging charges, and platform fees (if any) will be transparently displayed on the checkout screen before you confirm your order.</li>\n      </ul>\n\n      <h2>4. Payment Policy &amp; Night-Time No-COD Rule</h2>\n      <p>\n        We support online payments (UPI and other digital payment methods) as well as Cash on Delivery (COD), subject to the following rules:\n      </p>\n      <div class=\"highlight-box\">\n        <strong>Night-Time No-COD Policy (8:00 PM to 6:00 AM):</strong><br />\n        For the safety of our Delivery Partners and to prevent fraudulent or uncollected orders, <strong>Cash on Delivery (COD) is strictly unavailable every day between 8:00 PM and 6:00 AM</strong>. During these hours, only prepaid online/UPI orders will be accepted.\n      </div>\n      <ul>\n        <li>For UPI/Online orders, order confirmation is subject to successful payment verification.</li>\n        <li>Mana Voori Vantalu reserves the right to restrict or permanently disable the COD option for any customer account that has a history of refusing COD orders, providing fake addresses, or misbehaving with Delivery Partners.</li>\n      </ul>\n\n      <h2>5. Order Cancellation Policy</h2>\n      <ul>\n        <li>Once a Restaurant Partner accepts your order and begins food preparation, <strong>cancellation is not permitted</strong>. If you cancel after preparation starts, a 100% cancellation fee applies and no refund will be issued.</li>\n        <li>If an order is cancelled due to unavailability of items at the restaurant or inability to assign a Delivery Partner, a full refund of any prepaid amount will be processed.</li>\n        <li>Repeated refusal to accept confirmed COD orders may result in immediate account suspension or permanent ban.</li>\n      </ul>\n\n      <h2>6. Refund &amp; Replacement Policy</h2>\n      <p>Refunds or replacements are provided only in genuine cases where:</p>\n      <ul>\n        <li>Wrong or missing items were delivered;</li>\n        <li>The food delivered is spoiled, stale, or contaminated; or</li>\n        <li>The food packaging was severely damaged or spilled during transit.</li>\n      </ul>\n      <ul>\n        <li><strong>Reporting Window:</strong> Any issue must be reported to our customer support within <strong>30 minutes of delivery</strong> along with clear photographic proof of the items and bill/packaging.</li>\n        <li><strong>Processing Time:</strong> Approved refunds will be credited back to your original UPI/bank account within <strong>5 to 7 business days</strong>.</li>\n        <li>Subjective preferences (such as personal spice level or taste preference) are not eligible for refunds.</li>\n      </ul>\n\n      <h2>7. Delivery Timelines &amp; Force Majeure</h2>\n      <p>\n        Estimated delivery times shown in the app are approximate and not guaranteed. Delays caused by heavy rain, traffic congestion, local strikes/bandhs, festivals, or high restaurant rush do not qualify for order cancellations or refunds.\n      </p>\n\n      <h2>8. Customer Conduct &amp; Zero-Tolerance Policy</h2>\n      <p>We maintain a strict zero-tolerance policy toward abuse or harassment of our Delivery Partners, Restaurant Staff, and Support Team:</p>\n      <ul>\n        <li>Customers must treat Delivery Partners respectfully and be available at the provided delivery location and phone number.</li>\n        <li>Intoxicated misbehavior, verbal abuse, threats, physical intimidation, non-payment of COD dues, or placing fake/prank orders will result in <strong>immediate permanent account termination</strong> and, where necessary, reporting to local police authorities.</li>\n      </ul>\n\n      <h2>9. Limitation of Liability</h2>\n      <p>\n        To the maximum extent permitted by law, Mana Voori Vantalu shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Platform. Our maximum aggregate liability for any claim shall not exceed the total value of the specific order in dispute.\n      </p>\n\n      <h2>10. Grievance Redressal Officer</h2>\n      <p>\n        In accordance with the Consumer Protection (E-Commerce) Rules, 2020 and the Information Technology Act, 2000, if you have any complaints or grievances regarding orders, refunds, or privacy, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>11. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms &amp; Conditions are governed by the laws of India. Any dispute arising out of or in connection with the use of the Platform shall be subject to the exclusive jurisdiction of the competent courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <h2>12. Modifications</h2>\n      <p>\n        Mana Voori Vantalu reserves the right to modify or update these Terms &amp; Conditions at any time. Continued use of the Platform after updates constitutes your acceptance of the revised terms.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కేవలం కస్టమర్లు, లోకల్ హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే యాప్ మాత్రమే. ఆహారం నాణ్యత మరియు రుచికి సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>\n          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ <strong>రాత్రి 8:00 గంటల నుండి ఉదయం 6:00 గంటల వరకు Cash on Delivery (COD) అందుబాటులో ఉండదు</strong>. ఆ సమయంలో కేవలం ఆన్‌లైన్ / UPI పేమెంట్ ఆర్డర్లు మాత్రమే అంగీకరించబడతాయి.</li>\n          <li><strong>క్యాన్సిలేషన్:</strong> హోటల్ ఆర్డర్ యాక్సెప్ట్ చేసి వంట మొదలుపెట్టిన తర్వాత క్యాన్సిల్ చేస్తే రీఫండ్ ఇవ్వబడదు. COD ఆర్డర్లు తీసుకోకుండా తిరస్కరిస్తే అకౌంట్‌కు COD ఆప్షన్ బ్లాక్ చేయబడుతుంది.</li>\n          <li><strong>రీఫండ్:</strong> తప్పు ఐటమ్, మిస్సింగ్ ఐటమ్, లేదా పాడైన ఫుడ్ వస్తే డెలివరీ అయిన <strong>30 నిమిషాల్లోపు</strong> ఫోటో ప్రూఫ్‌తో సపోర్ట్‌కు తెలియజేయాలి. ఆమోదించిన రీఫండ్ 5–7 పని దినాల్లో జమ అవుతుంది.</li>\n          <li><strong>ప్రవర్తన:</strong> డెలివరీ పార్ట్‌నర్లతో అసభ్యంగా ప్రవర్తించడం, మద్యం మత్తులో గొడవ చేయడం, లేదా ఫేక్ ఆర్డర్లు పెట్టడం చేస్తే అకౌంట్ పర్మనెంట్‌గా బ్యాన్ చేసి అవసరమైతే చట్టపరమైన చర్యలు తీసుకుంటాము.</li>\n          <li><strong>కోర్టు పరిధి:</strong> ఏదైనా వివాదం వస్తే బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి మాత్రమే వస్తుంది.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం కస్టమర్ల అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n",
-    'privacy.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Privacy Policy - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 { font-size: 1.5rem; margin-bottom: 6px; }\n    header p { font-size: 0.92rem; opacity: 0.95; }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main { padding: 22px 20px; }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child { margin-top: 0; }\n    p { margin-bottom: 10px; font-size: 0.95rem; }\n    ul { margin: 6px 0 12px 20px; font-size: 0.95rem; }\n    li { margin-bottom: 6px; }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong { color: #991b1b; }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ప్రైవసీ ముఖ్య నిబంధనలు)</h2>\n        <ul>\n          <li><strong>సేకరించే వివరాలు:</strong> మీ పేరు, ఫోన్ నంబర్, డెలివరీ అడ్రస్, లొకేషన్, ఆర్డర్ వివరాలు, పేమెంట్ స్టేటస్, మరియు పార్ట్‌నర్/హోటల్ అయితే KYC/FSSAI/బ్యాంక్ వివరాలు సేకరిస్తాము.</li>\n          <li><strong>వివరాల వినియోగం:</strong> ఆర్డర్లు డెలివరీ చేయడం, పేమెంట్/రీఫండ్/పేఅవుట్ ప్రక్రియలు, రైడర్ల సేఫ్టీ (8:00 PM – 6:00 AM No-COD), మరియు కస్టమర్ సపోర్ట్ కోసం మాత్రమే మీ వివరాలను వాడతాము.</li>\n          <li><strong>వివరాల భద్రత &amp; షేరింగ్:</strong> ఆర్డర్ పూర్తి చేయడానికి అవసరమైన మేరకే హోటల్/డెలివరీ పార్ట్‌నర్‌కు వివరాలు కనిపిస్తాయి. మోసం లేదా చట్టపరమైన అవసరం ఉంటే పోలీసులకు/అధికారులకు అందించవచ్చు.</li>\n          <li><strong>గ్రీవెన్స్ ఆఫీసర్ &amp; కోర్టు పరిధి:</strong> ప్రైవసీ సమస్యలకు బొబ్బిలి ఆఫీస్ గ్రీవెన్స్ ఆఫీసర్‌ను సంప్రదించవచ్చు. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n",
-    'terms.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Terms &amp; Conditions - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 { font-size: 1.5rem; margin-bottom: 6px; }\n    header p { font-size: 0.92rem; opacity: 0.95; }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main { padding: 22px 20px; }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child { margin-top: 0; }\n    p { margin-bottom: 10px; font-size: 0.95rem; }\n    ul { margin: 6px 0 12px 20px; font-size: 0.95rem; }\n    li { margin-bottom: 6px; }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong { color: #991b1b; }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>General Terms &amp; Conditions</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        Welcome to <strong>Mana Voori Vantalu</strong>, operating in and around Bobbili, Vizianagaram District, Andhra Pradesh. These General Terms &amp; Conditions apply across our platform ecosystem for Customers, Restaurant Partners, and independent Delivery Partners.\n      </p>\n\n      <h2>1. Platform Role &amp; Ecosystem</h2>\n      <ul>\n        <li>Mana Voori Vantalu acts as an aggregator and technology facilitator connecting Customers with local Restaurant Partners and independent Delivery Partners.</li>\n        <li>Role-specific rules are provided in dedicated documents: <code>customer_terms.html</code> for Customers, <code>partner_terms.html</code> and <code>kyc.html</code> for Delivery Partners, and <code>restaurant_terms.html</code> for Restaurant Partners.</li>\n        <li>Food preparation, taste, hygiene, and FSSAI compliance rest with the respective Restaurant Partner.</li>\n      </ul>\n\n      <h2>2. Safety, COD &amp; Anti-Fraud Rules</h2>\n      <div class=\"highlight-box\">\n        <strong>Night-Time No-COD (8:00 PM to 6:00 AM):</strong><br />\n        For the safety of Delivery Partners and to prevent fraudulent orders, Cash on Delivery (COD) is unavailable daily between 8:00 PM and 6:00 AM; only prepaid online/UPI orders apply during these hours.\n      </div>\n      <ul>\n        <li>Delivery Partners operate as independent gig workers (not employees) and must settle collected COD cash within 24 hours.</li>\n        <li>Abuse, intoxicated misbehavior, fake orders, food tampering, or fraud may lead to immediate account termination and law enforcement reporting.</li>\n      </ul>\n\n      <h2>3. Grievance Officer &amp; Contact (Email Only)</h2>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>4. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms are governed by the laws of India, with exclusive court jurisdiction in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కస్టమర్లు, హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే ప్లాట్‌ఫామ్. ఆహారం నాణ్యతకు సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>\n          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ రాత్రి 8:00 నుండి ఉదయం 6:00 వరకు COD అందుబాటులో ఉండదు.</li>\n          <li><strong>గ్రీవెన్స్ &amp; కోర్టు పరిధి:</strong> ఫిర్యాదులకు <code>manavoorivantalu.official@gmail.com</code> ద్వారా మాత్రమే సంప్రదించాలి. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n"
-  };
+  function extractInnerBodyHtml(fullHtml) {
+    const bodyMatch = fullHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    const styleMatch = fullHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+    const scopedStyle = styleMatch
+      ? '<style>' + styleMatch[1].replace(/body\s*\{[^}]*\}/gi, '.mvv-doc-wrap{background:#f9fafb;color:#1f2937;line-height:1.65;padding:10px;}') + '</style>'
+      : '';
+    const inner = bodyMatch ? bodyMatch[1] : fullHtml;
+    return scopedStyle + '<div class="mvv-doc-wrap">' + inner + '</div>';
+  }
 
   function renderDocInFrame(fileName) {
-    const frameEl = document.getElementById('inAppDocFrame');
-    if (!frameEl) return;
+    const targetEl = document.getElementById('inAppDocContent');
+    if (!targetEl) return;
     const htmlStr = EMBEDDED_DOCS[fileName] || EMBEDDED_DOCS['customer_terms.html'];
-    if (htmlStr) {
-      frameEl.removeAttribute('src');
-      frameEl.srcdoc = htmlStr;
-    } else {
-      const url = DOC_URLS[fileName] || ('../' + fileName);
-      frameEl.removeAttribute('srcdoc');
-      frameEl.src = url;
-    }
+    targetEl.innerHTML = extractInnerBodyHtml(htmlStr);
+    const bodyEl = document.getElementById('inAppDocBody');
+    if (bodyEl) bodyEl.scrollTop = 0;
   }
 
   function openInAppDoc(fileName, titleText) {
@@ -2886,6 +2982,21 @@
     document.getElementById('invoiceModal').classList.add('hidden');
   }
 
+
+  let splashDismissed = false;
+  function dismissBrandSplash() {
+    if (splashDismissed) return;
+    splashDismissed = true;
+    const sp = document.getElementById('brandSplashScreen');
+    if (!sp) return;
+    sp.classList.add('splash-fade-out');
+    setTimeout(() => {
+      sp.remove();
+    }, 520);
+  }
+
+  setTimeout(dismissBrandSplash, 2600);
+  window.addEventListener('load', () => setTimeout(dismissBrandSplash, 1100));
   init();
 </script>
 </body>
