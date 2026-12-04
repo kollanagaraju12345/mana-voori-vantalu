@@ -23,11 +23,12 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", "Nirmala UI", "Gautami", sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--dark); padding-bottom: 84px; }
+    body { background: var(--bg); color: var(--dark); padding-bottom: 0; }
+    #appView { padding-bottom: 84px; }
 
     /* Auth / Onboarding Screens */
     .auth-screen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+      min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 18px;
       background: radial-gradient(circle at top right, #291811, #111827 65%);
     }
     .login-box {
@@ -393,6 +394,51 @@
       border-radius: 10px; padding: 14px;
     }
     .mvv-doc-te h3 { color: #b45309; border-bottom-color: #fde68a; margin-top: 0; }
+    .mvv-doc-wrap {
+      background: #f9fafb; color: #1f2937; line-height: 1.62;
+    }
+    .mvv-doc-wrap .container {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .mvv-doc-wrap header {
+      position: static; background: #d94f04; color: #fff; padding: 20px 16px;
+      text-align: center; display: block; box-shadow: none;
+    }
+    .mvv-doc-wrap header h1 { font-size: 19px; font-weight: 800; margin-bottom: 4px; color: #fff; }
+    .mvv-doc-wrap header p { font-size: 12.5px; opacity: 0.94; color: #fff; }
+    .mvv-doc-wrap .meta {
+      background: #fff4ee; padding: 10px 14px; font-size: 12px; color: #7c2d12;
+      border-bottom: 1px solid #fed7aa; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+    .mvv-doc-wrap main { padding: 16px; max-width: none; margin: 0; font-size: 13px; }
+    .mvv-doc-wrap h2 {
+      font-size: 14.5px; color: #d94f04; margin: 18px 0 7px;
+      border-bottom: 1px solid #e5e7eb; padding-bottom: 4px;
+    }
+    .mvv-doc-wrap h2:first-child { margin-top: 0; }
+    .mvv-doc-wrap p { margin-bottom: 9px; font-size: 13px; }
+    .mvv-doc-wrap ul { margin: 5px 0 11px 18px; font-size: 13px; }
+    .mvv-doc-wrap li { margin-bottom: 5px; }
+    .mvv-doc-wrap .highlight-box {
+      background: #fef2f2; border-left: 4px solid #dc2626; padding: 10px 12px;
+      border-radius: 6px; margin: 10px 0; font-size: 12.5px;
+    }
+    .mvv-doc-wrap .highlight-box strong { color: #991b1b; }
+    .mvv-doc-wrap .info-box {
+      background: #f3f4f6; border-left: 4px solid #d94f04; padding: 10px 12px;
+      border-radius: 6px; margin: 10px 0; font-size: 12.5px;
+    }
+    .mvv-doc-wrap .telugu-section {
+      margin-top: 20px; background: #fffbeb; border: 1px solid #fde68a;
+      border-radius: 10px; padding: 14px;
+    }
+    .mvv-doc-wrap .telugu-section h2 { color: #b45309; border-bottom-color: #fde68a; margin-top: 0; }
+    .mvv-doc-wrap .note { font-size: 11.5px; color: #6b7280; margin-top: 10px; font-style: italic; }
+    .mvv-doc-wrap footer {
+      text-align: center; padding: 13px; font-size: 12px; color: #6b7280;
+      border-top: 1px solid #e5e7eb; background: #fafafa;
+    }
 
   </style>
 </head>
@@ -582,6 +628,27 @@
     </div>
   </div>
 </section>
+
+<!-- 4B. IN-APP MPIN RESET MODAL (NO BROWSER PROMPT) -->
+<div id="mpinResetModal" class="modal-bg hidden" style="z-index:125;" onclick="if(event.target===this) closeMpinResetModal()">
+  <div class="modal-card">
+    <div class="brand-pill" data-i18n="mr_badge">🔑 MPIN Reset Request</div>
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" data-i18n="mr_title">Reset Hotel Kitchen MPIN</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" data-i18n="mr_sub">Enter your registered 10-digit mobile number to send a WhatsApp reset request with your hotel name.</p>
+    <form id="mpinResetForm">
+      <div class="field">
+        <label data-i18n="lbl_reg_mobile">Registered Mobile Number *</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" inputmode="numeric" id="mrPhoneInput" maxlength="10" placeholder="9876543210" required />
+        </div>
+      </div>
+      <p id="mrErr" style="color:var(--red); font-size:12px; font-weight:700; margin-bottom:8px; display:none;"></p>
+      <button type="submit" class="btn btn-green btn-block" id="mrSendBtn" data-i18n="mr_send">📲 Send Reset Request (WhatsApp)</button>
+      <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeMpinResetModal()" data-i18n="btn_cancel">Cancel</button>
+    </form>
+  </div>
+</div>
 
 <!-- 5. CHANGE MPIN MODAL (TEMP-TO-PRIVATE OR SELF-SERVICE) -->
 <div id="changePinModal" class="modal-bg hidden">
@@ -870,6 +937,7 @@
       lbl_cp_conf: 'Re-enter New 4-Digit MPIN *',
       btn_cp_save: 'Confirm New MPIN ✓',
       cp_support_reset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
+      mr_badge: '🔑 MPIN Reset Request', mr_title: 'Reset Hotel Kitchen MPIN', mr_sub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request with your hotel name.', mr_send: '📲 Send Reset Request (WhatsApp)',
       btn_cancel: 'Cancel',
       edit_badge: '✏️ Edit Menu Item',
       edit_title: 'Update Item Details',
@@ -1035,6 +1103,7 @@
       lbl_cp_conf: 'కొత్త 4 అంకెల ఎంపిన్ మళ్లీ నమోదు చేయండి *',
       btn_cp_save: 'కొత్త ఎంపిన్ నిర్ధారించండి ✓',
       cp_support_reset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
+      mr_badge: '🔑 ఎంపిన్ రీసెట్ అభ్యర్థన', mr_title: 'హోటల్ కిచెన్ ఎంపిన్ రీసెట్', mr_sub: 'మీ హోటల్ పేరుతో వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.', mr_send: '📲 రీసెట్ అభ్యర్థన పంపండి (వాట్సాప్)',
       btn_cancel: 'రద్దు చేయండి',
       edit_badge: '✏️ మెనూ ఐటమ్ సవరించండి',
       edit_title: 'ఐటమ్ వివరాలు అప్‌డేట్ చేయండి',
@@ -1461,23 +1530,8 @@
     if (e.target.value.length === 10) loginPinBoxes[0].focus();
   });
 
-  async function forgotHotelPin(e) {
-    e.preventDefault();
-    const phInput = document.getElementById('hotelPhoneInput');
-    const inputPh = (phInput?.value || '').replace(/\D/g, '').slice(0, 10);
-    let ph = currentHotel?.phone ? String(currentHotel.phone).replace(/\D/g, '').slice(0, 10) : inputPh;
-    if (!/^\d{10}$/.test(ph)) {
-      const entered = prompt(LANG === 'te' ? 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి:' : 'Enter your registered 10-digit mobile number:');
-      if (entered === null) return;
-      ph = String(entered).replace(/\D/g, '').slice(0, 10);
-      if (!/^\d{10}$/.test(ph)) {
-        toast(t('err_phone10'));
-        phInput?.focus();
-        return;
-      }
-      if (phInput) phInput.value = ph;
-    }
-    let hotelName = currentHotel?.name || '';
+  async function sendHotelResetWhatsApp(ph) {
+    let hotelName = (currentHotel?.phone && String(currentHotel.phone).replace(/\D/g, '').slice(-10) === ph) ? (currentHotel.name || '') : '';
     if (!hotelName) {
       try {
         const { data: row } = await db.from('hotels').select('name').eq('phone', ph).maybeSingle();
@@ -1487,6 +1541,47 @@
     const namePart = hotelName ? ` (${hotelName})` : '';
     const msg = encodeURIComponent(`Hi Admin, na Hotel Partner number ${ph}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+  }
+
+  function closeMpinResetModal() {
+    document.getElementById('mpinResetModal')?.classList.add('hidden');
+  }
+
+  document.getElementById('mrPhoneInput')?.addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
+
+  document.getElementById('mpinResetForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ph = (document.getElementById('mrPhoneInput').value || '').replace(/\D/g, '').slice(0, 10);
+    const errEl = document.getElementById('mrErr');
+    if (!/^\d{10}$/.test(ph)) {
+      errEl.textContent = t('err_phone10');
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    const phInput = document.getElementById('hotelPhoneInput');
+    if (phInput) phInput.value = ph;
+    closeMpinResetModal();
+    await sendHotelResetWhatsApp(ph);
+  });
+
+  async function forgotHotelPin(e) {
+    e.preventDefault();
+    const phInput = document.getElementById('hotelPhoneInput');
+    const inputPh = (phInput?.value || '').replace(/\D/g, '').slice(0, 10);
+    const ph = currentHotel?.phone ? String(currentHotel.phone).replace(/\D/g, '').slice(-10) : inputPh;
+    if (/^\d{10}$/.test(ph)) {
+      await sendHotelResetWhatsApp(ph);
+      return;
+    }
+    const mrInput = document.getElementById('mrPhoneInput');
+    const mrErr = document.getElementById('mrErr');
+    if (mrInput) mrInput.value = inputPh;
+    if (mrErr) mrErr.style.display = 'none';
+    document.getElementById('mpinResetModal').classList.remove('hidden');
+    setTimeout(() => mrInput?.focus(), 60);
   }
 
   function routeHotelState(hotel) {
@@ -1629,91 +1724,39 @@
   setTimeout(dismissHotelSplash, 2500);
 
   /* ===================== IN-APP LEGAL DOC VIEWER (ZERO CSS LEAK) ===================== */
+  const HOTEL_DOC_PATHS = {
+    hotel_terms: '../restaurant_terms.html',
+    privacy: '../privacy.html'
+  };
   const HOTEL_EMBEDDED_DOCS = {
-    hotel_terms: `
-      <div class="mvv-doc-wrap">
-        <div class="mvv-doc-hdr">
-          <h2>Mana Voori Vantalu</h2>
-          <p>Restaurant Partner Terms &amp; Conditions</p>
-        </div>
-        <div class="mvv-doc-meta">
-          <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., AP</span>
-          <span><strong>Effective:</strong> December 2026</span>
-        </div>
-        <div class="mvv-doc-inner">
-          <p>By registering as a Restaurant / Hotel Partner on <strong>Mana Voori Vantalu</strong>, you agree to the following terms:</p>
-
-          <h3>1. Food Quality, Hygiene &amp; FSSAI Compliance</h3>
-          <ul>
-            <li>You are solely responsible for food preparation, freshness, taste, hygiene, tamper-evident packaging, allergen safety, and valid FSSAI compliance.</li>
-            <li>Menu prices and stock availability ("IN STOCK" / "SOLD OUT") must be kept accurate in the Kitchen Panel.</li>
-          </ul>
-
-          <h3>2. Order Acceptance &amp; Preparation Timeliness</h3>
-          <ul>
-            <li>Once an order is accepted and cooking starts, cancellation is not permitted for customers.</li>
-            <li>Mark orders <strong>Ready for Pickup</strong> promptly so delivery riders can pick up hot food on time.</li>
-          </ul>
-
-          <h3>3. Commission, Payouts &amp; 30-Day Activity Rule</h3>
-          <div class="mvv-doc-alert">
-            <strong>Commission &amp; Settlements:</strong> Agreed platform commission and applicable taxes/charges are settled as per account terms. Hotels with no orders for 30+ days or policy/FSSAI violations may be moved to Inactive or suspended.
-          </div>
-
-          <h3>4. Grievance Officer &amp; Jurisdiction</h3>
-          <div class="mvv-doc-info">
-            <strong>Grievance Officer:</strong> Kolla Nagaraju<br/>
-            <strong>Business:</strong> Mana Voori Vantalu, Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558<br/>
-            <strong>Email:</strong> manavoorivantalu.official@gmail.com<br/>
-            <strong>Jurisdiction:</strong> Courts of Bobbili / Vizianagaram District, Andhra Pradesh.
-          </div>
-
-          <div class="mvv-doc-te">
-            <h3>తెలుగు సారాంశం (ముఖ్య నిబంధనలు)</h3>
-            <ul>
-              <li><strong>ఆహార నాణ్యత &amp; FSSAI:</strong> వంట రుచి, పరిశుభ్రత, నాణ్యత, ప్యాకింగ్ మరియు FSSAI నిబంధనలకు సంబంధిత హోటల్ పూర్తి బాధ్యత వహిస్తుంది.</li>
-              <li><strong>స్టాక్ &amp; ఆర్డర్లు:</strong> అందుబాటులో లేని ఐటమ్స్‌ను వెంటనే ఆఫ్ చేయాలి. వంట మొదలయ్యాక ఆర్డర్ క్యాన్సిల్ చేయడం కుదరదు.</li>
-              <li><strong>సెటిల్మెంట్ &amp; 30 రోజుల నియమం:</strong> నిర్ణీత కమిషన్ ప్రకారం పేమెంట్ సెటిల్మెంట్ ఉంటుంది. 30 రోజులకు పైగా ఆర్డర్లు లేకపోయినా లేదా నిబంధనలు ఉల్లంఘించినా ఖాతా ఇన్‌యాక్టివ్/బ్లాక్ కావచ్చు.</li>
-            </ul>
-          </div>
-        </div>
-      </div>`,
-    privacy: `
-      <div class="mvv-doc-wrap">
-        <div class="mvv-doc-hdr">
-          <h2>Mana Voori Vantalu</h2>
-          <p>Privacy Policy</p>
-        </div>
-        <div class="mvv-doc-meta">
-          <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., AP</span>
-          <span><strong>Effective:</strong> December 2026</span>
-        </div>
-        <div class="mvv-doc-inner">
-          <p><strong>Mana Voori Vantalu</strong> protects partner data in accordance with applicable Indian privacy laws.</p>
-          <h3>1. Information Collected</h3>
-          <ul>
-            <li>Hotel name, owner name, phone number, 14-digit FSSAI number, kitchen location/GPS, menu pricing, and order/payout records.</li>
-          </ul>
-          <h3>2. Grievance Contact</h3>
-          <div class="mvv-doc-info">
-            <strong>Grievance Officer:</strong> Kolla Nagaraju • Bobbili, AP - 535558<br/>
-            <strong>Email:</strong> manavoorivantalu.official@gmail.com
-          </div>
-          <div class="mvv-doc-te">
-            <h3>తెలుగు సారాంశం (గోప్యతా విధానం)</h3>
-            <ul>
-              <li>హోటల్ పేరు, ఫోన్ నంబర్, FSSAI నంబర్, లొకేషన్ మరియు పేఅవుట్ వివరాలను ఆర్డర్ నిర్వహణ మరియు సెటిల్మెంట్ కోసం మాత్రమే ఉపయోగిస్తాము.</li>
-            </ul>
-          </div>
-        </div>
-      </div>`
+    hotel_terms: "<div class=\"mvv-doc-wrap\">  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Restaurant Partner Terms &amp; Conditions</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        These Terms &amp; Conditions (\"Terms\") govern the onboarding and use of the <strong>Mana Voori Vantalu Merchant / Hotel Partner Application</strong> (\"Platform\") by local restaurants, hotels, and food outlets (\"Restaurant Partner\"). By listing your menu or accepting orders on the Platform, you agree to these Terms.\n      </p>\n\n      <h2>1. Role of the Platform (Pure Aggregator)</h2>\n      <p>\n        Mana Voori Vantalu operates strictly as an online technology aggregator and logistics facilitator connecting Customers with independent Restaurant Partners in and around Bobbili, Andhra Pradesh. Mana Voori Vantalu does not cook, prepare, or inspect food quality, and acts solely as an intermediary.\n      </p>\n\n      <h2>2. Restaurant Partner Obligations</h2>\n      <ul>\n        <li><strong>Valid FSSAI License:</strong> You must hold and maintain an active 14-digit FSSAI Registration/License and comply with all provisions of the Food Safety and Standards Act, 2006.</li>\n        <li><strong>Menu Parity (No Price Markup):</strong> Prices listed on the Platform must match your regular hotel/counter dining or takeaway prices. No hidden charges or prices above MRP (for packaged beverages/items) are permitted.</li>\n        <li><strong>Packaging &amp; Hygiene:</strong> All orders must be packed in clean, leak-proof, and tamper-proof (sealed) containers. Vegetarian and Non-Vegetarian items must be clearly labeled and separated.</li>\n        <li><strong>Order &amp; Stock Discipline:</strong> Immediately toggle out-of-stock items OFF in the Hotel App. Accept or reject incoming orders within <strong>2 to 5 minutes</strong>. Frequent unexcused cancellations or delays may lead to temporary listing suspension.</li>\n        <li><strong>No Platform Bypassing:</strong> You shall not contact Customers acquired through the Platform to accept direct orders outside the app in order to bypass commission fees.</li>\n      </ul>\n\n      <h2>3. License &amp; Promotional Rights</h2>\n      <p>\n        The Restaurant Partner grants Mana Voori Vantalu a non-exclusive, royalty-free right to display the restaurant's name, logo, menu, and food photographs on the Platform and in local digital/print marketing campaigns.\n      </p>\n\n      <h2>4. Commission, Taxes &amp; Payment Settlement</h2>\n      <ul>\n        <li><strong>Service Fee (Commission):</strong> Mana Voori Vantalu will deduct the agreed commission percentage (e.g., 5% or as agreed in the signed Partner Form) plus applicable GST on the commission from each completed order.</li>\n        <li><strong>GST under Section 9(5):</strong> In accordance with Section 9(5) of the CGST Act, 2017, Mana Voori Vantalu collects and remits the applicable 5% GST on restaurant food services directly to the Government on behalf of the Restaurant Partner.</li>\n        <li><strong>TDS / TCS:</strong> Where applicable under Indian tax laws, statutory TDS/TCS deductions will be made and deposited against the Restaurant Partner's PAN/GSTIN.</li>\n        <li><strong>Settlement Cycle:</strong> Net payable amounts (after deducting commission, applicable taxes, discounts, and valid refund adjustments) will be settled daily at night or the following morning to the Restaurant Partner's registered Bank Account or UPI ID.</li>\n      </ul>\n\n      <h2>5. Cancellations &amp; Refund Adjustments</h2>\n      <div class=\"highlight-box\">\n        <strong>Restaurant-Fault Refunds:</strong><br />\n        If Mana Voori Vantalu is required to refund a Customer due to errors attributable to the Restaurant Partner\u2014such as stale/spoiled food, wrong items, missing items, or poor/leaking packaging\u2014the Company reserves the right to deduct/adjust such refund amount from the Restaurant Partner's next payout settlement.\n      </div>\n\n      <h2>6. Customer Data Privacy</h2>\n      <p>\n        Customer details (name, phone number, address) shared via the Platform must be used strictly for preparing and fulfilling that specific order. You shall not store, sell, share, or use customer phone numbers for external promotions or unsolicited WhatsApp/SMS marketing.\n      </p>\n\n      <h2>7. Warranty &amp; Indemnity (100% Food Liability)</h2>\n      <p>\n        The Restaurant Partner warrants that all food items supplied are fresh, hygienic, and fit for human consumption. You agree to fully indemnify and hold Mana Voori Vantalu harmless against any customer claims, food poisoning complaints, FSSAI penalties, consumer court cases, or damages arising out of food quality, hygiene, or regulatory non-compliance.\n      </p>\n\n      <h2>8. Confidentiality</h2>\n      <p>\n        Both parties agree to keep commercial terms, commission structures, business strategies, and platform data confidential and not disclose them to third parties except as required by law.\n      </p>\n\n      <h2>9. Term &amp; Termination</h2>\n      <ul>\n        <li>Either party may terminate this partnership at any time by giving <strong>7 days' prior written notice</strong>.</li>\n        <li>Mana Voori Vantalu may immediately suspend or terminate your account (and withhold disputed payouts) without notice in case of:\n          <ul>\n            <li>FSSAI non-compliance or severe hygiene complaints;</li>\n            <li>Fraudulent activity, fake orders, or platform bypassing;</li>\n            <li>Continuous failure to fulfill orders for 14 days; or</li>\n            <li>Repeated poor customer ratings or refusal to honor confirmed orders.</li>\n          </ul>\n        </li>\n      </ul>\n\n      <h2>10. Limitation of Liability &amp; Disclaimers</h2>\n      <p>\n        The Platform is provided on an \"as-is\" basis without warranty of uninterrupted service or guaranteed sales volume. Mana Voori Vantalu's aggregate liability for any claim shall not exceed the total value of the specific order in dispute.\n      </p>\n\n      <h2>11. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms are governed by the laws of India. Parties shall endeavor to resolve any dispute amicably within 15 days. Failing resolution, all disputes shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <h2>12. Modifications</h2>\n      <p>\n        Mana Voori Vantalu reserves the right to revise these Terms or fee structures with prior notice (at least 14 days for commercial fee changes) reflected on the Platform. Continued use of the Platform constitutes acceptance of the updated Terms.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41 \u0c38\u0c3e\u0c30\u0c3e\u0c02\u0c36\u0c02 (\u0c2e\u0c41\u0c16\u0c4d\u0c2f\u0c2e\u0c48\u0c28 \u0c28\u0c3f\u0c2c\u0c02\u0c27\u0c28\u0c32\u0c41)</h2>\n        <ul>\n          <li><strong>\u0c2a\u0c4d\u0c32\u0c3e\u0c1f\u0c4d\u200c\u0c2b\u0c3e\u0c2e\u0c4d \u0c2a\u0c3e\u0c24\u0c4d\u0c30:</strong> Mana Voori Vantalu \u0c15\u0c47\u0c35\u0c32\u0c02 \u0c1f\u0c46\u0c15\u0c4d\u0c28\u0c3e\u0c32\u0c1c\u0c40 \u0c2e\u0c30\u0c3f\u0c2f\u0c41 \u0c21\u0c46\u0c32\u0c3f\u0c35\u0c30\u0c40 \u0c2a\u0c4d\u0c32\u0c3e\u0c1f\u0c4d\u200c\u0c2b\u0c3e\u0c2e\u0c4d \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47. \u0c06\u0c39\u0c3e\u0c30\u0c02 \u0c30\u0c41\u0c1a\u0c3f, \u0c24\u0c3e\u0c1c\u0c3e\u0c26\u0c28\u0c02, \u0c2a\u0c30\u0c3f\u0c36\u0c41\u0c2d\u0c4d\u0c30\u0c24, \u0c2e\u0c30\u0c3f\u0c2f\u0c41 \u0c28\u0c3e\u0c23\u0c4d\u0c2f\u0c24\u0c15\u0c41 100% \u0c2c\u0c3e\u0c27\u0c4d\u0c2f\u0c24 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c2f\u0c1c\u0c2e\u0c3e\u0c28\u0c3f\u0c26\u0c47.</li>\n          <li><strong>FSSAI &amp; \u0c27\u0c30\u0c32\u0c41:</strong> \u0c1a\u0c46\u0c32\u0c4d\u0c32\u0c41\u0c2c\u0c3e\u0c1f\u0c41 \u0c05\u0c2f\u0c4d\u0c2f\u0c47 14-\u0c05\u0c02\u0c15\u0c46\u0c32 FSSAI \u0c32\u0c48\u0c38\u0c46\u0c28\u0c4d\u0c38\u0c4d \u0c24\u0c2a\u0c4d\u0c2a\u0c28\u0c3f\u0c38\u0c30\u0c3f. \u0c2f\u0c3e\u0c2a\u0c4d\u200c\u0c32\u0c4b \u0c27\u0c30\u0c32\u0c41 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c15\u0c4c\u0c02\u0c1f\u0c30\u0c4d \u0c27\u0c30\u0c32\u0c24\u0c4b \u0c38\u0c2e\u0c3e\u0c28\u0c02\u0c17\u0c3e \u0c09\u0c02\u0c21\u0c3e\u0c32\u0c3f (\u0c05\u0c26\u0c28\u0c2a\u0c41 \u0c27\u0c30\u0c32\u0c41 \u0c32\u0c47\u0c26\u0c3e MRP \u0c15\u0c02\u0c1f\u0c47 \u0c0e\u0c15\u0c4d\u0c15\u0c41\u0c35 \u0c35\u0c47\u0c2f\u0c15\u0c42\u0c21\u0c26\u0c41).</li>\n          <li><strong>\u0c2a\u0c4d\u0c2f\u0c3e\u0c15\u0c47\u0c1c\u0c3f\u0c02\u0c17\u0c4d &amp; \u0c06\u0c30\u0c4d\u0c21\u0c30\u0c4d\u0c32\u0c41:</strong> \u0c06\u0c39\u0c3e\u0c30\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c32\u0c40\u0c15\u0c4d \u0c05\u0c35\u0c4d\u0c35\u0c15\u0c41\u0c02\u0c21\u0c3e \u0c38\u0c40\u0c32\u0c4d \u0c1a\u0c47\u0c38\u0c3f\u0c28 \u0c2a\u0c4d\u0c2f\u0c3e\u0c15\u0c46\u0c1f\u0c4d\u0c32\u0c32\u0c4b \u0c07\u0c35\u0c4d\u0c35\u0c3e\u0c32\u0c3f, \u0c35\u0c46\u0c1c\u0c4d/\u0c28\u0c3e\u0c28\u0c4d-\u0c35\u0c46\u0c1c\u0c4d \u0c38\u0c4d\u0c2a\u0c37\u0c4d\u0c1f\u0c02\u0c17\u0c3e \u0c17\u0c41\u0c30\u0c4d\u0c24\u0c3f\u0c02\u0c1a\u0c3e\u0c32\u0c3f. \u0c38\u0c4d\u0c1f\u0c3e\u0c15\u0c4d \u0c32\u0c47\u0c28\u0c3f \u0c10\u0c1f\u0c2e\u0c4d\u0c38\u0c4d \u0c35\u0c46\u0c02\u0c1f\u0c28\u0c47 \u0c06\u0c2b\u0c4d \u0c1a\u0c47\u0c2f\u0c3e\u0c32\u0c3f \u0c2e\u0c30\u0c3f\u0c2f\u0c41 2\u20135 \u0c28\u0c3f\u0c2e\u0c3f\u0c37\u0c3e\u0c32\u0c4d\u0c32\u0c4b \u0c06\u0c30\u0c4d\u0c21\u0c30\u0c4d \u0c2f\u0c3e\u0c15\u0c4d\u0c38\u0c46\u0c2a\u0c4d\u0c1f\u0c4d \u0c1a\u0c47\u0c2f\u0c3e\u0c32\u0c3f.</li>\n          <li><strong>\u0c2c\u0c48\u0c2a\u0c3e\u0c38\u0c4d \u0c28\u0c3f\u0c37\u0c47\u0c27\u0c02:</strong> \u0c2f\u0c3e\u0c2a\u0c4d \u0c26\u0c4d\u0c35\u0c3e\u0c30\u0c3e \u0c35\u0c1a\u0c4d\u0c1a\u0c3f\u0c28 \u0c15\u0c38\u0c4d\u0c1f\u0c2e\u0c30\u0c4d\u200c\u0c15\u0c41 \u0c28\u0c47\u0c30\u0c41\u0c17\u0c3e \u0c2b\u0c4b\u0c28\u0c4d \u0c1a\u0c47\u0c38\u0c3f \u0c2f\u0c3e\u0c2a\u0c4d \u0c2c\u0c2f\u0c1f \u0c06\u0c30\u0c4d\u0c21\u0c30\u0c4d\u0c32\u0c41 \u0c24\u0c40\u0c38\u0c41\u0c15\u0c4b\u0c15\u0c42\u0c21\u0c26\u0c41.</li>\n          <li><strong>\u0c15\u0c2e\u0c3f\u0c37\u0c28\u0c4d, GST &amp; \u0c38\u0c46\u0c1f\u0c3f\u0c32\u0c4d\u0c2e\u0c46\u0c02\u0c1f\u0c4d:</strong> \u0c05\u0c02\u0c17\u0c40\u0c15\u0c30\u0c3f\u0c02\u0c1a\u0c3f\u0c28 \u0c15\u0c2e\u0c3f\u0c37\u0c28\u0c4d + \u0c35\u0c30\u0c4d\u0c24\u0c3f\u0c02\u0c1a\u0c47 GST \u0c15\u0c1f\u0c4d \u0c1a\u0c47\u0c38\u0c3f, \u0c2e\u0c3f\u0c17\u0c3f\u0c32\u0c3f\u0c28 \u0c2e\u0c4a\u0c24\u0c4d\u0c24\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c30\u0c4b\u0c1c\u0c41 \u0c30\u0c3e\u0c24\u0c4d\u0c30\u0c3f \u0c32\u0c47\u0c26\u0c3e \u0c2e\u0c30\u0c41\u0c38\u0c1f\u0c3f \u0c30\u0c4b\u0c1c\u0c41 \u0c09\u0c26\u0c2f\u0c02 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c2c\u0c4d\u0c2f\u0c3e\u0c02\u0c15\u0c4d/UPI \u0c15\u0c3f \u0c1c\u0c2e \u0c1a\u0c47\u0c38\u0c4d\u0c24\u0c3e\u0c2e\u0c41. 5% \u0c2b\u0c41\u0c21\u0c4d GST (Section 9(5)) \u0c15\u0c02\u0c2a\u0c46\u0c28\u0c40\u0c2f\u0c47 \u0c2a\u0c4d\u0c30\u0c2d\u0c41\u0c24\u0c4d\u0c35\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c15\u0c21\u0c41\u0c24\u0c41\u0c02\u0c26\u0c3f.</li>\n          <li><strong>\u0c30\u0c40\u0c2b\u0c02\u0c21\u0c4d \u0c38\u0c30\u0c4d\u0c26\u0c41\u0c2c\u0c3e\u0c1f\u0c41:</strong> \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c24\u0c2a\u0c4d\u0c2a\u0c41 \u0c35\u0c32\u0c4d\u0c32 (\u0c2a\u0c3e\u0c21\u0c48\u0c28 \u0c2b\u0c41\u0c21\u0c4d, \u0c24\u0c2a\u0c4d\u0c2a\u0c41/\u0c2e\u0c3f\u0c38\u0c4d\u0c38\u0c3f\u0c02\u0c17\u0c4d \u0c10\u0c1f\u0c2e\u0c4d) \u0c15\u0c38\u0c4d\u0c1f\u0c2e\u0c30\u0c4d\u200c\u0c15\u0c41 \u0c30\u0c40\u0c2b\u0c02\u0c21\u0c4d \u0c07\u0c35\u0c4d\u0c35\u0c3e\u0c32\u0c4d\u0c38\u0c3f \u0c35\u0c38\u0c4d\u0c24\u0c47, \u0c06 \u0c2e\u0c4a\u0c24\u0c4d\u0c24\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c24\u0c30\u0c4d\u0c35\u0c3e\u0c24\u0c3f \u0c2a\u0c47\u0c05\u0c35\u0c41\u0c1f\u0c4d \u0c28\u0c41\u0c02\u0c21\u0c3f \u0c05\u0c21\u0c4d\u0c1c\u0c38\u0c4d\u0c1f\u0c4d \u0c1a\u0c47\u0c38\u0c4d\u0c24\u0c3e\u0c2e\u0c41.</li>\n          <li><strong>\u0c05\u0c17\u0c4d\u0c30\u0c3f\u0c2e\u0c46\u0c02\u0c1f\u0c4d \u0c30\u0c26\u0c4d\u0c26\u0c41 &amp; \u0c15\u0c4b\u0c30\u0c4d\u0c1f\u0c41 \u0c2a\u0c30\u0c3f\u0c27\u0c3f:</strong> \u0c0e\u0c35\u0c30\u0c48\u0c28\u0c3e 7 \u0c30\u0c4b\u0c1c\u0c41\u0c32 \u0c2e\u0c41\u0c02\u0c26\u0c41 \u0c1a\u0c46\u0c2a\u0c4d\u0c2a\u0c3f \u0c15\u0c4d\u0c32\u0c4b\u0c1c\u0c4d \u0c1a\u0c47\u0c38\u0c41\u0c15\u0c4b\u0c35\u0c1a\u0c4d\u0c1a\u0c41. \u0c2e\u0c4b\u0c38\u0c02 \u0c32\u0c47\u0c26\u0c3e \u0c2a\u0c30\u0c3f\u0c36\u0c41\u0c2d\u0c4d\u0c30\u0c24 \u0c32\u0c4b\u0c2a\u0c02 \u0c09\u0c02\u0c1f\u0c47 \u0c35\u0c46\u0c02\u0c1f\u0c28\u0c47 \u0c24\u0c4a\u0c32\u0c17\u0c3f\u0c38\u0c4d\u0c24\u0c3e\u0c2e\u0c41. \u0c35\u0c3f\u0c35\u0c3e\u0c26\u0c3e\u0c32\u0c41 \u0c2c\u0c4a\u0c2c\u0c4d\u0c2c\u0c3f\u0c32\u0c3f / \u0c35\u0c3f\u0c1c\u0c2f\u0c28\u0c17\u0c30\u0c02 (\u0c06\u0c02\u0c27\u0c4d\u0c30\u0c2a\u0c4d\u0c30\u0c26\u0c47\u0c36\u0c4d) \u0c15\u0c4b\u0c30\u0c4d\u0c1f\u0c41\u0c32 \u0c2a\u0c30\u0c3f\u0c27\u0c3f\u0c32\u0c4b\u0c15\u0c3f \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47 \u0c35\u0c38\u0c4d\u0c24\u0c3e\u0c2f\u0c3f.</li>\n        </ul>\n        <p class=\"note\">\n          * \u0c17\u0c2e\u0c28\u0c3f\u0c15: \u0c08 \u0c24\u0c46\u0c32\u0c41\u0c17\u0c41 \u0c38\u0c3e\u0c30\u0c3e\u0c02\u0c36\u0c02 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c2a\u0c3e\u0c30\u0c4d\u0c1f\u0c4d\u200c\u0c28\u0c30\u0c4d\u0c32 \u0c05\u0c35\u0c17\u0c3e\u0c39\u0c28 \u0c15\u0c4b\u0c38\u0c02 \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47. \u0c0f\u0c26\u0c48\u0c28\u0c3e \u0c1a\u0c1f\u0c4d\u0c1f\u0c2a\u0c30\u0c2e\u0c48\u0c28 \u0c35\u0c3f\u0c35\u0c3e\u0c26\u0c02 \u0c24\u0c32\u0c46\u0c24\u0c4d\u0c24\u0c3f\u0c24\u0c47 \u0c2a\u0c48 \u0c07\u0c02\u0c17\u0c4d\u0c32\u0c40\u0c37\u0c4d \u0c35\u0c46\u0c30\u0c4d\u0c37\u0c28\u0c4d \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47 \u0c24\u0c41\u0c26\u0c3f \u0c2a\u0c4d\u0c30\u0c2e\u0c3e\u0c23\u0c02\u0c17\u0c3e \u0c2a\u0c30\u0c3f\u0c17\u0c23\u0c3f\u0c02\u0c1a\u0c2c\u0c21\u0c41\u0c24\u0c41\u0c02\u0c26\u0c3f.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>",
+    privacy: "<div class=\"mvv-doc-wrap\"><div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>\u00e0\u00b0\u00a4\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b1\u0081\u00e0\u00b0\u0097\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u00b6\u00e0\u00b0\u0082 (\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u0080 \u00e0\u00b0\u00ae\u00e0\u00b1\u0081\u00e0\u00b0\u0096\u00e0\u00b1\u008d\u00e0\u00b0\u00af \u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00ac\u00e0\u00b0\u0082\u00e0\u00b0\u00a7\u00e0\u00b0\u00a8\u00e0\u00b0\u00b2\u00e0\u00b1\u0081)</h2>\n        <ul>\n          <li><strong>\u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u0095\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b1\u0087 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081:</strong> \u00e0\u00b0\u00ae\u00e0\u00b1\u0080 \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b1\u0081, \u00e0\u00b0\u00ab\u00e0\u00b1\u008b\u00e0\u00b0\u00a8\u00e0\u00b1\u008d \u00e0\u00b0\u00a8\u00e0\u00b0\u0082\u00e0\u00b0\u00ac\u00e0\u00b0\u00b0\u00e0\u00b1\u008d, \u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u0085\u00e0\u00b0\u00a1\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00b8\u00e0\u00b1\u008d, \u00e0\u00b0\u00b2\u00e0\u00b1\u008a\u00e0\u00b0\u0095\u00e0\u00b1\u0087\u00e0\u00b0\u00b7\u00e0\u00b0\u00a8\u00e0\u00b1\u008d, \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081, \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00ae\u00e0\u00b1\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0087\u00e0\u00b0\u009f\u00e0\u00b0\u00b8\u00e0\u00b1\u008d, \u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u0081 \u00e0\u00b0\u00aa\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d/\u00e0\u00b0\u00b9\u00e0\u00b1\u008b\u00e0\u00b0\u009f\u00e0\u00b0\u00b2\u00e0\u00b1\u008d \u00e0\u00b0\u0085\u00e0\u00b0\u00af\u00e0\u00b0\u00bf\u00e0\u00b0\u00a4\u00e0\u00b1\u0087 KYC/FSSAI/\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00af\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u0095\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u0095\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00ae\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u008b\u00e0\u00b0\u0097\u00e0\u00b0\u0082:</strong> \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u009a\u00e0\u00b1\u0087\u00e0\u00b0\u00af\u00e0\u00b0\u00a1\u00e0\u00b0\u0082, \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00ae\u00e0\u00b1\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u008d/\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00ab\u00e0\u00b0\u0082\u00e0\u00b0\u00a1\u00e0\u00b1\u008d/\u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b1\u0081\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u0095\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b0\u00b2\u00e0\u00b1\u0081, \u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b2 \u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u00ab\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0080 (8:00 PM \u00e2\u0080\u0093 6:00 AM No-COD), \u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u0081 \u00e0\u00b0\u0095\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00b8\u00e0\u00b0\u00aa\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087 \u00e0\u00b0\u00ae\u00e0\u00b1\u0080 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b0\u00a8\u00e0\u00b1\u0081 \u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a1\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00ae\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2 \u00e0\u00b0\u00ad\u00e0\u00b0\u00a6\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a4 &amp; \u00e0\u00b0\u00b7\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b1\u008d:</strong> \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00aa\u00e0\u00b1\u0082\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00bf \u00e0\u00b0\u009a\u00e0\u00b1\u0087\u00e0\u00b0\u00af\u00e0\u00b0\u00a1\u00e0\u00b0\u00be\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u0095\u00e0\u00b0\u00bf \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u00ae\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b0\u0095\u00e0\u00b1\u0087 \u00e0\u00b0\u00b9\u00e0\u00b1\u008b\u00e0\u00b0\u009f\u00e0\u00b0\u00b2\u00e0\u00b1\u008d/\u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u00aa\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u0095\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00aa\u00e0\u00b0\u00bf\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00af\u00e0\u00b0\u00bf. \u00e0\u00b0\u00ae\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00b2\u00e0\u00b1\u0087\u00e0\u00b0\u00a6\u00e0\u00b0\u00be \u00e0\u00b0\u009a\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b0\u0082 \u00e0\u00b0\u0089\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u0087 \u00e0\u00b0\u00aa\u00e0\u00b1\u008b\u00e0\u00b0\u00b2\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b1\u0081\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081/\u00e0\u00b0\u0085\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf\u00e0\u00b0\u0095\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u0081\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u0085\u00e0\u00b0\u0082\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00b5\u00e0\u00b0\u009a\u00e0\u00b1\u008d\u00e0\u00b0\u009a\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00a8\u00e0\u00b1\u008d\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d &amp; \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0081 \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf:</strong> \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u0080 \u00e0\u00b0\u00b8\u00e0\u00b0\u00ae\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00af\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u00ac\u00e0\u00b1\u008a\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00ac\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00a8\u00e0\u00b1\u008d\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u0082\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00b5\u00e0\u00b0\u009a\u00e0\u00b1\u008d\u00e0\u00b0\u009a\u00e0\u00b1\u0081. \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a6\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00ac\u00e0\u00b1\u008a\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00ac\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf / \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u009c\u00e0\u00b0\u00af\u00e0\u00b0\u00a8\u00e0\u00b0\u0097\u00e0\u00b0\u00b0\u00e0\u00b0\u0082 (\u00e0\u00b0\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u00a7\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a6\u00e0\u00b1\u0087\u00e0\u00b0\u00b6\u00e0\u00b1\u008d) \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0081\u00e0\u00b0\u00b2 \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b1\u008b\u00e0\u00b0\u0095\u00e0\u00b0\u00bf \u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00af\u00e0\u00b0\u00bf.</li>\n        </ul>\n        <p class=\"note\">\n          * \u00e0\u00b0\u0097\u00e0\u00b0\u00ae\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u0095: \u00e0\u00b0\u0088 \u00e0\u00b0\u00a4\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b1\u0081\u00e0\u00b0\u0097\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u00b6\u00e0\u00b0\u0082 \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u0097\u00e0\u00b0\u00be\u00e0\u00b0\u00b9\u00e0\u00b0\u00a8 \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087. \u00e0\u00b0\u008f\u00e0\u00b0\u00a6\u00e0\u00b1\u0088\u00e0\u00b0\u00a8\u00e0\u00b0\u00be \u00e0\u00b0\u009a\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a6\u00e0\u00b0\u0082 \u00e0\u00b0\u00a4\u00e0\u00b0\u00b2\u00e0\u00b1\u0086\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00bf\u00e0\u00b0\u00a4\u00e0\u00b1\u0087 \u00e0\u00b0\u00aa\u00e0\u00b1\u0088 \u00e0\u00b0\u0087\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b2\u00e0\u00b1\u0080\u00e0\u00b0\u00b7\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b7\u00e0\u00b0\u00a8\u00e0\u00b1\u008d \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087 \u00e0\u00b0\u00a4\u00e0\u00b1\u0081\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a3\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b0\u00be \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0097\u00e0\u00b0\u00a3\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00ac\u00e0\u00b0\u00a1\u00e0\u00b1\u0081\u00e0\u00b0\u00a4\u00e0\u00b1\u0081\u00e0\u00b0\u0082\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>"
   };
 
-  function openInAppDoc(docKey, titleText) {
+  function extractDocInnerHtml(rawHtml) {
+    const bodyMatch = rawHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    const inner = (bodyMatch ? bodyMatch[1] : rawHtml).replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+    return '<div class="mvv-doc-wrap">' + inner + '</div>';
+  }
+
+  async function openInAppDoc(docKey, titleText) {
     document.getElementById('inAppDocTitle').textContent = titleText || 'Legal Document';
-    document.getElementById('inAppDocContent').innerHTML = HOTEL_EMBEDDED_DOCS[docKey] || HOTEL_EMBEDDED_DOCS.hotel_terms;
+    const contentEl = document.getElementById('inAppDocContent');
+    contentEl.innerHTML = HOTEL_EMBEDDED_DOCS[docKey] || HOTEL_EMBEDDED_DOCS.hotel_terms;
     document.getElementById('inAppDocBody').scrollTop = 0;
     document.getElementById('inAppDocModal').classList.remove('hidden');
+    const path = HOTEL_DOC_PATHS[docKey];
+    if (path) {
+      try {
+        const res = await fetch(path, { cache: 'no-cache' });
+        if (res.ok) {
+          const html = await res.text();
+          if (html && html.includes('<main')) {
+            contentEl.innerHTML = extractDocInnerHtml(html);
+          }
+        }
+      } catch (err) {}
+    }
   }
 
   function closeInAppDoc() {
