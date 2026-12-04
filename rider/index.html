@@ -629,7 +629,7 @@
     </form>
 
     <div style="text-align:center; margin-top:14px;">
-      <a href="#" onclick="backToLoginFromKyc(event)" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;" data-i18n="backLogin">← Back to Rider Login</a>
+      <a href="#" onclick="backToRegisterFromKyc(event)" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;" data-i18n="backRegister">← Back to Registration (Step 1)</a>
     </div>
   </div>
 </section>
@@ -852,6 +852,7 @@
       lblRePin: 'Re-enter 4-Digit MPIN *',
       regBtn: 'Confirm & Next (Submit KYC) →',
       backLogin: '← Back to Rider Login',
+      backRegister: '← Back to Registration (Step 1)',
       pinMismatch: 'The two MPINs do not match. Please check again.',
       creating: 'Creating Account...',
       regFailed: 'Registration failed',
@@ -1059,6 +1060,7 @@
       lblRePin: '4 అంకెల ఎంపిన్ మళ్లీ ఇవ్వండి *',
       regBtn: 'నిర్ధారించి తదుపరి (కేవైసీ సమర్పించండి) →',
       backLogin: '← రైడర్ లాగిన్‌కు వెనక్కి',
+      backRegister: '← రిజిస్ట్రేషన్‌కు వెనక్కి (దశ 1)',
       pinMismatch: 'రెండు ఎంపిన్ లు సరిపోలలేదు. మళ్లీ చూడండి.',
       creating: 'ఖాతా సృష్టిస్తోంది...',
       regFailed: 'నమోదు విఫలమైంది',
@@ -2226,11 +2228,11 @@
     location.reload();
   }
 
-  function backToLoginFromKyc(e) {
+  function backToRegisterFromKyc(e) {
     if (e) e.preventDefault();
     localStorage.removeItem('mvv_rider_session');
     currentRider = null;
-    showScreen('loginView');
+    showScreen('registerView');
   }
 
   /* =====================  DASHBOARD  ===================== */
