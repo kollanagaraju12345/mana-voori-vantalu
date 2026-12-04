@@ -256,11 +256,170 @@
     .tab-view { display: none; }
     .tab-view.active { display: block; }
     .empty-msg { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
+
+    /* Hotel Brand Splash Screen */
+    #hotelSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: linear-gradient(155deg, #c2410c 0%, #ea580c 52%, #111827 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #hotelSplashScreen.splash-fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-badge-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      margin-bottom: 16px;
+    }
+    .splash-brand-title {
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+    .splash-partner-pill {
+      display: inline-block;
+      background: rgba(17, 24, 39, 0.82);
+      border: 1px solid rgba(255, 237, 213, 0.45);
+      color: #ffedd5;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+    }
+    .splash-loader-dots {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 22px;
+    }
+    .splash-loader-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      animation: splashPulse 1.1s infinite ease-in-out;
+    }
+    .splash-loader-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .splash-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes splashPulse {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Mandatory Terms Checkbox */
+    .consent-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      background: #f8fafc; border: 1.5px solid #e2e8f0;
+      border-radius: 11px; padding: 10px 11px; margin: 12px 0 14px;
+      font-size: 12px; line-height: 1.45; color: #374151;
+    }
+    .consent-row input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 1px; accent-color: var(--primary);
+      flex-shrink: 0; cursor: pointer;
+    }
+    .inapp-link {
+      color: var(--primary); font-weight: 800; text-decoration: underline; cursor: pointer;
+    }
+
+    /* In-App Legal Doc Viewer (Strictly Scoped — Zero CSS Leak) */
+    .doc-modal-sheet {
+      background: #fff; width: 100%; max-width: 640px; height: 86vh;
+      border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+    .doc-modal-hdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 13px 16px; border-bottom: 1px solid var(--border); background: #fff;
+    }
+    .doc-modal-body {
+      flex: 1; overflow-y: auto; padding: 14px; background: #f9fafb;
+    }
+    .mvv-doc-wrap {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; color: #1f2937; line-height: 1.6;
+    }
+    .mvv-doc-hdr {
+      background: #d94f04; color: #fff; padding: 18px 16px; text-align: center;
+    }
+    .mvv-doc-hdr h2 { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
+    .mvv-doc-hdr p { font-size: 12px; opacity: 0.92; }
+    .mvv-doc-meta {
+      background: #fff4ee; padding: 9px 14px; font-size: 11.5px; color: #7c2d12;
+      border-bottom: 1px solid #fed7aa; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+    .mvv-doc-inner { padding: 16px; font-size: 13px; }
+    .mvv-doc-inner h3 {
+      font-size: 14px; color: #d94f04; margin: 16px 0 6px;
+      border-bottom: 1px solid #e5e7eb; padding-bottom: 3px;
+    }
+    .mvv-doc-inner h3:first-child { margin-top: 0; }
+    .mvv-doc-inner ul { margin: 5px 0 10px 18px; }
+    .mvv-doc-inner li { margin-bottom: 5px; }
+    .mvv-doc-alert {
+      background: #fef2f2; border-left: 4px solid #dc2626; padding: 10px 12px;
+      border-radius: 6px; margin: 10px 0; font-size: 12.5px;
+    }
+    .mvv-doc-info {
+      background: #f3f4f6; border-left: 4px solid #d94f04; padding: 10px 12px;
+      border-radius: 6px; margin: 10px 0; font-size: 12.5px;
+    }
+    .mvv-doc-te {
+      margin-top: 18px; background: #fffbeb; border: 1px solid #fde68a;
+      border-radius: 10px; padding: 14px;
+    }
+    .mvv-doc-te h3 { color: #b45309; border-bottom-color: #fde68a; margin-top: 0; }
+
   </style>
 </head>
 <body>
 
 <div id="toast"></div>
+
+<!-- HOTEL BRAND SPLASH SCREEN -->
+<div id="hotelSplashScreen" aria-hidden="true">
+  <div class="splash-badge-box">🍲</div>
+  <div class="splash-brand-title" data-i18n="splash_brand">Mana Voori Vantalu</div>
+  <div class="splash-partner-pill" data-i18n="splash_tag">🍽️ Hotel Partner Kitchen</div>
+  <div class="splash-loader-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- IN-APP LEGAL DOCUMENT VIEWER (ZERO CSS LEAK) -->
+<div id="inAppDocModal" class="modal-bg hidden" style="z-index:130;" onclick="if(event.target===this) closeInAppDoc()">
+  <div class="doc-modal-sheet">
+    <div class="doc-modal-hdr">
+      <strong id="inAppDocTitle" style="font-size:15px; font-weight:800;">Legal Document</strong>
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeInAppDoc()" data-i18n="btn_close">✕ Close</button>
+    </div>
+    <div class="doc-modal-body" id="inAppDocBody">
+      <div id="inAppDocContent"></div>
+    </div>
+  </div>
+</div>
 <button type="button" class="lang-float lang-toggle" id="langBtnAuth" onclick="toggleLang()">తెలుగు</button>
 
 <!-- 1. HOTEL PARTNER LOGIN SCREEN -->
@@ -303,8 +462,8 @@
     <div class="login-footer">
       <a href="#" data-i18n="forgot_pin" onclick="forgotHotelPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 MPIN Reset (WhatsApp)</a>
       <div>
-        <a href="../privacy.html" target="_blank" data-i18n="privacy" style="color:var(--muted); text-decoration:none;">Privacy</a> •
-        <a href="../terms.html" target="_blank" data-i18n="terms" style="color:var(--muted); text-decoration:none;">Terms</a>
+        <span class="inapp-link" data-i18n="privacy" onclick="openInAppDoc('privacy', t('doc_privacy_title'))" style="color:var(--muted);">Privacy</span> •
+        <span class="inapp-link" data-i18n="terms" onclick="openInAppDoc('hotel_terms', t('doc_terms_title'))" style="color:var(--muted);">Terms</span>
       </div>
     </div>
   </div>
@@ -386,7 +545,17 @@
         </div>
       </div>
 
-      <button type="submit" class="btn btn-green btn-block" id="regSubmitBtn" data-i18n="btn_submit_app" style="margin-top:16px;">Submit Hotel Application ✓</button>
+      <div class="consent-row">
+        <input type="checkbox" id="regHotelTermsCheck" />
+        <label for="regHotelTermsCheck" style="cursor:pointer;">
+          <span data-i18n="agree_prefix">I agree to the</span>
+          <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('hotel_terms', t('doc_terms_title'))" data-i18n="link_hotel_terms">Hotel Terms &amp; Conditions</span>
+          <span data-i18n="agree_and">and</span>
+          <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('privacy', t('doc_privacy_title'))" data-i18n="link_privacy">Privacy Policy</span>
+          <span data-i18n="agree_suffix">of Mana Voori Vantalu.</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-green btn-block" id="regSubmitBtn" data-i18n="btn_submit_app" style="margin-top:6px;">Submit Hotel Application ✓</button>
       <p id="reg2Err" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
 
@@ -621,6 +790,16 @@
   const I18N = {
     en: {
       brand_login: '🍲 Mana Voori Vantalu • Partner',
+      splash_brand: 'Mana Voori Vantalu',
+      splash_tag: '🍽️ Hotel Partner Kitchen',
+      doc_terms_title: 'Restaurant Partner Terms & Conditions',
+      doc_privacy_title: 'Privacy Policy',
+      agree_prefix: 'I agree to the',
+      link_hotel_terms: 'Hotel Terms & Conditions',
+      agree_and: 'and',
+      link_privacy: 'Privacy Policy',
+      agree_suffix: 'of Mana Voori Vantalu.',
+      err_terms_required: 'Please tick the Terms & Conditions and Privacy Policy checkbox to submit your hotel application.',
       login_title: 'Hotel Kitchen Login',
       login_sub: 'Login with your registered 10-digit mobile number & 4-digit MPIN.',
       lbl_reg_mobile: 'Registered Mobile Number *',
@@ -774,6 +953,16 @@
     },
     te: {
       brand_login: '🍲 మన ఊరి వంటలు • పార్టనర్',
+      splash_brand: 'మన ఊరి వంటలు',
+      splash_tag: '🍽️ హోటల్ పార్టనర్ కిచెన్',
+      doc_terms_title: 'హోటల్ పార్టనర్ నియమాలు & షరతులు',
+      doc_privacy_title: 'గోప్యతా విధానం',
+      agree_prefix: 'నేను మన ఊరి వంటలు యొక్క',
+      link_hotel_terms: 'హోటల్ నియమాలు & షరతులు',
+      agree_and: 'మరియు',
+      link_privacy: 'గోప్యతా విధానం',
+      agree_suffix: 'అంగీకరిస్తున్నాను.',
+      err_terms_required: 'హోటల్ దరఖాస్తు సమర్పించడానికి నియమాలు & షరతులు మరియు గోప్యతా విధానం చెక్‌బాక్స్ టిక్ చేయండి.',
       login_title: 'హోటల్ కిచెన్ లాగిన్',
       login_sub: 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ & 4 అంకెల MPIN తో లాగిన్ అవ్వండి.',
       lbl_reg_mobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్ *',
@@ -1237,7 +1426,113 @@
     regPin1Boxes[0].focus();
   });
 
-  // REGISTER AS HOTEL — STEP 2 (SUBMIT)
+
+  /* ===================== HOTEL SPLASH SCREEN (2.5s) ===================== */
+  let hotelSplashDismissed = false;
+  function dismissHotelSplash() {
+    if (hotelSplashDismissed) return;
+    hotelSplashDismissed = true;
+    const sp = document.getElementById('hotelSplashScreen');
+    if (!sp) return;
+    sp.classList.add('splash-fade-out');
+    setTimeout(() => sp.remove(), 480);
+  }
+  setTimeout(dismissHotelSplash, 2500);
+
+  /* ===================== IN-APP LEGAL DOC VIEWER (ZERO CSS LEAK) ===================== */
+  const HOTEL_EMBEDDED_DOCS = {
+    hotel_terms: `
+      <div class="mvv-doc-wrap">
+        <div class="mvv-doc-hdr">
+          <h2>Mana Voori Vantalu</h2>
+          <p>Restaurant Partner Terms &amp; Conditions</p>
+        </div>
+        <div class="mvv-doc-meta">
+          <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., AP</span>
+          <span><strong>Effective:</strong> December 2026</span>
+        </div>
+        <div class="mvv-doc-inner">
+          <p>By registering as a Restaurant / Hotel Partner on <strong>Mana Voori Vantalu</strong>, you agree to the following terms:</p>
+
+          <h3>1. Food Quality, Hygiene &amp; FSSAI Compliance</h3>
+          <ul>
+            <li>You are solely responsible for food preparation, freshness, taste, hygiene, tamper-evident packaging, allergen safety, and valid FSSAI compliance.</li>
+            <li>Menu prices and stock availability ("IN STOCK" / "SOLD OUT") must be kept accurate in the Kitchen Panel.</li>
+          </ul>
+
+          <h3>2. Order Acceptance &amp; Preparation Timeliness</h3>
+          <ul>
+            <li>Once an order is accepted and cooking starts, cancellation is not permitted for customers.</li>
+            <li>Mark orders <strong>Ready for Pickup</strong> promptly so delivery riders can pick up hot food on time.</li>
+          </ul>
+
+          <h3>3. Commission, Payouts &amp; 30-Day Activity Rule</h3>
+          <div class="mvv-doc-alert">
+            <strong>Commission &amp; Settlements:</strong> Agreed platform commission and applicable taxes/charges are settled as per account terms. Hotels with no orders for 30+ days or policy/FSSAI violations may be moved to Inactive or suspended.
+          </div>
+
+          <h3>4. Grievance Officer &amp; Jurisdiction</h3>
+          <div class="mvv-doc-info">
+            <strong>Grievance Officer:</strong> Kolla Nagaraju<br/>
+            <strong>Business:</strong> Mana Voori Vantalu, Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558<br/>
+            <strong>Email:</strong> manavoorivantalu.official@gmail.com<br/>
+            <strong>Jurisdiction:</strong> Courts of Bobbili / Vizianagaram District, Andhra Pradesh.
+          </div>
+
+          <div class="mvv-doc-te">
+            <h3>తెలుగు సారాంశం (ముఖ్య నిబంధనలు)</h3>
+            <ul>
+              <li><strong>ఆహార నాణ్యత &amp; FSSAI:</strong> వంట రుచి, పరిశుభ్రత, నాణ్యత, ప్యాకింగ్ మరియు FSSAI నిబంధనలకు సంబంధిత హోటల్ పూర్తి బాధ్యత వహిస్తుంది.</li>
+              <li><strong>స్టాక్ &amp; ఆర్డర్లు:</strong> అందుబాటులో లేని ఐటమ్స్‌ను వెంటనే ఆఫ్ చేయాలి. వంట మొదలయ్యాక ఆర్డర్ క్యాన్సిల్ చేయడం కుదరదు.</li>
+              <li><strong>సెటిల్మెంట్ &amp; 30 రోజుల నియమం:</strong> నిర్ణీత కమిషన్ ప్రకారం పేమెంట్ సెటిల్మెంట్ ఉంటుంది. 30 రోజులకు పైగా ఆర్డర్లు లేకపోయినా లేదా నిబంధనలు ఉల్లంఘించినా ఖాతా ఇన్‌యాక్టివ్/బ్లాక్ కావచ్చు.</li>
+            </ul>
+          </div>
+        </div>
+      </div>`,
+    privacy: `
+      <div class="mvv-doc-wrap">
+        <div class="mvv-doc-hdr">
+          <h2>Mana Voori Vantalu</h2>
+          <p>Privacy Policy</p>
+        </div>
+        <div class="mvv-doc-meta">
+          <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., AP</span>
+          <span><strong>Effective:</strong> December 2026</span>
+        </div>
+        <div class="mvv-doc-inner">
+          <p><strong>Mana Voori Vantalu</strong> protects partner data in accordance with applicable Indian privacy laws.</p>
+          <h3>1. Information Collected</h3>
+          <ul>
+            <li>Hotel name, owner name, phone number, 14-digit FSSAI number, kitchen location/GPS, menu pricing, and order/payout records.</li>
+          </ul>
+          <h3>2. Grievance Contact</h3>
+          <div class="mvv-doc-info">
+            <strong>Grievance Officer:</strong> Kolla Nagaraju • Bobbili, AP - 535558<br/>
+            <strong>Email:</strong> manavoorivantalu.official@gmail.com
+          </div>
+          <div class="mvv-doc-te">
+            <h3>తెలుగు సారాంశం (గోప్యతా విధానం)</h3>
+            <ul>
+              <li>హోటల్ పేరు, ఫోన్ నంబర్, FSSAI నంబర్, లొకేషన్ మరియు పేఅవుట్ వివరాలను ఆర్డర్ నిర్వహణ మరియు సెటిల్మెంట్ కోసం మాత్రమే ఉపయోగిస్తాము.</li>
+            </ul>
+          </div>
+        </div>
+      </div>`
+  };
+
+  function openInAppDoc(docKey, titleText) {
+    document.getElementById('inAppDocTitle').textContent = titleText || 'Legal Document';
+    document.getElementById('inAppDocContent').innerHTML = HOTEL_EMBEDDED_DOCS[docKey] || HOTEL_EMBEDDED_DOCS.hotel_terms;
+    document.getElementById('inAppDocBody').scrollTop = 0;
+    document.getElementById('inAppDocModal').classList.remove('hidden');
+  }
+
+  function closeInAppDoc() {
+    document.getElementById('inAppDocModal').classList.add('hidden');
+    document.getElementById('inAppDocContent').innerHTML = '';
+  }
+
+    // REGISTER AS HOTEL — STEP 2 (SUBMIT)
   document.getElementById('hotelRegStep2Form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!pendingRegData) return showScreen('regStep1View');
@@ -1247,6 +1542,13 @@
     const btn = document.getElementById('regSubmitBtn');
 
     errEl.style.display = 'none';
+    const agreed = Boolean(document.getElementById('regHotelTermsCheck')?.checked);
+    if (!agreed) {
+      errEl.textContent = t('err_terms_required');
+      errEl.style.display = 'block';
+      toast(t('err_terms_required'));
+      return;
+    }
     if (!/^\d{4}$/.test(pin1) || pin1 !== pin2) {
       errEl.textContent = t('err_pin_mismatch');
       errEl.style.display = 'block';
