@@ -427,53 +427,33 @@
         <div id="riderSettleList"></div>
       </div>
 
-      <!-- SUB-TAB B: DAY CLOSE MANUAL LEDGER -->
+      <!-- SUB-TAB B: AUTO DAY CLOSE (ZERO MANUAL ENTRIES) -->
       <div id="tallySub-DAYCLOSE" class="hidden">
         <div class="card">
           <div class="card-hdr">
-            <h4>🔒 Day Close Manual Ledger</h4>
+            <h4>🔒 Auto Day Close</h4>
             <span id="dcStatusBadge" class="badge b-amber">OPEN</span>
           </div>
-          <div class="field" style="margin-bottom:10px;">
-            <label>Closing Date (IST)</label>
-            <input type="date" id="dcDate" onchange="renderDayCloseLedger()" />
-          </div>
-          <div id="dcAutoSnapshot" class="info-note" style="display:none;"></div>
 
-          <form id="dcEntryForm" class="form-grid two" style="margin-bottom:10px;">
-            <div class="field">
-              <label>Entry Type *</label>
-              <select id="dcType">
-                <option value="COLLECTED">📥 Collected From (Rider / Shop)</option>
-                <option value="GIVEN">📤 Given To (Hotel / Rider)</option>
-              </select>
+          <div class="row-actions" style="margin-bottom:12px;">
+            <div class="field" style="flex:1;">
+              <label>Closing Date (IST)</label>
+              <input type="date" id="dcDate" onchange="loadDayCloseStatus()" />
             </div>
-            <div class="field">
-              <label>Name (Hotel / Rider) *</label>
-              <input type="text" id="dcParty" placeholder="e.g. Chandhu / Naga Restaurant" required />
-            </div>
-            <div class="field">
-              <label>Amount (₹) *</label>
-              <input type="number" id="dcAmount" step="1" min="1" placeholder="500" required />
-            </div>
-            <div class="field">
-              <label>Note (Optional)</label>
-              <input type="text" id="dcNote" placeholder="Cash / PhonePe / UPI ref" />
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <button type="submit" class="btn btn-primary btn-block btn-sm">+ Add Settlement Entry</button>
-            </div>
-          </form>
-
-          <div class="kpi-grid" style="margin-bottom:10px;">
-            <div class="kpi"><div class="lbl">Total Collected</div><div class="val green" id="dcTotalIn">₹0</div></div>
-            <div class="kpi"><div class="lbl">Total Given</div><div class="val red" id="dcTotalOut">₹0</div></div>
+            <button type="button" class="btn btn-primary btn-sm" style="margin-top:18px; height:40px;" onclick="loadDayCloseStatus()">↻ Check</button>
           </div>
 
-          <div id="dcEntriesList"></div>
+          <div class="kpi-grid" style="margin-bottom:12px;">
+            <div class="kpi"><div class="lbl">Delivered</div><div class="val" id="dcOrdersCount">0</div></div>
+            <div class="kpi"><div class="lbl">COD Cash</div><div class="val orange" id="dcCodTotal">₹0</div></div>
+            <div class="kpi"><div class="lbl">UPI Total</div><div class="val blue" id="dcUpiTotal">₹0</div></div>
+            <div class="kpi"><div class="lbl">Net Profit</div><div class="val green" id="dcNetProfit">₹0</div></div>
+          </div>
 
-          <div class="row-actions" style="margin-top:10px;">
-            <button type="button" class="btn btn-green btn-block" id="dcCloseDayBtn" onclick="toggleCloseDay()">🔒 Close This Day Financially ✓</button>
+          <div id="dcPendingWarnBox" style="margin-bottom:12px;"></div>
+
+          <div class="row-actions">
+            <button type="button" class="btn btn-green btn-block" id="dcCloseDayBtn" onclick="toggleCloseDay()">🔒 Close Day (All Clear ✓)</button>
           </div>
         </div>
 
@@ -897,7 +877,7 @@
     const today = getTodayIST();
     document.getElementById('settleFromDate').value = today;
     document.getElementById('settleToDate').value = today;
-    document.getElementById('dcDate').value = getYesterdayIST();
+    document.getElementById('dcDate').value = getTodayIST();
     document.getElementById('gstMonth').value = getMonthIST();
 
     await loadActivityWindows();
@@ -960,7 +940,7 @@
     if (currentTab === 'orders') loadOrders();
     if (currentTab === 'settlement') {
       if (tallySubTab === 'TALLY') loadSettlements();
-      else if (tallySubTab === 'DAYCLOSE') renderDayCloseLedger();
+      else if (tallySubTab === 'DAYCLOSE') loadDayCloseStatus();
       else if (tallySubTab === 'GST') loadMonthlyGstReport();
     }
     if (currentTab === 'customers') loadCustomers();
@@ -1307,7 +1287,7 @@
       document.getElementById('tallySub-' + k).classList.toggle('hidden', k !== sub);
     });
     if (sub === 'TALLY') loadSettlements();
-    if (sub === 'DAYCLOSE') renderDayCloseLedger();
+    if (sub === 'DAYCLOSE') loadDayCloseStatus();
     if (sub === 'GST') loadMonthlyGstReport();
   }
 
@@ -1538,108 +1518,136 @@
     loadSettlements();
   }
 
-  // DAY CLOSE MANUAL LEDGER LOGIC
-  document.getElementById('dcEntryForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const dateStr = document.getElementById('dcDate').value || getYesterdayIST();
-    const store = loadJsonLS(LS_DAY_CLOSE, {});
-    if (!store[dateStr]) store[dateStr] = { closed: false, closedAt: null, entries: [] };
-    if (store[dateStr].closed) return toast('This day is already closed. Reopen it to add entries.');
+  // AUTO DAY CLOSE LOGIC (ZERO MANUAL ENTRIES — LIVE PENDING CHECK)
+  let dcLiveState = { dateStr: '', pendingHotels: [], pendingRiders: [], snapshot: null };
 
-    store[dateStr].entries.push({
-      id: 'dc_' + Date.now(),
-      type: document.getElementById('dcType').value,
-      party: document.getElementById('dcParty').value.trim(),
-      amount: Number(document.getElementById('dcAmount').value),
-      note: document.getElementById('dcNote').value.trim(),
-      at: new Date().toISOString()
-    });
-    saveJsonLS(LS_DAY_CLOSE, store);
-    document.getElementById('dcParty').value = '';
-    document.getElementById('dcAmount').value = '';
-    document.getElementById('dcNote').value = '';
-    toast('Entry added to Day Close ledger ✓');
-    renderDayCloseLedger();
-  });
-
-  function deleteDayCloseEntry(dateStr, entryId) {
-    const store = loadJsonLS(LS_DAY_CLOSE, {});
-    if (!store[dateStr] || store[dateStr].closed) return;
-    store[dateStr].entries = store[dateStr].entries.filter(x => x.id !== entryId);
-    saveJsonLS(LS_DAY_CLOSE, store);
-    renderDayCloseLedger();
+  function jumpToTallyForDate(dateStr) {
+    document.getElementById('settleFromDate').value = dateStr;
+    document.getElementById('settleToDate').value = dateStr;
+    document.getElementById('quickDateToday').classList.toggle('active', dateStr === getTodayIST());
+    document.getElementById('quickDateYesterday').classList.toggle('active', dateStr === getYesterdayIST());
+    const btn = document.querySelectorAll('#tallySubTabs .sub-tab-btn')[0];
+    switchTallySubTab('TALLY', btn);
   }
 
-  function toggleCloseDay() {
-    const dateStr = document.getElementById('dcDate').value || getYesterdayIST();
-    const store = loadJsonLS(LS_DAY_CLOSE, {});
-    if (!store[dateStr]) store[dateStr] = { closed: false, closedAt: null, entries: [] };
-    const isClosed = store[dateStr].closed;
+  async function loadDayCloseStatus() {
+    const dateStr = document.getElementById('dcDate').value || getTodayIST();
+    const { start, end } = istRange(dateStr);
 
-    if (!isClosed) {
-      if (!confirm(`Close ${dateStr} financially? You can view this record anytime in Closed Days History.`)) return;
-      store[dateStr].closed = true;
-      store[dateStr].closedAt = new Date().toISOString();
-      if (lastTallySnapshot && lastTallySnapshot.date === dateStr) {
-        store[dateStr].snapshot = lastTallySnapshot;
-      }
-      toast(`🔒 Day ${dateStr} Closed Successfully!`);
-    } else {
-      if (!confirm(`Reopen ${dateStr} to edit entries?`)) return;
-      store[dateStr].closed = false;
-      toast(`Day ${dateStr} Reopened`);
+    const warnBox = document.getElementById('dcPendingWarnBox');
+    warnBox.innerHTML = `<div class="info-note" style="margin-bottom:0;">⏳ Checking pending Hotel &amp; Rider settlements for ${dateStr}...</div>`;
+
+    const [ordersRes, settledRes] = await Promise.all([
+      db.from('orders')
+        .select('*, hotels(id, name), delivery_boys(id, name)')
+        .eq('status', 'DELIVERED')
+        .gte('created_at', start)
+        .lte('created_at', end),
+      db.from('daily_settlements')
+        .select('*')
+        .eq('settlement_date', dateStr)
+        .eq('status', 'SETTLED')
+    ]);
+
+    if (ordersRes.error) {
+      warnBox.innerHTML = `<div class="alert-banner hotel-alert">Error checking status: ${esc(ordersRes.error.message)}</div>`;
+      return;
     }
-    saveJsonLS(LS_DAY_CLOSE, store);
-    renderDayCloseLedger();
-  }
 
-  function renderDayCloseLedger() {
-    const dateStr = document.getElementById('dcDate').value || getYesterdayIST();
+    const orders = ordersRes.data || [];
+    const settledRows = settledRes.data || [];
+    const isSettled = (type, id) => settledRows.some(s => s.entity_type === type && s.entity_id === id);
+
+    let codTotal = 0, upiTotal = 0, gstTotal = 0, netTotal = 0;
+    const hotelMap = {}, riderMap = {};
+
+    orders.forEach(o => {
+      const custTotal = Number(o.customer_total || 0);
+      const rBasePay = Number(o.rider_payout || 0);
+      const tipAmt = extractOrderTip(o);
+      const hPay = Number(o.hotel_payout || 0);
+
+      if (o.payment_mode === 'COD') codTotal += custTotal;
+      else upiTotal += custTotal;
+      gstTotal += Number(o.govt_gst_payable || 0);
+      netTotal += Number(o.platform_net_profit || 0);
+
+      if (o.hotel_id) {
+        if (!hotelMap[o.hotel_id]) hotelMap[o.hotel_id] = { id: o.hotel_id, name: o.hotels?.name || 'Hotel', netPayout: 0, orders: 0 };
+        hotelMap[o.hotel_id].orders += 1;
+        hotelMap[o.hotel_id].netPayout += hPay;
+      }
+      if (o.rider_id) {
+        if (!riderMap[o.rider_id]) riderMap[o.rider_id] = { id: o.rider_id, name: o.delivery_boys?.name || 'Rider', codCash: 0, totalEarned: 0, orders: 0 };
+        riderMap[o.rider_id].orders += 1;
+        if (o.payment_mode === 'COD') riderMap[o.rider_id].codCash += custTotal;
+        riderMap[o.rider_id].totalEarned += (rBasePay + tipAmt);
+      }
+    });
+
+    const pendingHotels = Object.values(hotelMap).filter(h => !isSettled('HOTEL', h.id));
+    const pendingRiders = Object.values(riderMap).filter(r => !isSettled('RIDER', r.id));
+
+    dcLiveState = {
+      dateStr,
+      pendingHotels,
+      pendingRiders,
+      snapshot: {
+        date: dateStr,
+        ordersCount: orders.length,
+        codTotal,
+        upiTotal,
+        gstTotal,
+        netTotal,
+        hotelsCount: Object.keys(hotelMap).length,
+        ridersCount: Object.keys(riderMap).length
+      }
+    };
+
+    document.getElementById('dcOrdersCount').textContent = orders.length;
+    document.getElementById('dcCodTotal').textContent = inr(codTotal);
+    document.getElementById('dcUpiTotal').textContent = inr(upiTotal);
+    document.getElementById('dcNetProfit').textContent = inr(netTotal);
+
     const store = loadJsonLS(LS_DAY_CLOSE, {});
-    const dayObj = store[dateStr] || { closed: false, closedAt: null, entries: [] };
+    const dayObj = store[dateStr] || { closed: false, closedAt: null };
 
     const badge = document.getElementById('dcStatusBadge');
     badge.className = 'badge ' + (dayObj.closed ? 'b-green' : 'b-amber');
     badge.textContent = dayObj.closed ? '🔒 DAY CLOSED' : 'OPEN';
 
     const closeBtn = document.getElementById('dcCloseDayBtn');
-    closeBtn.className = 'btn btn-block ' + (dayObj.closed ? 'btn-outline' : 'btn-green');
-    closeBtn.textContent = dayObj.closed ? '🔓 Reopen Day for Editing' : `🔒 Close ${dateStr} Financially ✓`;
+    const hasPending = pendingHotels.length > 0 || pendingRiders.length > 0;
 
-    const snapEl = document.getElementById('dcAutoSnapshot');
-    const snap = dayObj.snapshot || (lastTallySnapshot && lastTallySnapshot.date === dateStr ? lastTallySnapshot : null);
-    if (snap) {
-      snapEl.style.display = 'block';
-      snapEl.innerHTML = `📌 Tally Snapshot (${dateStr}): COD <strong>${inr(snap.codTotal)}</strong> • UPI <strong>${inr(snap.upiTotal)}</strong> • Net Profit <strong>${inr(snap.netTotal)}</strong>`;
+    if (dayObj.closed) {
+      warnBox.innerHTML = `
+        <div style="background:#dcfce7; border:1.5px solid #86efac; color:#166534; padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700;">
+          🔒 Day <strong>${dateStr}</strong> is Financially Closed (${fmtDateTime(dayObj.closedAt)}).
+        </div>`;
+      closeBtn.className = 'btn btn-outline btn-block';
+      closeBtn.textContent = '🔓 Reopen Day';
+    } else if (hasPending) {
+      const hItems = pendingHotels.map(h => `<li>🍽️ <strong>${esc(h.name)}</strong> — Pay ${inr(h.netPayout)}</li>`).join('');
+      const rItems = pendingRiders.map(r => {
+        const net = Number((r.codCash - r.totalEarned).toFixed(2));
+        const txt = net >= 0 ? `Collect ${inr(net)}` : `Pay ${inr(Math.abs(net))}`;
+        return `<li>🛵 <strong>${esc(r.name)}</strong> — ${txt}</li>`;
+      }).join('');
+      warnBox.innerHTML = `
+        <div style="background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; padding:11px 12px; border-radius:10px; font-size:12.5px;">
+          <div style="font-weight:800; margin-bottom:6px;">⚠️ Pending Settlements (${pendingHotels.length} Hotels, ${pendingRiders.length} Riders):</div>
+          <ul style="margin:0 0 10px 18px; line-height:1.55;">${hItems}${rItems}</ul>
+          <button type="button" class="btn btn-primary btn-sm" onclick="jumpToTallyForDate('${dateStr}')">📊 Go to Tally &amp; Settle →</button>
+        </div>`;
+      closeBtn.className = 'btn btn-outline btn-block';
+      closeBtn.textContent = `⚠️ Pending Payments — Cannot Close ${dateStr}`;
     } else {
-      snapEl.style.display = 'none';
-    }
-
-    let totalIn = 0, totalOut = 0;
-    dayObj.entries.forEach(en => {
-      if (en.type === 'COLLECTED') totalIn += Number(en.amount || 0);
-      else totalOut += Number(en.amount || 0);
-    });
-    document.getElementById('dcTotalIn').textContent = inr(totalIn);
-    document.getElementById('dcTotalOut').textContent = inr(totalOut);
-
-    const listEl = document.getElementById('dcEntriesList');
-    if (!dayObj.entries.length) {
-      listEl.innerHTML = `<div class="empty-msg" style="padding:14px;">No manual settlement entries recorded for ${dateStr}.</div>`;
-    } else {
-      listEl.innerHTML = dayObj.entries.map(en => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid var(--border); gap:8px;">
-          <div>
-            <span class="badge ${en.type === 'COLLECTED' ? 'b-green' : 'b-red'}">${en.type === 'COLLECTED' ? 'COLLECTED' : 'GIVEN'}</span>
-            <strong style="margin-left:6px; font-size:13px;">${esc(en.party)}</strong>
-            ${en.note ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(en.note)}</div>` : ''}
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="color:${en.type === 'COLLECTED' ? 'var(--green)' : 'var(--red)'};">${en.type === 'COLLECTED' ? '+' : '-'}${inr(en.amount)}</strong>
-            ${dayObj.closed ? '' : `<button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteDayCloseEntry('${dateStr}','${en.id}')">✕</button>`}
-          </div>
-        </div>
-      `).join('');
+      warnBox.innerHTML = `
+        <div style="background:#dcfce7; border:1.5px solid #86efac; color:#166534; padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700;">
+          ✅ All Clear! ${orders.length ? 'All Hotel payouts &amp; Rider COD settlements are completed for ' + dateStr + '.' : 'No delivered orders pending on ' + dateStr + '.'}
+        </div>`;
+      closeBtn.className = 'btn btn-green btn-block';
+      closeBtn.textContent = `🔒 Close ${dateStr} (All Clear ✓)`;
     }
 
     // Closed Days History
@@ -1650,20 +1658,50 @@
     } else {
       histEl.innerHTML = closedDates.map(d => {
         const obj = store[d];
-        const sumIn = (obj.entries || []).filter(x => x.type === 'COLLECTED').reduce((s, x) => s + Number(x.amount || 0), 0);
-        const sumOut = (obj.entries || []).filter(x => x.type === 'GIVEN').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const snap = obj.snapshot || {};
         return `
-        <div class="card" style="padding:11px 14px; cursor:pointer;" onclick="document.getElementById('dcDate').value='${d}'; renderDayCloseLedger();">
+        <div class="card" style="padding:11px 14px; cursor:pointer;" onclick="document.getElementById('dcDate').value='${d}'; loadDayCloseStatus();">
           <div class="card-hdr" style="margin-bottom:4px;">
             <strong>📅 ${d}</strong>
-            <span class="badge b-green">🔒 CLOSED</span>
+            <span class="badge b-green">🔒 ALL CLEAR • CLOSED</span>
           </div>
           <div style="font-size:12px; color:#374151;">
-            Collected: <strong style="color:var(--green);">${inr(sumIn)}</strong> | Given: <strong style="color:var(--red);">${inr(sumOut)}</strong> | Entries: ${(obj.entries || []).length}
+            Orders: <strong>${snap.ordersCount || 0}</strong> | COD: <strong style="color:var(--primary);">${inr(snap.codTotal || 0)}</strong> | UPI: <strong style="color:var(--blue);">${inr(snap.upiTotal || 0)}</strong> | Profit: <strong style="color:var(--green);">${inr(snap.netTotal || 0)}</strong>
           </div>
         </div>`;
       }).join('');
     }
+  }
+
+  function toggleCloseDay() {
+    const dateStr = document.getElementById('dcDate').value || getTodayIST();
+    const store = loadJsonLS(LS_DAY_CLOSE, {});
+    if (!store[dateStr]) store[dateStr] = { closed: false, closedAt: null };
+    const isClosed = store[dateStr].closed;
+
+    if (!isClosed) {
+      const pH = dcLiveState.pendingHotels || [];
+      const pR = dcLiveState.pendingRiders || [];
+      if (pH.length > 0 || pR.length > 0) {
+        const names = [
+          ...pH.map(h => `Hotel: ${h.name}`),
+          ...pR.map(r => `Rider: ${r.name}`)
+        ].join(', ');
+        toast(`⚠️ Pending: ${names}`);
+        return;
+      }
+      if (!confirm(`All Clear for ${dateStr}! Lock and close this day financially?`)) return;
+      store[dateStr].closed = true;
+      store[dateStr].closedAt = new Date().toISOString();
+      store[dateStr].snapshot = dcLiveState.snapshot;
+      toast(`🔒 ${dateStr} Closed (All Clear ✓)`);
+    } else {
+      if (!confirm(`Reopen ${dateStr}?`)) return;
+      store[dateStr].closed = false;
+      toast(`Day ${dateStr} Reopened`);
+    }
+    saveJsonLS(LS_DAY_CLOSE, store);
+    loadDayCloseStatus();
   }
 
   // MONTH-END SHOP-WISE GST & PROFIT / LOSS
