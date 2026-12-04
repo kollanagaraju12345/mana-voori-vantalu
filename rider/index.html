@@ -1228,6 +1228,182 @@
     return I18N.en[k] ? t(k) : (mode || '');
   }
 
+  /* =====================  BILINGUAL NAME TRANSLITERATION (EN -> తెలుగు)  ===================== */
+  const RIDER_TE_GLOSSARY = {
+    'mana voori vantalu': 'మన ఊరి వంటలు',
+    'restaurant': 'రెస్టారెంట్',
+    'restaurants': 'రెస్టారెంట్లు',
+    'hotel': 'హోటల్',
+    'hotels': 'హోటళ్లు',
+    'tiffin': 'టిఫిన్',
+    'tiffins': 'టిఫిన్లు',
+    'center': 'సెంటర్',
+    'centre': 'సెంటర్',
+    'mess': 'మెస్',
+    'catering': 'కేటరింగ్',
+    'bakery': 'బేకరీ',
+    'sweets': 'స్వీట్స్',
+    'fast food': 'ఫాస్ట్ ఫుడ్',
+    'fast foods': 'ఫాస్ట్ ఫుడ్స్',
+    'family': 'ఫ్యామిలీ',
+    'dhaba': 'ధాబా',
+    'cafe': 'కేఫ్',
+    'kitchen': 'కిచెన్',
+    'foods': 'ఫుడ్స్',
+    'food': 'ఫుడ్',
+    'biryani': 'బిర్యానీ',
+    'dum biryani': 'దమ్ బిర్యానీ',
+    'chicken': 'చికెన్',
+    'mutton': 'మటన్',
+    'fish': 'చేపల',
+    'prawns': 'రొయ్యల',
+    'egg': 'ఎగ్',
+    'veg': 'వెజ్',
+    'non veg': 'నాన్ వెజ్',
+    'non-veg': 'నాన్-వెజ్',
+    'meals': 'భోజనం',
+    'full meals': 'ఫుల్ మీల్స్',
+    'mini meals': 'మినీ మీల్స్',
+    'dosa': 'దోశ',
+    'masala dosa': 'మసాలా దోశ',
+    'idli': 'ఇడ్లీ',
+    'vada': 'వడ',
+    'poori': 'పూరీ',
+    'puri': 'పూరీ',
+    'chapati': 'చపాతీ',
+    'parotta': 'పరోటా',
+    'fried rice': 'ఫ్రైడ్ రైస్',
+    'noodles': 'నూడుల్స్',
+    'manchurian': 'మంచూరియా',
+    'curry': 'కూర',
+    'fry': 'ఫ్రై',
+    'roast': 'రోస్ట్',
+    'special': 'స్పెషల్',
+    'bobbili': 'బొబ్బిలి',
+    'nandigama': 'నందిగామ',
+    'vizianagaram': 'విజయనగరం',
+    'main road': 'మెయిన్ రోడ్',
+    'road': 'రోడ్',
+    'street': 'వీధి',
+    'veedhi': 'వీధి',
+    'colony': 'కాలనీ',
+    'nagar': 'నగర్',
+    'near': 'దగ్గర',
+    'opp': 'ఎదురుగా',
+    'opposite': 'ఎదురుగా',
+    'junction': 'జంక్షన్',
+    'bazar': 'బజార్',
+    'bazaar': 'బజార్',
+    'gate': 'గేట్',
+    'local': 'స్థానిక',
+    'chandhu': 'చందు',
+    'chandu': 'చందు',
+    'kolla': 'కొల్లా',
+    'nagaraju': 'నాగరాజు',
+    'karthik': 'కార్తీక్',
+    'ravi': 'రవి',
+    'kumar': 'కుమార్',
+    'suresh': 'సురేష్',
+    'naga': 'నాగ',
+    'sri': 'శ్రీ',
+    'sai': 'సాయి',
+    'balaji': 'బాలాజీ',
+    'venkateswara': 'వెంకటేశ్వర',
+    'lakshmi': 'లక్ష్మీ',
+    'durga': 'దుర్గ',
+    'krishna': 'కృష్ణ',
+    'rama': 'రామ',
+    'annapurna': 'అన్నపూర్ణ',
+    'andhra': 'ఆంధ్ర',
+    'royal': 'రాయల్',
+    'grand': 'గ్రాండ్',
+    'spice': 'స్పైస్',
+    'spicy': 'స్పైసీ',
+    'tasty': 'టేస్టీ',
+    'new': 'న్యూ'
+  };
+
+  function enWordToTeluguScript(word) {
+    if (!word) return '';
+    if (/[ఀ-౿]/.test(word)) return word;
+    const lower = word.toLowerCase();
+    if (RIDER_TE_GLOSSARY[lower]) return RIDER_TE_GLOSSARY[lower];
+    if (!/^[a-z]+$/i.test(word)) return word;
+
+    const CONS = [
+      ['ksh', 'క్ష'], ['chh', 'ఛ'], ['ch', 'చ'], ['sh', 'ష'], ['th', 'థ'], ['dh', 'ధ'],
+      ['ph', 'ఫ'], ['bh', 'భ'], ['gh', 'ఘ'], ['jh', 'ఝ'], ['kh', 'ఖ'], ['ng', 'ంగ'],
+      ['k', 'క'], ['g', 'గ'], ['c', 'క'], ['j', 'జ'], ['t', 'ట'], ['d', 'డ'], ['n', 'న'],
+      ['p', 'ప'], ['f', 'ఫ'], ['b', 'బ'], ['m', 'మ'], ['y', 'య'], ['r', 'ర'], ['l', 'ల'],
+      ['v', 'వ'], ['w', 'వ'], ['s', 'స'], ['h', 'హ'], ['z', 'జ'], ['q', 'క'], ['x', 'క్స్']
+    ];
+    const VOW_INDEP = [
+      ['aa', 'ఆ'], ['ee', 'ఈ'], ['oo', 'ఊ'], ['ai', 'ఐ'], ['au', 'ఔ'], ['ou', 'ఔ'],
+      ['a', 'అ'], ['i', 'ఇ'], ['u', 'ఉ'], ['e', 'ఎ'], ['o', 'ఒ']
+    ];
+    const VOW_MATRA = [
+      ['aa', 'ా'], ['ee', 'ీ'], ['oo', 'ూ'], ['ai', 'ై'], ['au', 'ౌ'], ['ou', 'ౌ'],
+      ['a', ''], ['i', 'ి'], ['u', 'ు'], ['e', 'ె'], ['o', 'ొ']
+    ];
+
+    let out = '';
+    let i = 0;
+    const s = lower;
+    while (i < s.length) {
+      let matchedC = null;
+      for (const [pat, tel] of CONS) {
+        if (s.startsWith(pat, i)) { matchedC = [pat, tel]; break; }
+      }
+      if (matchedC) {
+        i += matchedC[0].length;
+        let matchedV = null;
+        for (const [vpat, vmat] of VOW_MATRA) {
+          if (s.startsWith(vpat, i)) { matchedV = [vpat, vmat]; break; }
+        }
+        if (matchedV) {
+          i += matchedV[0].length;
+          out += matchedC[1] + matchedV[1];
+        } else {
+          out += matchedC[1] + '్';
+        }
+      } else {
+        let matchedIV = null;
+        for (const [vpat, vind] of VOW_INDEP) {
+          if (s.startsWith(vpat, i)) { matchedIV = [vpat, vind]; break; }
+        }
+        if (matchedIV) {
+          i += matchedIV[0].length;
+          out += matchedIV[1];
+        } else {
+          out += s[i];
+          i += 1;
+        }
+      }
+    }
+    return out;
+  }
+
+  function toTeluguDisplay(text) {
+    const raw = String(text ?? '');
+    if (!raw.trim()) return raw;
+    const wholeKey = raw.trim().toLowerCase();
+    if (RIDER_TE_GLOSSARY[wholeKey]) return RIDER_TE_GLOSSARY[wholeKey];
+
+    let temp = raw;
+    const multiKeys = Object.keys(RIDER_TE_GLOSSARY).filter(k => k.includes(' ')).sort((a, b) => b.length - a.length);
+    for (const phrase of multiKeys) {
+      const re = new RegExp('\\b' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+      temp = temp.replace(re, RIDER_TE_GLOSSARY[phrase]);
+    }
+    return temp.replace(/[A-Za-z]+/g, w => enWordToTeluguScript(w));
+  }
+
+  function displayEntityName(rawText) {
+    if (!rawText) return '';
+    return rdrLang === 'te' ? toTeluguDisplay(rawText) : String(rawText);
+  }
+
+
   /* =====================  STATE  ===================== */
   let currentRider = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null');
   let availableOrders = [];
@@ -1347,6 +1523,10 @@
 
   /* =====================  LANGUAGE APPLY  ===================== */
   function renderHeaderSub() {
+    const nameEl = document.getElementById('hdrRiderName');
+    if (nameEl && currentRider?.name) {
+      nameEl.textContent = displayEntityName(currentRider.name);
+    }
     const el = document.getElementById('hdrPayoutRate');
     if (!el) return;
     el.textContent = currentRider
@@ -1399,7 +1579,7 @@
     document.getElementById('riderReviewsList').innerHTML = rows.map(r => `
       <div class="card" style="padding:11px; margin-bottom:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong style="font-size:13px;">${esc(r.order_code || t('orderWord'))} • ${esc(r.customer_name || t('customerWord'))}</strong>
+          <strong style="font-size:13px;">${esc(r.order_code || t('orderWord'))} • ${esc(r.customer_name ? displayEntityName(r.customer_name) : t('customerWord'))}</strong>
           <span class="badge b-green">${'⭐'.repeat(Number(r.delivery_rating || 5))}</span>
         </div>
         ${r.rider_comment ? `<div style="font-size:13px; color:#111827;">"${esc(r.rider_comment)}"</div>` : `<div style="font-size:12px; color:var(--muted);">${esc(t('ratedDelivery'))}</div>`}
@@ -1411,11 +1591,11 @@
     const isRejected = rider.kyc_status === 'REJECTED';
     document.getElementById('pendingStatusBadge').textContent = t(isRejected ? 'pendRejBadge' : 'pendBadge');
     document.getElementById('pendingRiderTitle').textContent = isRejected
-      ? t('pendRejTitle', { name: rider.name })
+      ? t('pendRejTitle', { name: displayEntityName(rider.name) })
       : t('pendTitle');
     document.getElementById('pendingDesc').textContent = isRejected
       ? t('pendRejDesc')
-      : t('pendDesc', { name: rider.name });
+      : t('pendDesc', { name: displayEntityName(rider.name) });
   }
 
   function applyRiderLang() {
@@ -2038,7 +2218,7 @@
 
   async function enterDashboard() {
     showScreen('appView');
-    document.getElementById('hdrRiderName').textContent = currentRider.name;
+    document.getElementById('hdrRiderName').textContent = displayEntityName(currentRider.name);
     renderHeaderSub();
     document.getElementById('tallyDate').value = getTodayIST();
     syncDutyUI(currentRider.is_online);
@@ -2150,8 +2330,8 @@
     if (availableOrders.length > 0) {
       availBox.innerHTML = `<h3 style="font-size:15px; color:var(--primary); margin-bottom:8px;">${esc(t('availHeader', { n: availableOrders.length }))}</h3>` +
         availableOrders.map(o => {
-          const hotelName = o.hotels?.name || t('hotel');
-          const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
+          const hotelName = o.hotels?.name ? displayEntityName(o.hotels.name) : t('hotel');
+          const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ');
           return `
           <div class="card new-pool-card">
             <div class="card-hdr">
@@ -2161,8 +2341,8 @@
               </div>
               <span class="badge b-orange">${esc(t('newRequest'))}</span>
             </div>
-            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">${esc(t('pickupLine', { hotel: hotelName, area: o.hotels?.area || t('local') }))}</div>
-            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: o.delivery_address }))}</div>
+            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">${esc(t('pickupLine', { hotel: hotelName, area: o.hotels?.area ? displayEntityName(o.hotels.area) : t('local') }))}</div>
+            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: displayEntityName(o.delivery_address) }))}</div>
             <div class="items-strip">🛍️ ${itemsSummary || esc(t('parcelItems'))}</div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:10px;">
               <span>${esc(t('billLbl'))} <strong>${inr(o.customer_total)}</strong> (${esc(payLabel(o.payment_mode))})</span>
@@ -2188,12 +2368,13 @@
       activeOrders.map(o => {
         const isReady = o.status === 'READY';
         const isPicked = o.status === 'PICKED_UP';
-        const hotelName = o.hotels?.name || t('hotel');
+        const hotelNameRaw = o.hotels?.name || t('hotel');
+        const hotelName = o.hotels?.name ? displayEntityName(o.hotels.name) : t('hotel');
         const hotelPhone = o.hotels?.phone || '';
-        const hotelMap = mapsLink(o.hotels?.location_url, `${hotelName} ${o.hotels?.area || ''}`);
+        const hotelMap = mapsLink(o.hotels?.location_url, `${hotelNameRaw} ${o.hotels?.area || ''}`);
         const custMap = mapsLink(o.location_url, o.delivery_address);
 
-        const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)}`).join(', ');
+        const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ');
 
         const cashBanner = o.payment_mode === 'COD'
           ? `<div class="cash-banner cod">
@@ -2243,7 +2424,7 @@
           <div class="leg-box">
             <div class="leg-tag">${esc(t('leg1'))}</div>
             <div class="leg-name">🍽️ ${esc(hotelName)}</div>
-            <div class="leg-addr">${esc(o.hotels?.area || t('partnerRestaurant'))}</div>
+            <div class="leg-addr">${esc(o.hotels?.area ? displayEntityName(o.hotels.area) : t('partnerRestaurant'))}</div>
             <div class="leg-actions">
               ${hotelPhone ? `<a href="tel:${esc(hotelPhone)}" class="btn btn-outline btn-sm">${esc(t('callHotel'))}</a>` : `<span></span>`}
               <button type="button" class="btn btn-dark btn-sm" onclick="openMapUrl('${esc(hotelMap)}')">${esc(t('hotelMap'))}</button>
@@ -2252,8 +2433,8 @@
 
           <div class="leg-box drop">
             <div class="leg-tag">${esc(t('leg2'))}</div>
-            <div class="leg-name">👤 ${esc(o.customer_name)}</div>
-            <div class="leg-addr">📍 ${esc(o.delivery_address)}</div>
+            <div class="leg-name">👤 ${esc(displayEntityName(o.customer_name))}</div>
+            <div class="leg-addr">📍 ${esc(displayEntityName(o.delivery_address))}</div>
             <div class="leg-actions">
               <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">${esc(t('callCustomer'))}</a>
               <button type="button" class="btn btn-outline btn-sm" onclick="openMapUrl('${esc(custMap)}')">${esc(t('customerMap'))}</button>
@@ -2390,7 +2571,7 @@
           <span class="badge ${o.payment_mode === 'COD' ? 'b-orange' : 'b-blue'}">${esc(payLabel(o.payment_mode))}</span>
         </div>
         <div style="font-size:13px; color:#374151; margin-bottom:6px;">
-          🍽️ ${esc(o.hotels?.name || t('hotel'))} → 👤 ${esc(o.customer_name)}
+          🍽️ ${esc(o.hotels?.name ? displayEntityName(o.hotels.name) : t('hotel'))} → 👤 ${esc(displayEntityName(o.customer_name))}
         </div>
         <div style="display:flex; justify-content:space-between; font-size:13px; padding-top:6px; border-top:1px solid var(--border);">
           <span>${esc(t('billCollected'))} <strong>${inr(o.customer_total)}</strong></span>
