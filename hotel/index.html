@@ -743,16 +743,34 @@
       <div id="menuStockList"></div>
     </section>
 
-    <!-- TAB 3: TODAY'S PAYOUTS & HISTORY -->
+    <!-- TAB 3: PAYOUTS & HISTORY (WITH DATE CALENDAR) -->
     <section id="tab-earnings" class="tab-view">
+      <div class="card" style="padding:12px;">
+        <div style="display:flex; gap:8px; align-items:flex-end;">
+          <div style="flex:1;">
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;" data-i18n="select_date">SELECT DATE (IST)</label>
+            <input type="date" id="earningsDate" onchange="loadEarningsByDate()" />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="height:44px; padding:0 16px;" onclick="loadEarningsByDate()" data-i18n="btn_refresh">Refresh</button>
+        </div>
+      </div>
+
       <div class="kpi-grid">
-        <div class="kpi"><div class="lbl" data-i18n="kpi_delivered">Today Delivered</div><div class="val" id="eOrdersCount">0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpi_delivered">Delivered Orders</div><div class="val" id="eOrdersCount">0</div></div>
         <div class="kpi"><div class="lbl" data-i18n="kpi_sales">Food Sales</div><div class="val" id="eFoodSales">₹0</div></div>
         <div class="kpi"><div class="lbl" data-i18n="kpi_comm">Comm + GST</div><div class="val" style="color:var(--red);" id="eCommDed">₹0</div></div>
         <div class="kpi"><div class="lbl" data-i18n="kpi_net">Net Receivable</div><div class="val" style="color:var(--green);" id="eNetPayout">₹0</div></div>
       </div>
 
-      <h3 style="font-size:15px; margin-bottom:10px;" data-i18n="earn_hist">Today's Completed &amp; Cancelled Orders</h3>
+      <div class="card" style="background:#111827; color:#fff; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 15px;">
+        <div>
+          <div style="font-size:11px; color:#9ca3af; font-weight:700; text-transform:uppercase;" data-i18n="payout_status_lbl">Payout Settlement Status</div>
+          <div style="font-size:20px; font-weight:800; color:#4ade80; margin-top:2px;" id="eSettleAmt">₹0</div>
+        </div>
+        <div id="hotelSettleBadge"></div>
+      </div>
+
+      <h3 style="font-size:15px; margin-bottom:10px;" data-i18n="earn_hist">Completed &amp; Cancelled Orders</h3>
       <div id="historyOrdersList"></div>
     </section>
   </main>
@@ -891,9 +909,10 @@
       btn_save_item: 'Save Item (Stock ON) ✓',
       ph_menu_search: 'Search item or category to Stock ON/OFF, Edit, Delete...',
       menu_hint: 'Switch <strong>OFF (Red)</strong> and it instantly shows "Sold Out" in the customer app.',
-      kpi_delivered: 'Today Delivered', kpi_sales: 'Food Sales', kpi_comm: 'Comm + GST', kpi_net: 'Net Receivable',
-      earn_hist: "Today's Completed & Cancelled Orders",
-      nav_orders: 'Orders', nav_menu: 'Menu & Stock', nav_earn: 'Today Payout',
+      select_date: 'SELECT DATE (IST)', btn_refresh: 'Refresh', payout_status_lbl: 'Payout Settlement Status', badge_settled: '✓ SETTLED', badge_pending: '⏳ PENDING',
+      kpi_delivered: 'Delivered Orders', kpi_sales: 'Food Sales', kpi_comm: 'Comm + GST', kpi_net: 'Net Receivable',
+      earn_hist: 'Completed & Cancelled Orders',
+      nav_orders: 'Orders', nav_menu: 'Menu & Stock', nav_earn: 'Payout Tally',
       err_phone10: 'Enter an exact 10-digit mobile number.',
       err_pin4: 'Enter your 4-digit MPIN.',
       verifying: 'Verifying MPIN...',
@@ -1055,9 +1074,10 @@
       btn_save_item: 'ఐటమ్ సేవ్ చేయండి (స్టాక్ ఆన్) ✓',
       ph_menu_search: 'స్టాక్ ఆన్/ఆఫ్, ఎడిట్, డిలీట్ కోసం ఐటమ్ లేదా కేటగిరీ వెతకండి...',
       menu_hint: 'స్విచ్ <strong>ఆఫ్ (ఎరుపు)</strong> చేస్తే కస్టమర్ యాప్‌లో వెంటనే "సోల్డ్ అవుట్" అవుతుంది.',
-      kpi_delivered: 'ఈరోజు డెలివరీ', kpi_sales: 'ఫుడ్ అమ్మకాలు', kpi_comm: 'కమిషన్ + జీఎస్టీ', kpi_net: 'నికరంగా రావలసినది',
-      earn_hist: 'ఈరోజు పూర్తయిన & రద్దైన ఆర్డర్లు',
-      nav_orders: 'ఆర్డర్లు', nav_menu: 'మెనూ & స్టాక్', nav_earn: 'ఈరోజు పేమెంట్',
+      select_date: 'తేదీ ఎంచుకోండి (ఐఎస్‌టీ)', btn_refresh: 'రిఫ్రెష్', payout_status_lbl: 'పేమెంట్ సెటిల్మెంట్ స్థితి', badge_settled: '✓ సెటిల్ అయింది', badge_pending: '⏳ పెండింగ్',
+      kpi_delivered: 'డెలివరీ అయిన ఆర్డర్లు', kpi_sales: 'ఫుడ్ అమ్మకాలు', kpi_comm: 'కమిషన్ + జీఎస్టీ', kpi_net: 'నికరంగా రావలసినది',
+      earn_hist: 'పూర్తయిన & రద్దైన ఆర్డర్లు',
+      nav_orders: 'ఆర్డర్లు', nav_menu: 'మెనూ & స్టాక్', nav_earn: 'పేమెంట్ ట్యాలీ',
       err_phone10: 'సరిగ్గా 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.',
       err_pin4: '4 అంకెల ఎంపిన్ నమోదు చేయండి.',
       verifying: 'ఎంపిన్ ధృవీకరిస్తోంది...',
@@ -1308,6 +1328,8 @@
   let currentHotel = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null');
   let pendingRegData = null;
   let todayOrders = [];
+  let earningsOrders = [];
+  let earningsSettled = false;
   let hotelMenu = [];
   let audioCtx = null;
   let userMutedSound = false;
@@ -1861,6 +1883,8 @@
     const hNameInit = displayEntityName(currentHotel.name);
     document.getElementById('hdrHotelName').textContent = hNameInit;
     document.getElementById('menuHotelHeading').textContent = t('menu_heading_hotel', { name: hNameInit });
+    const ed = document.getElementById('earningsDate');
+    if (ed && !ed.value) ed.value = getTodayIST();
     syncShopStatusUI(currentHotel.is_open);
 
     await refreshAll();
@@ -1900,7 +1924,7 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadHotelOrders(), loadHotelMenu()]);
+    await Promise.all([loadHotelOrders(), loadHotelMenu(), loadEarningsByDate()]);
   }
 
   function switchTab(tab) {
@@ -1908,7 +1932,7 @@
     document.getElementById('tab-' + tab).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('nav-' + tab).classList.add('active');
-    if (tab === 'earnings') renderEarnings();
+    if (tab === 'earnings') loadEarningsByDate();
   }
 
   // LIVE ORDERS
@@ -1941,7 +1965,8 @@
     }
 
     renderLiveOrders();
-    renderEarnings();
+    const selDate = document.getElementById('earningsDate')?.value || getTodayIST();
+    if (selDate === getTodayIST()) loadEarningsByDate();
   }
 
   function renderLiveOrders() {
@@ -2297,9 +2322,36 @@
     document.getElementById('ratingsModal').classList.add('hidden');
   }
 
-  // TODAY'S PAYOUT SUMMARY
+  // DATE-WISE PAYOUT SUMMARY & SETTLEMENT STATUS
+  async function loadEarningsByDate() {
+    if (!currentHotel?.id) return;
+    const dateEl = document.getElementById('earningsDate');
+    const dateStr = (dateEl && dateEl.value) ? dateEl.value : getTodayIST();
+    if (dateEl && !dateEl.value) dateEl.value = dateStr;
+    const { start, end } = istRange(dateStr);
+
+    const [ordRes, setRes] = await Promise.all([
+      db.from('orders')
+        .select('*, order_items(*)')
+        .eq('hotel_id', currentHotel.id)
+        .gte('created_at', start)
+        .lte('created_at', end)
+        .order('created_at', { ascending: false }),
+      db.from('daily_settlements')
+        .select('*')
+        .eq('settlement_date', dateStr)
+        .eq('entity_type', 'HOTEL')
+        .eq('entity_id', currentHotel.id)
+        .eq('status', 'SETTLED')
+    ]);
+
+    if (!ordRes.error) earningsOrders = ordRes.data || [];
+    earningsSettled = (setRes.data || []).length > 0;
+    renderEarnings();
+  }
+
   function renderEarnings() {
-    const delivered = todayOrders.filter(o => o.status === 'DELIVERED');
+    const delivered = earningsOrders.filter(o => o.status === 'DELIVERED');
     const foodSales = delivered.reduce((s, o) => s + Number(o.food_subtotal || 0), 0);
     const commDed = delivered.reduce((s, o) => s + Number(o.shop_commission_amt || 0) + Number(o.commission_gst || 0), 0);
     const netPayout = delivered.reduce((s, o) => s + Number(o.hotel_payout || 0), 0);
@@ -2309,7 +2361,16 @@
     document.getElementById('eCommDed').textContent = '-' + inr(commDed);
     document.getElementById('eNetPayout').textContent = inr(netPayout);
 
-    const past = todayOrders.filter(o => ['DELIVERED', 'CANCELLED'].includes(o.status));
+    const settleAmtEl = document.getElementById('eSettleAmt');
+    if (settleAmtEl) settleAmtEl.textContent = inr(netPayout);
+    const settleBadgeEl = document.getElementById('hotelSettleBadge');
+    if (settleBadgeEl) {
+      settleBadgeEl.innerHTML = earningsSettled
+        ? `<span class="badge b-green" style="font-size:12px; padding:5px 10px;">${esc(t('badge_settled'))}</span>`
+        : `<span class="badge b-orange" style="font-size:12px; padding:5px 10px;">${esc(t('badge_pending'))}</span>`;
+    }
+
+    const past = earningsOrders.filter(o => ['DELIVERED', 'CANCELLED'].includes(o.status));
     const box = document.getElementById('historyOrdersList');
     if (!past.length) {
       box.innerHTML = `<div class="card empty-msg">${t('history_empty')}</div>`;
