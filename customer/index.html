@@ -4,7 +4,109 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mana Voori Vantalu — Hot Food at Hotel Rates</title>
-  <script>
+  
+<!-- FULL-SCREEN REGISTRATION PAGE (FOR NEW MOBILE NUMBERS) -->
+<div id="fullRegisterScreen" class="full-reg-screen hidden">
+  <div class="full-reg-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+      <div>
+        <span class="badge b-green" style="margin-bottom:4px;">NEW CUSTOMER REGISTRATION</span>
+        <h2 style="font-size:20px; font-weight:800;">Create Your Account</h2>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeFullRegisterScreen()">← Back</button>
+    </div>
+
+    <div class="field">
+      <label>Name *</label>
+      <input type="text" id="frName" placeholder="Enter your full name" />
+    </div>
+
+    <div class="field">
+      <label>Ph No *</label>
+      <input type="tel" inputmode="numeric" id="frPhone" maxlength="10" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
+    </div>
+
+    <div class="field">
+      <label>Address (Optional)</label>
+      <input type="text" id="frAddress" placeholder="Street / Landmark (Optional — order appudu kuda pettachu)" />
+    </div>
+
+    <div class="field">
+      <label>MPIN *</label>
+      <input type="password" inputmode="numeric" id="frMpin" maxlength="4" placeholder="Create 4-digit MPIN (••••)" />
+    </div>
+
+    <div class="field">
+      <label>Confirm MPIN *</label>
+      <input type="password" inputmode="numeric" id="frConfirmMpin" maxlength="4" placeholder="Re-enter 4-digit MPIN (••••)" />
+    </div>
+
+    <div class="consent-row">
+      <input type="checkbox" id="frTermsCheck" />
+      <label for="frTermsCheck" style="cursor:pointer;">
+        I agree to the
+        <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('customer_terms.html', 'Customer Terms & Conditions')">Terms &amp; Conditions</span>
+        and
+        <span class="inapp-link" onclick="event.preventDefault(); event.stopPropagation(); openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span>
+        of Mana Voori Vantalu.
+      </label>
+    </div>
+
+    <button type="button" class="btn btn-green btn-block" id="frSubmitBtn" onclick="submitFullRegistration()">
+      Register ✓
+    </button>
+
+    <div style="margin-top:12px; text-align:center;">
+      <button type="button" class="btn btn-outline btn-block btn-sm" onclick="closeFullRegisterScreen()">← Change Number / Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- COD ORDER DOUBLE-CHECK CONFIRMATION POP-UP -->
+<div id="codConfirmModal" class="modal-backdrop hidden" style="z-index:118;">
+  <div class="modal-sheet">
+    <div style="text-align:center; margin-bottom:10px;">
+      <div style="font-size:36px; margin-bottom:6px;">💵</div>
+      <h3 style="font-size:18px; font-weight:800;">Confirm Again — COD Order</h3>
+    </div>
+
+    <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
+      <p style="margin-bottom:8px;"><strong>Meer nijangaane ee COD order cheyalanukuntunnara?</strong></p>
+      <p id="codConfirmSummary" style="font-weight:800; color:var(--primary); margin-bottom:8px;"></p>
+      <p style="font-size:12px; color:#7c2d12;">
+        • Hotel lo cooking start ayyaka order cancel chesthe refund undadu.<br />
+        • Delivery time ki cash ready ga undali.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="btn btn-outline" id="codNoBtn" onclick="cancelCodConfirmPopup()">
+        ✕ No / Cancel
+      </button>
+      <button type="button" class="btn btn-green" id="codYesBtn" onclick="confirmCodAndPlaceOrder()">
+        ✓ Yes, Confirm
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP LEGAL DOCUMENT VIEWER (OPENS INSIDE APP, NEVER EXITS TO EXTERNAL BROWSER) -->
+<div id="inAppDocModal" class="modal-backdrop hidden" style="z-index:125;" onclick="if(event.target===this) closeInAppDoc()">
+  <div class="doc-modal-sheet">
+    <div class="doc-modal-hdr">
+      <strong id="inAppDocTitle" style="font-size:15px; font-weight:800;">Legal Document</strong>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="reloadInAppDoc()">↻ Reload</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeInAppDoc()">✕ Close</button>
+      </div>
+    </div>
+    <div class="doc-modal-body" id="inAppDocBody">
+      <iframe id="inAppDocFrame" title="In-App Policy Document"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
     (function() {
       const origAttachShadow = Element.prototype.attachShadow;
       Element.prototype.attachShadow = function(init) {
@@ -319,6 +421,53 @@
     .tab-view { display: none; }
     .tab-view.active { display: block; }
     .empty-box { text-align: center; padding: 36px 16px; color: var(--muted); }
+
+    /* Full-Screen Registration Overlay for New Numbers */
+    .full-reg-screen {
+      position: fixed; inset: 0; z-index: 95;
+      background: var(--bg); overflow-y: auto; padding: 16px 14px 36px;
+    }
+    .full-reg-card {
+      max-width: 520px; margin: 0 auto; background: #fff;
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 18px 24px; box-shadow: 0 8px 24px rgba(17,24,39,0.08);
+    }
+    .consent-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px; margin: 12px 0 14px;
+      font-size: 12px; line-height: 1.45; color: #374151;
+    }
+    .consent-row input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 1px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer;
+    }
+    .inapp-link {
+      color: var(--primary); font-weight: 800; text-decoration: underline; cursor: pointer;
+    }
+    .night-cod-banner {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .pay-opt.disabled-opt {
+      opacity: 0.45; cursor: not-allowed; background: #f3f4f6; border-style: dashed;
+    }
+    .doc-modal-sheet {
+      background: #fff; width: 100%; max-width: 680px; height: 88vh;
+      border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 600px) { .doc-modal-sheet { border-radius: 18px; height: 84vh; } }
+    .doc-modal-hdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 14px 16px; border-bottom: 1px solid var(--border); background: #fff;
+    }
+    .doc-modal-body {
+      flex: 1; overflow-y: auto; padding: 14px 16px; background: #f9fafb;
+    }
+    .doc-modal-body iframe {
+      width: 100%; height: 100%; min-height: 520px; border: 1px solid var(--border);
+      border-radius: 10px; background: #fff;
+    }
   </style>
 </head>
 <body>
@@ -501,6 +650,9 @@
           </div>
 
           <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:6px;">Payment Mode</label>
+          <div id="nightCodNotice" class="night-cod-banner hidden">
+            🌙 8:00 PM – 6:00 AM: Delivery partner safety kosam Cash on Delivery (COD) available ledu. Online / UPI payment matrame select cheyandi.
+          </div>
           <div class="pay-options">
             <div class="pay-opt selected" id="payOptCOD" onclick="selectPaymentMode('COD')">💵 Cash on Delivery</div>
             <div class="pay-opt" id="payOptUPI" onclick="selectPaymentMode('UPI')">📲 UPI Payment</div>
@@ -525,8 +677,8 @@
       <p style="font-size:13px; margin-bottom:14px;">Mee Phone Number + 4-digit MPIN tho login avvandi.</p>
       <button class="btn btn-primary" onclick="openAuthModal()">Login with MPIN</button>
       <div style="margin-top:16px; font-size:12px;">
-        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy Policy</a> •
-        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms &amp; Conditions</a>
+        <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span> •
+        <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('customer_terms.html', 'Terms & Conditions')">Terms &amp; Conditions</span>
       </div>
     </div>
 
@@ -582,8 +734,8 @@
       </div>
       <button class="btn btn-primary btn-block" id="mCheckBtn" onclick="modalCheckPhone()">Continue →</button>
       <div style="margin-top:14px; text-align:center; font-size:12px;">
-        <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy Policy</a> •
-        <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms &amp; Conditions</a>
+        <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span> •
+        <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('customer_terms.html', 'Terms & Conditions')">Terms &amp; Conditions</span>
       </div>
     </div>
 
@@ -601,26 +753,12 @@
       </div>
     </div>
 
-    <!-- New Customer -> Name + Address (Optional) + Set MPIN + Re-enter MPIN -->
+    <!-- New Customer -> Redirects / Opens Full-Screen Register -->
     <div id="modalStepRegister" class="hidden">
-      <p style="font-size:12px; color:var(--green); font-weight:700; margin-bottom:10px;">New Account! Create your private 4-digit MPIN:</p>
-      <div class="field">
-        <label>Full Name *</label>
-        <input type="text" id="mRegName" placeholder="Enter your name" />
-      </div>
-      <div class="field">
-        <label>Delivery Address (Optional)</label>
-        <input type="text" id="mRegAddr" placeholder="Street / Landmark (Order appudu kuda pettachu)" />
-      </div>
-      <div class="field">
-        <label>Set 4-Digit MPIN *</label>
-        <input type="password" inputmode="numeric" id="mRegPin" maxlength="4" placeholder="••••" />
-      </div>
-      <div class="field">
-        <label>Re-enter 4-Digit MPIN *</label>
-        <input type="password" inputmode="numeric" id="mRegPin2" maxlength="4" placeholder="••••" />
-      </div>
-      <button class="btn btn-green btn-block" onclick="modalDoRegister()">Create Account ✓</button>
+      <p style="font-size:12px; color:var(--green); font-weight:700; margin-bottom:10px;">New Number! Full-Screen Registration open chesthunnam...</p>
+      <button type="button" class="btn btn-green btn-block" onclick="openFullRegisterScreen(document.getElementById('mPhone').value.trim())">
+        Open Full Registration Page →
+      </button>
       <div style="margin-top:10px; font-size:12px;">
         <a href="#" onclick="resetAuthModal(); return false;" style="color:var(--muted);">← Change Number</a>
       </div>
@@ -752,8 +890,8 @@
     </div>
 
     <div style="text-align:center; font-size:12px; margin-top:8px;">
-      <a href="../privacy.html" target="_blank" style="color:var(--muted); text-decoration:none;">Privacy Policy</a> •
-      <a href="../terms.html" target="_blank" style="color:var(--muted); text-decoration:none;">Terms &amp; Conditions</a>
+      <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span> •
+      <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('customer_terms.html', 'Terms & Conditions')">Terms &amp; Conditions</span>
     </div>
   </div>
 </div>
@@ -1551,6 +1689,169 @@
     </div>`;
   }
 
+
+  // =====================================================================
+  // NIGHT NO-COD (8:00 PM - 6:00 AM IST), COD POPUP, FULL REGISTER & IN-APP DOCS
+  // =====================================================================
+  const DOC_URLS = {
+    'customer_terms.html': 'https://kollanagaraju.github.io/customer_terms.html',
+    'privacy.html': 'https://kollanagaraju.github.io/privacy.html',
+    'terms.html': 'https://kollanagaraju.github.io/terms.html'
+  };
+  let activeDocFile = 'customer_terms.html';
+  let codConfirmedBypass = false;
+  let fullRegFromCheckout = false;
+
+  function getIstHourMinute() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).formatToParts(new Date());
+    const h = Number(parts.find(p => p.type === 'hour')?.value || 0);
+    const m = Number(parts.find(p => p.type === 'minute')?.value || 0);
+    return { h, m, totalMins: h * 60 + m };
+  }
+
+  // Strictly 8:00 PM (20:00 = 1200 mins) to 6:00 AM (06:00 = 360 mins) IST
+  function isNightNoCodActive() {
+    const { totalMins } = getIstHourMinute();
+    return totalMins >= 1200 || totalMins < 360;
+  }
+
+  function applyNightCodRule() {
+    const blocked = isNightNoCodActive();
+    const codOpt = document.getElementById('payOptCOD');
+    const upiOpt = document.getElementById('payOptUPI');
+    const notice = document.getElementById('nightCodNotice');
+    if (!codOpt || !upiOpt || !notice) return;
+
+    if (blocked) {
+      notice.classList.remove('hidden');
+      codOpt.classList.add('disabled-opt');
+      codOpt.classList.remove('selected');
+      if (paymentMode === 'COD') {
+        paymentMode = 'UPI';
+        upiOpt.classList.add('selected');
+        document.getElementById('upiNoteBox')?.classList.remove('hidden');
+      }
+      const btn = document.getElementById('placeOrderBtn');
+      if (btn && !btn.disabled) {
+        const bill = getBillBreakdown();
+        btn.textContent = `📲 Pay ${inr(bill.grandTotal)} via UPI`;
+      }
+    } else {
+      notice.classList.add('hidden');
+      codOpt.classList.remove('disabled-opt');
+    }
+  }
+
+  function openInAppDoc(fileName, titleText) {
+    activeDocFile = fileName;
+    const titleEl = document.getElementById('inAppDocTitle');
+    const frameEl = document.getElementById('inAppDocFrame');
+    if (titleEl) titleEl.textContent = titleText || fileName;
+    const url = DOC_URLS[fileName] || ('../' + fileName);
+    if (frameEl) frameEl.src = url;
+    document.getElementById('inAppDocModal')?.classList.remove('hidden');
+  }
+
+  function reloadInAppDoc() {
+    const frameEl = document.getElementById('inAppDocFrame');
+    if (frameEl && frameEl.src) frameEl.src = frameEl.src;
+  }
+
+  function closeInAppDoc() {
+    document.getElementById('inAppDocModal')?.classList.add('hidden');
+  }
+
+  function openFullRegisterScreen(prefillPhone, fromCheckout = false) {
+    fullRegFromCheckout = Boolean(fromCheckout);
+    closeAuthModal();
+    document.getElementById('frName').value = '';
+    document.getElementById('frPhone').value = (prefillPhone || '').replace(/\D/g, '').slice(0, 10);
+    document.getElementById('frAddress').value = document.getElementById('chkAddress')?.value?.trim() || '';
+    document.getElementById('frMpin').value = '';
+    document.getElementById('frConfirmMpin').value = '';
+    document.getElementById('frTermsCheck').checked = false;
+    document.getElementById('fullRegisterScreen').classList.remove('hidden');
+    setTimeout(() => document.getElementById('frName')?.focus(), 60);
+  }
+
+  function closeFullRegisterScreen() {
+    document.getElementById('fullRegisterScreen')?.classList.add('hidden');
+  }
+
+  async function submitFullRegistration() {
+    const name = (document.getElementById('frName').value || '').trim();
+    const phone = (document.getElementById('frPhone').value || '').trim();
+    const address = (document.getElementById('frAddress').value || '').trim();
+    const mpin = (document.getElementById('frMpin').value || '').trim();
+    const confirmMpin = (document.getElementById('frConfirmMpin').value || '').trim();
+    const agreed = Boolean(document.getElementById('frTermsCheck').checked);
+
+    if (!name) return toast('Mee full name enter cheyandi');
+    if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit mobile number enter cheyandi');
+    if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN set cheyandi');
+    if (mpin !== confirmMpin) return toast('MPIN & Confirm MPIN match avvaledhu');
+    if (!agreed) return toast('Terms & Conditions and Privacy Policy checkbox tick cheyandi');
+
+    const btn = document.getElementById('frSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Registering...';
+
+    const { data, error } = await db.rpc('register_customer', {
+      p_phone: phone,
+      p_name: name,
+      p_mpin: mpin,
+      p_address: address || null,
+      p_location_url: null
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Register ✓';
+
+    if (error || !data?.success) {
+      return toast(data?.error || error?.message || 'Registration failed');
+    }
+
+    saveCustomer(data.customer, mpin);
+    closeFullRegisterScreen();
+    toast('Account created! Welcome ✓');
+
+    if (fullRegFromCheckout) {
+      fullRegFromCheckout = false;
+      renderCartPage();
+      await placeOrder();
+    } else if (document.getElementById('tab-orders').classList.contains('active')) {
+      renderOrdersTab();
+    }
+  }
+
+  function cancelCodConfirmPopup() {
+    codConfirmedBypass = false;
+    document.getElementById('codConfirmModal')?.classList.add('hidden');
+  }
+
+  async function confirmCodAndPlaceOrder() {
+    if (isNightNoCodActive()) {
+      cancelCodConfirmPopup();
+      applyNightCodRule();
+      return toast('8:00 PM – 6:00 AM COD available ledu — Online/UPI select cheyandi');
+    }
+    const yBtn = document.getElementById('codYesBtn');
+    const nBtn = document.getElementById('codNoBtn');
+    yBtn.disabled = true;
+    nBtn.disabled = true;
+    codConfirmedBypass = true;
+    document.getElementById('codConfirmModal')?.classList.add('hidden');
+    await placeOrder();
+    codConfirmedBypass = false;
+    yBtn.disabled = false;
+    nBtn.disabled = false;
+  }
+
   // CART LOGIC
   function addToCart(menuItemId) {
     const item = allMenuItems.find(m => m.id === menuItemId);
@@ -1711,6 +2012,7 @@
     document.getElementById('billGrandTotal').textContent = inr(bill.grandTotal);
 
     syncCheckoutAuthSection();
+    applyNightCodRule();
   }
 
   // CUSTOMER AUTH & SAVED ADDRESSES
@@ -1824,9 +2126,7 @@
       document.getElementById('chkForgotLink').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
     } else {
       checkoutPhoneState = 'NEW';
-      document.getElementById('chkNewUserBox').classList.remove('hidden');
-      document.getElementById('chkExistingBox').classList.add('hidden');
-      document.getElementById('checkoutAddressBox').classList.remove('hidden');
+      openFullRegisterScreen(phone, false);
     }
   }
 
@@ -1886,8 +2186,7 @@
       document.getElementById('modalStepLogin').classList.remove('hidden');
       document.getElementById('mLoginPin').focus();
     } else {
-      document.getElementById('modalStepRegister').classList.remove('hidden');
-      document.getElementById('mRegName').focus();
+      openFullRegisterScreen(phone, false);
     }
   }
 
@@ -2147,6 +2446,10 @@
   }
 
   function selectPaymentMode(mode) {
+    if (mode === 'COD' && isNightNoCodActive()) {
+      applyNightCodRule();
+      return toast('8:00 PM – 6:00 AM COD available ledu — Online/UPI matrame select cheyandi');
+    }
     paymentMode = mode;
     document.getElementById('payOptCOD').classList.toggle('selected', mode === 'COD');
     document.getElementById('payOptUPI').classList.toggle('selected', mode === 'UPI');
@@ -2184,9 +2487,21 @@
 
   async function placeOrder() {
     if (!cart.items.length || !cart.hotel_id) return;
+    applyNightCodRule();
+    if (paymentMode === 'COD' && isNightNoCodActive()) {
+      return toast('8:00 PM – 6:00 AM COD available ledu — Online/UPI matrame select cheyandi');
+    }
     const address = (document.getElementById('chkAddress').value || '').trim();
     const locUrl = (document.getElementById('chkLocUrl').value || '').trim();
     if (!address) return toast('Delivery address / landmark enter cheyandi');
+
+    if (paymentMode === 'COD' && !codConfirmedBypass) {
+      const bill = getBillBreakdown();
+      document.getElementById('codConfirmSummary').textContent =
+        `${cart.hotel_name} • COD Total: ${inr(bill.grandTotal)}`;
+      document.getElementById('codConfirmModal').classList.remove('hidden');
+      return;
+    }
 
     if (paymentMode === 'UPI' && !upiBypassModal) {
       const bill = getBillBreakdown();
@@ -2204,15 +2519,13 @@
 
     try {
       if (!customer) {
-        const phone = (document.getElementById('chkPhone').value || '').trim();
-        const name = (document.getElementById('chkRegName').value || '').trim();
-        const mpin = (document.getElementById('chkRegMpin').value || '').trim();
-
-        if (!/^\d{10}$/.test(phone) || !name || !/^\d{4}$/.test(mpin)) {
-          btn.disabled = false;
-          btn.textContent = 'Confirm & Place Order';
-          return toast('Phone, Name, inka 4-digit MPIN complete cheyandi');
-        }
+        btn.disabled = false;
+        btn.textContent = 'Confirm & Place Order';
+        const phone = (document.getElementById('chkPhone')?.value || '').trim();
+        openFullRegisterScreen(phone, true);
+        return;
+      }
+      if (false) {
 
         const regRes = await db.rpc('register_customer', {
           p_phone: phone, p_name: name, p_mpin: mpin, p_address: address, p_location_url: locUrl || null
