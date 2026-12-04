@@ -753,11 +753,12 @@
         </div>
       </div>
 
-      <div class="kpi-grid">
+      <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
         <div class="kpi"><div class="lbl" data-i18n="kpiDelivered">Delivered Orders</div><div class="val" id="tCount">0</div></div>
         <div class="kpi"><div class="lbl" data-i18n="kpiEarned">Your Payout Earned</div><div class="val" style="color:var(--green);" id="tEarned">₹0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpiTips">Rider Tips (100%)</div><div class="val" style="color:#059669;" id="tTips">₹0</div></div>
         <div class="kpi"><div class="lbl" data-i18n="kpiCod">COD Cash Collected</div><div class="val" style="color:var(--primary);" id="tCod">₹0</div></div>
-        <div class="kpi"><div class="lbl" data-i18n="kpiUpi">UPI Orders Total</div><div class="val" style="color:var(--blue);" id="tUpi">₹0</div></div>
+        <div class="kpi" style="grid-column: 1 / -1;"><div class="lbl" data-i18n="kpiUpi">UPI Orders Total</div><div class="val" style="color:var(--blue);" id="tUpi">₹0</div></div>
       </div>
 
       <div class="verdict-card">
@@ -982,6 +983,7 @@
       selectDate: 'SELECT DATE (IST)',
       kpiDelivered: 'Delivered Orders',
       kpiEarned: 'Your Payout Earned',
+      kpiTips: 'Rider Tips (100%)',
       kpiCod: 'COD Cash Collected',
       kpiUpi: 'UPI Orders Total',
       tallyDefault: 'Night Settlement Tally',
@@ -1187,6 +1189,7 @@
       selectDate: 'తేదీ ఎంచుకోండి (ఐఎస్‌టీ)',
       kpiDelivered: 'డెలివరీ అయిన ఆర్డర్లు',
       kpiEarned: 'మీ పేఅవుట్ సంపాదన',
+      kpiTips: 'రైడర్ టిప్స్ (100%)',
       kpiCod: 'వసూలు చేసిన సీఓడీ క్యాష్',
       kpiUpi: 'యూపీఐ ఆర్డర్ల మొత్తం',
       tallyDefault: 'రాత్రి సెటిల్మెంట్ ట్యాలీ',
@@ -2486,6 +2489,13 @@
   }
 
   /* =====================  TALLY  ===================== */
+  function extractRiderOrderTip(o) {
+    if (o.rider_tip != null && !isNaN(Number(o.rider_tip))) return Number(o.rider_tip);
+    const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
+    const derived = Number(o.customer_total || 0) - Number(o.food_subtotal || 0) - Number(o.delivery_fee || 0) - totalGst;
+    return derived > 0.5 ? Number(derived.toFixed(2)) : 0;
+  }
+
   async function loadTallyOrders() {
     const dateStr = document.getElementById('tallyDate').value || getTodayIST();
     const { start, end } = istRange(dateStr);
@@ -2510,15 +2520,16 @@
     const list = ordRes.data || [];
     const isSettled = (setRes.data || []).length > 0;
 
-    let codCash = 0, upiTotal = 0, earned = 0;
+    let codCash = 0, upiTotal = 0, earned = 0, tipsTotal = 0;
     list.forEach(o => {
       const tot = Number(o.customer_total || 0);
       if (o.payment_mode === 'COD') codCash += tot;
       else upiTotal += tot;
       earned += Number(o.rider_payout || 0);
+      tipsTotal += extractRiderOrderTip(o);
     });
 
-    tallyData = { list, isSettled, codCash, upiTotal, earned };
+    tallyData = { list, isSettled, codCash, upiTotal, earned, tipsTotal };
     renderTally();
   }
 
@@ -2529,10 +2540,11 @@
       vLbl.textContent = t('tallyDefault');
       return;
     }
-    const { list, isSettled, codCash, upiTotal, earned } = tallyData;
+    const { list, isSettled, codCash, upiTotal, earned, tipsTotal = 0 } = tallyData;
 
     document.getElementById('tCount').textContent = list.length;
     document.getElementById('tEarned').textContent = inr(earned);
+    if (document.getElementById('tTips')) document.getElementById('tTips').textContent = inr(tipsTotal);
     document.getElementById('tCod').textContent = inr(codCash);
     document.getElementById('tUpi').textContent = inr(upiTotal);
 
@@ -2575,7 +2587,7 @@
         </div>
         <div style="display:flex; justify-content:space-between; font-size:13px; padding-top:6px; border-top:1px solid var(--border);">
           <span>${esc(t('billCollected'))} <strong>${inr(o.customer_total)}</strong></span>
-          <span>${esc(t('yourFee'))} <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong></span>
+          <span>${esc(t('yourFee'))} <strong style="color:var(--green);">+${inr(o.rider_payout)}</strong>${extractRiderOrderTip(o) > 0 ? ` <span style="color:#059669; font-weight:700;">(+${inr(extractRiderOrderTip(o))} Tip)</span>` : ''}</span>
         </div>
       </div>
     `).join('');
