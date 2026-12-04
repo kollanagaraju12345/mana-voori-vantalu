@@ -513,12 +513,21 @@
       <h3 style="font-size:18px; font-weight:800;">Confirm Again — COD Order</h3>
     </div>
 
-    <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
-      <p style="margin-bottom:8px;"><strong>Meer nijangaane ee COD order cheyalanukuntunnara?</strong></p>
-      <p id="codConfirmSummary" style="font-weight:800; color:var(--primary); margin-bottom:8px;"></p>
+    <div id="codEnBlock" style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
+      <p style="margin-bottom:8px;"><strong>Do you really want to place this Cash on Delivery order?</strong></p>
+      <p id="codConfirmSummaryEn" style="font-weight:800; color:var(--primary); margin-bottom:8px;"></p>
       <p style="font-size:12px; color:#7c2d12;">
-        • Hotel lo cooking start ayyaka order cancel chesthe refund undadu.<br />
-        • Delivery time ki cash ready ga undali.
+        • Once confirmed / cooking starts, order cancellation is not permitted.<br />
+        • Keep cash ready at delivery — fake orders or refusal may block COD or your account.
+      </p>
+    </div>
+
+    <div id="codTeBlock" class="hidden" style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
+      <p style="margin-bottom:8px;"><strong>మీరు నిజంగానే ఈ COD ఆర్డర్ చేయాలనుకుంటున్నారా?</strong></p>
+      <p id="codConfirmSummaryTe" style="font-weight:800; color:var(--primary); margin-bottom:8px;"></p>
+      <p style="font-size:12px; color:#7c2d12;">
+        • ఆర్డర్ కన్ఫర్మ్ అయ్యాక / వంట మొదలయ్యాక క్యాన్సిల్ చేయడం కుదరదు.<br />
+        • డెలివరీ సమయానికి నగదు సిద్ధంగా ఉంచాలి — ఫేక్ ఆర్డర్లు లేదా నిరాకరిస్తే COD/అకౌంట్ బ్లాక్ అవుతుంది.
       </p>
     </div>
 
@@ -528,6 +537,44 @@
       </button>
       <button type="button" class="btn btn-green" id="codYesBtn" onclick="confirmCodAndPlaceOrder()">
         ✓ Yes, Confirm
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- PREPAID / UPI ORDER CONFIRMATION POP-UP -->
+<div id="upiPreConfirmModal" class="modal-backdrop hidden" style="z-index:118;">
+  <div class="modal-sheet">
+    <div style="text-align:center; margin-bottom:10px;">
+      <div style="font-size:36px; margin-bottom:6px;">📲</div>
+      <h3 style="font-size:18px; font-weight:800;">Confirm Again — Online / UPI Order</h3>
+    </div>
+
+    <div id="upiEnBlock" style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
+      <p style="margin-bottom:8px;"><strong>Do you really want to place this Online / UPI order?</strong></p>
+      <p id="upiPreConfirmSummaryEn" style="font-weight:800; color:var(--blue); margin-bottom:8px;"></p>
+      <p style="font-size:12px; color:#1e3a8a;">
+        • Once cooking starts at the hotel, cancelling the order gives no refund.<br />
+        • After completing UPI payment, return to the app and tap "Payment Done".
+      </p>
+    </div>
+
+    <div id="upiTeBlock" class="hidden" style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:12px; margin-bottom:14px; font-size:13px; line-height:1.55;">
+      <p style="margin-bottom:8px;"><strong>మీరు నిజంగానే ఈ ఆన్‌లైన్ / UPI ఆర్డర్ చేయాలనుకుంటున్నారా?</strong></p>
+      <p id="upiPreConfirmSummaryTe" style="font-weight:800; color:var(--blue); margin-bottom:8px;"></p>
+      <p style="font-size:12px; color:#1e3a8a;">
+        • హోటల్‌లో వంట మొదలయ్యాక ఆర్డర్ క్యాన్సిల్ చేస్తే రీఫండ్ ఉండదు.<br />
+        • UPI చెల్లింపు పూర్తయ్యాక యాప్‌లోకి వచ్చి "Payment Done" నొక్కండి.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="btn btn-outline" id="upiPreNoBtn" onclick="cancelUpiPreConfirmPopup()">
+        ✕ No / Cancel
+      </button>
+      <button type="button" class="btn btn-primary" id="upiPreYesBtn" onclick="confirmUpiPreAndLaunch()">
+        ✓ Yes, Proceed to UPI
       </button>
     </div>
   </div>
@@ -1477,6 +1524,7 @@
     setDocTitle();
     document.getElementById('langOptTe')?.classList.toggle('selected', appLang === 'te');
     document.getElementById('langOptEn')?.classList.toggle('selected', appLang === 'en');
+    syncPopupLanguageBlocks();
     // re-render pieces that contain locale-formatted dates
     if (typeof cachedMyOrders !== 'undefined' && cachedMyOrders.length && customer &&
         document.getElementById('tab-orders').classList.contains('active')) renderMyOrders();
@@ -1940,6 +1988,15 @@
     } else if (document.getElementById('tab-orders').classList.contains('active')) {
       renderOrdersTab();
     }
+  }
+
+
+  function syncPopupLanguageBlocks() {
+    const isTe = appLang === 'te';
+    document.getElementById('codEnBlock')?.classList.toggle('hidden', isTe);
+    document.getElementById('codTeBlock')?.classList.toggle('hidden', !isTe);
+    document.getElementById('upiEnBlock')?.classList.toggle('hidden', isTe);
+    document.getElementById('upiTeBlock')?.classList.toggle('hidden', !isTe);
   }
 
   function cancelCodConfirmPopup() {
@@ -2576,6 +2633,18 @@
 
   let pendingUpiUrl = '';
   let upiBypassModal = false;
+  let upiPreConfirmedBypass = false;
+
+  function cancelUpiPreConfirmPopup() {
+    upiPreConfirmedBypass = false;
+    document.getElementById('upiPreConfirmModal')?.classList.add('hidden');
+  }
+
+  async function confirmUpiPreAndLaunch() {
+    upiPreConfirmedBypass = true;
+    document.getElementById('upiPreConfirmModal')?.classList.add('hidden');
+    await placeOrder();
+  }
 
   function reopenUpiApp() {
     if (pendingUpiUrl) window.location.href = pendingUpiUrl;
@@ -2610,13 +2679,26 @@
 
     if (paymentMode === 'COD' && !codConfirmedBypass) {
       const bill = getBillBreakdown();
-      document.getElementById('codConfirmSummary').textContent =
-        `${cart.hotel_name} • COD Total: ${inr(bill.grandTotal)}`;
+      const summaryStr = `${cart.hotel_name} • COD Total: ${inr(bill.grandTotal)}`;
+      document.getElementById('codConfirmSummaryEn').textContent = summaryStr;
+      document.getElementById('codConfirmSummaryTe').textContent = `${cart.hotel_name} • COD మొత్తం: ${inr(bill.grandTotal)}`;
+      syncPopupLanguageBlocks();
       document.getElementById('codConfirmModal').classList.remove('hidden');
       return;
     }
 
+    if (paymentMode === 'UPI' && !upiBypassModal && !upiPreConfirmedBypass) {
+      const bill = getBillBreakdown();
+      const summaryStr = `${cart.hotel_name} • UPI Total: ${inr(bill.grandTotal)}`;
+      document.getElementById('upiPreConfirmSummaryEn').textContent = summaryStr;
+      document.getElementById('upiPreConfirmSummaryTe').textContent = `${cart.hotel_name} • UPI మొత్తం: ${inr(bill.grandTotal)}`;
+      syncPopupLanguageBlocks();
+      document.getElementById('upiPreConfirmModal').classList.remove('hidden');
+      return;
+    }
+
     if (paymentMode === 'UPI' && !upiBypassModal) {
+      upiPreConfirmedBypass = false;
       const bill = getBillBreakdown();
       const refCode = 'MVV' + String(Date.now()).slice(-6);
       pendingUpiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${bill.grandTotal}&cu=INR&tn=${encodeURIComponent('Food Order ' + refCode)}`;
