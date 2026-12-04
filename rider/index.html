@@ -430,8 +430,8 @@
 <!-- RIDER BRAND SPLASH SCREEN -->
 <div id="riderSplashScreen" aria-hidden="true">
   <div class="splash-badge-box">🛵</div>
-  <div class="splash-brand-title">Mana Voori Vantalu</div>
-  <div class="splash-partner-pill">🤝 Welcome Partner</div>
+  <div class="splash-brand-title" data-i18n="appName">Mana Voori Vantalu</div>
+  <div class="splash-partner-pill" data-i18n="welcomePartnerPill">🤝 Welcome Partner</div>
   <div class="splash-loader-dots"><span></span><span></span><span></span></div>
 </div>
 
@@ -515,7 +515,7 @@
     <form id="riderRegisterForm">
       <div class="field">
         <label data-i18n="lblFullName">Full Name (As per Aadhaar) *</label>
-        <input type="text" id="regName" placeholder="Ravi Kumar" required />
+        <input type="text" id="regName" placeholder="Ravi Kumar" data-i18n-placeholder="phFullName" required />
       </div>
       <div class="field">
         <label data-i18n="lblMobileS">Mobile Number *</label>
@@ -798,6 +798,10 @@
       langBtn: 'తెలుగు',
       langSelected: 'English selected ✓',
       appName: 'Mana Voori Vantalu',
+      welcomePartnerPill: '🤝 Welcome Partner',
+      phFullName: 'Ravi Kumar',
+      pay_COD: 'COD',
+      pay_UPI: 'UPI',
       perOrder: 'order',
       // login
       brandLogin: '🍲 Mana Voori Vantalu • Welcome Partner',
@@ -999,6 +1003,10 @@
       langBtn: 'English',
       langSelected: 'తెలుగు భాష ఎంచుకోబడింది ✓',
       appName: 'మన ఊరి వంటలు',
+      welcomePartnerPill: '🤝 వెల్కమ్ పార్టనర్',
+      phFullName: 'రవి కుమార్',
+      pay_COD: 'నగదు',
+      pay_UPI: 'యూపీఐ',
       perOrder: 'ఆర్డర్',
       // login
       brandLogin: '🍲 మన ఊరి వంటలు • వెల్కమ్ పార్టనర్',
@@ -1016,38 +1024,38 @@
       blockedAdminMsg: 'మీ రైడర్ ఖాతా ప్రస్తుతం అడ్మిన్ ద్వారా బ్లాక్ చేయబడింది. సహాయం కోసం వాట్సాప్‌లో అడ్మిన్‌ను సంప్రదించండి.',
       contactAdminWa: '📲 అడ్మిన్‌ను సంప్రదించండి (వాట్సాప్)',
       loginTitle: 'రైడర్ పార్టనర్ లాగిన్',
-      loginSub: 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ & 4 అంకెల MPIN తో డ్యూటీ ప్రారంభించండి.',
+      loginSub: 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ & 4 అంకెల ఎంపిన్ తో డ్యూటీ ప్రారంభించండి.',
       lblMobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్ *',
-      lblMpin: '4 అంకెల రైడర్ MPIN *',
+      lblMpin: '4 అంకెల రైడర్ ఎంపిన్ *',
       startDuty: 'డ్యూటీ ప్రారంభించండి →',
-      verifying: 'MPIN ధృవీకరిస్తోంది...',
+      verifying: 'ఎంపిన్ ధృవీకరిస్తోంది...',
       newPartner: '🛵 కొత్త డెలివరీ పార్టనరా?',
       insPromo: '50 ఆర్డర్లు పూర్తి చేస్తే ₹5–10 లక్షల ప్రమాద బీమా!',
       joinRider: 'రైడర్‌గా చేరండి',
-      mpinReset: '🔑 MPIN రీసెట్ (వాట్సాప్)',
+      mpinReset: '🔑 ఎంపిన్ రీసెట్ (వాట్సాప్)',
       privacy: 'గోప్యత',
       terms: 'నిబంధనలు',
       err10: 'సరిగ్గా 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.',
-      err4: '4 అంకెల MPIN ఇవ్వండి.',
-      wrongLogin: 'మొబైల్ నంబర్ లేదా 4 అంకెల MPIN తప్పు!',
+      err4: '4 అంకెల ఎంపిన్ ఇవ్వండి.',
+      wrongLogin: 'మొబైల్ నంబర్ లేదా 4 అంకెల ఎంపిన్ తప్పు!',
       blocked: 'మీ రైడర్ ఖాతా బ్లాక్ చేయబడింది.',
       // register
       step1Pill: '🛵 దశ 1/2 • రైడర్‌గా చేరండి',
       regTitle: 'రైడర్ ఖాతా సృష్టించండి',
-      regSub: 'మీ వివరాలు ఇచ్చి, మీ సొంత 4 అంకెల MPIN సెట్ చేసుకోండి.',
+      regSub: 'మీ వివరాలు ఇచ్చి, మీ సొంత 4 అంకెల ఎంపిన్ సెట్ చేసుకోండి.',
       lblFullName: 'పూర్తి పేరు (ఆధార్ ప్రకారం) *',
       lblMobileS: 'మొబైల్ నంబర్ *',
-      lblSetPin: '4 అంకెల MPIN సెట్ చేయండి *',
-      lblRePin: '4 అంకెల MPIN మళ్లీ ఇవ్వండి *',
-      regBtn: 'నిర్ధారించి తదుపరి (KYC సమర్పించండి) →',
+      lblSetPin: '4 అంకెల ఎంపిన్ సెట్ చేయండి *',
+      lblRePin: '4 అంకెల ఎంపిన్ మళ్లీ ఇవ్వండి *',
+      regBtn: 'నిర్ధారించి తదుపరి (కేవైసీ సమర్పించండి) →',
       backLogin: '← రైడర్ లాగిన్‌కు వెనక్కి',
-      pinMismatch: 'రెండు MPIN లు సరిపోలలేదు. మళ్లీ చూడండి.',
+      pinMismatch: 'రెండు ఎంపిన్ లు సరిపోలలేదు. మళ్లీ చూడండి.',
       creating: 'ఖాతా సృష్టిస్తోంది...',
       regFailed: 'నమోదు విఫలమైంది',
-      accountCreated: 'ఖాతా సృష్టించబడింది! ఇప్పుడు KYC & సెల్ఫీ సమర్పించండి',
+      accountCreated: 'ఖాతా సృష్టించబడింది! ఇప్పుడు కేవైసీ & సెల్ఫీ సమర్పించండి',
       // kyc
-      step2Pill: '🪪 దశ 2/2 • KYC ధృవీకరణ',
-      kycTitle: 'KYC & లైవ్ సెల్ఫీ సమర్పించండి',
+      step2Pill: '🪪 దశ 2/2 • కేవైసీ ధృవీకరణ',
+      kycTitle: 'కేవైసీ & లైవ్ సెల్ఫీ సమర్పించండి',
       kycSub: 'భద్రత & బీమా అర్హత కోసం ఈ 4 ఆధారాలను అప్‌లోడ్ చేయండి.',
       lblAadhaar: '12 అంకెల ఆధార్ నంబర్ *',
       selfieTitle: '🤳 లైవ్ సెల్ఫీ ఫోటో *',
@@ -1061,20 +1069,20 @@
       hintDl: 'చెల్లుబాటు అయ్యే 2-వీలర్ డ్రైవింగ్ లైసెన్స్ ఫోటో',
       upload: 'అప్‌లోడ్',
       selected: '✓ ఎంచుకున్నది: ',
-      kycSubmit: 'ఆమోదం కోసం KYC సమర్పించండి ✓',
+      kycSubmit: 'ఆమోదం కోసం కేవైసీ సమర్పించండి ✓',
       err12: 'సరిగ్గా 12 అంకెల ఆధార్ నంబర్ ఇవ్వండి.',
       err4photos: 'సెల్ఫీ, ఆధార్ ముందు, ఆధార్ వెనుక & డ్రైవింగ్ లైసెన్స్ — 4 ఫోటోలు అప్‌లోడ్ చేయాలి.',
-      uploadingKyc: 'సెల్ఫీ & KYC ఫోటోలు అప్‌లోడ్ అవుతున్నాయి...',
-      savingKyc: 'KYC వివరాలు సేవ్ అవుతున్నాయి...',
-      kycSaveFailed: 'KYC సేవ్ విఫలమైంది',
-      kycSubmitted: 'KYC సమర్పించబడింది! అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
+      uploadingKyc: 'సెల్ఫీ & కేవైసీ ఫోటోలు అప్‌లోడ్ అవుతున్నాయి...',
+      savingKyc: 'కేవైసీ వివరాలు సేవ్ అవుతున్నాయి...',
+      kycSaveFailed: 'కేవైసీ సేవ్ విఫలమైంది',
+      kycSubmitted: 'కేవైసీ సమర్పించబడింది! అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
       // pending
       pendBadge: '⏳ అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
-      pendRejBadge: '❌ KYC తిరస్కరించబడింది — మళ్లీ సమర్పించాలి',
+      pendRejBadge: '❌ కేవైసీ తిరస్కరించబడింది — మళ్లీ సమర్పించాలి',
       pendTitle: 'అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
-      pendRejTitle: 'నమస్తే {name}, KYC తిరస్కరించబడింది',
+      pendRejTitle: 'నమస్తే {name}, కేవైసీ తిరస్కరించబడింది',
       pendDesc: 'నమస్తే {name}, మీ లైవ్ సెల్ఫీ, ఆధార్ & డ్రైవింగ్ లైసెన్స్ అడ్మిన్ ధృవీకరణకు పంపబడ్డాయి. అడ్మిన్ ఆమోదించగానే మీరు డ్యూటీ ప్రారంభించవచ్చు!',
-      pendRejDesc: 'మీ KYC పత్రాలు స్పష్టంగా లేకపోవడం వల్ల తిరస్కరించబడ్డాయి. అడ్మిన్‌ను సంప్రదించి, స్పష్టమైన ఫోటోలతో మళ్లీ దరఖాస్తు చేయండి.',
+      pendRejDesc: 'మీ కేవైసీ పత్రాలు స్పష్టంగా లేకపోవడం వల్ల తిరస్కరించబడ్డాయి. అడ్మిన్‌ను సంప్రదించి, స్పష్టమైన ఫోటోలతో మళ్లీ దరఖాస్తు చేయండి.',
       welfare: '<strong>🛡️ రైడర్ సంక్షేమ ప్రయోజనం:</strong><br/>మన ఊరి వంటలులో చేరి <strong>50 ఆర్డర్లు</strong> పూర్తి చేసిన తర్వాత, కంపెనీ మీకు <strong>₹5 లక్షల నుండి ₹10 లక్షల వరకు 1 సంవత్సరం ప్రమాద బీమా</strong> చేయిస్తుంది!',
       checkStatus: '↻ ఆమోద స్థితి చూడండి',
       notifyAdmin: '📲 వాట్సాప్‌లో అడ్మిన్‌కు తెలియజేయండి',
@@ -1082,21 +1090,21 @@
       approvedToast: '🎉 ఆమోదించబడింది! మన ఊరి వంటలుకు స్వాగతం!',
       stillPending: 'అడ్మిన్ ఆమోదం ఇంకా పెండింగ్‌లో ఉంది...',
       // change pin
-      cpBrand: '🔑 ప్రైవేట్ MPIN భద్రత',
-      cpTitleForced: '⚠️ మీ సొంత ప్రైవేట్ MPIN సెట్ చేయండి',
-      cpTitleNormal: '🔑 రైడర్ MPIN మార్చండి',
-      cpSubForced: 'రీసెట్ అభ్యర్థన ద్వారా వచ్చిన తాత్కాలిక MPIN ఇచ్చి, మీ సొంత 4 అంకెల ప్రైవేట్ MPIN సెట్ చేసుకోండి.',
-      cpSubNormal: 'మీ ప్రస్తుత MPIN ఇచ్చి, కొత్త 4 అంకెల ప్రైవేట్ MPIN సెట్ చేసుకోండి.',
-      cpOld: 'ప్రస్తుత / తాత్కాలిక 4 అంకెల MPIN *',
-      cpNew: 'కొత్త ప్రైవేట్ 4 అంకెల MPIN *',
-      cpConfirm: 'కొత్త 4 అంకెల MPIN మళ్లీ ఇవ్వండి *',
-      cpSave: 'కొత్త MPIN నిర్ధారించండి ✓',
-      cpUpdating: 'MPIN అప్‌డేట్ అవుతోంది...',
+      cpBrand: '🔑 ప్రైవేట్ ఎంపిన్ భద్రత',
+      cpTitleForced: '⚠️ మీ సొంత ప్రైవేట్ ఎంపిన్ సెట్ చేయండి',
+      cpTitleNormal: '🔑 రైడర్ ఎంపిన్ మార్చండి',
+      cpSubForced: 'రీసెట్ అభ్యర్థన ద్వారా వచ్చిన తాత్కాలిక ఎంపిన్ ఇచ్చి, మీ సొంత 4 అంకెల ప్రైవేట్ ఎంపిన్ సెట్ చేసుకోండి.',
+      cpSubNormal: 'మీ ప్రస్తుత ఎంపిన్ ఇచ్చి, కొత్త 4 అంకెల ప్రైవేట్ ఎంపిన్ సెట్ చేసుకోండి.',
+      cpOld: 'ప్రస్తుత / తాత్కాలిక 4 అంకెల ఎంపిన్ *',
+      cpNew: 'కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ *',
+      cpConfirm: 'కొత్త 4 అంకెల ఎంపిన్ మళ్లీ ఇవ్వండి *',
+      cpSave: 'కొత్త ఎంపిన్ నిర్ధారించండి ✓',
+      cpUpdating: 'ఎంపిన్ అప్‌డేట్ అవుతోంది...',
       cancel: 'రద్దు చేయి',
-      cpMismatch: 'కొత్త MPIN & మళ్లీ ఇచ్చిన MPIN సరిపోలలేదు.',
-      cpSame: 'తాత్కాలిక MPIN కాకుండా కొత్త ప్రైవేట్ 4 అంకెల MPIN పెట్టండి.',
-      cpWrong: 'ప్రస్తుత / తాత్కాలిక MPIN తప్పు.',
-      cpUpdated: '🎉 ప్రైవేట్ MPIN విజయవంతంగా అప్‌డేట్ అయింది!',
+      cpMismatch: 'కొత్త ఎంపిన్ & మళ్లీ ఇచ్చిన ఎంపిన్ సరిపోలలేదు.',
+      cpSame: 'తాత్కాలిక ఎంపిన్ కాకుండా కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ పెట్టండి.',
+      cpWrong: 'ప్రస్తుత / తాత్కాలిక ఎంపిన్ తప్పు.',
+      cpUpdated: '🎉 ప్రైవేట్ ఎంపిన్ విజయవంతంగా అప్‌డేట్ అయింది!',
       // ratings
       ratingsTitle: '⭐ నా డెలివరీ రేటింగ్‌లు',
       overallRating: 'మొత్తం రైడర్ రేటింగ్',
@@ -1108,18 +1116,18 @@
       orderWord: 'ఆర్డర్',
       customerWord: 'కస్టమర్',
       // header
-      btnPin: 'PIN',
+      btnPin: 'పిన్',
       btnRefresh: 'రిఫ్రెష్',
       btnExit: 'ఎగ్జిట్',
-      soundOn: 'సౌండ్ ON',
-      soundOff: 'సౌండ్ OFF',
-      bellOn: '🔔 నోటిఫికేషన్ బెల్ ON ✓',
+      soundOn: 'సౌండ్ ఆన్',
+      soundOff: 'సౌండ్ ఆఫ్',
+      bellOn: '🔔 నోటిఫికేషన్ బెల్ ఆన్ ✓',
       bellOff: '🔕 నోటిఫికేషన్ బెల్ మ్యూట్ చేయబడింది',
       // duty
       dutyOnline: 'డ్యూటీ స్థితి: <span style="color:var(--green);">🟢 ఆన్‌లైన్ (ఆర్డర్లకు సిద్ధం)</span>',
       dutyOffline: 'డ్యూటీ స్థితి: <span style="color:var(--red);">⚪ ఆఫ్‌లైన్</span>',
-      toastOnline: 'మీరు ఆన్‌లైన్‌లో ఉన్నారు • సౌండ్ ON ✓',
-      toastOffline: 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు • సౌండ్ OFF',
+      toastOnline: 'మీరు ఆన్‌లైన్‌లో ఉన్నారు • సౌండ్ ఆన్ ✓',
+      toastOffline: 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు • సౌండ్ ఆఫ్',
       error: 'లోపం: ',
       // insurance
       insTitle: '🛡️ ₹5–10 లక్షల ప్రమాద బీమా',
@@ -1142,9 +1150,9 @@
       billLbl: 'బిల్:',
       yourEarning: 'మీ సంపాదన:',
       acceptDelivery: '⚡ డెలివరీ అంగీకరించండి',
-      collectCash: '💵 క్యాష్ వసూలు చేయండి (COD)',
-      upiPaid: '✅ UPI చెల్లించబడింది — క్యాష్ తీసుకోవద్దు',
-      upiPending: '⚠️ UPI పెండింగ్ — అడ్మిన్‌తో నిర్ధారించండి',
+      collectCash: '💵 క్యాష్ వసూలు చేయండి (సీఓడీ)',
+      upiPaid: '✅ యూపీఐ చెల్లించబడింది — క్యాష్ తీసుకోవద్దు',
+      upiPending: '⚠️ యూపీఐ పెండింగ్ — అడ్మిన్‌తో నిర్ధారించండి',
       foodReady: '✓ ఫుడ్ పికప్‌కు సిద్ధం',
       outForDelivery: '🛵 డెలివరీకి బయలుదేరింది',
       hotelPreparing: '🍳 హోటల్ తయారు చేస్తోంది ({status})',
@@ -1153,7 +1161,7 @@
       st_READY: 'సిద్ధం',
       pickedUpBtn: '📦 హోటల్ నుండి పార్సిల్ తీసుకున్నాను',
       deliveredCod: '✅ {amt} క్యాష్ వసూలు చేశాను & డెలివరీ అయింది',
-      deliveredUpi: '✅ UPI ధృవీకరించాను & డెలివరీ అయింది',
+      deliveredUpi: '✅ యూపీఐ ధృవీకరించాను & డెలివరీ అయింది',
       parcelCheck: '🛍️ పార్సిల్ చెక్: {items}',
       checkBill: 'కౌంటర్ వద్ద బిల్ చెక్ చేయండి',
       leg1: '1. హోటల్ నుండి పికప్',
@@ -1173,16 +1181,16 @@
       updateError: 'అప్‌డేట్ లోపం: ',
       confirmCod: 'కస్టమర్ దగ్గర {amt} క్యాష్ వసూలు చేశారా? డెలివరీ అయినట్లు మార్క్ చేయాలా?',
       confirmDelivered: 'ఆర్డర్ డెలివరీ అయినట్లు నిర్ధారించాలా?',
-      deliveredToast: '🎉 డెలివరీ అయింది! COD క్యాష్ ట్యాలీలో చేర్చబడింది ✓',
+      deliveredToast: '🎉 డెలివరీ అయింది! సీఓడీ క్యాష్ ట్యాలీలో చేర్చబడింది ✓',
       noMapLink: 'లొకేషన్ లింక్ అందుబాటులో లేదు',
       // tally
-      selectDate: 'తేదీ ఎంచుకోండి (IST)',
+      selectDate: 'తేదీ ఎంచుకోండి (ఐఎస్‌టీ)',
       kpiDelivered: 'డెలివరీ అయిన ఆర్డర్లు',
       kpiEarned: 'మీ పేఅవుట్ సంపాదన',
-      kpiCod: 'వసూలు చేసిన COD క్యాష్',
-      kpiUpi: 'UPI ఆర్డర్ల మొత్తం',
+      kpiCod: 'వసూలు చేసిన సీఓడీ క్యాష్',
+      kpiUpi: 'యూపీఐ ఆర్డర్ల మొత్తం',
       tallyDefault: 'రాత్రి సెటిల్మెంట్ ట్యాలీ',
-      toAdmin: 'ఈ రాత్రి అడ్మిన్‌కు ఇవ్వాల్సింది (COD − పేఅవుట్)',
+      toAdmin: 'ఈ రాత్రి అడ్మిన్‌కు ఇవ్వాల్సింది (సీఓడీ − పేఅవుట్)',
       fromAdmin: 'అడ్మిన్ నుండి మీకు రావాల్సింది',
       even: '₹0 (సమానం)',
       settled: '✓ సెటిల్ అయింది',
@@ -1194,8 +1202,7 @@
       // whatsapp (sent to admin, always English)
       waReset: 'Hi Admin, please reset the MPIN for my Rider number {ph} on {app}.',
       waKyc: '🛵 *New Rider KYC Verification Request*\nName: {name}\nPhone: {phone}\nI have submitted my Selfie, Aadhaar & Driving Licence. Please approve my Rider ID!'
-    }
-  };
+    }  };
 
   let rdrLang = localStorage.getItem('mvv_lang') === 'te' ? 'te' : 'en';
 
@@ -1215,6 +1222,10 @@
   function stLabel(status) {
     const k = 'st_' + status;
     return I18N.en[k] ? t(k) : status;
+  }
+  function payLabel(mode) {
+    const k = 'pay_' + String(mode || '').toUpperCase();
+    return I18N.en[k] ? t(k) : (mode || '');
   }
 
   /* =====================  STATE  ===================== */
@@ -1246,7 +1257,10 @@
     return { start: `${dateStr}T00:00:00+05:30`, end: `${dateStr}T23:59:59+05:30` };
   }
   function fmtTime(iso) {
-    return new Date(iso).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    const out = new Date(iso).toLocaleTimeString(rdrLang === 'te' ? 'te-IN' : 'en-IN', {
+      timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
+    });
+    return rdrLang === 'te' ? out.replace(/\bAM\b/i, 'ఉదయం').replace(/\bPM\b/i, 'సాయంత్రం') : out;
   }
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -1412,6 +1426,7 @@
 
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
 
     renderKycHints();
     renderCpTexts();
@@ -2150,7 +2165,7 @@
             <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: o.delivery_address }))}</div>
             <div class="items-strip">🛍️ ${itemsSummary || esc(t('parcelItems'))}</div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:10px;">
-              <span>${esc(t('billLbl'))} <strong>${inr(o.customer_total)}</strong> (${esc(o.payment_mode)})</span>
+              <span>${esc(t('billLbl'))} <strong>${inr(o.customer_total)}</strong> (${esc(payLabel(o.payment_mode))})</span>
               <span>${esc(t('yourEarning'))} <strong style="color:var(--green);">+${inr(currentRider.per_order_payout)}</strong></span>
             </div>
             <button class="btn btn-green btn-block" onclick="claimDeliveryOrder('${o.id}')">
@@ -2372,7 +2387,7 @@
             <strong>${esc(o.order_code)}</strong>
             <span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.delivered_at || o.created_at)}</span>
           </div>
-          <span class="badge ${o.payment_mode === 'COD' ? 'b-orange' : 'b-blue'}">${esc(o.payment_mode)}</span>
+          <span class="badge ${o.payment_mode === 'COD' ? 'b-orange' : 'b-blue'}">${esc(payLabel(o.payment_mode))}</span>
         </div>
         <div style="font-size:13px; color:#374151; margin-bottom:6px;">
           🍽️ ${esc(o.hotels?.name || t('hotel'))} → 👤 ${esc(o.customer_name)}
