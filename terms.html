@@ -3,52 +3,176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terms &amp; Conditions — Mana Voori Vantalu</title>
+  <title>Terms &amp; Conditions - Mana Voori Vantalu</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f9fafb; margin: 0; padding: 20px; }
-    .container { max-width: 780px; margin: 0 auto; background: #fff; padding: 28px 24px; border-radius: 14px; border: 1px solid #e5e7eb; }
-    h1 { color: #ea580c; font-size: 24px; margin-bottom: 4px; }
-    .meta { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
-    h2 { font-size: 17px; color: #111827; margin-top: 22px; margin-bottom: 8px; }
-    p, li { font-size: 14px; color: #374151; }
-    ul { padding-left: 20px; }
-    .nav-links { margin-top: 26px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 13px; }
-    a { color: #ea580c; text-decoration: none; font-weight: 600; }
+    :root {
+      --primary: #d94f04;
+      --primary-light: #fff4ee;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bg: #f9fafb;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 16px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    header p { font-size: 0.92rem; opacity: 0.95; }
+    .meta {
+      background: var(--primary-light);
+      padding: 12px 20px;
+      font-size: 0.88rem;
+      color: #7c2d12;
+      border-bottom: 1px solid #fed7aa;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    main { padding: 22px 20px; }
+    h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      margin-top: 22px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    h2:first-child { margin-top: 0; }
+    p { margin-bottom: 10px; font-size: 0.95rem; }
+    ul { margin: 6px 0 12px 20px; font-size: 0.95rem; }
+    li { margin-bottom: 6px; }
+    .highlight-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      font-size: 0.94rem;
+    }
+    .highlight-box strong { color: #991b1b; }
+    .info-box {
+      background: #f3f4f6;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    .telugu-section {
+      margin-top: 28px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 18px 16px;
+    }
+    .telugu-section h2 {
+      color: #b45309;
+      border-bottom-color: #fde68a;
+      margin-top: 0;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 12px;
+      font-style: italic;
+    }
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Terms &amp; Conditions</h1>
-    <div class="meta">Platform: <strong>Mana Voori Vantalu</strong> • Last Updated: December 2026</div>
+    <header>
+      <h1>Mana Voori Vantalu</h1>
+      <p>General Terms &amp; Conditions</p>
+    </header>
 
-    <p>By accessing or using the <strong>Mana Voori Vantalu</strong> Customer, Hotel Partner, or Delivery Partner applications, you agree to comply with these Terms &amp; Conditions.</p>
-
-    <h2>1. Platform Role</h2>
-    <p>Mana Voori Vantalu is a hyperlocal food ordering and delivery marketplace connecting local restaurants/hotels with customers and independent delivery partners. Food preparation quality, hygiene, and packaging are the responsibility of the respective Partner Hotel.</p>
-
-    <h2>2. Account &amp; MPIN Security</h2>
-    <ul>
-      <li>Users must register with an accurate 10-digit mobile number and maintain the confidentiality of their 4-digit MPIN/PIN.</li>
-      <li>If you request an MPIN reset via WhatsApp, a temporary 4-digit PIN will be issued. You must immediately change it to your own private 4-digit PIN inside the app.</li>
-      <li>Accounts involved in fake orders, abusive behavior, or repeated order refusals may be blocked permanently.</li>
-    </ul>
-
-    <h2>3. Orders, Pricing &amp; Cancellations</h2>
-    <ul>
-      <li>Menu prices, delivery charges, and applicable taxes (if enabled) are displayed clearly before order placement.</li>
-      <li>New customers may receive a verification call before order dispatch.</li>
-      <li>Orders cannot be cancelled once the Partner Hotel has accepted and begun preparing the food.</li>
-    </ul>
-
-    <h2>4. Payments (COD &amp; UPI)</h2>
-    <p>Customers agree to pay the exact order total shown at checkout either in cash upon delivery (COD) or via verified UPI payment. Delivery Partners must remit collected COD cash during daily night settlement.</p>
-
-    <h2>5. Governing Law</h2>
-    <p>These terms are governed by the laws of India, with jurisdiction in Andhra Pradesh.</p>
-
-    <div class="nav-links">
-      <a href="./privacy.html">← Read Privacy Policy</a>
+    <div class="meta">
+      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>
+      <span><strong>Effective Date:</strong> December 2026</span>
     </div>
+
+    <main>
+      <p>
+        Welcome to <strong>Mana Voori Vantalu</strong>, operating in and around Bobbili, Vizianagaram District, Andhra Pradesh. These General Terms &amp; Conditions apply across our platform ecosystem for Customers, Restaurant Partners, and independent Delivery Partners.
+      </p>
+
+      <h2>1. Platform Role &amp; Ecosystem</h2>
+      <ul>
+        <li>Mana Voori Vantalu acts as an aggregator and technology facilitator connecting Customers with local Restaurant Partners and independent Delivery Partners.</li>
+        <li>Role-specific rules are provided in dedicated documents: <code>customer_terms.html</code> for Customers, <code>partner_terms.html</code> and <code>kyc.html</code> for Delivery Partners, and <code>restaurant_terms.html</code> for Restaurant Partners.</li>
+        <li>Food preparation, taste, hygiene, and FSSAI compliance rest with the respective Restaurant Partner.</li>
+      </ul>
+
+      <h2>2. Safety, COD &amp; Anti-Fraud Rules</h2>
+      <div class="highlight-box">
+        <strong>Night-Time No-COD (8:00 PM to 6:00 AM):</strong><br />
+        For the safety of Delivery Partners and to prevent fraudulent orders, Cash on Delivery (COD) is unavailable daily between 8:00 PM and 6:00 AM; only prepaid online/UPI orders apply during these hours.
+      </div>
+      <ul>
+        <li>Delivery Partners operate as independent gig workers (not employees) and must settle collected COD cash within 24 hours.</li>
+        <li>Abuse, intoxicated misbehavior, fake orders, food tampering, or fraud may lead to immediate account termination and law enforcement reporting.</li>
+      </ul>
+
+      <h2>3. Grievance Officer &amp; Contact (Email Only)</h2>
+      <div class="info-box">
+        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />
+        <strong>Business Name:</strong> Mana Voori Vantalu<br />
+        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />
+        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />
+        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />
+        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.
+      </div>
+
+      <h2>4. Governing Law &amp; Jurisdiction</h2>
+      <p>
+        These Terms are governed by the laws of India, with exclusive court jurisdiction in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.
+      </p>
+
+      <div class="telugu-section">
+        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>
+        <ul>
+          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కస్టమర్లు, హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే ప్లాట్‌ఫామ్. ఆహారం నాణ్యతకు సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>
+          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ రాత్రి 8:00 నుండి ఉదయం 6:00 వరకు COD అందుబాటులో ఉండదు.</li>
+          <li><strong>గ్రీవెన్స్ &amp; కోర్టు పరిధి:</strong> ఫిర్యాదులకు <code>manavoorivantalu.official@gmail.com</code> ద్వారా మాత్రమే సంప్రదించాలి. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>
+        </ul>
+        <p class="note">
+          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.
+        </p>
+      </div>
+    </main>
+
+    <footer>
+      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.
+    </footer>
   </div>
 </body>
 </html>
