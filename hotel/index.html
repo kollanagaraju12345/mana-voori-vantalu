@@ -605,6 +605,9 @@
       <button type="submit" class="btn btn-green btn-block" id="cpSaveBtn" data-i18n="btn_cp_save">Confirm New MPIN ✓</button>
       <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" data-i18n="btn_cancel" style="margin-top:8px;" onclick="closeChangePinModal()">Cancel</button>
       <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
+      <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px solid #f3f4f6;">
+        <a href="#" onclick="forgotHotelPin(event)" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="cp_support_reset">🔑 Forgot MPIN? Support (WhatsApp: 9346930149)</a>
+      </div>
     </form>
   </div>
 </div>
@@ -848,6 +851,7 @@
       lbl_cp_new: 'New Private 4-Digit MPIN *',
       lbl_cp_conf: 'Re-enter New 4-Digit MPIN *',
       btn_cp_save: 'Confirm New MPIN ✓',
+      cp_support_reset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
       btn_cancel: 'Cancel',
       edit_badge: '✏️ Edit Menu Item',
       edit_title: 'Update Item Details',
@@ -1011,6 +1015,7 @@
       lbl_cp_new: 'కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ *',
       lbl_cp_conf: 'కొత్త 4 అంకెల ఎంపిన్ మళ్లీ నమోదు చేయండి *',
       btn_cp_save: 'కొత్త ఎంపిన్ నిర్ధారించండి ✓',
+      cp_support_reset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
       btn_cancel: 'రద్దు చేయండి',
       edit_badge: '✏️ మెనూ ఐటమ్ సవరించండి',
       edit_title: 'ఐటమ్ వివరాలు అప్‌డేట్ చేయండి',
@@ -1434,10 +1439,20 @@
     if (e.target.value.length === 10) loginPinBoxes[0].focus();
   });
 
-  function forgotHotelPin(e) {
+  async function forgotHotelPin(e) {
     e.preventDefault();
-    const ph = document.getElementById('hotelPhoneInput').value.trim();
-    const msg = encodeURIComponent(`Hi Admin, na Hotel Partner number ${ph || ''} ki ${APP_NAME} MPIN reset cheyandi.`);
+    const inputPh = (document.getElementById('hotelPhoneInput')?.value || '').replace(/\D/g, '').slice(0, 10);
+    const ph = currentHotel?.phone ? String(currentHotel.phone).replace(/\D/g, '').slice(0, 10) : inputPh;
+    let hotelName = currentHotel?.name || '';
+    if (!hotelName && /^\d{10}$/.test(ph)) {
+      try {
+        const { data: row } = await db.from('hotels').select('name').eq('phone', ph).maybeSingle();
+        if (row?.name) hotelName = row.name;
+      } catch (err) {}
+    }
+    const namePart = hotelName ? ` (${hotelName})` : '';
+    const numPart = ph ? ` ${ph}` : '';
+    const msg = encodeURIComponent(`Hi Admin, na Hotel Partner number${numPart}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
