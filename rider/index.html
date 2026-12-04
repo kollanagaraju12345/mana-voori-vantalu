@@ -1834,18 +1834,29 @@
 
   async function forgotRiderPin(e) {
     e.preventDefault();
-    const inputPh = (document.getElementById('riderPhoneInput')?.value || '').replace(/\D/g, '').slice(0, 10);
-    const ph = currentRider?.phone ? String(currentRider.phone).replace(/\D/g, '').slice(0, 10) : inputPh;
+    const phInput = document.getElementById('riderPhoneInput');
+    const inputPh = (phInput?.value || '').replace(/\D/g, '').slice(0, 10);
+    let ph = currentRider?.phone ? String(currentRider.phone).replace(/\D/g, '').slice(0, 10) : inputPh;
+    if (!/^\d{10}$/.test(ph)) {
+      const entered = prompt(rdrLang === 'te' ? 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి:' : 'Enter your registered 10-digit mobile number:');
+      if (entered === null) return;
+      ph = String(entered).replace(/\D/g, '').slice(0, 10);
+      if (!/^\d{10}$/.test(ph)) {
+        toast(t('err10'));
+        phInput?.focus();
+        return;
+      }
+      if (phInput) phInput.value = ph;
+    }
     let riderName = currentRider?.name || '';
-    if (!riderName && /^\d{10}$/.test(ph)) {
+    if (!riderName) {
       try {
         const { data: row } = await db.from('delivery_boys').select('name').eq('phone', ph).maybeSingle();
         if (row?.name) riderName = row.name;
       } catch (err) {}
     }
     const namePart = riderName ? ` (${riderName})` : '';
-    const numPart = ph ? ` ${ph}` : '';
-    const msg = encodeURIComponent(`Hi Admin, na Rider number${numPart}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
+    const msg = encodeURIComponent(`Hi Admin, na Rider number ${ph}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
