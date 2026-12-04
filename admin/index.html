@@ -26,6 +26,79 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--dark); padding-bottom: 84px; }
 
+    /* 2-Second Admin Brand Splash Screen */
+    #adminSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: linear-gradient(155deg, #111827 0%, #1f2937 55%, #7c2d12 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #adminSplashScreen.splash-fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-badge-box {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      background: rgba(234, 88, 12, 0.22);
+      border: 1.5px solid rgba(251, 146, 60, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 16px;
+    }
+    .splash-brand-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .splash-admin-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
+    }
+    .splash-loader-dots {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 22px;
+    }
+    .splash-loader-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      animation: splashPulse 1.1s infinite ease-in-out;
+    }
+    .splash-loader-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .splash-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes splashPulse {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
     #loginView {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
       background: linear-gradient(135deg, #111827, #1f2937);
@@ -115,6 +188,7 @@
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: var(--dark); color: #fff; }
     .btn-outline { background: #fff; color: var(--dark); border: 1px solid #d1d5db; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-block { width: 100%; }
@@ -145,6 +219,40 @@
       background: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .pill.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    /* Segmented Sub-Tabs */
+    .sub-tabs {
+      display: flex; gap: 6px; background: #e5e7eb; padding: 4px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .sub-tab-btn {
+      flex: 1; border: none; background: transparent; padding: 8px 6px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; color: #4b5563; cursor: pointer; transition: all 0.15s;
+    }
+    .sub-tab-btn.active {
+      background: #fff; color: var(--dark); box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Order Timer & Alert Banners */
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f3f4f6; color: #111827; border: 1px solid #d1d5db;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .timer-pill.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .alert-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
+    }
+    .alert-banner.hotel-alert { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .alert-banner.rider-alert { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+
+    /* Clean Tally Row */
+    .tally-compact-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .tally-amt-big { font-size: 17px; font-weight: 900; }
 
     /* Temp MPIN 1-Minute Visible Banner */
     .temp-pin-box {
@@ -179,7 +287,6 @@
     .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
     .toggle { width: 42px; height: 24px; accent-color: var(--green); cursor: pointer; }
 
-    .settle-amount { font-size: 16px; font-weight: 800; }
     .divider { height: 1px; background: var(--border); margin: 10px 0; }
 
     /* Modal */
@@ -200,18 +307,30 @@
     .hidden { display: none !important; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
-    .empty-msg { text-align: center; padding: 30px 14px; color: var(--muted); font-size: 14px; }
+    .empty-msg { text-align: center; padding: 26px 14px; color: var(--muted); font-size: 13px; }
+    .info-note {
+      font-size: 12px; color: #374151; background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 8px 11px; border-radius: 8px; margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
 
 <div id="toast"></div>
 
+<!-- 2-SECOND ADMIN BRAND SPLASH SCREEN -->
+<div id="adminSplashScreen" aria-hidden="true">
+  <div class="splash-badge-box">🍲</div>
+  <div class="splash-brand-title">Mana Voori Vantalu</div>
+  <div class="splash-admin-pill">🛡️ Only for Admin</div>
+  <div class="splash-loader-dots"><span></span><span></span><span></span></div>
+</div>
+
 <section id="loginView">
   <div class="login-box">
-    <div class="brand-pill">🍲 Mana Voori Vantalu</div>
+    <div class="brand-pill">🍲 Mana Voori Vantalu • Only for Admin</div>
     <h1>Admin Master Panel</h1>
-    <p>Mee Supabase Admin Email &amp; Password tho login avvandi.</p>
+    <p>Sign in with your Supabase Admin Email &amp; Password.</p>
     <form id="loginForm" class="form-grid">
       <div class="field">
         <label>Admin Email</label>
@@ -237,7 +356,7 @@
   </header>
 
   <main>
-    <!-- 1. ORDERS TAB -->
+    <!-- 1. ORDERS TAB (LIVE MONITORING ONLY — NO MANUAL ASSIGN, LIVE TIMER + HOTEL & RIDER ALERTS) -->
     <section id="tab-orders" class="tab-view active">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Today Orders</div><div class="val" id="kpiTotal">0</div></div>
@@ -256,43 +375,149 @@
       <div id="ordersList"></div>
     </section>
 
-    <!-- 2. SETTLEMENT TALLY TAB -->
+    <!-- 2. SETTLEMENT TALLY, DAY CLOSE & MONTHLY GST TAB -->
     <section id="tab-settlement" class="tab-view">
-      <div class="section-title"><span>Night Cash &amp; Settlement Tally</span></div>
-      <div class="card">
-        <div class="row-actions">
-          <div class="field" style="flex:1;">
-            <label>Select Settlement Date (IST)</label>
-            <input type="date" id="settleDate" onchange="loadSettlements()" />
+      <div class="section-title"><span>💰 Tally, Day Close &amp; GST</span></div>
+
+      <div class="sub-tabs" id="tallySubTabs">
+        <button class="sub-tab-btn active" onclick="switchTallySubTab('TALLY', this)">📊 Tally</button>
+        <button class="sub-tab-btn" onclick="switchTallySubTab('DAYCLOSE', this)">🔒 Day Close</button>
+        <button class="sub-tab-btn" onclick="switchTallySubTab('GST', this)">🧾 Monthly GST</button>
+      </div>
+
+      <!-- SUB-TAB A: DAILY / DATE-RANGE TALLY -->
+      <div id="tallySub-TALLY">
+        <div class="card">
+          <div class="pills" style="margin-bottom:8px; padding-bottom:4px;">
+            <button type="button" class="pill active" id="quickDateToday" onclick="setQuickTallyDate('TODAY')">Today</button>
+            <button type="button" class="pill" id="quickDateYesterday" onclick="setQuickTallyDate('YESTERDAY')">Yesterday (10 AM Settle)</button>
           </div>
-          <button class="btn btn-primary" style="margin-top:18px;" onclick="loadSettlements()">Calculate Tally</button>
+          <div class="form-grid two">
+            <div class="field">
+              <label>From Date (IST)</label>
+              <input type="date" id="settleFromDate" onchange="onCustomTallyDateChange()" />
+            </div>
+            <div class="field">
+              <label>To Date (IST)</label>
+              <input type="date" id="settleToDate" onchange="onCustomTallyDateChange()" />
+            </div>
+          </div>
+          <div class="row-actions" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="loadSettlements()">Calculate Tally</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyTallySummary()">📋 Copy</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="whatsappTallySummary()">📲 WhatsApp</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="openDayCloseFromTally()">🔒 Day Close</button>
+          </div>
         </div>
+
+        <div class="kpi-grid" id="settleKpis">
+          <div class="kpi"><div class="lbl">COD Collected</div><div class="val orange" id="stCod">₹0</div></div>
+          <div class="kpi"><div class="lbl">UPI Collected</div><div class="val blue" id="stUpi">₹0</div></div>
+          <div class="kpi"><div class="lbl">Govt GST Reserve</div><div class="val" id="stGst">₹0</div></div>
+          <div class="kpi"><div class="lbl">Your Net Profit</div><div class="val green" id="stNet">₹0</div></div>
+        </div>
+        <div id="stTipSummaryNote" class="info-note hidden"></div>
+
+        <!-- 1. HOTELS PAYOUT SETTLEMENT (TOP — HOTEL NAME + AMOUNT) -->
+        <h3 style="font-size:15px; margin:14px 0 8px;">1. Hotels Payout Settlement</h3>
+        <div id="hotelSettleList"></div>
+
+        <!-- 2. RIDERS COD COLLECTION (BOTTOM — RIDER NAME + COLLECT AMOUNT + TIPS SEPARATE) -->
+        <h3 style="font-size:15px; margin:18px 0 8px;">2. Riders COD Collection</h3>
+        <div id="riderSettleList"></div>
       </div>
 
-      <div class="kpi-grid" id="settleKpis">
-        <div class="kpi"><div class="lbl">COD Cash Collected</div><div class="val orange" id="stCod">₹0</div></div>
-        <div class="kpi"><div class="lbl">UPI Collected</div><div class="val blue" id="stUpi">₹0</div></div>
-        <div class="kpi"><div class="lbl">Govt GST Reserve</div><div class="val" id="stGst">₹0</div></div>
-        <div class="kpi"><div class="lbl">Your Net Profit</div><div class="val green" id="stNet">₹0</div></div>
+      <!-- SUB-TAB B: DAY CLOSE MANUAL LEDGER -->
+      <div id="tallySub-DAYCLOSE" class="hidden">
+        <div class="card">
+          <div class="card-hdr">
+            <h4>🔒 Day Close Manual Ledger</h4>
+            <span id="dcStatusBadge" class="badge b-amber">OPEN</span>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>Closing Date (IST)</label>
+            <input type="date" id="dcDate" onchange="renderDayCloseLedger()" />
+          </div>
+          <div id="dcAutoSnapshot" class="info-note" style="display:none;"></div>
+
+          <form id="dcEntryForm" class="form-grid two" style="margin-bottom:10px;">
+            <div class="field">
+              <label>Entry Type *</label>
+              <select id="dcType">
+                <option value="COLLECTED">📥 Collected From (Rider / Shop)</option>
+                <option value="GIVEN">📤 Given To (Hotel / Rider)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Name (Hotel / Rider) *</label>
+              <input type="text" id="dcParty" placeholder="e.g. Chandhu / Naga Restaurant" required />
+            </div>
+            <div class="field">
+              <label>Amount (₹) *</label>
+              <input type="number" id="dcAmount" step="1" min="1" placeholder="500" required />
+            </div>
+            <div class="field">
+              <label>Note (Optional)</label>
+              <input type="text" id="dcNote" placeholder="Cash / PhonePe / UPI ref" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-primary btn-block btn-sm">+ Add Settlement Entry</button>
+            </div>
+          </form>
+
+          <div class="kpi-grid" style="margin-bottom:10px;">
+            <div class="kpi"><div class="lbl">Total Collected</div><div class="val green" id="dcTotalIn">₹0</div></div>
+            <div class="kpi"><div class="lbl">Total Given</div><div class="val red" id="dcTotalOut">₹0</div></div>
+          </div>
+
+          <div id="dcEntriesList"></div>
+
+          <div class="row-actions" style="margin-top:10px;">
+            <button type="button" class="btn btn-green btn-block" id="dcCloseDayBtn" onclick="toggleCloseDay()">🔒 Close This Day Financially ✓</button>
+          </div>
+        </div>
+
+        <h4 style="font-size:14px; margin:12px 0 8px;">📅 Closed Days History</h4>
+        <div id="dcClosedHistory"></div>
       </div>
 
-      <h3 style="font-size:15px; margin:14px 0 8px;">1. Delivery Boys COD Settlement</h3>
-      <div id="riderSettleList"></div>
+      <!-- SUB-TAB C: MONTH-END SHOP-WISE GST & PROFIT / LOSS -->
+      <div id="tallySub-GST" class="hidden">
+        <div class="card">
+          <div class="row-actions">
+            <div class="field" style="flex:1;">
+              <label>Select Month (IST)</label>
+              <input type="month" id="gstMonth" onchange="loadMonthlyGstReport()" />
+            </div>
+            <button type="button" class="btn btn-primary" style="margin-top:18px;" onclick="loadMonthlyGstReport()">Load Month</button>
+          </div>
+        </div>
 
-      <h3 style="font-size:15px; margin:18px 0 8px;">2. Hotels Payout Settlement</h3>
-      <div id="hotelSettleList"></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Month Orders</div><div class="val" id="mGstOrders">0</div></div>
+          <div class="kpi"><div class="lbl">Month Sales</div><div class="val blue" id="mGstSales">₹0</div></div>
+          <div class="kpi"><div class="lbl">Total GST Reserve</div><div class="val orange" id="mGstTotal">₹0</div></div>
+          <div class="kpi"><div class="lbl">Month Profit / Loss</div><div class="val green" id="mGstProfit">₹0</div></div>
+        </div>
+
+        <h4 style="font-size:14px; margin:12px 0 8px;">🏪 Shop-Wise GST Settlement (Month End)</h4>
+        <div id="shopGstList"></div>
+      </div>
     </section>
 
-    <!-- 3. CUSTOMERS TAB (SEPARATE CUSTOMER MANAGEMENT + 1-MIN TEMP MPIN) -->
+    <!-- 3. CUSTOMERS TAB (PRIVACY MASKED LAST 5 DIGITS + TODAY ONLY BY DEFAULT + SEARCH FOR MPIN RESET) -->
     <section id="tab-customers" class="tab-view">
-      <div class="section-title"><span>Customers Management</span></div>
+      <div class="section-title"><span>👤 Customers Management</span></div>
       <div class="card">
-        <input type="text" id="custSearch" placeholder="Search by 10-digit phone or name..." oninput="renderCustomers()" />
+        <input type="text" id="custSearch" placeholder="Search by 10-digit phone or name (for MPIN reset)..." oninput="renderCustomers()" />
+      </div>
+      <div id="custPrivacyNote" class="info-note">
+        🔒 Privacy Mode: Showing today's new signups only (last 5 digits masked as XXXXX). Older customer list stays hidden — search by phone or name to reset MPIN.
       </div>
       <div id="customersList"></div>
     </section>
 
-    <!-- 4. HOTELS TAB (SEPARATE HOTEL APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN) -->
+    <!-- 4. HOTELS TAB (APPROVALS + ACTIVE / INACTIVE 30-DAY RULE) -->
     <section id="tab-hotels" class="tab-view">
       <div class="section-title">
         <span>Partner Hotels &amp; Approvals</span>
@@ -307,6 +532,7 @@
           <div class="field"><label>Area / Landmark</label><input id="hArea" placeholder="Main Road" /></div>
           <div class="field"><label>4-Digit Temp Login PIN *</label><input id="hPin" required maxlength="4" pattern="\d{4}" placeholder="1234" /></div>
           <div class="field"><label>Commission %</label><input id="hComm" type="number" step="0.5" value="5" /></div>
+          <div class="field"><label>GST Number (Optional)</label><input id="hGstNo" placeholder="37ABCDE1234F1Z5" /></div>
           <div class="field"><label>Telegram Chat ID (Optional)</label><input id="hTg" placeholder="For instant alerts" /></div>
           <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-green btn-block">Save Hotel</button></div>
         </form>
@@ -332,10 +558,15 @@
       </div>
 
       <div id="pendingHotelsSection"></div>
+
+      <div class="sub-tabs" id="hotelSubTabs">
+        <button class="sub-tab-btn active" id="hotelTabActiveBtn" onclick="setHotelSubTab('ACTIVE', this)">🟢 Active Hotels (0)</button>
+        <button class="sub-tab-btn" id="hotelTabInactiveBtn" onclick="setHotelSubTab('INACTIVE', this)">⏸️ Inactive / Blocked (0)</button>
+      </div>
       <div id="hotelsList"></div>
     </section>
 
-    <!-- 5. RIDERS TAB (SEPARATE RIDER KYC APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN) -->
+    <!-- 5. RIDERS TAB (TODAY'S 1-DAY KYC REQUESTS + ACTIVE / INACTIVE 15-DAY RULE) -->
     <section id="tab-riders" class="tab-view">
       <div class="section-title">
         <span>Delivery Boys &amp; KYC Approvals</span>
@@ -354,24 +585,47 @@
         </form>
       </div>
 
+      <!-- Today's New Rider Join / KYC Requests (1-day window) -->
       <div id="pendingRidersSection"></div>
+
+      <!-- Active vs Inactive Riders Sub-Tabs -->
+      <div class="sub-tabs" id="riderSubTabs">
+        <button class="sub-tab-btn active" id="riderTabActiveBtn" onclick="setRiderSubTab('ACTIVE', this)">🟢 Active Riders (0)</button>
+        <button class="sub-tab-btn" id="riderTabInactiveBtn" onclick="setRiderSubTab('INACTIVE', this)">⏸️ Inactive / Blocked (0)</button>
+      </div>
       <div id="ridersList"></div>
     </section>
 
-    <!-- 6. SETTINGS TAB (DELETE ACCOUNT REQUESTS + PRICING & GST RULES) -->
+    <!-- 6. SETTINGS TAB (PENDING DELETE REQUESTS + HISTORY TAB WITH APPROVED/REJECTED + PRICING & GST) -->
     <section id="tab-settings" class="tab-view">
       <div class="section-title"><span>⚙️ Admin Settings &amp; Delete Requests</span></div>
 
-      <!-- Account Delete Requests (Customer / Hotel / Rider) -->
+      <!-- Account Delete Requests (Pending Only on Main + History Tab with Approved | Rejected) -->
       <div class="card" style="border:1.5px solid #fca5a5;">
         <div class="card-hdr">
-          <h4 style="color:var(--red);">🗑️ Account Delete Requests (Customer / Store / Rider)</h4>
-          <button class="btn btn-outline btn-sm" onclick="loadDeleteRequests()">↻ Refresh</button>
+          <h4 style="color:var(--red);">🗑️ Account Delete Requests</h4>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn btn-outline btn-sm" onclick="loadDeleteRequests()">↻ Refresh</button>
+            <button class="btn btn-outline btn-sm" id="delHistoryToggleBtn" onclick="toggleDeleteHistoryView()">📜 History</button>
+          </div>
         </div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          Users app Settings nundi pampina Account Delete Requests ikkada kanipisthayi. Meeru verify chesi Accept chesthene account delete avuthundi.
-        </p>
-        <div id="deleteRequestsList"></div>
+
+        <!-- Pending View (Default) -->
+        <div id="delPendingView">
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+            Only pending delete requests appear here. Approved or rejected requests automatically move to History.
+          </p>
+          <div id="deleteRequestsList"></div>
+        </div>
+
+        <!-- History View (Approved | Rejected Filter Tabs) -->
+        <div id="delHistoryView" class="hidden">
+          <div class="sub-tabs" style="margin-bottom:10px;">
+            <button class="sub-tab-btn active" id="delHistApprovedBtn" onclick="setDeleteHistoryFilter('APPROVED', this)">✓ Approved (0)</button>
+            <button class="sub-tab-btn" id="delHistRejectedBtn" onclick="setDeleteHistoryFilter('REJECTED', this)">✕ Rejected (0)</button>
+          </div>
+          <div id="deleteHistoryList"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -442,14 +696,38 @@
 
   let currentTab = 'orders';
   let orderFilter = 'ACTIVE';
+  let tallySubTab = 'TALLY';
+  let hotelSubTab = 'ACTIVE';
+  let riderSubTab = 'ACTIVE';
+  let showDeleteHistory = false;
+  let deleteHistoryFilter = 'APPROVED';
+
   let cachedOrders = [];
   let cachedRiders = [];
   let cachedHotels = [];
   let cachedCustomers = [];
   let cachedReviews = [];
   let cachedDeleteReqs = [];
+  let lastTallySummaryText = '';
+  let lastTallySnapshot = null;
 
-  // Active 1-minute Temp MPIN display store: key -> { pin, expiresAt, waUrl }
+  // Activity maps for 30-day hotel rule and 15-day rider rule
+  let activeHotelIds30d = new Set();
+  let activeRiderIds15d = new Set();
+
+  // Persistent local stores for Day Close Ledger, Hotel GST numbers, and Month-End GST Settlements
+  const LS_DAY_CLOSE = 'mvv_admin_day_close_v1';
+  const LS_HOTEL_GST_NOS = 'mvv_admin_hotel_gst_nos_v1';
+  const LS_GST_SETTLED = 'mvv_admin_gst_settled_v1';
+
+  function loadJsonLS(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+  }
+  function saveJsonLS(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  // Active 1-minute Temp MPIN display store
   const activeTempPins = {};
 
   function esc(str) {
@@ -458,14 +736,46 @@
   function inr(n) {
     return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
-  function getTodayIST() {
-    return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  function maskPhoneLast5(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length < 6) return 'XXXXX';
+    return digits.slice(0, digits.length - 5) + 'XXXXX';
   }
-  function istRange(dateStr) {
-    return { start: `${dateStr}T00:00:00+05:30`, end: `${dateStr}T23:59:59+05:30` };
+  function getDateISTOffset(daysOffset = 0) {
+    const d = new Date(Date.now() + daysOffset * 86400000);
+    return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  }
+  function getTodayIST() {
+    return getDateISTOffset(0);
+  }
+  function getYesterdayIST() {
+    return getDateISTOffset(-1);
+  }
+  function getMonthIST() {
+    return getTodayIST().slice(0, 7);
+  }
+  function isoToISTDate(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  }
+  function istRange(fromDateStr, toDateStr) {
+    const endDate = toDateStr || fromDateStr;
+    return { start: `${fromDateStr}T00:00:00+05:30`, end: `${endDate}T23:59:59+05:30` };
   }
   function fmtTime(iso) {
     return new Date(iso).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+  }
+  function fmtDateTime(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  function fmtDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return hrs > 0 ? `${hrs}h ${pad(mins)}m` : `${pad(mins)}m ${pad(secs)}s`;
   }
   function waPhone(raw) {
     const digits = String(raw || '').replace(/\D/g, '');
@@ -479,9 +789,22 @@
   }
   function toggleBox(id) { document.getElementById(id).classList.toggle('hidden'); }
 
-  // 1-Minute Visible Temp MPIN Countdown Loop
+  // 2-Second Admin Splash Screen Auto-Dismiss
+  let adminSplashDismissed = false;
+  function dismissAdminSplash() {
+    if (adminSplashDismissed) return;
+    adminSplashDismissed = true;
+    const sp = document.getElementById('adminSplashScreen');
+    if (!sp) return;
+    sp.classList.add('splash-fade-out');
+    setTimeout(() => sp.remove(), 450);
+  }
+  setTimeout(dismissAdminSplash, 2000);
+
+  // 1-Second Heartbeat: Temp MPIN Countdown + Live Order Timers
   setInterval(() => {
     const now = Date.now();
+    // 1) Temp MPIN timers
     Object.keys(activeTempPins).forEach(key => {
       const entry = activeTempPins[key];
       const box = document.getElementById('tmpbox-' + key);
@@ -495,6 +818,19 @@
         if (timerEl) timerEl.textContent = `Visible for ${remSec}s`;
       }
     });
+
+    // 2) Live order timers on Orders tab
+    if (currentTab === 'orders') {
+      document.querySelectorAll('[data-live-timer]').forEach(el => {
+        const createdMs = Number(el.getAttribute('data-live-timer'));
+        if (!createdMs) return;
+        const diffMs = now - createdMs;
+        el.textContent = '⏱️ ' + fmtDuration(diffMs);
+        el.classList.remove('warn', 'danger');
+        if (diffMs >= 30 * 60000) el.classList.add('danger');
+        else if (diffMs >= 15 * 60000) el.classList.add('warn');
+      });
+    }
   }, 1000);
 
   function renderTempPinBoxHtml(key) {
@@ -519,11 +855,7 @@
   }
 
   function showTempPinFor1Min(key, pin, waUrl) {
-    activeTempPins[key] = {
-      pin,
-      waUrl,
-      expiresAt: Date.now() + 60000
-    };
+    activeTempPins[key] = { pin, waUrl, expiresAt: Date.now() + 60000 };
     const box = document.getElementById('tmpbox-' + key);
     if (box) box.innerHTML = renderTempPinBoxHtml(key);
   }
@@ -561,7 +893,14 @@
   async function showApp() {
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
-    document.getElementById('settleDate').value = getTodayIST();
+
+    const today = getTodayIST();
+    document.getElementById('settleFromDate').value = today;
+    document.getElementById('settleToDate').value = today;
+    document.getElementById('dcDate').value = getYesterdayIST();
+    document.getElementById('gstMonth').value = getMonthIST();
+
+    await loadActivityWindows();
     await Promise.all([
       loadReviews(),
       loadRiders(),
@@ -573,12 +912,33 @@
     subscribeRealtime();
   }
 
+  // Load 30-day hotel & 15-day rider activity windows from orders table
+  async function loadActivityWindows() {
+    const since30 = new Date(Date.now() - 30 * 86400000).toISOString();
+    const since15Ms = Date.now() - 15 * 86400000;
+    const { data } = await db
+      .from('orders')
+      .select('hotel_id, rider_id, created_at, status')
+      .gte('created_at', since30);
+
+    activeHotelIds30d = new Set();
+    activeRiderIds15d = new Set();
+    (data || []).forEach(o => {
+      if (o.status === 'CANCELLED') return;
+      if (o.hotel_id) activeHotelIds30d.add(o.hotel_id);
+      if (o.rider_id && new Date(o.created_at).getTime() >= since15Ms) {
+        activeRiderIds15d.add(o.rider_id);
+      }
+    });
+  }
+
   function subscribeRealtime() {
     db.channel('admin-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
         loadOrders();
+        loadActivityWindows();
         if (currentTab === 'settlement') loadSettlements();
-        toast('🔔 Order update received!');
+        toast('🔔 Live order update received!');
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_boys' }, () => loadRiders())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'hotels' }, () => loadHotels())
@@ -595,20 +955,30 @@
     refreshCurrentTab();
   }
 
-  function refreshCurrentTab() {
+  async function refreshCurrentTab() {
     loadReviews();
     if (currentTab === 'orders') loadOrders();
-    if (currentTab === 'settlement') loadSettlements();
+    if (currentTab === 'settlement') {
+      if (tallySubTab === 'TALLY') loadSettlements();
+      else if (tallySubTab === 'DAYCLOSE') renderDayCloseLedger();
+      else if (tallySubTab === 'GST') loadMonthlyGstReport();
+    }
     if (currentTab === 'customers') loadCustomers();
-    if (currentTab === 'hotels') loadHotels();
-    if (currentTab === 'riders') loadRiders();
+    if (currentTab === 'hotels') {
+      await loadActivityWindows();
+      loadHotels();
+    }
+    if (currentTab === 'riders') {
+      await loadActivityWindows();
+      loadRiders();
+    }
     if (currentTab === 'settings') {
       loadSettings();
       loadDeleteRequests();
     }
   }
 
-  // REVIEWS HELPER (SEPARATE HOTEL & RIDER SCORES)
+  // REVIEWS HELPER
   async function loadReviews() {
     const { data } = await db.from('order_reviews').select('*').order('created_at', { ascending: false }).limit(300);
     cachedReviews = data || [];
@@ -637,7 +1007,7 @@
       : cachedReviews.filter(r => r.rider_id === id);
 
     if (!rows.length) {
-      body.innerHTML = `<div class="empty-msg">Inka reviews levu.</div>`;
+      body.innerHTML = `<div class="empty-msg">No reviews yet.</div>`;
     } else {
       body.innerHTML = rows.map(r => {
         const stars = type === 'HOTEL' ? r.food_rating : (r.delivery_rating || 5);
@@ -659,7 +1029,9 @@
     document.getElementById('entityReviewsModal').classList.add('hidden');
   }
 
-  // ORDERS
+  // =====================================================================
+  // 1. ORDERS TAB (AUTO REALTIME STATUS, LIVE TIMER, HOTEL & RIDER ALERTS)
+  // =====================================================================
   async function loadOrders() {
     const { start, end } = istRange(getTodayIST());
     const { data, error } = await db
@@ -707,19 +1079,11 @@
     else if (orderFilter !== 'ALL') list = list.filter(o => o.status === orderFilter);
 
     if (!list.length) {
-      box.innerHTML = `<div class="empty-msg">Ee filter lo orders emi levu.</div>`;
+      box.innerHTML = `<div class="empty-msg">No orders found in this filter.</div>`;
       return;
     }
 
-    const statusOptions = ['PAYMENT_PENDING', 'PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP', 'DELIVERED', 'CANCELLED'];
-    const riderOptsHtml = (selectedId) => {
-      const sorted = [...cachedRiders]
-        .filter(r => (!r.is_blocked && (r.kyc_status || 'APPROVED') === 'APPROVED') || r.id === selectedId)
-        .sort((a,b) => (b.is_online ? 1 : 0) - (a.is_online ? 1 : 0));
-      return `<option value="">-- Assign Rider --</option>` + sorted.map(r =>
-        `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.is_online ? '🟢' : '⚪'} ${esc(r.name)} (₹${r.per_order_payout})</option>`
-      ).join('');
-    };
+    const nowMs = Date.now();
 
     box.innerHTML = list.map(o => {
       const isVerified = o.customers?.is_verified;
@@ -730,6 +1094,49 @@
 
       const statusClass = o.status === 'DELIVERED' ? 'b-green' : o.status === 'CANCELLED' ? 'b-red' : 'b-orange';
       const itemsHtml = (o.order_items || []).map(i => `<div>${i.qty} × ${esc(i.item_name)} — ${inr(i.line_total)}</div>`).join('');
+
+      const createdMs = new Date(o.created_at).getTime();
+      const isLive = !['DELIVERED', 'CANCELLED'].includes(o.status);
+      const endMs = o.delivered_at ? new Date(o.delivered_at).getTime() : (o.updated_at ? new Date(o.updated_at).getTime() : nowMs);
+      const elapsedMs = isLive ? (nowMs - createdMs) : (endMs - createdMs);
+      const elapsedMins = elapsedMs / 60000;
+
+      const timerClass = isLive ? (elapsedMins >= 30 ? 'danger' : elapsedMins >= 15 ? 'warn' : '') : '';
+      const timerHtml = isLive
+        ? `<span class="timer-pill ${timerClass}" data-live-timer="${createdMs}">⏱️ ${fmtDuration(elapsedMs)}</span>`
+        : `<span class="timer-pill">⏱️ ${o.status === 'DELIVERED' ? 'Delivered in ' : 'Ended in '}${fmtDuration(elapsedMs)}</span>`;
+
+      // Hotel Alert: PLACED >= 5 mins or ACCEPTED/PREPARING >= 25 mins
+      let hotelAlertHtml = '';
+      if (o.status === 'PLACED' && elapsedMins >= 5) {
+        hotelAlertHtml = `
+          <div class="alert-banner hotel-alert">
+            <span>🚨 Hotel Alert: Pending accept for ${Math.floor(elapsedMins)}m!</span>
+            ${o.hotels?.phone ? `<a class="btn btn-red btn-sm" href="tel:${esc(o.hotels.phone)}">📞 Call Hotel</a>` : ''}
+          </div>`;
+      } else if (['ACCEPTED', 'PREPARING'].includes(o.status) && elapsedMins >= 25) {
+        hotelAlertHtml = `
+          <div class="alert-banner hotel-alert">
+            <span>🚨 Hotel Alert: Cooking taking ${Math.floor(elapsedMins)}m!</span>
+            ${o.hotels?.phone ? `<a class="btn btn-red btn-sm" href="tel:${esc(o.hotels.phone)}">📞 Call Hotel</a>` : ''}
+          </div>`;
+      }
+
+      // Rider Alert: READY >= 10 mins or PICKED_UP >= 25 mins
+      let riderAlertHtml = '';
+      if (o.status === 'READY' && elapsedMins >= 10) {
+        riderAlertHtml = `
+          <div class="alert-banner rider-alert">
+            <span>⚠️ Rider Alert: Ready order waiting pickup (${Math.floor(elapsedMins)}m)!</span>
+            ${o.delivery_boys?.phone ? `<a class="btn btn-primary btn-sm" href="tel:${esc(o.delivery_boys.phone)}">📞 Call Rider</a>` : `<span class="badge b-red">No Rider Yet</span>`}
+          </div>`;
+      } else if (o.status === 'PICKED_UP' && elapsedMins >= 25) {
+        riderAlertHtml = `
+          <div class="alert-banner rider-alert">
+            <span>⚠️ Rider Alert: Delivery in progress for ${Math.floor(elapsedMins)}m!</span>
+            ${o.delivery_boys?.phone ? `<a class="btn btn-primary btn-sm" href="tel:${esc(o.delivery_boys.phone)}">📞 Call Rider</a>` : ''}
+          </div>`;
+      }
 
       const needsUpiVerify = o.payment_mode === 'UPI' && (o.status === 'PAYMENT_PENDING' || o.payment_status !== 'PAID') && o.status !== 'CANCELLED';
       const upiVerifyBanner = needsUpiVerify ? `
@@ -743,13 +1150,21 @@
           </div>
         </div>` : (o.payment_mode === 'UPI' && o.payment_status === 'PAID' ? `<div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:8px;">✅ UPI PAYMENT CONFIRMED (${inr(o.customer_total)})</div>` : '');
 
+      const riderInfoLine = o.delivery_boys
+        ? `<div>🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong> — <a href="tel:${esc(o.delivery_boys.phone)}">${esc(o.delivery_boys.phone)}</a></div>`
+        : `<div style="color:var(--muted);">🛵 Rider: Waiting for rider acceptance</div>`;
+
       return `
       <div class="card" style="${needsUpiVerify ? 'border:2px solid #f59e0b;' : ''}">
         ${upiVerifyBanner}
+        ${hotelAlertHtml}
+        ${riderAlertHtml}
+
         <div class="card-hdr">
-          <div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <strong>${esc(o.order_code)}</strong>
-            <span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span>
+            <span style="font-size:12px; color:var(--muted);">${fmtTime(o.created_at)}</span>
+            ${timerHtml}
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <span class="badge ${o.payment_mode === 'COD' ? 'b-blue' : 'b-green'}">${o.payment_mode}</span>
@@ -758,7 +1173,8 @@
         </div>
 
         <div class="order-meta">
-          <div><strong>🍽️ ${esc(o.hotels?.name || 'Hotel')}</strong></div>
+          <div><strong>🍽️ ${esc(o.hotels?.name || 'Hotel')}</strong> ${o.hotels?.phone ? `— <a href="tel:${esc(o.hotels.phone)}">${esc(o.hotels.phone)}</a>` : ''}</div>
+          ${riderInfoLine}
           <div>👤 ${esc(o.customer_name)} — <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a> ${custBadge}</div>
           <div>📍 ${esc(o.delivery_address)} ${o.location_url ? `<a href="${esc(o.location_url)}" target="_blank" style="color:var(--blue); font-weight:600;">[Map ↗]</a>` : ''}</div>
         </div>
@@ -774,15 +1190,11 @@
           <span>Net: <strong style="color:${o.platform_net_profit >= 0 ? 'var(--green)' : 'var(--red)'}">${inr(o.platform_net_profit)}</strong></span>
         </div>
 
-        <div class="row-actions">
-          <select onchange="assignRider('${o.id}', this.value)">
-            ${riderOptsHtml(o.rider_id)}
-          </select>
-          <select onchange="updateOrderStatus('${o.id}', this.value, '${o.customer_id || ''}')">
-            ${statusOptions.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
-          </select>
-          ${(!isVerified && o.customer_id) ? `<button class="btn btn-green btn-sm" onclick="verifyCustomerQuick('${o.customer_id}')">✓ Mark Verified</button>` : ''}
-        </div>
+        ${(!isVerified && o.customer_id) ? `
+          <div class="row-actions" style="margin-bottom:6px;">
+            <button class="btn btn-green btn-sm" onclick="verifyCustomerQuick('${o.customer_id}')">✓ Mark Customer Verified</button>
+          </div>
+        ` : ''}
 
         <div class="wa-strip">
           <button type="button" class="btn-wa" onclick="sendOrderWhatsApp('${o.id}', 'HOTEL')">📲 Hotel Alert</button>
@@ -800,22 +1212,22 @@
 
     if (target === 'HOTEL') {
       const phone = waPhone(o.hotels?.phone);
-      if (!phone) return toast('Hotel phone number save cheyaledu');
+      if (!phone) return toast('Hotel phone number not saved');
       const msg = [
-        `🍲 *${APP_NAME} — NEW ORDER*`,
-        `Order ID: *${o.order_code}*`,
+        `🍲 *${APP_NAME} — ORDER FOLLOW-UP*`,
+        `Order ID: *${o.order_code}* (Status: ${o.status})`,
         `Customer: ${o.customer_name}`,
         ``, `*Items:*`, itemsLines, ``,
         `Food Total: *${inr(o.food_subtotal)}*`,
         `Your Payout: *${inr(o.hotel_payout)}*`,
-        ``, `Please Accept & start cooking!\n\nKitchen Panel: ${HOTEL_PANEL_URL}`
+        ``, `Please check status & update in Kitchen Panel:\n${HOTEL_PANEL_URL}`
       ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
     }
 
     if (target === 'RIDER') {
-      if (!o.rider_id || !o.delivery_boys?.phone) return toast('Mundu Rider ni assign cheyandi!');
+      if (!o.rider_id || !o.delivery_boys?.phone) return toast('No rider has accepted this order yet!');
       const phone = waPhone(o.delivery_boys.phone);
       const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('\n');
       const mapLine = o.location_url ? `\n📍 Map: ${o.location_url}` : '';
@@ -823,8 +1235,8 @@
         ? `💵 *COLLECT CASH (COD): ${inr(o.customer_total)}*`
         : `📲 *UPI ORDER: ${inr(o.customer_total)}*`;
       const msg = [
-        `🛵 *${APP_NAME} — DELIVERY ASSIGNED*`,
-        `Order ID: *${o.order_code}*`,
+        `🛵 *${APP_NAME} — DELIVERY FOLLOW-UP*`,
+        `Order ID: *${o.order_code}* (Status: ${o.status})`,
         ``, `*1. Pickup From Hotel:*`,
         `🍽️ ${o.hotels?.name || 'Hotel'} (${o.hotels?.area || ''})`,
         `📞 Hotel Ph: ${o.hotels?.phone || '-'}`,
@@ -842,56 +1254,20 @@
 
     if (target === 'CUSTOMER') {
       const phone = waPhone(o.customer_phone);
-      if (!phone) return toast('Customer phone number ledu');
+      if (!phone) return toast('Customer phone number missing');
       const msg = [
         `🍲 *${APP_NAME} — Order Update*`,
-        `Hi ${o.customer_name}, mee order *${o.order_code}* (${o.hotels?.name || 'Hotel'}) status: *${o.status}*.`,
+        `Hi ${o.customer_name}, your order *${o.order_code}* (${o.hotels?.name || 'Hotel'}) status: *${o.status}*.`,
         `Total Bill: *${inr(o.customer_total)}* (${o.payment_mode})`
       ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
   }
 
-  async function assignRider(orderId, riderId) {
-    const rider = cachedRiders.find(r => r.id === riderId);
-    const updateData = { rider_id: riderId || null };
-    if (rider) {
-      const order = cachedOrders.find(o => o.id === orderId);
-      const newPayout = Number(rider.per_order_payout);
-      updateData.rider_payout = newPayout;
-      updateData.platform_net_profit = Number((Number(order.delivery_fee) + Number(order.shop_commission_amt) - newPayout).toFixed(2));
-    }
-    const { error } = await db.from('orders').update(updateData).eq('id', orderId);
-    if (error) return toast('Assign failed: ' + error.message);
-    toast('Rider assigned ✓');
-    loadOrders();
-  }
-
-  async function updateOrderStatus(orderId, newStatus, customerId) {
-    const patch = { status: newStatus };
-    if (newStatus === 'DELIVERED') {
-      patch.delivered_at = new Date().toISOString();
-      patch.payment_status = 'PAID';
-    }
-    const { error } = await db.from('orders').update(patch).eq('id', orderId);
-    if (error) return toast('Update failed: ' + error.message);
-    if (newStatus === 'DELIVERED' && customerId) {
-      const { data: cust } = await db.from('customers').select('total_orders').eq('id', customerId).single();
-      if (cust) {
-        await db.from('customers').update({
-          is_verified: true,
-          total_orders: (cust.total_orders || 0) + 1
-        }).eq('id', customerId);
-      }
-    }
-    toast(`Status → ${newStatus}`);
-    loadOrders();
-  }
-
   async function confirmUpiPayment(orderId) {
     const o = cachedOrders.find(x => x.id === orderId);
     if (!o) return;
-    if (!confirm(`Mee UPI account lo ${inr(o.customer_total)} (${o.order_code}) vachinda? Confirm chesi Hotel ki pampala?`)) return;
+    if (!confirm(`Confirm ${inr(o.customer_total)} (${o.order_code}) received in UPI account and send to Hotel?`)) return;
     const nextStatus = o.status === 'PAYMENT_PENDING' ? 'PLACED' : o.status;
     const { error } = await db.from('orders').update({
       status: nextStatus,
@@ -903,7 +1279,7 @@
   }
 
   async function rejectUpiPayment(orderId) {
-    if (!confirm('Payment raledu ani ee order ni CANCEL cheyala?')) return;
+    if (!confirm('Cancel this order because UPI payment was not received?')) return;
     const { error } = await db.from('orders').update({
       status: 'CANCELLED',
       cancel_reason: 'UPI Payment Not Received'
@@ -920,10 +1296,48 @@
     loadOrders();
   }
 
-  // SETTLEMENTS
+  // =====================================================================
+  // 2. TALLY, DAY CLOSE LEDGER & MONTHLY SHOP-WISE GST
+  // =====================================================================
+  function switchTallySubTab(sub, btn) {
+    tallySubTab = sub;
+    document.querySelectorAll('#tallySubTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    ['TALLY', 'DAYCLOSE', 'GST'].forEach(k => {
+      document.getElementById('tallySub-' + k).classList.toggle('hidden', k !== sub);
+    });
+    if (sub === 'TALLY') loadSettlements();
+    if (sub === 'DAYCLOSE') renderDayCloseLedger();
+    if (sub === 'GST') loadMonthlyGstReport();
+  }
+
+  function setQuickTallyDate(mode) {
+    const d = mode === 'YESTERDAY' ? getYesterdayIST() : getTodayIST();
+    document.getElementById('settleFromDate').value = d;
+    document.getElementById('settleToDate').value = d;
+    document.getElementById('quickDateToday').classList.toggle('active', mode === 'TODAY');
+    document.getElementById('quickDateYesterday').classList.toggle('active', mode === 'YESTERDAY');
+    loadSettlements();
+  }
+
+  function onCustomTallyDateChange() {
+    document.getElementById('quickDateToday').classList.remove('active');
+    document.getElementById('quickDateYesterday').classList.remove('active');
+    loadSettlements();
+  }
+
+  function extractOrderTip(o) {
+    if (o.rider_tip != null && !isNaN(Number(o.rider_tip))) return Number(o.rider_tip);
+    const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
+    const derived = Number(o.customer_total || 0) - Number(o.food_subtotal || 0) - Number(o.delivery_fee || 0) - totalGst;
+    return derived > 0.5 ? Number(derived.toFixed(2)) : 0;
+  }
+
   async function loadSettlements() {
-    const dateStr = document.getElementById('settleDate').value || getTodayIST();
-    const { start, end } = istRange(dateStr);
+    const fromDate = document.getElementById('settleFromDate').value || getTodayIST();
+    const toDate = document.getElementById('settleToDate').value || fromDate;
+    const isSingleDay = fromDate === toDate;
+    const { start, end } = istRange(fromDate, toDate);
 
     const [ordersRes, settledRes] = await Promise.all([
       db.from('orders')
@@ -933,20 +1347,22 @@
         .lte('created_at', end),
       db.from('daily_settlements')
         .select('*')
-        .eq('settlement_date', dateStr)
+        .gte('settlement_date', fromDate)
+        .lte('settlement_date', toDate)
     ]);
 
     if (ordersRes.error) return toast(ordersRes.error.message);
     const orders = ordersRes.data || [];
     const settledRows = settledRes.data || [];
-    const settledKey = (type, id) => settledRows.find(s => s.entity_type === type && s.entity_id === id && s.status === 'SETTLED');
+    const isEntitySettled = (type, id) => settledRows.find(s => s.entity_type === type && s.entity_id === id && s.status === 'SETTLED');
 
-    let codTotal = 0, upiTotal = 0, gstTotal = 0, netTotal = 0;
+    let codTotal = 0, upiTotal = 0, gstTotal = 0, netTotal = 0, tipsTotal = 0;
     const riderMap = {}, hotelMap = {};
 
     orders.forEach(o => {
       const custTotal = Number(o.customer_total || 0);
-      const rPay = Number(o.rider_payout || 0);
+      const rBasePay = Number(o.rider_payout || 0);
+      const tipAmt = extractOrderTip(o);
       const hPay = Number(o.hotel_payout || 0);
       const food = Number(o.food_subtotal || 0);
       const comm = Number(o.shop_commission_amt || 0) + Number(o.commission_gst || 0);
@@ -956,15 +1372,7 @@
 
       gstTotal += Number(o.govt_gst_payable || 0);
       netTotal += Number(o.platform_net_profit || 0);
-
-      if (o.rider_id) {
-        if (!riderMap[o.rider_id]) {
-          riderMap[o.rider_id] = { id: o.rider_id, name: o.delivery_boys?.name || 'Rider', orders: 0, codCash: 0, payoutEarned: 0 };
-        }
-        riderMap[o.rider_id].orders += 1;
-        if (o.payment_mode === 'COD') riderMap[o.rider_id].codCash += custTotal;
-        riderMap[o.rider_id].payoutEarned += rPay;
-      }
+      tipsTotal += tipAmt;
 
       if (o.hotel_id) {
         if (!hotelMap[o.hotel_id]) {
@@ -975,6 +1383,16 @@
         hotelMap[o.hotel_id].commDeducted += comm;
         hotelMap[o.hotel_id].netPayout += hPay;
       }
+
+      if (o.rider_id) {
+        if (!riderMap[o.rider_id]) {
+          riderMap[o.rider_id] = { id: o.rider_id, name: o.delivery_boys?.name || 'Rider', orders: 0, codCash: 0, basePayout: 0, tips: 0 };
+        }
+        riderMap[o.rider_id].orders += 1;
+        if (o.payment_mode === 'COD') riderMap[o.rider_id].codCash += custTotal;
+        riderMap[o.rider_id].basePayout += rBasePay;
+        riderMap[o.rider_id].tips += tipAmt;
+      }
     });
 
     document.getElementById('stCod').textContent = inr(codTotal);
@@ -982,62 +1400,134 @@
     document.getElementById('stGst').textContent = inr(gstTotal);
     document.getElementById('stNet').textContent = inr(netTotal);
 
+    const tipNoteEl = document.getElementById('stTipSummaryNote');
+    if (tipsTotal > 0) {
+      tipNoteEl.classList.remove('hidden');
+      tipNoteEl.innerHTML = `🛵 <strong>Total Rider Tips (100% to Riders): ${inr(tipsTotal)}</strong> — excluded from Admin Net Profit and added to Rider Payouts.`;
+    } else {
+      tipNoteEl.classList.add('hidden');
+    }
+
+    const hotelArr = Object.values(hotelMap);
     const riderArr = Object.values(riderMap);
-    const rBox = document.getElementById('riderSettleList');
-    rBox.innerHTML = !riderArr.length
-      ? `<div class="card empty-msg">Ee date lo delivered orders levu.</div>`
-      : riderArr.map(r => {
-          const payableToRider = Number((r.payoutEarned - r.codCash).toFixed(2));
-          const riderGivesAdmin = Number((r.codCash - r.payoutEarned).toFixed(2));
-          const isSettled = settledKey('RIDER', r.id);
-          const verdictHtml = riderGivesAdmin > 0
-            ? `<div class="settle-amount" style="color:var(--green);">Rider Admin ki Ivvalli: ${inr(riderGivesAdmin)}</div>`
-            : riderGivesAdmin < 0
-            ? `<div class="settle-amount" style="color:var(--red);">Admin Rider ki Ivvalli: ${inr(Math.abs(riderGivesAdmin))}</div>`
-            : `<div class="settle-amount">Tally ₹0 (Even)</div>`;
+
+    // Build Copy / WhatsApp Summary Text & Snapshot for Day Close
+    const rangeLabel = isSingleDay ? fromDate : `${fromDate} to ${toDate}`;
+    const hLines = hotelArr.length
+      ? hotelArr.map(h => `• ${h.name}: Pay ${inr(h.netPayout)} (${h.orders} orders)`).join('\n')
+      : '• None';
+    const rLines = riderArr.length
+      ? riderArr.map(r => {
+          const totalEarn = r.basePayout + r.tips;
+          const netCollect = Number((r.codCash - totalEarn).toFixed(2));
+          const label = netCollect >= 0 ? `Collect ${inr(netCollect)}` : `Pay Rider ${inr(Math.abs(netCollect))}`;
+          return `• ${r.name}: ${label} (COD ${inr(r.codCash)}, Base ${inr(r.basePayout)}, Tips ${inr(r.tips)})`;
+        }).join('\n')
+      : '• None';
+
+    lastTallySummaryText = [
+      `📊 *${APP_NAME} — Tally (${rangeLabel})*`,
+      `COD: ${inr(codTotal)} | UPI: ${inr(upiTotal)}`,
+      `GST Reserve: ${inr(gstTotal)} | Net Profit: ${inr(netTotal)}`,
+      tipsTotal > 0 ? `Rider Tips (100%): ${inr(tipsTotal)}` : null,
+      ``,
+      `*1. Hotels Payout:*`,
+      hLines,
+      ``,
+      `*2. Riders Collection:*`,
+      rLines
+    ].filter(Boolean).join('\n');
+
+    lastTallySnapshot = { date: toDate, codTotal, upiTotal, gstTotal, netTotal, tipsTotal, ordersCount: orders.length };
+
+    // 1. RENDER HOTELS PAYOUT (TOP — CLEAN HOTEL NAME + PAYABLE AMOUNT)
+    const hBox = document.getElementById('hotelSettleList');
+    hBox.innerHTML = !hotelArr.length
+      ? `<div class="card empty-msg">No hotel payouts for this period.</div>`
+      : hotelArr.map(h => {
+          const settled = isSingleDay ? isEntitySettled('HOTEL', h.id) : null;
           return `
-          <div class="card">
-            <div class="card-hdr">
-              <div><strong>🛵 ${esc(r.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${r.orders} orders)</span></div>
-              ${isSettled ? `<span class="badge b-green">✓ SETTLED</span>` : `<span class="badge b-amber">PENDING</span>`}
-            </div>
-            <div class="order-meta">
-              <div>COD Cash in Hand: <strong>${inr(r.codCash)}</strong> | Rider Payout Earned: <strong>${inr(r.payoutEarned)}</strong></div>
-            </div>
-            <div class="divider"></div>
-            <div class="card-hdr" style="margin-bottom:0;">
-              ${verdictHtml}
-              ${isSettled ? '' : `<button class="btn btn-green btn-sm" onclick="markSettled('${dateStr}','RIDER','${r.id}',${r.orders},${r.codCash.toFixed(2)},${payableToRider})">Mark Settled ✓</button>`}
+          <div class="card" style="padding:12px 14px;">
+            <div class="tally-compact-row">
+              <div>
+                <strong style="font-size:15px;">🍽️ ${esc(h.name)}</strong>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                  ${h.orders} orders • Sales: ${inr(h.foodTotal)} • Comm+GST: -${inr(h.commDeducted)}
+                </div>
+              </div>
+              <div style="text-align:right; display:flex; align-items:center; gap:8px;">
+                <div>
+                  <div style="font-size:10px; color:var(--muted); font-weight:700;">PAY HOTEL</div>
+                  <div class="tally-amt-big" style="color:var(--blue);">${inr(h.netPayout)}</div>
+                </div>
+                ${isSingleDay
+                  ? (settled
+                      ? `<span class="badge b-green">✓ PAID</span>`
+                      : `<button class="btn btn-blue btn-sm" onclick="markSettled('${fromDate}','HOTEL','${h.id}',${h.orders},0,${h.netPayout.toFixed(2)})">Mark Paid ✓</button>`)
+                  : ''}
+              </div>
             </div>
           </div>`;
         }).join('');
 
-    const hotelArr = Object.values(hotelMap);
-    const hBox = document.getElementById('hotelSettleList');
-    hBox.innerHTML = !hotelArr.length
-      ? `<div class="card empty-msg">Ee date lo hotel payouts levu.</div>`
-      : hotelArr.map(h => {
-          const isSettled = settledKey('HOTEL', h.id);
+    // 2. RENDER RIDERS COD COLLECTION (BOTTOM — CLEAN RIDER NAME + COLLECT AMOUNT + SEPARATE TIPS)
+    const rBox = document.getElementById('riderSettleList');
+    rBox.innerHTML = !riderArr.length
+      ? `<div class="card empty-msg">No delivered orders for riders in this period.</div>`
+      : riderArr.map(r => {
+          const totalEarned = Number((r.basePayout + r.tips).toFixed(2));
+          const collectFromRider = Number((r.codCash - totalEarned).toFixed(2));
+          const payableToRider = Number((totalEarned - r.codCash).toFixed(2));
+          const settled = isSingleDay ? isEntitySettled('RIDER', r.id) : null;
+
+          const amtLabel = collectFromRider > 0
+            ? `<div style="font-size:10px; color:var(--muted); font-weight:700;">COLLECT</div><div class="tally-amt-big" style="color:var(--green);">${inr(collectFromRider)}</div>`
+            : collectFromRider < 0
+            ? `<div style="font-size:10px; color:var(--muted); font-weight:700;">PAY RIDER</div><div class="tally-amt-big" style="color:var(--red);">${inr(Math.abs(collectFromRider))}</div>`
+            : `<div style="font-size:10px; color:var(--muted); font-weight:700;">SETTLED</div><div class="tally-amt-big">₹0</div>`;
+
           return `
-          <div class="card">
-            <div class="card-hdr">
-              <div><strong>🍽️ ${esc(h.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${h.orders} orders)</span></div>
-              ${isSettled ? `<span class="badge b-green">✓ PAID</span>` : `<span class="badge b-amber">PENDING</span>`}
-            </div>
-            <div class="order-meta">
-              <div>Food Sales Total: <strong>${inr(h.foodTotal)}</strong> | Commission + GST: <strong>-${inr(h.commDeducted)}</strong></div>
-            </div>
-            <div class="divider"></div>
-            <div class="card-hdr" style="margin-bottom:0;">
-              <div class="settle-amount" style="color:var(--blue);">Admin Hotel ki Ivvalli: ${inr(h.netPayout)}</div>
-              ${isSettled ? '' : `<button class="btn btn-blue btn-sm" onclick="markSettled('${dateStr}','HOTEL','${h.id}',${h.orders},0,${h.netPayout.toFixed(2)})">Mark Paid ✓</button>`}
+          <div class="card" style="padding:12px 14px;">
+            <div class="tally-compact-row">
+              <div>
+                <strong style="font-size:15px;">🛵 ${esc(r.name)}</strong>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                  ${r.orders} orders • COD: ${inr(r.codCash)} • Base: ${inr(r.basePayout)}${r.tips > 0 ? ` + <strong style="color:var(--green);">Tips: ${inr(r.tips)}</strong>` : ''}
+                </div>
+              </div>
+              <div style="text-align:right; display:flex; align-items:center; gap:8px;">
+                <div>${amtLabel}</div>
+                ${isSingleDay
+                  ? (settled
+                      ? `<span class="badge b-green">✓ SETTLED</span>`
+                      : `<button class="btn btn-green btn-sm" onclick="markSettled('${fromDate}','RIDER','${r.id}',${r.orders},${r.codCash.toFixed(2)},${payableToRider})">Mark Settled ✓</button>`)
+                  : ''}
+              </div>
             </div>
           </div>`;
         }).join('');
   }
 
+  function copyTallySummary() {
+    if (!lastTallySummaryText) return toast('Calculate tally first');
+    navigator.clipboard?.writeText(lastTallySummaryText);
+    toast('Tally summary copied ✓');
+  }
+
+  function whatsappTallySummary() {
+    if (!lastTallySummaryText) return toast('Calculate tally first');
+    window.open(`https://wa.me/?text=${encodeURIComponent(lastTallySummaryText)}`, '_blank');
+  }
+
+  function openDayCloseFromTally() {
+    const targetDate = document.getElementById('settleFromDate').value || getYesterdayIST();
+    document.getElementById('dcDate').value = targetDate;
+    const btn = document.querySelectorAll('#tallySubTabs .sub-tab-btn')[1];
+    switchTallySubTab('DAYCLOSE', btn);
+  }
+
   async function markSettled(dateStr, entityType, entityId, ordersCount, codCash, payableAmount) {
-    if (!confirm('Ee settlement ni PAID / SETTLED ga lock cheyala?')) return;
+    if (!confirm('Lock this settlement as PAID / SETTLED?')) return;
     const { error } = await db.from('daily_settlements').insert([{
       settlement_date: dateStr, entity_type: entityType, entity_id: entityId,
       orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
@@ -1048,9 +1538,259 @@
     loadSettlements();
   }
 
-  // CUSTOMERS + 1-MINUTE VISIBLE TEMP MPIN
+  // DAY CLOSE MANUAL LEDGER LOGIC
+  document.getElementById('dcEntryForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const dateStr = document.getElementById('dcDate').value || getYesterdayIST();
+    const store = loadJsonLS(LS_DAY_CLOSE, {});
+    if (!store[dateStr]) store[dateStr] = { closed: false, closedAt: null, entries: [] };
+    if (store[dateStr].closed) return toast('This day is already closed. Reopen it to add entries.');
+
+    store[dateStr].entries.push({
+      id: 'dc_' + Date.now(),
+      type: document.getElementById('dcType').value,
+      party: document.getElementById('dcParty').value.trim(),
+      amount: Number(document.getElementById('dcAmount').value),
+      note: document.getElementById('dcNote').value.trim(),
+      at: new Date().toISOString()
+    });
+    saveJsonLS(LS_DAY_CLOSE, store);
+    document.getElementById('dcParty').value = '';
+    document.getElementById('dcAmount').value = '';
+    document.getElementById('dcNote').value = '';
+    toast('Entry added to Day Close ledger ✓');
+    renderDayCloseLedger();
+  });
+
+  function deleteDayCloseEntry(dateStr, entryId) {
+    const store = loadJsonLS(LS_DAY_CLOSE, {});
+    if (!store[dateStr] || store[dateStr].closed) return;
+    store[dateStr].entries = store[dateStr].entries.filter(x => x.id !== entryId);
+    saveJsonLS(LS_DAY_CLOSE, store);
+    renderDayCloseLedger();
+  }
+
+  function toggleCloseDay() {
+    const dateStr = document.getElementById('dcDate').value || getYesterdayIST();
+    const store = loadJsonLS(LS_DAY_CLOSE, {});
+    if (!store[dateStr]) store[dateStr] = { closed: false, closedAt: null, entries: [] };
+    const isClosed = store[dateStr].closed;
+
+    if (!isClosed) {
+      if (!confirm(`Close ${dateStr} financially? You can view this record anytime in Closed Days History.`)) return;
+      store[dateStr].closed = true;
+      store[dateStr].closedAt = new Date().toISOString();
+      if (lastTallySnapshot && lastTallySnapshot.date === dateStr) {
+        store[dateStr].snapshot = lastTallySnapshot;
+      }
+      toast(`🔒 Day ${dateStr} Closed Successfully!`);
+    } else {
+      if (!confirm(`Reopen ${dateStr} to edit entries?`)) return;
+      store[dateStr].closed = false;
+      toast(`Day ${dateStr} Reopened`);
+    }
+    saveJsonLS(LS_DAY_CLOSE, store);
+    renderDayCloseLedger();
+  }
+
+  function renderDayCloseLedger() {
+    const dateStr = document.getElementById('dcDate').value || getYesterdayIST();
+    const store = loadJsonLS(LS_DAY_CLOSE, {});
+    const dayObj = store[dateStr] || { closed: false, closedAt: null, entries: [] };
+
+    const badge = document.getElementById('dcStatusBadge');
+    badge.className = 'badge ' + (dayObj.closed ? 'b-green' : 'b-amber');
+    badge.textContent = dayObj.closed ? '🔒 DAY CLOSED' : 'OPEN';
+
+    const closeBtn = document.getElementById('dcCloseDayBtn');
+    closeBtn.className = 'btn btn-block ' + (dayObj.closed ? 'btn-outline' : 'btn-green');
+    closeBtn.textContent = dayObj.closed ? '🔓 Reopen Day for Editing' : `🔒 Close ${dateStr} Financially ✓`;
+
+    const snapEl = document.getElementById('dcAutoSnapshot');
+    const snap = dayObj.snapshot || (lastTallySnapshot && lastTallySnapshot.date === dateStr ? lastTallySnapshot : null);
+    if (snap) {
+      snapEl.style.display = 'block';
+      snapEl.innerHTML = `📌 Tally Snapshot (${dateStr}): COD <strong>${inr(snap.codTotal)}</strong> • UPI <strong>${inr(snap.upiTotal)}</strong> • Net Profit <strong>${inr(snap.netTotal)}</strong>`;
+    } else {
+      snapEl.style.display = 'none';
+    }
+
+    let totalIn = 0, totalOut = 0;
+    dayObj.entries.forEach(en => {
+      if (en.type === 'COLLECTED') totalIn += Number(en.amount || 0);
+      else totalOut += Number(en.amount || 0);
+    });
+    document.getElementById('dcTotalIn').textContent = inr(totalIn);
+    document.getElementById('dcTotalOut').textContent = inr(totalOut);
+
+    const listEl = document.getElementById('dcEntriesList');
+    if (!dayObj.entries.length) {
+      listEl.innerHTML = `<div class="empty-msg" style="padding:14px;">No manual settlement entries recorded for ${dateStr}.</div>`;
+    } else {
+      listEl.innerHTML = dayObj.entries.map(en => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid var(--border); gap:8px;">
+          <div>
+            <span class="badge ${en.type === 'COLLECTED' ? 'b-green' : 'b-red'}">${en.type === 'COLLECTED' ? 'COLLECTED' : 'GIVEN'}</span>
+            <strong style="margin-left:6px; font-size:13px;">${esc(en.party)}</strong>
+            ${en.note ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(en.note)}</div>` : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="color:${en.type === 'COLLECTED' ? 'var(--green)' : 'var(--red)'};">${en.type === 'COLLECTED' ? '+' : '-'}${inr(en.amount)}</strong>
+            ${dayObj.closed ? '' : `<button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteDayCloseEntry('${dateStr}','${en.id}')">✕</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Closed Days History
+    const closedDates = Object.keys(store).filter(d => store[d]?.closed).sort().reverse();
+    const histEl = document.getElementById('dcClosedHistory');
+    if (!closedDates.length) {
+      histEl.innerHTML = `<div class="card empty-msg">No days closed yet.</div>`;
+    } else {
+      histEl.innerHTML = closedDates.map(d => {
+        const obj = store[d];
+        const sumIn = (obj.entries || []).filter(x => x.type === 'COLLECTED').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const sumOut = (obj.entries || []).filter(x => x.type === 'GIVEN').reduce((s, x) => s + Number(x.amount || 0), 0);
+        return `
+        <div class="card" style="padding:11px 14px; cursor:pointer;" onclick="document.getElementById('dcDate').value='${d}'; renderDayCloseLedger();">
+          <div class="card-hdr" style="margin-bottom:4px;">
+            <strong>📅 ${d}</strong>
+            <span class="badge b-green">🔒 CLOSED</span>
+          </div>
+          <div style="font-size:12px; color:#374151;">
+            Collected: <strong style="color:var(--green);">${inr(sumIn)}</strong> | Given: <strong style="color:var(--red);">${inr(sumOut)}</strong> | Entries: ${(obj.entries || []).length}
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // MONTH-END SHOP-WISE GST & PROFIT / LOSS
+  async function loadMonthlyGstReport() {
+    const monthStr = document.getElementById('gstMonth').value || getMonthIST();
+    const [yr, mo] = monthStr.split('-').map(Number);
+    const lastDay = new Date(yr, mo, 0).getDate();
+    const fromDate = `${monthStr}-01`;
+    const toDate = `${monthStr}-${String(lastDay).padStart(2, '0')}`;
+    const { start, end } = istRange(fromDate, toDate);
+
+    const { data, error } = await db
+      .from('orders')
+      .select('*, hotels(id, name, phone, fssai_number)')
+      .eq('status', 'DELIVERED')
+      .gte('created_at', start)
+      .lte('created_at', end);
+
+    if (error) return toast('GST load error: ' + error.message);
+    const orders = data || [];
+
+    let totalSales = 0, totalGst = 0, totalProfit = 0;
+    const shopMap = {};
+
+    orders.forEach(o => {
+      const food = Number(o.food_subtotal || 0);
+      const gst = Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0));
+      const profit = Number(o.platform_net_profit || 0);
+
+      totalSales += food;
+      totalGst += gst;
+      totalProfit += profit;
+
+      if (o.hotel_id) {
+        if (!shopMap[o.hotel_id]) {
+          shopMap[o.hotel_id] = {
+            id: o.hotel_id,
+            name: o.hotels?.name || 'Hotel',
+            orders: 0,
+            foodSales: 0,
+            gstCollected: 0
+          };
+        }
+        shopMap[o.hotel_id].orders += 1;
+        shopMap[o.hotel_id].foodSales += food;
+        shopMap[o.hotel_id].gstCollected += gst;
+      }
+    });
+
+    document.getElementById('mGstOrders').textContent = orders.length;
+    document.getElementById('mGstSales').textContent = inr(totalSales);
+    document.getElementById('mGstTotal').textContent = inr(totalGst);
+    const profEl = document.getElementById('mGstProfit');
+    profEl.textContent = inr(totalProfit);
+    profEl.className = 'val ' + (totalProfit >= 0 ? 'green' : 'red');
+
+    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    const gstSettled = loadJsonLS(LS_GST_SETTLED, {});
+
+    const shopArr = Object.values(shopMap);
+    const box = document.getElementById('shopGstList');
+    if (!shopArr.length) {
+      box.innerHTML = `<div class="card empty-msg">No delivered orders for ${monthStr}.</div>`;
+      return;
+    }
+
+    box.innerHTML = shopArr.map(s => {
+      const settleKey = `${monthStr}_${s.id}`;
+      const settledInfo = gstSettled[settleKey];
+      const savedGstNo = gstNos[s.id] || '';
+      return `
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <strong>🍽️ ${esc(s.name)}</strong>
+            <div style="font-size:12px; color:var(--muted);">${s.orders} orders • Food Sales: ${inr(s.foodSales)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px; color:var(--muted); font-weight:700;">GST AMOUNT</div>
+            <div class="tally-amt-big" style="color:var(--primary);">${inr(s.gstCollected)}</div>
+          </div>
+        </div>
+        <div class="row-actions" style="margin-bottom:8px;">
+          <input type="text" id="gstno-${s.id}" value="${esc(savedGstNo)}" placeholder="Enter Shop GST Number (GSTIN)" style="flex:1; padding:7px 10px; font-size:12px;" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="saveHotelGstNo('${s.id}')">Save GSTIN</button>
+        </div>
+        <div class="card-hdr" style="margin-bottom:0;">
+          ${settledInfo
+            ? `<span class="badge b-green">✓ GST SETTLED (${fmtDateTime(settledInfo.settledAt)})</span>
+               <button type="button" class="btn btn-outline btn-sm" onclick="toggleMonthlyGstSettled('${monthStr}','${s.id}',${s.gstCollected.toFixed(2)},false)">Undo</button>`
+            : `<span class="badge b-amber">GST PENDING</span>
+               <button type="button" class="btn btn-green btn-sm" onclick="toggleMonthlyGstSettled('${monthStr}','${s.id}',${s.gstCollected.toFixed(2)},true)">Mark GST Settled ✓</button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function saveHotelGstNo(hotelId) {
+    const val = (document.getElementById('gstno-' + hotelId)?.value || '').trim().toUpperCase();
+    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    gstNos[hotelId] = val;
+    saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
+    toast('Hotel GST Number saved ✓');
+  }
+
+  function toggleMonthlyGstSettled(monthStr, hotelId, amount, markSettled) {
+    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    const gstSettled = loadJsonLS(LS_GST_SETTLED, {});
+    const key = `${monthStr}_${hotelId}`;
+    if (markSettled) {
+      const gstNo = (document.getElementById('gstno-' + hotelId)?.value || gstNos[hotelId] || '').trim().toUpperCase();
+      if (gstNo) { gstNos[hotelId] = gstNo; saveJsonLS(LS_HOTEL_GST_NOS, gstNos); }
+      gstSettled[key] = { amount: Number(amount), gstNo, settledAt: new Date().toISOString() };
+      toast('Monthly GST Settlement saved ✓');
+    } else {
+      delete gstSettled[key];
+      toast('GST settlement reverted');
+    }
+    saveJsonLS(LS_GST_SETTLED, gstSettled);
+    loadMonthlyGstReport();
+  }
+
+  // =====================================================================
+  // 3. CUSTOMERS TAB (MASKED PHONE XXXXX + TODAY ONLY BY DEFAULT + SEARCH)
+  // =====================================================================
   async function loadCustomers() {
-    const { data, error } = await db.from('customers').select('*').order('created_at', { ascending: false }).limit(200);
+    const { data, error } = await db.from('customers').select('*').order('created_at', { ascending: false }).limit(500);
     if (error) return toast(error.message);
     cachedCustomers = data || [];
     renderCustomers();
@@ -1058,20 +1798,34 @@
 
   function renderCustomers() {
     const q = (document.getElementById('custSearch').value || '').trim().toLowerCase();
-    const list = cachedCustomers.filter(c => c.phone.includes(q) || (c.name || '').toLowerCase().includes(q));
+    const todayStr = getTodayIST();
+    const noteEl = document.getElementById('custPrivacyNote');
+
+    let list;
+    if (q) {
+      noteEl.innerHTML = `🔍 Search results for "<strong>${esc(q)}</strong>" (phone numbers masked for privacy).`;
+      list = cachedCustomers.filter(c =>
+        String(c.phone || '').includes(q) || (c.name || '').toLowerCase().includes(q)
+      );
+    } else {
+      noteEl.innerHTML = `🔒 Privacy Mode: Showing <strong>today's new signups only (${todayStr})</strong>. Older customer list stays hidden — search by phone or name to reset MPIN.`;
+      list = cachedCustomers.filter(c => isoToISTDate(c.created_at) === todayStr);
+    }
+
     const box = document.getElementById('customersList');
     if (!list.length) {
-      box.innerHTML = `<div class="empty-msg">Customers evaru kanipinchaledu.</div>`;
+      box.innerHTML = `<div class="card empty-msg">${q ? 'No matching customer found.' : 'No new customers joined today. Use search above for MPIN reset.'}</div>`;
       return;
     }
 
     box.innerHTML = list.map(c => {
       const key = 'CUST_' + c.id;
+      const masked = maskPhoneLast5(c.phone);
       return `
       <div class="card">
         <div class="card-hdr">
           <div>
-            <strong>${esc(c.name)}</strong> — <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>
+            <strong>${esc(c.name)}</strong> — <span style="font-weight:700; color:var(--blue); letter-spacing:0.5px;">${esc(masked)}</span>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             ${c.force_pin_change ? `<span class="badge b-blue">TEMP MPIN</span>` : ''}
@@ -1080,7 +1834,7 @@
           </div>
         </div>
         <div class="order-meta">
-          <div>Orders: <strong>${c.total_orders || 0}</strong> | Address: ${esc(c.saved_address || 'Not saved')}</div>
+          <div>Orders: <strong>${c.total_orders || 0}</strong> | Joined: ${isoToISTDate(c.created_at)}</div>
         </div>
         <div class="row-actions">
           <input type="text" id="pin-${c.id}" maxlength="4" placeholder="Auto / 4-digit MPIN" style="max-width:155px; padding:7px 10px;" />
@@ -1102,7 +1856,7 @@
       tempPin = String(Math.floor(1000 + Math.random() * 9000));
       input.value = tempPin;
     }
-    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi');
+    if (!/^\d{4}$/.test(tempPin)) return toast('Enter exact 4 digits');
 
     const { data, error } = await db.rpc('admin_reset_customer_mpin', {
       p_phone: cust.phone,
@@ -1113,9 +1867,9 @@
     await db.from('customers').update({ force_pin_change: true }).eq('id', custId);
     const msg = [
       `🔑 *${APP_NAME} — Temporary MPIN*`,
-      `Hi ${cust.name}, mee temporary reset MPIN: *${tempPin}*`,
+      `Hi ${cust.name}, your temporary reset MPIN: *${tempPin}*`,
       ``,
-      `App open chesi ee temporary MPIN (${tempPin}) tho login ayyi mee own private 4-digit MPIN set chesukondi.`,
+      `Open the app, log in with this temporary MPIN (${tempPin}), and set your own private 4-digit MPIN.`,
       `App Link: ${CUSTOMER_PANEL_URL}`
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(cust.phone)}?text=${encodeURIComponent(msg)}`;
@@ -1130,7 +1884,23 @@
     loadCustomers();
   }
 
-  // HOTELS (PENDING APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN)
+  // =====================================================================
+  // 4. HOTELS TAB (APPROVALS + ACTIVE / INACTIVE 30-DAY RULE)
+  // =====================================================================
+  function setHotelSubTab(sub, btn) {
+    hotelSubTab = sub;
+    document.querySelectorAll('#hotelSubTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderHotelsList();
+  }
+
+  function isHotelInactive(h) {
+    if (h.is_blocked || h.approval_status === 'REJECTED') return true;
+    const ageDays = (Date.now() - new Date(h.created_at).getTime()) / 86400000;
+    if (ageDays > 30 && !activeHotelIds30d.has(h.id)) return true;
+    return false;
+  }
+
   async function loadHotels() {
     const { data, error } = await db.from('hotels').select('*').order('created_at', { ascending: false });
     if (error) return toast(error.message);
@@ -1168,18 +1938,31 @@
       `).join('')}
     ` : '';
 
-    const activeHotels = cachedHotels.filter(h => h.approval_status !== 'PENDING_APPROVAL');
+    renderHotelsList();
+  }
+
+  function renderHotelsList() {
+    const nonPending = cachedHotels.filter(h => h.approval_status !== 'PENDING_APPROVAL');
+    const activeArr = nonPending.filter(h => !isHotelInactive(h));
+    const inactiveArr = nonPending.filter(h => isHotelInactive(h));
+
+    document.getElementById('hotelTabActiveBtn').textContent = `🟢 Active Hotels (${activeArr.length})`;
+    document.getElementById('hotelTabInactiveBtn').textContent = `⏸️ Inactive / Blocked (${inactiveArr.length})`;
+
+    const targetList = hotelSubTab === 'ACTIVE' ? activeArr : inactiveArr;
     const box = document.getElementById('hotelsList');
-    if (!activeHotels.length) {
-      box.innerHTML = `<div class="empty-msg">Inka approved hotels levu.</div>`;
+    if (!targetList.length) {
+      box.innerHTML = `<div class="card empty-msg">${hotelSubTab === 'ACTIVE' ? 'No active hotels found.' : 'No inactive or blocked hotels.'}</div>`;
       return;
     }
-    box.innerHTML = activeHotels.map(h => {
+
+    box.innerHTML = targetList.map(h => {
       const key = 'HOTEL_' + h.id;
       const stats = getHotelRatingStats(h.id);
       const ratingBadge = stats.count
         ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('HOTEL','${h.id}','${esc(h.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
         : `<span class="badge b-gray">⭐ New</span>`;
+      const noOrder30 = !h.is_blocked && isHotelInactive(h);
 
       return `
       <div class="card" style="${h.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : ''}">
@@ -1190,6 +1973,7 @@
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             ${h.approval_status === 'REJECTED' ? `<span class="badge b-red">REJECTED</span>` : ''}
+            ${noOrder30 ? `<span class="badge b-amber">30d No Orders</span>` : ''}
             ${h.force_pin_change ? `<span class="badge b-blue">TEMP PIN</span>` : ''}
             ${h.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>`}
           </div>
@@ -1225,7 +2009,7 @@
     toast(status === 'APPROVED' ? '🎉 Hotel Approved!' : 'Hotel Rejected');
     loadHotels();
     if (status === 'APPROVED' && hotel?.phone) {
-      const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Mee Hotel Partner account ${APP_NAME} lo APPROVE ayyindi. Ippudu menu items add chesi orders start cheyochu:\n${HOTEL_PANEL_URL}`);
+      const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. You can now add menu items and start receiving orders:\n${HOTEL_PANEL_URL}`);
       window.open(`https://wa.me/${waPhone(hotel.phone)}?text=${msg}`, '_blank');
     }
   }
@@ -1239,7 +2023,7 @@
       tempPin = String(Math.floor(1000 + Math.random() * 9000));
       input.value = tempPin;
     }
-    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi');
+    if (!/^\d{4}$/.test(tempPin)) return toast('Enter exact 4 digits');
 
     const { error } = await db.from('hotels').update({
       login_pin: tempPin,
@@ -1249,9 +2033,9 @@
 
     const msg = [
       `🔑 *${APP_NAME} — Hotel Partner Temp PIN*`,
-      `Hi ${hotel.name}, mee temporary reset PIN: *${tempPin}*`,
+      `Hi ${hotel.name}, your temporary reset PIN: *${tempPin}*`,
       ``,
-      `Hotel App lo ee temporary PIN (${tempPin}) tho login ayyi mee own private 4-digit PIN set chesukondi.`,
+      `Log in to the Hotel App using this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Hotel Panel: ${HOTEL_PANEL_URL}`
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
@@ -1261,7 +2045,8 @@
 
   document.getElementById('hotelForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const { error } = await db.from('hotels').insert([{
+    const gstNo = (document.getElementById('hGstNo').value || '').trim().toUpperCase();
+    const { data, error } = await db.from('hotels').insert([{
       name: document.getElementById('hName').value.trim(),
       phone: document.getElementById('hPhone').value.trim(),
       area: document.getElementById('hArea').value.trim(),
@@ -1270,8 +2055,13 @@
       approval_status: 'APPROVED',
       commission_pct: Number(document.getElementById('hComm').value || 5),
       telegram_chat_id: document.getElementById('hTg').value.trim() || null
-    }]);
+    }]).select('id').single();
     if (error) return toast(error.message);
+    if (gstNo && data?.id) {
+      const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+      gstNos[data.id] = gstNo;
+      saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
+    }
     e.target.reset();
     toggleBox('addHotelBox');
     toast('Hotel added ✓');
@@ -1285,7 +2075,7 @@
   }
 
   async function toggleHotelBlock(id, block) {
-    if (!confirm(block ? 'Ee Hotel ni BLOCK cheyala?' : 'Ee Hotel ni UNBLOCK cheyala?')) return;
+    if (!confirm(block ? 'Block this Hotel?' : 'Unblock this Hotel?')) return;
     const patch = { is_blocked: block };
     if (block) patch.is_open = false;
     const { error } = await db.from('hotels').update(patch).eq('id', id);
@@ -1296,7 +2086,7 @@
 
   async function deleteHotel(id) {
     const hotel = cachedHotels.find(h => h.id === id);
-    if (!confirm(`⚠️ "${hotel?.name || 'Hotel'}" ni permanent ga DELETE cheyala?`)) return;
+    if (!confirm(`⚠️ Permanently DELETE "${hotel?.name || 'Hotel'}"?`)) return;
     const { data: items } = await db.from('menu_items').select('id').eq('hotel_id', id);
     const itemIds = (items || []).map(x => x.id);
     if (itemIds.length > 0) await db.from('order_items').update({ menu_item_id: null }).in('menu_item_id', itemIds);
@@ -1321,7 +2111,7 @@
     const { data } = await db.from('menu_items').select('*').eq('hotel_id', hotelId).order('category');
     const box = document.getElementById('menuItemsList');
     if (!data?.length) {
-      box.innerHTML = `<div class="empty-msg">Ee hotel lo items levu.</div>`;
+      box.innerHTML = `<div class="empty-msg">No items in this hotel menu.</div>`;
       return;
     }
     box.innerHTML = data.map(m => `
@@ -1367,36 +2157,57 @@
     loadMenuItems(hotelId);
   }
 
-  // RIDERS (KYC APPROVALS + PERSONAL RATINGS + 1-MIN TEMP MPIN)
+  // =====================================================================
+  // 5. RIDERS TAB (TODAY'S 1-DAY KYC REQUESTS + ACTIVE / INACTIVE 15-DAY RULE)
+  // =====================================================================
+  function setRiderSubTab(sub, btn) {
+    riderSubTab = sub;
+    document.querySelectorAll('#riderSubTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderRidersList();
+  }
+
+  function isRiderInactive(r) {
+    if (r.is_blocked || r.kyc_status === 'REJECTED') return true;
+    const ageDays = (Date.now() - new Date(r.created_at).getTime()) / 86400000;
+    if (ageDays > 15 && !activeRiderIds15d.has(r.id)) return true;
+    return false;
+  }
+
   async function loadRiders() {
     const { data, error } = await db.from('delivery_boys').select('*').order('created_at', { ascending: false });
     if (error) return toast(error.message);
     cachedRiders = data || [];
 
-    const pending = cachedRiders.filter(r => r.kyc_status === 'PENDING_APPROVAL');
+    const todayStr = getTodayIST();
+    // Show ONLY today's new rider join / KYC requests (1-day visibility rule)
+    const todayPending = cachedRiders.filter(r =>
+      r.kyc_status === 'PENDING_APPROVAL' && isoToISTDate(r.created_at) === todayStr
+    );
+
     const navDot = document.getElementById('nav-riders');
     if (navDot) {
       const existingDot = navDot.querySelector('.nav-dot');
-      if (pending.length && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
-      if (!pending.length && existingDot) existingDot.remove();
+      if (todayPending.length && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
+      if (!todayPending.length && existingDot) existingDot.remove();
     }
 
     const pendSec = document.getElementById('pendingRidersSection');
-    pendSec.innerHTML = pending.length ? `
-      <h4 style="font-size:14px; color:var(--primary); margin-bottom:8px;">⏳ Pending Rider KYC Verifications (${pending.length})</h4>
-      ${pending.map(r => `
+    pendSec.innerHTML = todayPending.length ? `
+      <h4 style="font-size:14px; color:var(--primary); margin-bottom:8px;">⏳ Today's New Rider Requests (${todayPending.length})</h4>
+      ${todayPending.map(r => `
         <div class="card" style="border:2px solid var(--primary); background:#fffaf5;">
           <div class="card-hdr">
             <div>
               <strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
-              <div style="font-size:12px; color:#374151;">Aadhaar: <strong>${esc(r.aadhaar_number || 'N/A')}</strong></div>
+              <div style="font-size:12px; color:#374151;">ID / KYC Ref: <strong>${esc(r.aadhaar_number || 'Submitted')}</strong></div>
             </div>
-            <span class="badge b-orange">KYC PENDING</span>
+            <span class="badge b-orange">TODAY'S REQUEST</span>
           </div>
           <div class="kyc-grid">
             ${r.selfie_url ? `<div class="kyc-thumb"><img src="${esc(r.selfie_url)}" alt="Selfie"/><a href="${esc(r.selfie_url)}" target="_blank">🤳 Live Selfie ↗</a></div>` : ''}
-            ${r.aadhaar_front_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_front_url)}" alt="Aadhaar Front"/><a href="${esc(r.aadhaar_front_url)}" target="_blank">🪪 Aadhaar Front ↗</a></div>` : ''}
-            ${r.aadhaar_back_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_back_url)}" alt="Aadhaar Back"/><a href="${esc(r.aadhaar_back_url)}" target="_blank">🪪 Aadhaar Back ↗</a></div>` : ''}
+            ${r.aadhaar_front_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_front_url)}" alt="ID Front"/><a href="${esc(r.aadhaar_front_url)}" target="_blank">🪪 ID Front ↗</a></div>` : ''}
+            ${r.aadhaar_back_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_back_url)}" alt="ID Back"/><a href="${esc(r.aadhaar_back_url)}" target="_blank">🪪 ID Back ↗</a></div>` : ''}
             ${r.dl_photo_url ? `<div class="kyc-thumb"><img src="${esc(r.dl_photo_url)}" alt="DL"/><a href="${esc(r.dl_photo_url)}" target="_blank">🏍️ Driving Lic ↗</a></div>` : ''}
           </div>
           <div class="row-actions">
@@ -1407,19 +2218,31 @@
       `).join('')}
     ` : '';
 
-    const activeRiders = cachedRiders.filter(r => r.kyc_status !== 'PENDING_APPROVAL');
+    renderRidersList();
+  }
+
+  function renderRidersList() {
+    const nonPending = cachedRiders.filter(r => r.kyc_status !== 'PENDING_APPROVAL');
+    const activeArr = nonPending.filter(r => !isRiderInactive(r));
+    const inactiveArr = nonPending.filter(r => isRiderInactive(r));
+
+    document.getElementById('riderTabActiveBtn').textContent = `🟢 Active Riders (${activeArr.length})`;
+    document.getElementById('riderTabInactiveBtn').textContent = `⏸️ Inactive / Blocked (${inactiveArr.length})`;
+
+    const targetList = riderSubTab === 'ACTIVE' ? activeArr : inactiveArr;
     const box = document.getElementById('ridersList');
-    if (!activeRiders.length) {
-      box.innerHTML = `<div class="empty-msg">Inka approved riders levu.</div>`;
+    if (!targetList.length) {
+      box.innerHTML = `<div class="card empty-msg">${riderSubTab === 'ACTIVE' ? 'No active riders right now.' : 'No inactive or blocked riders.'}</div>`;
       return;
     }
 
-    box.innerHTML = activeRiders.map(r => {
+    box.innerHTML = targetList.map(r => {
       const key = 'RIDER_' + r.id;
       const stats = getRiderRatingStats(r.id);
       const ratingBadge = stats.count
         ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('RIDER','${r.id}','${esc(r.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
         : `<span class="badge b-gray">⭐ New</span>`;
+      const inactive15d = !r.is_blocked && isRiderInactive(r);
 
       return `
       <div class="card" style="${r.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : ''}">
@@ -1429,6 +2252,7 @@
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             ${r.kyc_status === 'REJECTED' ? `<span class="badge b-red">KYC REJECTED</span>` : ''}
+            ${inactive15d ? `<span class="badge b-amber">15d Inactive</span>` : ''}
             ${r.force_pin_change ? `<span class="badge b-blue">TEMP PIN</span>` : ''}
             ${r.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${r.is_online ? 'b-green' : 'b-gray'}">${r.is_online ? 'ONLINE' : 'OFFLINE'}</span>`}
           </div>
@@ -1463,7 +2287,7 @@
     toast(status === 'APPROVED' ? '🎉 Rider KYC Approved!' : 'Rider KYC Rejected');
     loadRiders();
     if (status === 'APPROVED' && rider?.phone) {
-      const msg = encodeURIComponent(`🎉 Congratulations ${rider.name}! Mee Rider KYC ${APP_NAME} lo APPROVE ayyindi. Duty ONLINE chesi orders start cheyandi:\n${RIDER_PANEL_URL}`);
+      const msg = encodeURIComponent(`🎉 Congratulations ${rider.name}! Your Rider KYC on ${APP_NAME} is APPROVED. Go ONLINE to start taking deliveries:\n${RIDER_PANEL_URL}`);
       window.open(`https://wa.me/${waPhone(rider.phone)}?text=${msg}`, '_blank');
     }
   }
@@ -1477,7 +2301,7 @@
       tempPin = String(Math.floor(1000 + Math.random() * 9000));
       input.value = tempPin;
     }
-    if (!/^\d{4}$/.test(tempPin)) return toast('Exact 4 digits enter cheyandi');
+    if (!/^\d{4}$/.test(tempPin)) return toast('Enter exact 4 digits');
 
     const { error } = await db.from('delivery_boys').update({
       login_pin: tempPin,
@@ -1487,9 +2311,9 @@
 
     const msg = [
       `🔑 *${APP_NAME} — Delivery Partner Temp PIN*`,
-      `Hi ${rider.name}, mee temporary reset PIN: *${tempPin}*`,
+      `Hi ${rider.name}, your temporary reset PIN: *${tempPin}*`,
       ``,
-      `Rider App lo ee temporary PIN (${tempPin}) tho login ayyi mee own private 4-digit PIN set chesukondi.`,
+      `Log in to the Rider App with this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Rider Panel: ${RIDER_PANEL_URL}`
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}`;
@@ -1523,7 +2347,7 @@
   }
 
   async function toggleRiderBlock(id, block) {
-    if (!confirm(block ? 'Ee Rider ni BLOCK cheyala?' : 'Ee Rider ni UNBLOCK cheyala?')) return;
+    if (!confirm(block ? 'Block this Rider?' : 'Unblock this Rider?')) return;
     const patch = { is_blocked: block };
     if (block) patch.is_online = false;
     const { error } = await db.from('delivery_boys').update(patch).eq('id', id);
@@ -1534,7 +2358,7 @@
 
   async function deleteRider(id) {
     const rider = cachedRiders.find(r => r.id === id);
-    if (!confirm(`⚠️ "${rider?.name || 'Rider'}" ni permanent ga DELETE cheyala?`)) return;
+    if (!confirm(`⚠️ Permanently DELETE "${rider?.name || 'Rider'}"?`)) return;
     await db.from('orders').update({ rider_id: null }).eq('rider_id', id);
     const { error } = await db.from('delivery_boys').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
@@ -1542,13 +2366,32 @@
     loadRiders();
   }
 
-  // SETTINGS TAB: ACCOUNT DELETE REQUESTS + PRICING RULES
+  // =====================================================================
+  // 6. SETTINGS TAB: PENDING DELETE REQUESTS + HISTORY (APPROVED | REJECTED)
+  // =====================================================================
+  function toggleDeleteHistoryView() {
+    showDeleteHistory = !showDeleteHistory;
+    document.getElementById('delPendingView').classList.toggle('hidden', showDeleteHistory);
+    document.getElementById('delHistoryView').classList.toggle('hidden', !showDeleteHistory);
+    const btn = document.getElementById('delHistoryToggleBtn');
+    btn.className = 'btn btn-sm ' + (showDeleteHistory ? 'btn-primary' : 'btn-outline');
+    btn.textContent = showDeleteHistory ? '← Pending' : '📜 History';
+    renderDeleteRequestsUI();
+  }
+
+  function setDeleteHistoryFilter(status, btn) {
+    deleteHistoryFilter = status;
+    document.querySelectorAll('#delHistoryView .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderDeleteRequestsUI();
+  }
+
   async function loadDeleteRequests() {
     const { data, error } = await db
       .from('account_delete_requests')
       .select('*')
       .order('created_at', { ascending: false })
-      .limit(100);
+      .limit(200);
     if (error) return;
     cachedDeleteReqs = data || [];
 
@@ -1560,38 +2403,66 @@
       if (!pending.length && existingDot) existingDot.remove();
     }
 
-    const box = document.getElementById('deleteRequestsList');
-    if (!cachedDeleteReqs.length) {
-      box.innerHTML = `<div class="empty-msg" style="padding:14px;">Account delete requests emi levu.</div>`;
-      return;
-    }
+    renderDeleteRequestsUI();
+  }
 
-    box.innerHTML = cachedDeleteReqs.map(req => {
-      const isPending = req.status === 'PENDING';
-      return `
-      <div class="card" style="padding:11px; margin-bottom:8px; ${isPending ? 'background:#fef2f2; border:1px solid #fecaca;' : ''}">
-        <div class="card-hdr" style="margin-bottom:4px;">
-          <div>
-            <span class="badge b-blue">${esc(req.role)}</span>
-            <strong style="margin-left:5px;">${esc(req.name || 'User')}</strong> — <a href="tel:${esc(req.phone)}">${esc(req.phone)}</a>
+  function renderDeleteRequestsUI() {
+    const pending = cachedDeleteReqs.filter(x => x.status === 'PENDING');
+    const approved = cachedDeleteReqs.filter(x => x.status === 'APPROVED');
+    const rejected = cachedDeleteReqs.filter(x => x.status === 'REJECTED');
+
+    document.getElementById('delHistApprovedBtn').textContent = `✓ Approved (${approved.length})`;
+    document.getElementById('delHistRejectedBtn').textContent = `✕ Rejected (${rejected.length})`;
+
+    // Pending Main List
+    const pendBox = document.getElementById('deleteRequestsList');
+    if (!pending.length) {
+      pendBox.innerHTML = `<div class="empty-msg" style="padding:14px;">No pending delete requests.</div>`;
+    } else {
+      pendBox.innerHTML = pending.map(req => `
+        <div class="card" style="padding:11px; margin-bottom:8px; background:#fef2f2; border:1px solid #fecaca;">
+          <div class="card-hdr" style="margin-bottom:4px;">
+            <div>
+              <span class="badge b-blue">${esc(req.role)}</span>
+              <strong style="margin-left:5px;">${esc(req.name || 'User')}</strong> — <a href="tel:${esc(req.phone)}">${esc(req.phone)}</a>
+            </div>
+            <span class="badge b-red">PENDING</span>
           </div>
-          <span class="badge ${req.status === 'APPROVED' ? 'b-green' : req.status === 'REJECTED' ? 'b-gray' : 'b-red'}">${req.status}</span>
-        </div>
-        ${req.reason ? `<div style="font-size:12px; color:#374151; margin-bottom:6px;">Reason: "${esc(req.reason)}"</div>` : ''}
-        ${isPending ? `
+          ${req.reason ? `<div style="font-size:12px; color:#374151; margin-bottom:6px;">Reason: "${esc(req.reason)}"</div>` : ''}
           <div class="row-actions">
             <button class="btn btn-red btn-sm" onclick="approveDeleteAccount('${req.id}')">✓ Accept &amp; Delete Account</button>
             <button class="btn btn-outline btn-sm" onclick="rejectDeleteAccount('${req.id}')">✕ Reject</button>
           </div>
-        ` : ''}
-      </div>`;
-    }).join('');
+        </div>
+      `).join('');
+    }
+
+    // History List (Approved or Rejected)
+    const histList = deleteHistoryFilter === 'APPROVED' ? approved : rejected;
+    const histBox = document.getElementById('deleteHistoryList');
+    if (!histList.length) {
+      histBox.innerHTML = `<div class="empty-msg" style="padding:14px;">No ${deleteHistoryFilter.toLowerCase()} delete requests.</div>`;
+    } else {
+      histBox.innerHTML = histList.map(req => `
+        <div class="card" style="padding:11px; margin-bottom:8px;">
+          <div class="card-hdr" style="margin-bottom:4px;">
+            <div>
+              <span class="badge b-blue">${esc(req.role)}</span>
+              <strong style="margin-left:5px;">${esc(req.name || 'User')}</strong> — <a href="tel:${esc(req.phone)}">${esc(req.phone)}</a>
+            </div>
+            <span class="badge ${req.status === 'APPROVED' ? 'b-green' : 'b-gray'}">${req.status}</span>
+          </div>
+          ${req.reason ? `<div style="font-size:12px; color:#374151; margin-bottom:4px;">Reason: "${esc(req.reason)}"</div>` : ''}
+          <div style="font-size:11px; color:var(--muted);">Resolved: ${fmtDateTime(req.resolved_at || req.created_at)}</div>
+        </div>
+      `).join('');
+    }
   }
 
   async function approveDeleteAccount(reqId) {
     const req = cachedDeleteReqs.find(r => r.id === reqId);
     if (!req) return;
-    if (!confirm(`⚠️ "${req.name || req.phone}" (${req.role}) account ni permanent ga DELETE cheyala?`)) return;
+    if (!confirm(`⚠️ Permanently DELETE "${req.name || req.phone}" (${req.role}) account?`)) return;
 
     if (req.role === 'CUSTOMER') {
       await db.from('orders').update({ customer_id: null }).eq('customer_id', req.entity_id);
@@ -1607,7 +2478,7 @@
       resolved_at: new Date().toISOString()
     }).eq('id', reqId);
 
-    toast('Account Deleted & Request Approved ✓');
+    toast('Account Deleted & Moved to History ✓');
     loadDeleteRequests();
     loadCustomers();
   }
@@ -1617,7 +2488,7 @@
       status: 'REJECTED',
       resolved_at: new Date().toISOString()
     }).eq('id', reqId);
-    toast('Delete request rejected');
+    toast('Request Rejected & Moved to History');
     loadDeleteRequests();
   }
 
