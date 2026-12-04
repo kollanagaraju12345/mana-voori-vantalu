@@ -1750,7 +1750,7 @@
     let temp = raw;
     const multiKeys = Object.keys(CUSTOM_TE_GLOSSARY).filter(k => k.includes(' ')).sort((a, b) => b.length - a.length);
     for (const phrase of multiKeys) {
-      const re = new RegExp('\b' + phrase.replace(/[.*+?^${}()|[\]\]/g, '\$&') + '\b', 'gi');
+      const re = new RegExp('\\b' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
       temp = temp.replace(re, CUSTOM_TE_GLOSSARY[phrase]);
     }
     return temp.replace(/[A-Za-z]+/g, w => enWordToTeluguScript(w));
