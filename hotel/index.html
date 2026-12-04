@@ -1463,18 +1463,29 @@
 
   async function forgotHotelPin(e) {
     e.preventDefault();
-    const inputPh = (document.getElementById('hotelPhoneInput')?.value || '').replace(/\D/g, '').slice(0, 10);
-    const ph = currentHotel?.phone ? String(currentHotel.phone).replace(/\D/g, '').slice(0, 10) : inputPh;
+    const phInput = document.getElementById('hotelPhoneInput');
+    const inputPh = (phInput?.value || '').replace(/\D/g, '').slice(0, 10);
+    let ph = currentHotel?.phone ? String(currentHotel.phone).replace(/\D/g, '').slice(0, 10) : inputPh;
+    if (!/^\d{10}$/.test(ph)) {
+      const entered = prompt(LANG === 'te' ? 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి:' : 'Enter your registered 10-digit mobile number:');
+      if (entered === null) return;
+      ph = String(entered).replace(/\D/g, '').slice(0, 10);
+      if (!/^\d{10}$/.test(ph)) {
+        toast(t('err_phone10'));
+        phInput?.focus();
+        return;
+      }
+      if (phInput) phInput.value = ph;
+    }
     let hotelName = currentHotel?.name || '';
-    if (!hotelName && /^\d{10}$/.test(ph)) {
+    if (!hotelName) {
       try {
         const { data: row } = await db.from('hotels').select('name').eq('phone', ph).maybeSingle();
         if (row?.name) hotelName = row.name;
       } catch (err) {}
     }
     const namePart = hotelName ? ` (${hotelName})` : '';
-    const numPart = ph ? ` ${ph}` : '';
-    const msg = encodeURIComponent(`Hi Admin, na Hotel Partner number${numPart}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
+    const msg = encodeURIComponent(`Hi Admin, na Hotel Partner number ${ph}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
