@@ -1179,6 +1179,26 @@
     min_order_value: 150, slab_threshold: 200, fee_below_slab: 20, fee_above_slab: 15,
     default_rider_payout: 25, gst_enabled: false, food_gst_pct: 5, delivery_gst_pct: 5, commission_gst_pct: 18
   };
+
+  function isHotelReadyForOrders(h) {
+    if (!h || h.is_blocked) return false;
+    if (h.approval_status && h.approval_status !== 'APPROVED') return false;
+    if (h.settings_configured === false) return false;
+    return true;
+  }
+
+  function getActiveHotelSettings(hotelId) {
+    const h = hotels.find(x => x.id === hotelId) || {};
+    return {
+      min_order_value: Number(h.min_order_value ?? settings.min_order_value ?? 150),
+      slab_threshold: Number(h.slab_threshold ?? settings.slab_threshold ?? 200),
+      fee_below_slab: Number(h.fee_below_slab ?? settings.fee_below_slab ?? 20),
+      fee_above_slab: Number(h.fee_above_slab ?? settings.fee_above_slab ?? 15),
+      gst_enabled: h.gst_enabled !== undefined && h.gst_enabled !== null ? Boolean(h.gst_enabled) : Boolean(settings.gst_enabled),
+      food_gst_pct: Number(h.food_gst_pct ?? settings.food_gst_pct ?? 5),
+      delivery_gst_pct: Number(h.delivery_gst_pct ?? settings.delivery_gst_pct ?? 5)
+    };
+  }
   let hotels = [];
   let allMenuItems = [];
   let hotelRatingsMap = {};
@@ -1992,14 +2012,15 @@
       const rBadge = ratingBadgeHtml(hotelRatingsMap[h.id]);
       const hNameDisp = displayEntityName(h.name);
       const hAreaDisp = displayEntityName(h.area || 'Local');
+      const canOrder = h.is_open && isHotelReadyForOrders(h);
       return `
-      <div class="hotel-card ${h.is_open ? '' : 'closed'}" onclick="openHotelMenu('${h.id}')">
+      <div class="hotel-card ${canOrder ? '' : 'closed'}" onclick="openHotelMenu('${h.id}')">
         <div class="hotel-info">
           <h4>${esc(hNameDisp)} ${rBadge}</h4>
           <p>${esc(hAreaDisp)} • ${count} items available</p>
         </div>
         <div style="text-align:right;">
-          <span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>
+          <span class="badge ${canOrder ? 'b-green' : 'b-red'}">${canOrder ? 'OPEN' : 'CLOSED'}</span>
           <div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:6px;">Menu →</div>
         </div>
       </div>`;
@@ -2344,7 +2365,7 @@
     const item = allMenuItems.find(m => m.id === menuItemId);
     if (!item) return;
     const hotel = hotels.find(h => h.id === item.hotel_id);
-    if (!hotel || !hotel.is_open) return toast('Ee hotel ipudu closed lo undi.');
+    if (!hotel || !hotel.is_open || !isHotelReadyForOrders(hotel)) return toast('Ee hotel ipudu closed lo undi.');
 
     if (cart.hotel_id && cart.hotel_id !== hotel.id && cart.items.length > 0) {
       if (!confirm(T(`Mee cart lo already "${cart.hotel_name}" items unnayi. Vatini clear chesi "${hotel.name}" nundi add cheyala?`))) {
@@ -2394,20 +2415,21 @@
   }
 
   function getBillBreakdown() {
+    const hCfg = getActiveHotelSettings(cart.hotel_id);
     const subtotal = Number(cart.items.reduce((s, i) => s + i.price * i.qty, 0).toFixed(2));
-    const slab = Number(settings.slab_threshold || 200);
-    const feeBelow = Number(settings.fee_below_slab || 20);
-    const feeAbove = Number(settings.fee_above_slab || 15);
+    const slab = hCfg.slab_threshold;
+    const feeBelow = hCfg.fee_below_slab;
+    const feeAbove = hCfg.fee_above_slab;
     const deliveryFee = subtotal < slab ? feeBelow : feeAbove;
 
-    const gstOn = Boolean(settings.gst_enabled);
-    const foodGst = gstOn ? Number((subtotal * (Number(settings.food_gst_pct || 5) / 100)).toFixed(2)) : 0;
-    const deliveryGst = gstOn ? Number((deliveryFee * (Number(settings.delivery_gst_pct || 5) / 100)).toFixed(2)) : 0;
+    const gstOn = hCfg.gst_enabled;
+    const foodGst = gstOn ? Number((subtotal * (hCfg.food_gst_pct / 100)).toFixed(2)) : 0;
+    const deliveryGst = gstOn ? Number((deliveryFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
     const tip = Number(riderTip || 0);
     const totalGst = Number((foodGst + deliveryGst).toFixed(2));
     const grandTotal = Number((subtotal + deliveryFee + tip + totalGst).toFixed(2));
 
-    return { subtotal, deliveryFee, tip, foodGst, deliveryGst, totalGst, grandTotal, slab, feeBelow, feeAbove };
+    return { subtotal, deliveryFee, tip, foodGst, deliveryGst, totalGst, grandTotal, slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value };
   }
 
   function updateCartUI() {
@@ -2462,7 +2484,7 @@
     `).join('');
 
     const bill = getBillBreakdown();
-    const minOrder = Number(settings.min_order_value || 150);
+    const minOrder = bill.minOrder;
     const nudge = document.getElementById('cartNudgeBox');
     const orderBtn = document.getElementById('placeOrderBtn');
 
@@ -2490,7 +2512,7 @@
       document.getElementById('billTipRow').classList.add('hidden');
     }
 
-    if (settings.gst_enabled) {
+    if (bill.gstOn) {
       document.getElementById('billGstRow').classList.remove('hidden');
       document.getElementById('billGst').textContent = inr(bill.totalGst);
     } else {
@@ -2609,7 +2631,7 @@
       document.getElementById('chkExistingBox').classList.remove('hidden');
       document.getElementById('chkNewUserBox').classList.add('hidden');
       document.getElementById('checkoutAddressBox').classList.add('hidden');
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} (${data.name}) ki ${APP_NAME} MPIN reset cheyandi.`);
+      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone}${data.name ? ` (${data.name})` : ''} ki ${APP_NAME} MPIN reset cheyandi.`);
       document.getElementById('chkForgotLink').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
     } else {
       checkoutPhoneState = 'NEW';
@@ -2668,7 +2690,7 @@
     document.getElementById('modalStepPhone').classList.add('hidden');
     if (data && data.exists) {
       document.getElementById('mExistName').textContent = data.name;
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} (${data.name}) ki ${APP_NAME} MPIN reset cheyandi.`);
+      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone}${data.name ? ` (${data.name})` : ''} ki ${APP_NAME} MPIN reset cheyandi.`);
       document.getElementById('mForgotWa').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
       document.getElementById('modalStepLogin').classList.remove('hidden');
       document.getElementById('mLoginPin').focus();
@@ -3055,7 +3077,7 @@
       }
 
       const hotel = hotels.find(h => h.id === cart.hotel_id);
-      if (!hotel || !hotel.is_open) {
+      if (!hotel || !hotel.is_open || !isHotelReadyForOrders(hotel)) {
         btn.disabled = false;
         btn.textContent = 'Confirm & Place Order';
         return toast('Sorry, ee hotel ipude close ayyindi.');
