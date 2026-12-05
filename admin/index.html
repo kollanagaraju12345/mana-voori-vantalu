@@ -2677,7 +2677,7 @@
     if (!box) return;
     const { data, error } = await db
       .from('service_area_requests')
-      .select('area_name, created_at')
+      .select('area_name, latitude, longitude, distance_km, created_at')
       .order('created_at', { ascending: false })
       .limit(500);
     if (error) {
@@ -2693,16 +2693,41 @@
     rows.forEach(r => {
       const raw = String(r.area_name || 'Unknown').trim();
       const key = raw.toLowerCase();
-      if (!grouped[key]) grouped[key] = { name: raw, count: 0 };
+      if (!grouped[key]) {
+        grouped[key] = {
+          name: raw,
+          count: 0,
+          lat: r.latitude,
+          lng: r.longitude,
+          distKm: r.distance_km
+        };
+      }
       grouped[key].count += 1;
+      if (grouped[key].lat == null && r.latitude != null) {
+        grouped[key].lat = r.latitude;
+        grouped[key].lng = r.longitude;
+      }
+      if (grouped[key].distKm == null && r.distance_km != null) {
+        grouped[key].distKm = r.distance_km;
+      }
     });
     const sorted = Object.values(grouped).sort((x, y) => y.count - x.count);
-    box.innerHTML = sorted.map(item => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 10px; border:1px solid var(--border); border-radius:9px; margin-bottom:7px; background:#f9fafb;">
-        <strong style="font-size:13.5px;">📍 ${esc(item.name)}</strong>
-        <span class="badge b-blue" style="font-size:12px;">${item.count} ${item.count === 1 ? 'Request' : 'Requests'}</span>
-      </div>
-    `).join('');
+    box.innerHTML = sorted.map(item => {
+      const hasCoords = item.lat != null && item.lng != null;
+      const mapUrl = hasCoords ? `https://maps.google.com/?q=${item.lat},${item.lng}` : '';
+      const distTxt = item.distKm != null ? `${Number(item.distKm).toFixed(1)} km from Bobbili` : '';
+      return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 11px; border:1px solid var(--border); border-radius:9px; margin-bottom:7px; background:#f9fafb;">
+        <div>
+          <strong style="font-size:13.5px;">📍 ${esc(item.name)}</strong>
+          ${distTxt ? `<div style="font-size:11.5px; color:var(--muted); margin-top:2px;">📏 ${esc(distTxt)}</div>` : ''}
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${hasCoords ? `<a href="${esc(mapUrl)}" target="_blank" class="btn btn-outline btn-sm" style="color:var(--blue); border-color:#93c5fd; padding:4px 9px; font-size:11.5px;">🗺️ Map ↗</a>` : ''}
+          <span class="badge b-blue" style="font-size:12px;">${item.count} ${item.count === 1 ? 'Request' : 'Requests'}</span>
+        </div>
+      </div>`;
+    }).join('');
   }
 
 initAuth();
