@@ -1323,7 +1323,7 @@
   }
 
   function calcAdminOrderNetProfit(o) {
-    const dbNet = calcAdminOrderNetProfit(o);
+    const dbNet = Number(o.platform_net_profit || 0);
     const hasGst = Number(o.govt_gst_payable || 0) > 0 || Number(o.food_gst || 0) > 0 || Number(o.delivery_gst || 0) > 0 || Number(o.commission_gst || 0) > 0;
     if (!hasGst && dbNet === 0) {
       const custTotal = Number(o.customer_total || 0);
@@ -2168,8 +2168,7 @@
       setHotelSubTab('INACTIVE', inactBtn);
       openHotelSettingsModal(hotelId);
       if (hotel?.phone) {
-        const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. Add your menu items now:
-${HOTEL_PANEL_URL}`);
+        const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. Add your menu items now:\n${HOTEL_PANEL_URL}`);
         window.open(`https://wa.me/${waPhone(hotel.phone)}?text=${msg}`, '_blank');
       }
     }
@@ -2198,8 +2197,7 @@ ${HOTEL_PANEL_URL}`);
       ``,
       `Log in to the Hotel App using this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Hotel Panel: ${HOTEL_PANEL_URL}`
-    ].join('
-');
+    ].join('\n');
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
     toast(`Hotel Temp PIN ${tempPin} visible for 1 min ✓`);
@@ -2237,7 +2235,7 @@ ${HOTEL_PANEL_URL}`);
     }
   });
 
-(id, isOpen) {
+  async function toggleHotelOpen(id, isOpen) {
     await db.from('hotels').update({ is_open: isOpen }).eq('id', id);
     toast(isOpen ? 'Hotel Opened' : 'Hotel Closed');
     loadHotels();
