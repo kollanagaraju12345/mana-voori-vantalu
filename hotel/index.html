@@ -187,6 +187,37 @@
     .veg-choice.active-veg { border-color: var(--green); background: #dcfce7; color: #166534; }
     .veg-choice.active-nonveg { border-color: var(--red); background: #fee2e2; color: #991b1b; }
 
+    /* Hotel Slider Photos Upload Card */
+    .photo-upload-card {
+      background: #fff; border: 1.5px solid #fed7aa; border-radius: var(--radius);
+      padding: 13px; margin-bottom: 12px;
+    }
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .photo-thumb {
+      position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); background: #f3f4f6;
+    }
+    .photo-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .photo-del-btn {
+      position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+      border-radius: 50%; border: none; background: rgba(220,38,38,0.92); color: #fff;
+      font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+    }
+    .photo-add-slot {
+      aspect-ratio: 4 / 3; border-radius: 10px; border: 1.5px dashed var(--primary);
+      background: #fff7ed; color: var(--primary-dark); font-size: 12px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; text-align: center; padding: 6px;
+    }
+    .item-desc-txt {
+      font-size: 12px; color: #4b5563; margin-top: 2px; line-height: 1.35;
+    }
+
     /* Menu Row with Edit, Delete & Stock Switch */
     .cat-header {
       font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
@@ -691,6 +722,10 @@
         <input type="text" id="editItemName" required />
       </div>
       <div class="field">
+        <label data-i18n="lbl_item_desc">Description / Serves (Optional)</label>
+        <input type="text" id="editItemDesc" placeholder="e.g. Serves 2 • 1 Full Plate with Raita" data-i18n-ph="ph_item_desc" maxlength="140" />
+      </div>
+      <div class="field">
         <label data-i18n="lbl_rate">Hotel Rate (₹) *</label>
         <input type="number" id="editItemPrice" step="1" min="1" required />
       </div>
@@ -773,6 +808,19 @@
         <button type="button" class="btn btn-primary btn-sm" data-i18n="btn_add_new" onclick="toggleAddMenuBox()">+ Add New Item</button>
       </div>
 
+      <!-- Hotel Slider Photos Upload Card (3 to 5 Photos) -->
+      <div class="photo-upload-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong style="font-size:14px;" data-i18n="photos_title">📸 Hotel Slider Photos (3–5)</strong>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" data-i18n="photos_sub">Shown as a swipeable slider on your hotel card in the customer app.</div>
+          </div>
+          <span class="badge b-orange" id="hotelPhotoCountBadge">0 / 5</span>
+        </div>
+        <input type="file" id="hotelPhotoInput" accept="image/*" multiple class="hidden" onchange="handleHotelPhotoUpload(event)" />
+        <div id="hotelPhotosGrid" class="photo-grid"></div>
+      </div>
+
       <!-- Self-Service Add Menu Item Box -->
       <div id="addMenuBox" class="card hidden" style="border:2px solid var(--primary);">
         <div class="card-hdr">
@@ -783,6 +831,10 @@
           <div class="field">
             <label data-i18n="lbl_item_name">Item Name *</label>
             <input type="text" id="newItemName" placeholder="Chicken Dum Biryani" required />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_item_desc">Description / Serves (Optional)</label>
+            <input type="text" id="newItemDesc" placeholder="e.g. Serves 2 • 1 Full Plate with Raita" data-i18n-ph="ph_item_desc" maxlength="140" />
           </div>
           <div class="field">
             <label data-i18n="lbl_rate">Hotel Rate (₹) *</label>
@@ -942,6 +994,16 @@
       edit_badge: '✏️ Edit Menu Item',
       edit_title: 'Update Item Details',
       lbl_item_name: 'Item Name *',
+      lbl_item_desc: 'Description / Serves (Optional)',
+      ph_item_desc: 'e.g. Serves 2 • 1 Full Plate with Raita',
+      photos_title: '📸 Hotel Slider Photos (3–5)',
+      photos_sub: 'Shown as a swipeable slider on your hotel card in the customer app.',
+      btn_add_photo: 'Upload Photo',
+      uploading_photo: 'Uploading...',
+      toast_max_photos: 'Maximum 5 photos allowed. Remove one to add a new photo.',
+      toast_photo_added: 'Photo(s) uploaded ✓',
+      toast_photo_removed: 'Photo removed',
+      toast_photo_fail: 'Photo upload failed: ',
       lbl_rate: 'Hotel Rate (₹) *',
       lbl_category: 'Category *',
       lbl_food_type: 'Food Type *',
@@ -1108,6 +1170,16 @@
       edit_badge: '✏️ మెనూ ఐటమ్ సవరించండి',
       edit_title: 'ఐటమ్ వివరాలు అప్‌డేట్ చేయండి',
       lbl_item_name: 'ఐటమ్ పేరు *',
+      lbl_item_desc: 'వివరణ / ఎంతమందికి సరిపోతుంది (ఐచ్ఛికం)',
+      ph_item_desc: 'ఉదా. ఇద్దరికి సరిపోతుంది • 1 ఫుల్ ప్లేట్',
+      photos_title: '📸 హోటల్ స్లైడర్ ఫోటోలు (3–5)',
+      photos_sub: 'కస్టమర్ యాప్‌లో మీ హోటల్ కార్డ్ పై స్లైడ్ అయ్యే ఫోటోలు.',
+      btn_add_photo: 'ఫోటో అప్‌లోడ్',
+      uploading_photo: 'అప్‌లోడ్ అవుతోంది...',
+      toast_max_photos: 'గరిష్టంగా 5 ఫోటోలు మాత్రమే. కొత్త ఫోటో కోసం ఒకటి తీసివేయండి.',
+      toast_photo_added: 'ఫోటో(లు) అప్‌లోడ్ అయ్యాయి ✓',
+      toast_photo_removed: 'ఫోటో తీసివేయబడింది',
+      toast_photo_fail: 'ఫోటో అప్‌లోడ్ విఫలమైంది: ',
       lbl_rate: 'హోటల్ రేటు (₹) *',
       lbl_category: 'కేటగిరీ *',
       lbl_food_type: 'ఫుడ్ రకం *',
@@ -1386,6 +1458,7 @@
       document.getElementById('menuHotelHeading').textContent = t('menu_heading_hotel', { name: hNameDisp });
       syncShopStatusUI(currentHotel.is_open);
       renderLiveOrders();
+      renderHotelPhotos();
       renderMenuStock();
       renderEarnings();
       if (!document.getElementById('ratingsModal').classList.contains('hidden')) renderRatingsView();
@@ -1400,6 +1473,8 @@
   let earningsOrders = [];
   let earningsSettled = false;
   let hotelMenu = [];
+  let hotelPhotos = [];
+  let photoUploading = false;
   let audioCtx = null;
   let userMutedSound = false;
   let soundEnabled = Boolean(currentHotel?.is_open);
@@ -1978,7 +2053,7 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadHotelOrders(), loadHotelMenu(), loadEarningsByDate()]);
+    await Promise.all([loadHotelOrders(), loadHotelMenu(), loadHotelPhotos(), loadEarningsByDate()]);
   }
 
   function switchTab(tab) {
@@ -2138,6 +2213,151 @@
     loadHotelOrders();
   }
 
+  // HOTEL SLIDER PHOTOS (3-5 PHOTOS UPLOAD & REMOVE)
+  async function loadHotelPhotos() {
+    if (!currentHotel?.id) return;
+    const { data, error } = await db
+      .from('hotels')
+      .select('photos')
+      .eq('id', currentHotel.id)
+      .single();
+    if (!error && data) {
+      hotelPhotos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : [];
+      currentHotel.photos = hotelPhotos;
+      localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    }
+    renderHotelPhotos();
+  }
+
+  function renderHotelPhotos() {
+    const grid = document.getElementById('hotelPhotosGrid');
+    const badge = document.getElementById('hotelPhotoCountBadge');
+    if (!grid || !badge) return;
+    badge.textContent = `${hotelPhotos.length} / 5`;
+
+    let out = hotelPhotos.map((url, idx) => `
+      <div class="photo-thumb">
+        <img src="${esc(url)}" alt="Hotel photo ${idx + 1}" loading="lazy" />
+        <button type="button" class="photo-del-btn" onclick="removeHotelPhoto(${idx})" title="Remove">✕</button>
+      </div>
+    `).join('');
+
+    if (hotelPhotos.length < 5) {
+      out += `
+        <button type="button" class="photo-add-slot" onclick="triggerHotelPhotoPicker()" ${photoUploading ? 'disabled' : ''}>
+          <span style="font-size:20px;">${photoUploading ? '⏳' : '➕'}</span>
+          <span>${photoUploading ? esc(t('uploading_photo')) : esc(t('btn_add_photo'))}</span>
+        </button>`;
+    }
+    grid.innerHTML = out;
+  }
+
+  function triggerHotelPhotoPicker() {
+    if (photoUploading) return;
+    if (hotelPhotos.length >= 5) return toast(t('toast_max_photos'));
+    const inp = document.getElementById('hotelPhotoInput');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  }
+
+  function compressImageFile(file, maxWidth = 1080, quality = 0.8) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality);
+        };
+        img.onerror = () => resolve(file);
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleHotelPhotoUpload(e) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length || !currentHotel?.id) return;
+
+    const remaining = 5 - hotelPhotos.length;
+    if (remaining <= 0) return toast(t('toast_max_photos'));
+    const toUpload = files.slice(0, remaining);
+
+    photoUploading = true;
+    renderHotelPhotos();
+
+    try {
+      const newUrls = [];
+      for (let i = 0; i < toUpload.length; i++) {
+        const compressed = await compressImageFile(toUpload[i]);
+        const filePath = `${currentHotel.id}/${Date.now()}_${i}.jpg`;
+        const { error: upErr } = await db.storage
+          .from('hotel-photos')
+          .upload(filePath, compressed, { contentType: 'image/jpeg', upsert: false });
+        if (upErr) throw upErr;
+        const { data: pubData } = db.storage.from('hotel-photos').getPublicUrl(filePath);
+        if (pubData?.publicUrl) newUrls.push(pubData.publicUrl);
+      }
+
+      const updatedPhotos = [...hotelPhotos, ...newUrls].slice(0, 5);
+      const { error: dbErr } = await db
+        .from('hotels')
+        .update({ photos: updatedPhotos })
+        .eq('id', currentHotel.id);
+      if (dbErr) throw dbErr;
+
+      hotelPhotos = updatedPhotos;
+      currentHotel.photos = hotelPhotos;
+      localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+      toast(t('toast_photo_added'));
+    } catch (err) {
+      toast(t('toast_photo_fail') + (err.message || err));
+    } finally {
+      photoUploading = false;
+      renderHotelPhotos();
+    }
+  }
+
+  async function removeHotelPhoto(idx) {
+    if (photoUploading || !currentHotel?.id) return;
+    const urlToRemove = hotelPhotos[idx];
+    const updatedPhotos = hotelPhotos.filter((_, i) => i !== idx);
+
+    const { error } = await db
+      .from('hotels')
+      .update({ photos: updatedPhotos })
+      .eq('id', currentHotel.id);
+    if (error) return toast(t('update_failed') + error.message);
+
+    // Best-effort cleanup in storage bucket
+    if (urlToRemove && urlToRemove.includes('/hotel-photos/')) {
+      const storagePath = decodeURIComponent(urlToRemove.split('/hotel-photos/')[1].split('?')[0]);
+      if (storagePath) {
+        db.storage.from('hotel-photos').remove([storagePath]).catch(() => {});
+      }
+    }
+
+    hotelPhotos = updatedPhotos;
+    currentHotel.photos = hotelPhotos;
+    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    renderHotelPhotos();
+    toast(t('toast_photo_removed'));
+  }
+
   // MENU & STOCK ON/OFF + SELF ADD + EDIT + DELETE
   function toggleAddMenuBox() {
     document.getElementById('addMenuBox').classList.toggle('hidden');
@@ -2158,6 +2378,7 @@
   document.getElementById('addMenuForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('newItemName').value.trim();
+    const description = (document.getElementById('newItemDesc')?.value || '').trim();
     const price = Number(document.getElementById('newItemPrice').value);
     const category = document.getElementById('newItemCat').value;
     const btn = document.getElementById('addItemSaveBtn');
@@ -2169,6 +2390,7 @@
     const { error } = await db.from('menu_items').insert([{
       hotel_id: currentHotel.id,
       name,
+      description: description || null,
       price,
       category,
       is_veg: addIsVeg,
@@ -2180,6 +2402,7 @@
 
     if (error) return toast(t('save_failed') + error.message);
     document.getElementById('newItemName').value = '';
+    if (document.getElementById('newItemDesc')) document.getElementById('newItemDesc').value = '';
     document.getElementById('newItemPrice').value = '';
     toast(t('toast_item_added', { name }));
     loadHotelMenu();
@@ -2229,6 +2452,7 @@
             <div style="font-size:15px; font-weight:800;">
               ${m.is_veg ? '🟢' : '🔴'} ${esc(displayEntityName(m.name))}
             </div>
+            ${m.description ? `<div class="item-desc-txt">${esc(m.description)}</div>` : ''}
             <div style="font-size:12px; color:var(--muted); margin-top:2px;">
               ${t('rate_lbl')}<strong>${inr(m.price)}</strong> •
               <strong style="color:${m.is_available ? 'var(--green)' : 'var(--red)'};">
@@ -2263,6 +2487,7 @@
     if (!item) return;
     document.getElementById('editItemId').value = item.id;
     document.getElementById('editItemName').value = item.name;
+    if (document.getElementById('editItemDesc')) document.getElementById('editItemDesc').value = item.description || '';
     document.getElementById('editItemPrice').value = item.price;
 
     const sel = document.getElementById('editItemCat');
@@ -2281,12 +2506,14 @@
     e.preventDefault();
     const id = document.getElementById('editItemId').value;
     const name = document.getElementById('editItemName').value.trim();
+    const description = (document.getElementById('editItemDesc')?.value || '').trim();
     const price = Number(document.getElementById('editItemPrice').value);
     const category = document.getElementById('editItemCat').value;
 
     if (!name || price <= 0) return toast(t('err_valid'));
     const { error } = await db.from('menu_items').update({
       name,
+      description: description || null,
       price,
       category,
       is_veg: editIsVeg
