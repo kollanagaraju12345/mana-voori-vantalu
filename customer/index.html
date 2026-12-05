@@ -1229,14 +1229,16 @@
 
   function getActiveHotelSettings(hotelId) {
     const h = hotels.find(x => x.id === hotelId) || {};
+    const foodPct = Number(h.food_gst_pct || 0) > 0 ? Number(h.food_gst_pct) : 5;
+    const delPct = Number(h.delivery_gst_pct || 0) > 0 ? Number(h.delivery_gst_pct) : 5;
     return {
       min_order_value: Number(h.min_order_value ?? settings.min_order_value ?? 150),
       slab_threshold: Number(h.slab_threshold ?? settings.slab_threshold ?? 200),
       fee_below_slab: Number(h.fee_below_slab ?? settings.fee_below_slab ?? 20),
       fee_above_slab: Number(h.fee_above_slab ?? settings.fee_above_slab ?? 15),
-      gst_enabled: h.gst_enabled !== undefined && h.gst_enabled !== null ? Boolean(h.gst_enabled) : Boolean(settings.gst_enabled),
-      food_gst_pct: Number(h.food_gst_pct ?? settings.food_gst_pct ?? 5),
-      delivery_gst_pct: Number(h.delivery_gst_pct ?? settings.delivery_gst_pct ?? 5)
+      gst_enabled: true,
+      food_gst_pct: foodPct,
+      delivery_gst_pct: delPct
     };
   }
   let hotels = [];
