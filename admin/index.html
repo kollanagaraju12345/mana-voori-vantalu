@@ -607,32 +607,7 @@
           <div id="deleteHistoryList"></div>
         </div>
       </div>
-
-      <div class="card">
-        <h4 style="margin-bottom:10px;">💰 Pricing &amp; GST Settings</h4>
-        <form id="settingsForm" class="form-grid two">
-          <div class="field"><label>Min Order Value (₹)</label><input type="number" id="sMinOrder" step="1" /></div>
-          <div class="field"><label>Slab Threshold (₹)</label><input type="number" id="sSlab" step="1" /></div>
-          <div class="field"><label>Delivery Fee Below Slab (₹)</label><input type="number" id="sFeeBelow" step="1" /></div>
-          <div class="field"><label>Delivery Fee At/Above Slab (₹)</label><input type="number" id="sFeeAbove" step="1" /></div>
-          <div class="field"><label>Default Rider Payout (₹)</label><input type="number" id="sRiderPay" step="1" /></div>
-          <div class="field">
-            <label>GST Billing Mode</label>
-            <select id="sGstEnabled">
-              <option value="false">OFF (Test / Pre-GST Mode)</option>
-              <option value="true">ON (Add GST to Customer Bill)</option>
-            </select>
-          </div>
-          <div class="field"><label>Food GST %</label><input type="number" id="sFoodGst" step="0.5" /></div>
-          <div class="field"><label>Delivery Fee GST %</label><input type="number" id="sDelGst" step="0.5" /></div>
-          <div class="field"><label>Commission GST % (Hotel)</label><input type="number" id="sCommGst" step="0.5" /></div>
-          <div style="grid-column: 1 / -1;">
-            <button type="submit" class="btn btn-primary btn-block">Save Global Settings</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
+<div class="card">
         <h4 style="margin-bottom:8px;">Legal &amp; Play Store Links</h4>
         <div class="row-actions">
           <a class="btn btn-outline btn-sm" href="../privacy.html" target="_blank">📄 Privacy Policy</a>
@@ -650,6 +625,42 @@
     <button class="nav-btn" id="nav-riders" onclick="switchTab('riders', this)"><span class="ico">🛵</span>Riders</button>
     <button class="nav-btn" id="nav-settings" onclick="switchTab('settings', this)"><span class="ico">⚙️</span>Settings</button>
   </nav>
+</div>
+
+<!-- PER-HOTEL PRICING & GST SETTINGS MODAL -->
+<div id="hotelSettingsModal" class="modal-bg hidden" onclick="if(event.target===this) closeHotelSettingsModal()">
+  <div class="modal-card">
+    <div class="card-hdr">
+      <h4 id="hsModalTitle">⚙️ Hotel Pricing &amp; GST Settings</h4>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelSettingsModal()">✕</button>
+    </div>
+    <p id="hsModalSub" style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+      Fill and save these settings to activate this hotel in the Active list and allow customer orders.
+    </p>
+    <form id="hotelSettingsForm" class="form-grid two">
+      <input type="hidden" id="hsHotelId" />
+      <div class="field"><label>Min Order Value (₹) *</label><input type="number" id="hsMinOrder" step="1" min="0" required placeholder="150" /></div>
+      <div class="field"><label>Slab Threshold (₹) *</label><input type="number" id="hsSlab" step="1" min="0" required placeholder="200" /></div>
+      <div class="field"><label>Delivery Fee Below Slab (₹) *</label><input type="number" id="hsFeeBelow" step="1" min="0" required placeholder="20" /></div>
+      <div class="field"><label>Delivery Fee At/Above Slab (₹) *</label><input type="number" id="hsFeeAbove" step="1" min="0" required placeholder="15" /></div>
+      <div class="field"><label>Rider Payout Per Order (₹) *</label><input type="number" id="hsRiderPay" step="1" min="0" required placeholder="25" /></div>
+      <div class="field"><label>Hotel Commission % *</label><input type="number" id="hsCommPct" step="0.5" min="0" required placeholder="5" /></div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>GST Billing Mode *</label>
+        <select id="hsGstEnabled" onchange="toggleHsGstFields()">
+          <option value="false">OFF (No GST / Unregistered Shop)</option>
+          <option value="true">ON (GST Registered — Add GST to Bill)</option>
+        </select>
+      </div>
+      <div class="field hs-gst-field"><label>Food GST %</label><input type="number" id="hsFoodGst" step="0.5" min="0" placeholder="5" /></div>
+      <div class="field hs-gst-field"><label>Delivery Fee GST %</label><input type="number" id="hsDelGst" step="0.5" min="0" placeholder="5" /></div>
+      <div class="field hs-gst-field"><label>Commission GST % (Hotel)</label><input type="number" id="hsCommGst" step="0.5" min="0" placeholder="18" /></div>
+      <div class="field hs-gst-field"><label>Hotel GSTIN (Optional)</label><input type="text" id="hsGstNo" placeholder="37ABCDE1234F1Z5" /></div>
+      <div style="grid-column: 1 / -1; margin-top:4px;">
+        <button type="submit" class="btn btn-green btn-block" id="hsSaveBtn">✓ Save &amp; Activate Hotel</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- PERSONAL REVIEWS MODAL (FOR HOTEL OR RIDER) -->
@@ -886,7 +897,6 @@
       loadRiders(),
       loadHotels(),
       loadOrders(),
-      loadSettings(),
       loadDeleteRequests()
     ]);
     subscribeRealtime();
@@ -953,7 +963,6 @@
       loadRiders();
     }
     if (currentTab === 'settings') {
-      loadSettings();
       loadDeleteRequests();
     }
   }
@@ -1037,7 +1046,7 @@
     const total = cachedOrders.length;
     const active = cachedOrders.filter(o => !['DELIVERED', 'CANCELLED'].includes(o.status)).length;
     const delivered = cachedOrders.filter(o => o.status === 'DELIVERED');
-    const netProfit = delivered.reduce((s, o) => s + Number(o.platform_net_profit || 0), 0);
+    const netProfit = delivered.reduce((s, o) => s + calcAdminOrderNetProfit(o), 0);
 
     document.getElementById('kpiTotal').textContent = total;
     document.getElementById('kpiActive').textContent = active;
@@ -1167,7 +1176,7 @@
           <span>Fee: ${inr(o.delivery_fee)}</span>
           <span>Hotel Pay: ${inr(o.hotel_payout)}</span>
           <span>Rider: ${inr(o.rider_payout)}</span>
-          <span>Net: <strong style="color:${o.platform_net_profit >= 0 ? 'var(--green)' : 'var(--red)'}">${inr(o.platform_net_profit)}</strong></span>
+          <span>Net: <strong style="color:${calcAdminOrderNetProfit(o) >= 0 ? 'var(--green)' : 'var(--red)'}">${inr(calcAdminOrderNetProfit(o))}</strong></span>
         </div>
 
         ${(!isVerified && o.customer_id) ? `
@@ -1313,6 +1322,26 @@
     return derived > 0.5 ? Number(derived.toFixed(2)) : 0;
   }
 
+  function calcAdminOrderNetProfit(o) {
+    const dbNet = calcAdminOrderNetProfit(o);
+    const hasGst = Number(o.govt_gst_payable || 0) > 0 || Number(o.food_gst || 0) > 0 || Number(o.delivery_gst || 0) > 0 || Number(o.commission_gst || 0) > 0;
+    if (!hasGst && dbNet === 0) {
+      const custTotal = Number(o.customer_total || 0);
+      const tipAmt = extractOrderTip(o);
+      const hPay = Number(o.hotel_payout || 0);
+      const rPay = Number(o.rider_payout || 0);
+      if (custTotal > 0 && (hPay > 0 || rPay > 0)) {
+        return Number((custTotal - tipAmt - hPay - rPay).toFixed(2));
+      }
+      const commAmt = Number(o.shop_commission_amt || 0);
+      const delFee = Number(o.delivery_fee || 0);
+      if (commAmt > 0 || delFee > 0 || rPay > 0) {
+        return Number((commAmt + delFee - rPay).toFixed(2));
+      }
+    }
+    return dbNet;
+  }
+
   async function loadSettlements() {
     const fromDate = document.getElementById('settleFromDate').value || getTodayIST();
     const toDate = document.getElementById('settleToDate').value || fromDate;
@@ -1351,7 +1380,7 @@
       else upiTotal += custTotal;
 
       gstTotal += Number(o.govt_gst_payable || 0);
-      netTotal += Number(o.platform_net_profit || 0);
+      netTotal += calcAdminOrderNetProfit(o);
       tipsTotal += tipAmt;
 
       if (o.hotel_id) {
@@ -1570,7 +1599,7 @@
       if (o.payment_mode === 'COD') codTotal += custTotal;
       else upiTotal += custTotal;
       gstTotal += Number(o.govt_gst_payable || 0);
-      netTotal += Number(o.platform_net_profit || 0);
+      netTotal += calcAdminOrderNetProfit(o);
 
       if (o.hotel_id) {
         if (!hotelMap[o.hotel_id]) hotelMap[o.hotel_id] = { id: o.hotel_id, name: o.hotels?.name || 'Hotel', netPayout: 0, orders: 0 };
@@ -1729,7 +1758,7 @@
     orders.forEach(o => {
       const food = Number(o.food_subtotal || 0);
       const gst = Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0));
-      const profit = Number(o.platform_net_profit || 0);
+      const profit = calcAdminOrderNetProfit(o);
 
       totalSales += food;
       totalGst += gst;
@@ -1932,12 +1961,95 @@
     renderHotelsList();
   }
 
+  function isHotelConfigured(h) {
+    return Boolean(h && h.settings_configured);
+  }
+
   function isHotelInactive(h) {
     if (h.is_blocked || h.approval_status === 'REJECTED') return true;
+    if (!isHotelConfigured(h)) return true;
     const ageDays = (Date.now() - new Date(h.created_at).getTime()) / 86400000;
     if (ageDays > 30 && !activeHotelIds30d.has(h.id)) return true;
     return false;
   }
+
+  function toggleHsGstFields() {
+    const isOn = document.getElementById('hsGstEnabled').value === 'true';
+    document.querySelectorAll('.hs-gst-field').forEach(el => {
+      el.style.opacity = isOn ? '1' : '0.5';
+    });
+  }
+
+  function openHotelSettingsModal(hotelId) {
+    const h = cachedHotels.find(x => x.id === hotelId);
+    if (!h) return;
+    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    document.getElementById('hsHotelId').value = h.id;
+    document.getElementById('hsModalTitle').textContent = `⚙️ ${h.name} — Pricing & GST`;
+    document.getElementById('hsModalSub').textContent = isHotelConfigured(h)
+      ? 'Update per-hotel delivery slab, commission & GST rules.'
+      : '⚠️ Settings not filled yet. Fill & save below to move this hotel to Active list and accept orders.';
+
+    document.getElementById('hsMinOrder').value = h.min_order_value ?? 150;
+    document.getElementById('hsSlab').value = h.slab_threshold ?? 200;
+    document.getElementById('hsFeeBelow').value = h.fee_below_slab ?? 20;
+    document.getElementById('hsFeeAbove').value = h.fee_above_slab ?? 15;
+    document.getElementById('hsRiderPay').value = h.default_rider_payout ?? 25;
+    document.getElementById('hsCommPct').value = h.commission_pct ?? 5;
+    document.getElementById('hsGstEnabled').value = String(Boolean(h.gst_enabled));
+    document.getElementById('hsFoodGst').value = h.food_gst_pct ?? 5;
+    document.getElementById('hsDelGst').value = h.delivery_gst_pct ?? 5;
+    document.getElementById('hsCommGst').value = h.commission_gst_pct ?? 18;
+    document.getElementById('hsGstNo').value = h.gst_number || gstNos[h.id] || '';
+    toggleHsGstFields();
+    document.getElementById('hotelSettingsModal').classList.remove('hidden');
+  }
+
+  function closeHotelSettingsModal() {
+    document.getElementById('hotelSettingsModal').classList.add('hidden');
+  }
+
+  document.getElementById('hotelSettingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const hotelId = document.getElementById('hsHotelId').value;
+    const hotel = cachedHotels.find(x => x.id === hotelId);
+    const gstEnabled = document.getElementById('hsGstEnabled').value === 'true';
+    const gstNo = (document.getElementById('hsGstNo').value || '').trim().toUpperCase();
+    const btn = document.getElementById('hsSaveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const payload = {
+      settings_configured: true,
+      is_open: hotel && !hotel.is_blocked && hotel.approval_status === 'APPROVED' ? true : false,
+      min_order_value: Number(document.getElementById('hsMinOrder').value || 0),
+      slab_threshold: Number(document.getElementById('hsSlab').value || 0),
+      fee_below_slab: Number(document.getElementById('hsFeeBelow').value || 0),
+      fee_above_slab: Number(document.getElementById('hsFeeAbove').value || 0),
+      default_rider_payout: Number(document.getElementById('hsRiderPay').value || 25),
+      commission_pct: Number(document.getElementById('hsCommPct').value || 5),
+      gst_enabled: gstEnabled,
+      food_gst_pct: gstEnabled ? Number(document.getElementById('hsFoodGst').value || 0) : 0,
+      delivery_gst_pct: gstEnabled ? Number(document.getElementById('hsDelGst').value || 0) : 0,
+      commission_gst_pct: gstEnabled ? Number(document.getElementById('hsCommGst').value || 0) : 0,
+      gst_number: gstNo || null
+    };
+
+    const { error } = await db.from('hotels').update(payload).eq('id', hotelId);
+    btn.disabled = false;
+    btn.textContent = '✓ Save & Activate Hotel';
+    if (error) return toast('Save failed: ' + error.message);
+
+    if (gstNo) {
+      const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+      gstNos[hotelId] = gstNo;
+      saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
+    }
+
+    closeHotelSettingsModal();
+    toast('✓ Hotel Pricing & GST Saved! Shop is now Active & Open.');
+    await loadHotels();
+  });
 
   async function loadHotels() {
     const { data, error } = await db.from('hotels').select('*').order('created_at', { ascending: false });
@@ -1945,11 +2057,12 @@
     cachedHotels = data || [];
 
     const pending = cachedHotels.filter(h => h.approval_status === 'PENDING_APPROVAL');
+    const unconfiguredCount = cachedHotels.filter(h => h.approval_status === 'APPROVED' && !isHotelConfigured(h)).length;
     const navDot = document.getElementById('nav-hotels');
     if (navDot) {
       const existingDot = navDot.querySelector('.nav-dot');
-      if (pending.length && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
-      if (!pending.length && existingDot) existingDot.remove();
+      if ((pending.length || unconfiguredCount) && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
+      if (!pending.length && !unconfiguredCount && existingDot) existingDot.remove();
     }
 
     const pendSec = document.getElementById('pendingHotelsSection');
@@ -1969,7 +2082,7 @@
             ${h.location_url ? `<div>📍 <a href="${esc(h.location_url)}" target="_blank" style="color:var(--blue); font-weight:700;">Open Kitchen GPS Location ↗</a></div>` : ''}
           </div>
           <div class="row-actions">
-            <button class="btn btn-green btn-sm" onclick="decideHotelApproval('${h.id}', 'APPROVED')">✓ Approve Hotel</button>
+            <button class="btn btn-green btn-sm" onclick="decideHotelApproval('${h.id}', 'APPROVED')">✓ Approve &amp; Configure Settings</button>
             <button class="btn btn-red btn-sm" onclick="decideHotelApproval('${h.id}', 'REJECTED')">✕ Reject</button>
           </div>
         </div>
@@ -1985,12 +2098,12 @@
     const inactiveArr = nonPending.filter(h => isHotelInactive(h));
 
     document.getElementById('hotelTabActiveBtn').textContent = `🟢 Active Hotels (${activeArr.length})`;
-    document.getElementById('hotelTabInactiveBtn').textContent = `⏸️ Inactive / Blocked (${inactiveArr.length})`;
+    document.getElementById('hotelTabInactiveBtn').textContent = `⏸️ Inactive / Setup Pending (${inactiveArr.length})`;
 
     const targetList = hotelSubTab === 'ACTIVE' ? activeArr : inactiveArr;
     const box = document.getElementById('hotelsList');
     if (!targetList.length) {
-      box.innerHTML = `<div class="card empty-msg">${hotelSubTab === 'ACTIVE' ? 'No active hotels found.' : 'No inactive or blocked hotels.'}</div>`;
+      box.innerHTML = `<div class="card empty-msg">${hotelSubTab === 'ACTIVE' ? 'No active hotels found.' : 'No inactive or setup-pending hotels.'}</div>`;
       return;
     }
 
@@ -2000,10 +2113,11 @@
       const ratingBadge = stats.count
         ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('HOTEL','${h.id}','${esc(h.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
         : `<span class="badge b-gray">⭐ New</span>`;
-      const noOrder30 = !h.is_blocked && isHotelInactive(h);
+      const needsSetup = !h.is_blocked && h.approval_status === 'APPROVED' && !isHotelConfigured(h);
+      const noOrder30 = !h.is_blocked && !needsSetup && isHotelInactive(h);
 
       return `
-      <div class="card" style="${h.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : ''}">
+      <div class="card" style="${h.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : needsSetup ? 'border:1.5px solid #fcd34d; background:#fffbeb;' : ''}">
         <div class="card-hdr">
           <div>
             <strong>🍽️ ${esc(h.name)}</strong> ${ratingBadge}
@@ -2011,13 +2125,14 @@
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             ${h.approval_status === 'REJECTED' ? `<span class="badge b-red">REJECTED</span>` : ''}
+            ${needsSetup ? `<span class="badge b-amber">⚠️ SETUP REQUIRED</span>` : ''}
             ${noOrder30 ? `<span class="badge b-amber">30d No Orders</span>` : ''}
             ${h.force_pin_change ? `<span class="badge b-blue">TEMP PIN</span>` : ''}
-            ${h.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : `<span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>`}
+            ${h.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : (needsSetup ? `<span class="badge b-gray">ORDERS PAUSED</span>` : `<span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>`)}
           </div>
         </div>
         <div class="order-meta">
-          PIN: <strong>${h.force_pin_change ? esc(h.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Commission: <strong>${h.commission_pct}%</strong>
+          PIN: <strong>${h.force_pin_change ? esc(h.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Comm: <strong>${h.commission_pct}%</strong> | GST: <strong>${h.gst_enabled ? `ON (${h.food_gst_pct || 5}%)` : 'OFF'}</strong> | Min: <strong>${inr(h.min_order_value ?? 150)}</strong> | Fee: <strong>${inr(h.fee_below_slab ?? 20)}/${inr(h.fee_above_slab ?? 15)}</strong>
         </div>
         <div class="row-actions" style="margin-bottom:8px;">
           <input type="text" id="hpin-${h.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
@@ -2026,8 +2141,9 @@
         </div>
         <div id="tmpbox-${key}" style="margin-bottom:8px;">${renderTempPinBoxHtml(key)}</div>
         <div class="row-actions">
+          <button class="btn ${needsSetup ? 'btn-green' : 'btn-dark'} btn-sm" onclick="openHotelSettingsModal('${h.id}')">⚙️ ${needsSetup ? 'Set Pricing & GST' : 'Pricing & GST'}</button>
           <button class="btn btn-primary btn-sm" onclick="openMenuManager('${h.id}')">📋 Manage Menu</button>
-          ${h.is_blocked ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? 'Close Shop' : 'Open Shop'}</button>`}
+          ${(h.is_blocked || needsSetup) ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? 'Close Shop' : 'Open Shop'}</button>`}
           <button class="btn ${h.is_blocked ? 'btn-green' : 'btn-outline'} btn-sm" style="${h.is_blocked ? '' : 'color:var(--amber); border-color:#fcd34d;'}" onclick="toggleHotelBlock('${h.id}', ${!h.is_blocked})">
             ${h.is_blocked ? '✓ Unblock' : '🚫 Block'}
           </button>
@@ -2041,14 +2157,21 @@
     const hotel = cachedHotels.find(h => h.id === hotelId);
     const { error } = await db.from('hotels').update({
       approval_status: status,
-      is_open: status === 'APPROVED'
+      is_open: false,
+      settings_configured: false
     }).eq('id', hotelId);
     if (error) return toast('Update failed: ' + error.message);
-    toast(status === 'APPROVED' ? '🎉 Hotel Approved!' : 'Hotel Rejected');
-    loadHotels();
-    if (status === 'APPROVED' && hotel?.phone) {
-      const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. You can now add menu items and start receiving orders:\n${HOTEL_PANEL_URL}`);
-      window.open(`https://wa.me/${waPhone(hotel.phone)}?text=${msg}`, '_blank');
+    toast(status === 'APPROVED' ? 'Approved! Now fill Pricing & GST to activate shop.' : 'Hotel Rejected');
+    await loadHotels();
+    if (status === 'APPROVED') {
+      const inactBtn = document.getElementById('hotelTabInactiveBtn');
+      setHotelSubTab('INACTIVE', inactBtn);
+      openHotelSettingsModal(hotelId);
+      if (hotel?.phone) {
+        const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. Add your menu items now:
+${HOTEL_PANEL_URL}`);
+        window.open(`https://wa.me/${waPhone(hotel.phone)}?text=${msg}`, '_blank');
+      }
     }
   }
 
@@ -2075,7 +2198,8 @@
       ``,
       `Log in to the Hotel App using this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Hotel Panel: ${HOTEL_PANEL_URL}`
-    ].join('\n');
+    ].join('
+');
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
     toast(`Hotel Temp PIN ${tempPin} visible for 1 min ✓`);
@@ -2091,7 +2215,10 @@
       login_pin: document.getElementById('hPin').value.trim(),
       force_pin_change: true,
       approval_status: 'APPROVED',
+      is_open: false,
+      settings_configured: false,
       commission_pct: Number(document.getElementById('hComm').value || 5),
+      gst_number: gstNo || null,
       telegram_chat_id: document.getElementById('hTg').value.trim() || null
     }]).select('id').single();
     if (error) return toast(error.message);
@@ -2102,11 +2229,15 @@
     }
     e.target.reset();
     toggleBox('addHotelBox');
-    toast('Hotel added ✓');
-    loadHotels();
+    toast('Hotel added — now configure Pricing & GST to activate ✓');
+    await loadHotels();
+    if (data?.id) {
+      setHotelSubTab('INACTIVE', document.getElementById('hotelTabInactiveBtn'));
+      openHotelSettingsModal(data.id);
+    }
   });
 
-  async function toggleHotelOpen(id, isOpen) {
+(id, isOpen) {
     await db.from('hotels').update({ is_open: isOpen }).eq('id', id);
     toast(isOpen ? 'Hotel Opened' : 'Hotel Closed');
     loadHotels();
@@ -2529,40 +2660,7 @@
     toast('Request Rejected & Moved to History');
     loadDeleteRequests();
   }
-
-  async function loadSettings() {
-    const { data } = await db.from('app_settings').select('*').eq('id', 1).single();
-    if (!data) return;
-    document.getElementById('sMinOrder').value = data.min_order_value;
-    document.getElementById('sSlab').value = data.slab_threshold;
-    document.getElementById('sFeeBelow').value = data.fee_below_slab;
-    document.getElementById('sFeeAbove').value = data.fee_above_slab;
-    document.getElementById('sRiderPay').value = data.default_rider_payout;
-    document.getElementById('sGstEnabled').value = String(data.gst_enabled);
-    document.getElementById('sFoodGst').value = data.food_gst_pct;
-    document.getElementById('sDelGst').value = data.delivery_gst_pct;
-    document.getElementById('sCommGst').value = data.commission_gst_pct;
-  }
-
-  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const { error } = await db.from('app_settings').update({
-      min_order_value: Number(document.getElementById('sMinOrder').value),
-      slab_threshold: Number(document.getElementById('sSlab').value),
-      fee_below_slab: Number(document.getElementById('sFeeBelow').value),
-      fee_above_slab: Number(document.getElementById('sFeeAbove').value),
-      default_rider_payout: Number(document.getElementById('sRiderPay').value),
-      gst_enabled: document.getElementById('sGstEnabled').value === 'true',
-      food_gst_pct: Number(document.getElementById('sFoodGst').value),
-      delivery_gst_pct: Number(document.getElementById('sDelGst').value),
-      commission_gst_pct: Number(document.getElementById('sCommGst').value),
-      updated_at: new Date().toISOString()
-    }).eq('id', 1);
-    if (error) return toast(error.message);
-    toast('Pricing & GST Settings saved ✓');
-  });
-
-  initAuth();
+initAuth();
 </script>
 </body>
 </html>
