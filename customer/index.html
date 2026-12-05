@@ -133,18 +133,84 @@
     }
     .rating-pill.new { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
 
-    /* Hotel Cards */
+    /* Diet Filter Row */
+    .diet-filter-row {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .diet-filter-row .veg-toggle { padding: 7px 13px; }
+    .pure-veg-toggle.active {
+      border-color: #15803d; background: #16a34a; color: #fff;
+    }
+
+    /* Hotel Cards with Photo Slider & Starts From Badge */
     .section-hdr { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 10px; }
     .section-hdr h3 { font-size: 16px; font-weight: 800; }
     .hotel-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; margin-bottom: 11px; cursor: pointer; transition: transform 0.1s;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      margin-bottom: 14px; cursor: pointer; transition: transform 0.12s;
+      overflow: hidden; box-shadow: 0 2px 10px rgba(17,24,39,0.04);
     }
     .hotel-card:active { transform: scale(0.99); }
-    .hotel-card.closed { opacity: 0.62; }
-    .hotel-info h4 { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+    .hotel-card.closed { opacity: 0.65; }
+    .hotel-media-wrap {
+      position: relative; width: 100%; height: 172px; background: #1f2937; overflow: hidden;
+    }
+    .hotel-media-wrap.no-photos {
+      height: 76px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fed7aa 100%);
+      display: flex; align-items: center; padding: 0 14px;
+    }
+    .hotel-slider-track {
+      display: flex; width: 100%; height: 100%;
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .hotel-slider-track::-webkit-scrollbar { display: none; }
+    .hotel-slide {
+      flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; position: relative;
+    }
+    .hotel-slide img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .hotel-slide-caption {
+      position: absolute; top: 10px; left: 10px; max-width: 58%;
+      background: rgba(17,24,39,0.78); color: #fff; backdrop-filter: blur(4px);
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .starts-from-badge {
+      position: absolute; top: 10px; right: 10px; z-index: 4;
+      background: rgba(17,24,39,0.86); color: #fff; backdrop-filter: blur(4px);
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.18);
+    }
+    .hotel-media-wrap.no-photos .starts-from-badge {
+      background: var(--primary); border-color: transparent;
+    }
+    .hotel-slider-dots {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 4;
+      display: flex; gap: 5px; background: rgba(0,0,0,0.35); padding: 4px 7px; border-radius: 999px;
+    }
+    .hotel-slider-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5);
+      transition: all 0.2s;
+    }
+    .hotel-slider-dot.active {
+      width: 14px; border-radius: 999px; background: #fff;
+    }
+    .hotel-card-body {
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .hotel-info { flex: 1; min-width: 0; }
+    .hotel-info h4 { font-size: 16px; font-weight: 800; margin-bottom: 4px; line-height: 1.25; }
     .hotel-info p { font-size: 12px; color: var(--muted); }
+    .hotel-meta-badges {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center;
+    }
+    .store-link-btn {
+      color: var(--primary); font-weight: 800; text-decoration: underline;
+      cursor: pointer; background: none; border: none; padding: 0; font-size: 11px; font-family: inherit;
+    }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .b-green { background: #dcfce7; color: #166534; }
     .b-red { background: #fee2e2; color: #991b1b; }
@@ -634,7 +700,22 @@
   </div>
 </div>
 
-<!-- OUT-OF-SERVICE-AREA POPUP (BOBBILI 3 KM GEOFENCE) -->
+<!-- CUSTOM IN-APP CONFIRMATION MODAL (NO BROWSER URL POPUP) -->
+<div id="appConfirmModal" class="modal-backdrop hidden" style="z-index:130;" onclick="if(event.target===this) closeAppConfirm(false)">
+  <div class="modal-sheet">
+    <div style="text-align:center; margin-bottom:12px;">
+      <div style="font-size:34px; margin-bottom:6px;">⚠️</div>
+      <h3 id="appConfirmTitle" style="font-size:17px; font-weight:800; margin-bottom:6px;">Confirm</h3>
+      <p id="appConfirmMessage" style="font-size:13px; color:#374151; line-height:1.5;"></p>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+      <button type="button" class="btn btn-outline" onclick="closeAppConfirm(false)">Cancel</button>
+      <button type="button" class="btn btn-primary" id="appConfirmOkBtn" onclick="closeAppConfirm(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- OUT-OF-SERVICE-AREA POPUP (BOBBILI 2 KM GEOFENCE) -->
 <div id="outOfAreaModal" class="modal-backdrop hidden" style="z-index:122;" onclick="if(event.target===this) closeOutOfAreaModal()">
   <div class="modal-sheet">
     <div style="text-align:center; margin-bottom:10px;">
@@ -714,9 +795,12 @@
         <div style="font-size:38px;">🛵</div>
       </div>
 
-      <div class="search-bar">
+      <div class="search-bar" style="margin-bottom:8px;">
         <input type="text" id="globalSearch" placeholder="Search hotels or dishes (e.g. Biryani, Dosa)..." oninput="handleSearch()" />
-        <button class="veg-toggle" id="vegFilterBtn" onclick="toggleVegFilter()">🟢 Veg Only</button>
+      </div>
+      <div class="diet-filter-row">
+        <button type="button" class="veg-toggle" id="vegFilterBtn" onclick="toggleVegFilter()">🟢 Veg Only</button>
+        <button type="button" class="veg-toggle pure-veg-toggle" id="pureVegFilterBtn" onclick="togglePureVegFilter()">🌿 Pure Veg</button>
       </div>
 
       <div id="searchResultsBox" class="hidden"></div>
@@ -793,6 +877,7 @@
         <div class="bill-row"><span id="billFeeLabel">Delivery Fee</span><strong id="billDeliveryFee">₹0</strong></div>
         <div class="bill-row hidden" id="billTipRow"><span>Rider Tip (100% to Rider)</span><strong id="billTipAmt">₹0</strong></div>
         <div class="bill-row hidden" id="billGstRow"><span>GST (5%)</span><strong id="billGst">₹0</strong></div>
+        <div class="bill-row hidden" id="billRoundOffRow"><span>Round Off</span><strong id="billRoundOff">₹0</strong></div>
         <div class="bill-row total"><span>To Pay</span><span id="billGrandTotal">₹0</span></div>
       </div>
 
@@ -1209,7 +1294,7 @@
   // Bobbili Kota Center (https://maps.app.goo.gl/xFGErFsrvNHf9cRA6?g_st=ac -> H9F5+M6J)
   const SERVICE_CENTER_LAT = 18.574213;
   const SERVICE_CENTER_LNG = 83.358016;
-  const SERVICE_RADIUS_KM = 3.0;
+  const SERVICE_RADIUS_KM = 2.0;
   let lastDetectedCoords = null;
   let lastDetectedDistKm = null;
 
@@ -1249,6 +1334,7 @@
   let selectedHotel = null;
   let selectedCategory = 'ALL';
   let vegOnly = false;
+  let pureVegOnly = false;
   let paymentMode = 'COD';
   let riderTip = 0;
   let checkoutPhoneState = null;
@@ -1320,6 +1406,12 @@
     ['Direct hotel prices. Fast local delivery.', null, 'హోటల్ ధరలే. వేగవంతమైన లోకల్ డెలివరీ.'],
     ['Search hotels or dishes (e.g. Biryani, Dosa)...', null, 'హోటళ్లు లేదా వంటకాలు వెతకండి (ఉదా. బిర్యానీ, దోశ)...'],
     ['🟢 Veg Only', null, '🟢 శాకాహారం మాత్రమే'],
+    ['🌿 Pure Veg', null, '🌿 పూర్తి శాకాహారం'],
+    ['🟢 Pure Veg', null, '🟢 పూర్తి శాకాహారం'],
+    ['🟢🔺 Veg & Non-Veg', null, '🟢🔺 వెజ్ & నాన్-వెజ్'],
+    ['🔺 Non-Veg', null, '🔺 నాన్-వెజ్'],
+    ['Round Off', null, 'రౌండ్ ఆఫ్'],
+    ['Confirm', null, 'నిర్ధారించండి'],
     ['🟢 Veg', null, '🟢 శాకాహారం'],
     ['Partner Hotels', null, 'భాగస్వామి హోటళ్లు'],
     ['Hotels list loading or empty.', null, 'హోటళ్ల జాబితా లోడ్ అవుతోంది లేదా ఖాళీగా ఉంది.'],
@@ -1568,6 +1660,7 @@
     [/^(.+) ipudu closed lo undi\.$/, '$1 is currently closed.', '$1 ప్రస్తుతం మూసివేశారు.'],
     [/^(\d+) sold-out item\(s\) skip chesi cart lo add chesam$/, 'Skipped $1 sold-out item(s) and added the rest to your cart', '$1 అయిపోయిన వంటకాలు తప్పించి మిగిలినవి కార్ట్‌లో చేర్చాం'],
     [new RegExp('^📲 Pay (' + R + ') via UPI$'), null, '📲 $1 UPI ద్వారా చెల్లించండి'],
+    [new RegExp('^Starts from (' + R + ')$'), null, '$1 నుండి'],
     [/^$/, null, null]
   ];
 
@@ -2034,59 +2127,196 @@
     switchTab('home');
   }
 
+  function syncDietFilterButtons() {
+    document.getElementById('vegFilterBtn')?.classList.toggle('active', vegOnly);
+    document.getElementById('menuVegBtn')?.classList.toggle('active', vegOnly);
+    document.getElementById('pureVegFilterBtn')?.classList.toggle('active', pureVegOnly);
+  }
+
   function toggleVegFilter() {
     vegOnly = !vegOnly;
-    document.getElementById('vegFilterBtn').classList.toggle('active', vegOnly);
-    document.getElementById('menuVegBtn').classList.toggle('active', vegOnly);
+    if (!vegOnly) pureVegOnly = false;
+    syncDietFilterButtons();
+    renderHotels();
     handleSearch();
     if (selectedHotel) renderHotelMenu();
   }
 
-  function renderHotels() {
-    const box = document.getElementById('hotelsContainer');
-    document.getElementById('hotelCountLbl').textContent = `${hotels.length} Hotels`;
-    if (!hotels.length) {
-      box.innerHTML = `<div class="card empty-box">Hotels list loading or empty.</div>`;
-      return;
+  function togglePureVegFilter() {
+    pureVegOnly = !pureVegOnly;
+    if (pureVegOnly) vegOnly = true;
+    syncDietFilterButtons();
+    renderHotels();
+    handleSearch();
+    if (selectedHotel) renderHotelMenu();
+  }
+
+  function getHotelDietType(hotel) {
+    if (!hotel) return 'UNKNOWN';
+    if (hotel.is_pure_veg === true) return 'PURE_VEG';
+    const items = allMenuItems.filter(m => m.hotel_id === hotel.id);
+    if (!items.length) return 'UNKNOWN';
+    const hasVeg = items.some(m => m.is_veg);
+    const hasNonVeg = items.some(m => !m.is_veg);
+    if (hasVeg && !hasNonVeg) return 'PURE_VEG';
+    if (hasVeg && hasNonVeg) return 'VEG_NONVEG';
+    return 'NONVEG_ONLY';
+  }
+
+  function hotelMatchesDietFilters(hotel) {
+    const dtype = getHotelDietType(hotel);
+    if (pureVegOnly) return dtype === 'PURE_VEG';
+    if (vegOnly) return dtype === 'PURE_VEG' || dtype === 'VEG_NONVEG';
+    return true;
+  }
+
+  function getHotelDietBadgeHtml(hotel) {
+    const dtype = getHotelDietType(hotel);
+    if (dtype === 'PURE_VEG') return `<span class="badge b-green">🟢 Pure Veg</span>`;
+    if (dtype === 'VEG_NONVEG') return `<span class="badge b-orange">🟢🔺 Veg &amp; Non-Veg</span>`;
+    if (dtype === 'NONVEG_ONLY') return `<span class="badge b-red">🔺 Non-Veg</span>`;
+    return '';
+  }
+
+  function getHotelStartingPrice(hotel) {
+    let items = allMenuItems.filter(m => m.hotel_id === hotel.id && m.is_available && Number(m.price) > 0);
+    if (vegOnly) items = items.filter(m => m.is_veg);
+    if (!items.length) {
+      items = allMenuItems.filter(m => m.hotel_id === hotel.id && Number(m.price) > 0);
+      if (vegOnly) items = items.filter(m => m.is_veg);
     }
-    box.innerHTML = hotels.map(h => {
-      const count = allMenuItems.filter(m => m.hotel_id === h.id && m.is_available).length;
-      const rBadge = ratingBadgeHtml(hotelRatingsMap[h.id]);
-      const hNameDisp = displayEntityName(h.name);
-      const hAreaDisp = displayEntityName(h.area || 'Local');
-      const canOrder = h.is_open && isHotelReadyForOrders(h);
-      return `
-      <div class="hotel-card ${canOrder ? '' : 'closed'}" onclick="openHotelMenu('${h.id}')">
+    if (!items.length) return null;
+    return Math.min(...items.map(m => Number(m.price)));
+  }
+
+  function getHotelSliderPhotos(hotel) {
+    const slides = [];
+    const seen = new Set();
+    const pushSlide = (url, label, price, isVeg) => {
+      const clean = String(url || '').trim();
+      if (!clean || seen.has(clean) || slides.length >= 5) return;
+      seen.add(clean);
+      slides.push({ url: clean, label: label || '', price: price || null, isVeg });
+    };
+
+    if (Array.isArray(hotel.photos)) {
+      hotel.photos.forEach(u => pushSlide(u));
+    } else if (typeof hotel.photos === 'string' && hotel.photos.trim()) {
+      hotel.photos.split(',').forEach(u => pushSlide(u));
+    }
+    if (Array.isArray(hotel.gallery_images)) {
+      hotel.gallery_images.forEach(u => pushSlide(u));
+    }
+    pushSlide(hotel.banner_url || hotel.cover_image || hotel.image_url || hotel.photo_url);
+
+    let items = allMenuItems.filter(m => m.hotel_id === hotel.id && m.is_available);
+    if (vegOnly) items = items.filter(m => m.is_veg);
+    items.forEach(m => {
+      const imgUrl = m.image_url || m.photo_url || m.img_url;
+      if (imgUrl) pushSlide(imgUrl, m.name, m.price, m.is_veg);
+    });
+
+    return slides;
+  }
+
+  function updateSliderDots(trackEl) {
+    const wrap = trackEl.parentElement;
+    if (!wrap) return;
+    const dots = wrap.querySelectorAll('.hotel-slider-dot');
+    if (!dots.length || !trackEl.clientWidth) return;
+    const idx = Math.round(trackEl.scrollLeft / trackEl.clientWidth);
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }
+
+  function buildHotelCardHtml(h) {
+    const availItems = allMenuItems.filter(m => m.hotel_id === h.id && m.is_available && (!vegOnly || m.is_veg));
+    const count = availItems.length;
+    const rBadge = ratingBadgeHtml(hotelRatingsMap[h.id]);
+    const hNameDisp = displayEntityName(h.name);
+    const hAreaDisp = displayEntityName(h.area || 'Local');
+    const canOrder = h.is_open && isHotelReadyForOrders(h);
+    const minPrice = getHotelStartingPrice(h);
+    const startsHtml = minPrice != null
+      ? `<div class="starts-from-badge">Starts from ${inr(minPrice)}</div>`
+      : '';
+    const dietBadge = getHotelDietBadgeHtml(h);
+    const slides = getHotelSliderPhotos(h);
+
+    let mediaHtml = '';
+    if (slides.length > 0) {
+      mediaHtml = `
+        <div class="hotel-media-wrap">
+          ${startsHtml}
+          <div class="hotel-slider-track" onscroll="updateSliderDots(this)" ontouchstart="event.stopPropagation()">
+            ${slides.map(s => `
+              <div class="hotel-slide">
+                <img src="${esc(s.url)}" alt="${esc(hNameDisp)}" loading="lazy" />
+                ${s.label ? `<div class="hotel-slide-caption">${s.isVeg ? '🟢' : '🔺'} ${esc(displayEntityName(s.label))}${s.price ? ` • ${inr(s.price)}` : ''}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+          ${slides.length > 1 ? `
+            <div class="hotel-slider-dots">
+              ${slides.map((_, i) => `<span class="hotel-slider-dot ${i === 0 ? 'active' : ''}"></span>`).join('')}
+            </div>` : ''}
+        </div>`;
+    } else {
+      mediaHtml = `
+        <div class="hotel-media-wrap no-photos">
+          <div style="font-size:28px;">🍲</div>
+          ${startsHtml}
+        </div>`;
+    }
+
+    return `
+    <div class="hotel-card ${canOrder ? '' : 'closed'}" onclick="openHotelMenu('${h.id}')">
+      ${mediaHtml}
+      <div class="hotel-card-body">
         <div class="hotel-info">
           <h4>${esc(hNameDisp)} ${rBadge}</h4>
           <p>${esc(hAreaDisp)} • ${count} items available</p>
+          <div class="hotel-meta-badges">
+            ${dietBadge}
+          </div>
         </div>
-        <div style="text-align:right;">
+        <div style="text-align:right; flex-shrink:0;">
           <span class="badge ${canOrder ? 'b-green' : 'b-red'}">${canOrder ? 'OPEN' : 'CLOSED'}</span>
           <div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:6px;">Menu →</div>
         </div>
-      </div>`;
-    }).join('');
+      </div>
+    </div>`;
+  }
+
+  function renderHotels() {
+    const box = document.getElementById('hotelsContainer');
+    const filteredHotels = hotels.filter(h => hotelMatchesDietFilters(h));
+    document.getElementById('hotelCountLbl').textContent = `${filteredHotels.length} Hotels`;
+    if (!filteredHotels.length) {
+      box.innerHTML = `<div class="card empty-box">${vegOnly || pureVegOnly ? 'Ee filter lo items levu.' : 'Hotels list loading or empty.'}</div>`;
+      return;
+    }
+    box.innerHTML = filteredHotels.map(h => buildHotelCardHtml(h)).join('');
   }
 
   function handleSearch() {
     const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
     const resBox = document.getElementById('searchResultsBox');
-    if (!q && !vegOnly) {
+    if (!q) {
       resBox.classList.add('hidden');
       return;
     }
     resBox.classList.remove('hidden');
 
-    const matchingHotels = q
-      ? hotels.filter(h => matchesCrossLangSearch(h.name, q) || matchesCrossLangSearch(h.area || '', q))
-      : [];
+    const matchingHotels = hotels.filter(h =>
+      hotelMatchesDietFilters(h) &&
+      (matchesCrossLangSearch(h.name, q) || matchesCrossLangSearch(h.area || '', q))
+    );
 
     const matchingItems = allMenuItems.filter(m => {
       const hotel = hotels.find(h => h.id === m.hotel_id);
       if (!hotel || !hotel.is_open) return false;
+      if (!hotelMatchesDietFilters(hotel)) return false;
       if (vegOnly && !m.is_veg) return false;
-      if (!q) return true;
       return (
         matchesCrossLangSearch(m.name, q) ||
         matchesCrossLangSearch(m.category || '', q) ||
@@ -2103,21 +2333,7 @@
     let htmlOut = '';
     if (matchingHotels.length) {
       htmlOut += `<div class="section-hdr"><h3>Matching Hotels (${matchingHotels.length})</h3></div>` +
-        matchingHotels.map(h => {
-          const count = allMenuItems.filter(m => m.hotel_id === h.id && m.is_available).length;
-          const rBadge = ratingBadgeHtml(hotelRatingsMap[h.id]);
-          return `
-          <div class="hotel-card ${h.is_open ? '' : 'closed'}" onclick="openHotelMenu('${h.id}')">
-            <div class="hotel-info">
-              <h4>${esc(displayEntityName(h.name))} ${rBadge}</h4>
-              <p>${esc(displayEntityName(h.area || 'Local'))} • ${count} items available</p>
-            </div>
-            <div style="text-align:right;">
-              <span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>
-              <div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:6px;">Menu →</div>
-            </div>
-          </div>`;
-        }).join('');
+        matchingHotels.map(h => buildHotelCardHtml(h)).join('');
     }
 
     if (matchingItems.length) {
@@ -2204,7 +2420,7 @@
           <span class="veg-icon ${item.is_veg ? '' : 'nonveg'}">${item.is_veg ? '🟢' : '🔺'}</span>
           ${esc(displayEntityName(item.name))}
         </div>
-        <div class="item-cat">${showHotelName ? `🍽️ ${esc(displayEntityName(hotel.name))} • ` : ''}${esc(displayEntityName(item.category || ''))}</div>
+        <div class="item-cat">${showHotelName ? `<button type="button" class="store-link-btn" onclick="event.stopPropagation(); openHotelMenu('${hotel.id}')">🍽️ ${esc(displayEntityName(hotel.name))} →</button> • ` : ''}${esc(displayEntityName(item.category || ''))}</div>
         <div class="item-price">${inr(item.price)}</div>
       </div>
       <div>${actionHtml}</div>
@@ -2402,7 +2618,35 @@
     nBtn.disabled = false;
   }
 
+  // CUSTOM IN-APP CONFIRM MODAL (NO BROWSER URL POPUP)
+  let appConfirmCallback = null;
+  function showAppConfirm(message, onConfirm, okBtnClass = 'btn-primary') {
+    document.getElementById('appConfirmTitle').textContent = T('Confirm');
+    document.getElementById('appConfirmMessage').textContent = message;
+    const okBtn = document.getElementById('appConfirmOkBtn');
+    okBtn.className = 'btn ' + okBtnClass;
+    okBtn.textContent = T('Confirm');
+    appConfirmCallback = onConfirm;
+    document.getElementById('appConfirmModal').classList.remove('hidden');
+  }
+  function closeAppConfirm(confirmed) {
+    document.getElementById('appConfirmModal').classList.add('hidden');
+    const cb = appConfirmCallback;
+    appConfirmCallback = null;
+    if (confirmed && typeof cb === 'function') cb();
+  }
+
   // CART LOGIC
+  function commitAddToCart(item, hotel) {
+    cart.hotel_id = hotel.id;
+    cart.hotel_name = hotel.name;
+    const existing = cart.items.find(i => i.menu_item_id === item.id);
+    if (existing) existing.qty += 1;
+    else cart.items.push({ menu_item_id: item.id, name: item.name, price: Number(item.price), qty: 1 });
+    saveCart();
+    refreshVisibleMenus();
+  }
+
   function addToCart(menuItemId) {
     const item = allMenuItems.find(m => m.id === menuItemId);
     if (!item) return;
@@ -2410,20 +2654,15 @@
     if (!hotel || !hotel.is_open || !isHotelReadyForOrders(hotel)) return toast('Ee hotel ipudu closed lo undi.');
 
     if (cart.hotel_id && cart.hotel_id !== hotel.id && cart.items.length > 0) {
-      if (!confirm(T(`Mee cart lo already "${cart.hotel_name}" items unnayi. Vatini clear chesi "${hotel.name}" nundi add cheyala?`))) {
-        return;
-      }
-      cart = { hotel_id: hotel.id, hotel_name: hotel.name, items: [] };
+      const msg = T(`Mee cart lo already "${cart.hotel_name}" items unnayi. Vatini clear chesi "${hotel.name}" nundi add cheyala?`);
+      showAppConfirm(msg, () => {
+        cart = { hotel_id: hotel.id, hotel_name: hotel.name, items: [] };
+        commitAddToCart(item, hotel);
+      }, 'btn-primary');
+      return;
     }
 
-    cart.hotel_id = hotel.id;
-    cart.hotel_name = hotel.name;
-    const existing = cart.items.find(i => i.menu_item_id === item.id);
-    if (existing) existing.qty += 1;
-    else cart.items.push({ menu_item_id: item.id, name: item.name, price: Number(item.price), qty: 1 });
-
-    saveCart();
-    refreshVisibleMenus();
+    commitAddToCart(item, hotel);
   }
 
   function changeQty(menuItemId, delta) {
@@ -2438,11 +2677,12 @@
   }
 
   function clearCartConfirm() {
-    if (!confirm(T('Cart clear cheyala?'))) return;
-    cart = { hotel_id: null, hotel_name: '', items: [] };
-    saveCart();
-    refreshVisibleMenus();
-    renderCartPage();
+    showAppConfirm(T('Cart clear cheyala?'), () => {
+      cart = { hotel_id: null, hotel_name: '', items: [] };
+      saveCart();
+      refreshVisibleMenus();
+      renderCartPage();
+    }, 'btn-red');
   }
 
   function addMoreFromHotel() {
@@ -2469,9 +2709,11 @@
     const deliveryGst = gstOn ? Number((deliveryFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
     const tip = Number(riderTip || 0);
     const totalGst = Number((foodGst + deliveryGst).toFixed(2));
-    const grandTotal = Number((subtotal + deliveryFee + tip + totalGst).toFixed(2));
+    const rawTotal = Number((subtotal + deliveryFee + tip + totalGst).toFixed(2));
+    const grandTotal = Math.round(rawTotal);
+    const roundOff = Number((grandTotal - rawTotal).toFixed(2));
 
-    return { subtotal, deliveryFee, tip, foodGst, deliveryGst, totalGst, grandTotal, slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value };
+    return { subtotal, deliveryFee, tip, foodGst, deliveryGst, totalGst, rawTotal, roundOff, grandTotal, slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value };
   }
 
   function updateCartUI() {
@@ -2560,7 +2802,17 @@
     } else {
       document.getElementById('billGstRow').classList.add('hidden');
     }
+    if (Math.abs(bill.roundOff) >= 0.01) {
+      document.getElementById('billRoundOffRow').classList.remove('hidden');
+      document.getElementById('billRoundOff').textContent =
+        (bill.roundOff > 0 ? '+' : '-') + inr(Math.abs(bill.roundOff));
+    } else {
+      document.getElementById('billRoundOffRow').classList.add('hidden');
+    }
     document.getElementById('billGrandTotal').textContent = inr(bill.grandTotal);
+    if (paymentMode === 'UPI' && !orderBtn.disabled) {
+      orderBtn.textContent = `📲 Pay ${inr(bill.grandTotal)} via UPI`;
+    }
 
     syncCheckoutAuthSection();
     applyNightCodRule();
@@ -2952,24 +3204,24 @@
     if (!/^\d{10}$/.test(phone) || !/^\d{4}$/.test(mpin)) {
       return toast('10-digit Mobile Number & 4-digit MPIN enter cheyandi');
     }
-    if (!confirm(T('Mee Account Delete Request Admin ki pampala?'))) return;
+    showAppConfirm(T('Mee Account Delete Request Admin ki pampala?'), async () => {
+      btn.disabled = true;
+      btn.textContent = 'Submitting Request...';
+      const { data, error } = await db.rpc('submit_account_delete_request', {
+        p_role: 'CUSTOMER',
+        p_phone: phone,
+        p_mpin: mpin,
+        p_reason: reason
+      });
+      btn.disabled = false;
+      btn.textContent = 'Submit Account Delete Request';
 
-    btn.disabled = true;
-    btn.textContent = 'Submitting Request...';
-    const { data, error } = await db.rpc('submit_account_delete_request', {
-      p_role: 'CUSTOMER',
-      p_phone: phone,
-      p_mpin: mpin,
-      p_reason: reason
-    });
-    btn.disabled = false;
-    btn.textContent = 'Submit Account Delete Request';
-
-    if (error || !data?.success) {
-      return toast(data?.error || error?.message || 'Request failed');
-    }
-    toast('✓ Delete request Admin ki pampabadindi');
-    closeSettingsModal();
+      if (error || !data?.success) {
+        return toast(data?.error || error?.message || 'Request failed');
+      }
+      toast('✓ Delete request Admin ki pampabadindi');
+      closeSettingsModal();
+    }, 'btn-red');
   }
 
   // GPS & PLACE ORDER
@@ -3532,12 +3784,19 @@
       : `<div style="font-size:12px; color:var(--muted);">No item details</div>`;
 
     const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
-    const derivedTip = Math.max(0, Number((Number(o.customer_total || 0) - Number(o.food_subtotal || 0) - Number(o.delivery_fee || 0) - totalGst).toFixed(2)));
+    const tipAmt = Number(o.rider_tip || 0);
+    const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
+      ? Number(o.round_off)
+      : Number((Number(o.customer_total || 0) - (Number(o.food_subtotal || 0) + Number(o.delivery_fee || 0) + tipAmt + totalGst)).toFixed(2));
+    const roundOffRow = Math.abs(roundOffVal) >= 0.01
+      ? `<div class="bill-row"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>`
+      : '';
     document.getElementById('invTotalsBox').innerHTML = `
       <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong>${inr(o.food_subtotal)}</strong></div>
       <div class="bill-row"><span>Delivery Fee</span><strong>${inr(o.delivery_fee)}</strong></div>
-      ${derivedTip > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(derivedTip)}</strong></div>` : ''}
+      ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
       ${totalGst > 0 ? `<div class="bill-row"><span>GST (Food + Delivery)</span><strong>${inr(totalGst)}</strong></div>` : ''}
+      ${roundOffRow}
       <div class="bill-row total"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>
     `;
 
