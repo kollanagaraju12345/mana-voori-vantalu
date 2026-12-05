@@ -3730,14 +3730,18 @@
         customer.saved_addresses = addrList;
         saveCustomer(customer);
         // Persist auto-saved address to Supabase in background
-        db.rpc('update_customer_profile', {
-          p_customer_id: customer.id,
-          p_name: customer.name,
-          p_email: customer.email || '',
-          p_saved_address: customer.saved_address,
-          p_saved_location_url: customer.saved_location_url,
-          p_saved_addresses: addrList
-        }).catch(() => {});
+        (async () => {
+          try {
+            await db.rpc('update_customer_profile', {
+              p_customer_id: customer.id,
+              p_name: customer.name,
+              p_email: customer.email || '',
+              p_saved_address: customer.saved_address,
+              p_saved_location_url: customer.saved_location_url,
+              p_saved_addresses: addrList
+            });
+          } catch (e) {}
+        })();
       }
 
       const hotel = hotels.find(h => h.id === cart.hotel_id);
