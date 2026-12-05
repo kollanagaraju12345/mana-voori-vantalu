@@ -607,7 +607,19 @@
           <div id="deleteHistoryList"></div>
         </div>
       </div>
-<div class="card">
+      <!-- Service Area Expansion Requests (Area Name + Count) -->
+      <div class="card">
+        <div class="card-hdr">
+          <h4>📍 Service Area Requests (Outside 3 km)</h4>
+          <button class="btn btn-outline btn-sm" onclick="loadAreaRequests()">↻ Refresh</button>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Customers outside Bobbili 3 km who tapped "We Want Your Service" — grouped by area.
+        </p>
+        <div id="areaRequestsList"></div>
+      </div>
+
+      <div class="card">
         <h4 style="margin-bottom:8px;">Legal &amp; Play Store Links</h4>
         <div class="row-actions">
           <a class="btn btn-outline btn-sm" href="../privacy.html" target="_blank">📄 Privacy Policy</a>
@@ -897,7 +909,8 @@
       loadRiders(),
       loadHotels(),
       loadOrders(),
-      loadDeleteRequests()
+      loadDeleteRequests(),
+      loadAreaRequests()
     ]);
     subscribeRealtime();
   }
@@ -964,6 +977,7 @@
     }
     if (currentTab === 'settings') {
       loadDeleteRequests();
+      loadAreaRequests();
     }
   }
 
@@ -2658,6 +2672,39 @@
     toast('Request Rejected & Moved to History');
     loadDeleteRequests();
   }
+  async function loadAreaRequests() {
+    const box = document.getElementById('areaRequestsList');
+    if (!box) return;
+    const { data, error } = await db
+      .from('service_area_requests')
+      .select('area_name, created_at')
+      .order('created_at', { ascending: false })
+      .limit(500);
+    if (error) {
+      box.innerHTML = `<div class="empty-msg" style="padding:12px;">Run SQL migration to view area requests.</div>`;
+      return;
+    }
+    const rows = data || [];
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:12px;">No area expansion requests yet.</div>`;
+      return;
+    }
+    const grouped = {};
+    rows.forEach(r => {
+      const raw = String(r.area_name || 'Unknown').trim();
+      const key = raw.toLowerCase();
+      if (!grouped[key]) grouped[key] = { name: raw, count: 0 };
+      grouped[key].count += 1;
+    });
+    const sorted = Object.values(grouped).sort((x, y) => y.count - x.count);
+    box.innerHTML = sorted.map(item => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 10px; border:1px solid var(--border); border-radius:9px; margin-bottom:7px; background:#f9fafb;">
+        <strong style="font-size:13.5px;">📍 ${esc(item.name)}</strong>
+        <span class="badge b-blue" style="font-size:12px;">${item.count} ${item.count === 1 ? 'Request' : 'Requests'}</span>
+      </div>
+    `).join('');
+  }
+
 initAuth();
 </script>
 </body>
