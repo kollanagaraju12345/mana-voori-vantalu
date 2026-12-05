@@ -753,6 +753,7 @@
     </button>
 
     <div id="quickAddAddrForm" class="hidden" style="background:var(--bg); padding:12px; border-radius:12px; border:1px solid var(--border);">
+      <input type="hidden" id="qaEditIdx" value="-1" />
       <div class="field">
         <label>Label (e.g. Home, Office, Shop) *</label>
         <input type="text" id="qaLabel" placeholder="Home / Office / Shop" />
@@ -763,7 +764,7 @@
       </div>
       <div class="field">
         <label>Delivery Pincode (Bobbili: 535558) *</label>
-        <input type="tel" inputmode="numeric" id="qaPincode" maxlength="6" placeholder="535558" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+        <input type="tel" inputmode="numeric" id="qaPincode" maxlength="6" placeholder="Enter 6-digit pincode" oninput="onModalPincodeInput(this)" />
       </div>
       <div class="field">
         <label>Google Maps Location Link (Optional)</label>
@@ -772,7 +773,7 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('qaLocUrl')">📍 My GPS</button>
         </div>
       </div>
-      <button type="button" class="btn btn-green btn-block btn-sm" onclick="saveQuickNewAddress()">Save &amp; Use Address ✓</button>
+      <button type="button" class="btn btn-green btn-block btn-sm" id="qaSaveBtn" onclick="saveQuickNewAddress()">Save &amp; Use Address ✓</button>
     </div>
   </div>
 </div>
@@ -1217,6 +1218,7 @@
       </div>
 
       <div id="newAddrFormBox" class="hidden" style="background:var(--bg); padding:10px; border-radius:10px; margin-bottom:10px;">
+        <input type="hidden" id="setAddrEditIdx" value="-1" />
         <div class="field">
           <label>Label (e.g. Home, Office, Amma House) *</label>
           <input type="text" id="newAddrLabel" placeholder="Home / Office / Friend" />
@@ -1226,13 +1228,17 @@
           <textarea id="newAddrText" rows="2" placeholder="Door No, Street, Area, Landmark..."></textarea>
         </div>
         <div class="field">
+          <label>Delivery Pincode (Bobbili: 535558) *</label>
+          <input type="tel" inputmode="numeric" id="newAddrPin" maxlength="6" placeholder="Enter 6-digit pincode" oninput="onModalPincodeInput(this)" />
+        </div>
+        <div class="field">
           <label>Location Link (Optional)</label>
           <div style="display:flex; gap:6px;">
             <input type="text" id="newAddrMap" placeholder="Google Maps link" />
             <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('newAddrMap')">📍 GPS</button>
           </div>
         </div>
-        <button type="button" class="btn btn-green btn-block btn-sm" onclick="addNewSavedAddress()">Save This Address ✓</button>
+        <button type="button" class="btn btn-green btn-block btn-sm" id="setAddrSaveBtn" onclick="addNewSavedAddress()">Save This Address ✓</button>
       </div>
 
       <div id="settingsAddrList"></div>
@@ -1543,6 +1549,10 @@
     ['📍 Delivery Addresses', null, '📍 డెలివరీ చిరునామాలు'],
     ['+ Add New Address', null, '+ కొత్త చిరునామా చేర్చండి'],
     ['Save & Use Address ✓', null, 'సేవ్ చేసి వాడండి ✓'],
+    ['Update Address ✓', null, 'చిరునామా అప్‌డేట్ చేయండి ✓'],
+    ['✏️ Edit', null, '✏️ మార్చు'],
+    ['Enter 6-digit pincode', null, '6 అంకెల పిన్‌కోడ్ ఇవ్వండి'],
+    ['We are now available in 535558 pin', null, 'మేము ప్రస్తుతం 535558 పిన్‌కోడ్‌లో మాత్రమే అందుబాటులో ఉన్నాము'],
     ['Share Your Current Location?', null, 'మీ ప్రస్తుత లొకేషన్ షేర్ చేయాలా?'],
     ['📍 Yes, Share Live Location', null, '📍 అవును, లైవ్ లొకేషన్ షేర్ చేయి'],
     ['✕ No, Continue Without GPS', null, '✕ వద్దు, GPS లేకుండా కొనసాగండి'],
@@ -2617,7 +2627,7 @@
     closeAuthModal();
     document.getElementById('frName').value = '';
     document.getElementById('frPhone').value = (prefillPhone || '').replace(/\D/g, '').slice(0, 10);
-    document.getElementById('frAddress').value = document.getElementById('chkAddress')?.value?.trim() || '';
+    document.getElementById('frAddress').value = '';
     document.getElementById('frMpin').value = '';
     document.getElementById('frConfirmMpin').value = '';
     document.getElementById('frTermsCheck').checked = false;
@@ -2953,17 +2963,27 @@
     try { localStorage.setItem(getLocPromptStorageKey(), '1'); } catch (e) {}
   }
 
+  let shareLocTargetInputId = 'chkLocUrl';
+
+  function onModalPincodeInput(inp) {
+    inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
+    if (inp.value.length === 6 && !ALLOWED_PINCODES.includes(inp.value)) {
+      toast(T('We are now available in 535558 pin'));
+    }
+  }
+
   function onCheckoutPincodeInput(inp) {
     inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
     if (inp.value.length === 6) {
       if (ALLOWED_PINCODES.includes(inp.value)) {
         const hasGps = Boolean((document.getElementById('chkLocUrl')?.value || '').trim());
         if (!hasShownShareLocPrompt() && !hasGps) {
+          shareLocTargetInputId = 'chkLocUrl';
           markShareLocPromptShown();
           document.getElementById('shareLocModal')?.classList.remove('hidden');
         }
       } else {
-        openOutOfAreaModal(null, document.getElementById('chkAddress')?.value?.trim() || '', inp.value);
+        toast(T('We are now available in 535558 pin'));
       }
     }
   }
@@ -2972,7 +2992,7 @@
     markShareLocPromptShown();
     document.getElementById('shareLocModal')?.classList.add('hidden');
     if (shareYes) {
-      grabGpsLocation('chkLocUrl');
+      grabGpsLocation(shareLocTargetInputId || 'chkLocUrl');
     }
   }
 
@@ -2995,8 +3015,10 @@
 
   function applyAddressItemToCheckout(item) {
     if (!item) return;
-    const pin = item.pincode || extractPincodeFromAddress(item.address) || '535558';
-    const cleanAddr = String(item.address || '').replace(new RegExp('\\s*-\\s*' + pin + '$'), '').trim();
+    const pin = item.pincode || extractPincodeFromAddress(item.address) || '';
+    const cleanAddr = pin
+      ? String(item.address || '').replace(new RegExp('\\s*-\\s*' + pin + '$'), '').trim()
+      : String(item.address || '').trim();
     document.getElementById('chkAddress').value = cleanAddr;
     const pinEl = document.getElementById('chkPincode');
     if (pinEl) pinEl.value = pin;
@@ -3005,11 +3027,17 @@
     const card = document.getElementById('activeSavedAddrCard');
     const manualFields = document.getElementById('checkoutManualAddrFields');
     if (card && manualFields) {
-      document.getElementById('activeAddrLabel').textContent = `📍 ${item.label || 'Primary'} (${pin})`;
-      document.getElementById('activeAddrText').textContent = cleanAddr;
-      document.getElementById('activeAddrGpsBadge').textContent = item.location_url ? '✓ GPS Location Attached' : '';
-      card.classList.remove('hidden');
-      manualFields.classList.add('hidden');
+      if (!pin) {
+        // If saved address has no pincode yet, show manual fields so user enters 535558
+        card.classList.add('hidden');
+        manualFields.classList.remove('hidden');
+      } else {
+        document.getElementById('activeAddrLabel').textContent = `📍 ${item.label || 'Primary'} (${pin})`;
+        document.getElementById('activeAddrText').textContent = cleanAddr;
+        document.getElementById('activeAddrGpsBadge').textContent = item.location_url ? '✓ GPS Location Attached' : '';
+        card.classList.remove('hidden');
+        manualFields.classList.add('hidden');
+      }
     }
   }
 
@@ -3059,14 +3087,37 @@
   function toggleQuickAddAddrForm() {
     const box = document.getElementById('quickAddAddrForm');
     if (!box) return;
-    box.classList.toggle('hidden');
-    if (!box.classList.contains('hidden')) {
+    const isOpening = box.classList.contains('hidden') || Number(document.getElementById('qaEditIdx').value) >= 0;
+    document.getElementById('qaEditIdx').value = '-1';
+    document.getElementById('qaSaveBtn').textContent = T('Save & Use Address ✓');
+    if (isOpening) {
+      box.classList.remove('hidden');
       document.getElementById('qaLabel').value = '';
       document.getElementById('qaAddress').value = '';
-      document.getElementById('qaPincode').value = '535558';
+      document.getElementById('qaPincode').value = '';
       document.getElementById('qaLocUrl').value = '';
       document.getElementById('qaLabel').focus();
+    } else {
+      box.classList.add('hidden');
     }
+  }
+
+  function editAddressFromModal(idx) {
+    const list = getCustomerAddressList();
+    const item = list[idx];
+    if (!item) return;
+    const pin = item.pincode || extractPincodeFromAddress(item.address) || '';
+    const cleanAddr = pin
+      ? String(item.address || '').replace(new RegExp('\\s*-\\s*' + pin + '$'), '').trim()
+      : String(item.address || '').trim();
+    document.getElementById('qaEditIdx').value = String(idx);
+    document.getElementById('qaLabel').value = item.label || 'Primary';
+    document.getElementById('qaAddress').value = cleanAddr;
+    document.getElementById('qaPincode').value = pin;
+    document.getElementById('qaLocUrl').value = item.location_url || '';
+    document.getElementById('qaSaveBtn').textContent = T('Update Address ✓');
+    document.getElementById('quickAddAddrForm').classList.remove('hidden');
+    document.getElementById('qaAddress').focus();
   }
 
   function renderAddressPickerModalList() {
@@ -3086,7 +3137,10 @@
           <strong style="font-size:12px; color:var(--primary);">📍 ${esc(a.label || 'Saved')}${pin ? ` (${esc(pin)})` : ''}</strong>
           <div style="font-size:12px; color:#374151; margin-top:2px;">${esc(a.address)}</div>
         </div>
-        <span class="badge ${isSel ? 'b-green' : 'b-orange'}">${isSel ? '✓ Active' : 'Use'}</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); editAddressFromModal(${idx})">✏️ Edit</button>
+          <span class="badge ${isSel ? 'b-green' : 'b-orange'}">${isSel ? '✓ Active' : 'Use'}</span>
+        </div>
       </div>`;
     }).join('');
   }
@@ -3097,6 +3151,7 @@
   }
 
   async function saveQuickNewAddress() {
+    const editIdx = Number(document.getElementById('qaEditIdx')?.value ?? -1);
     const label = (document.getElementById('qaLabel').value || '').trim() || 'Other';
     const rawAddr = (document.getElementById('qaAddress').value || '').trim();
     const pin = (document.getElementById('qaPincode').value || '').replace(/\D/g, '').trim();
@@ -3105,13 +3160,18 @@
     if (!rawAddr) return toast('Address enter cheyandi');
     if (!/^\d{6}$/.test(pin)) return toast('Enter 6-digit delivery pincode');
     if (!ALLOWED_PINCODES.includes(pin)) {
-      closeAddressPickerModal();
-      return openOutOfAreaModal(null, rawAddr, pin);
+      return toast(T('We are now available in 535558 pin'));
     }
 
     const fullAddr = rawAddr.includes(pin) ? rawAddr : `${rawAddr} - ${pin}`;
     const list = getCustomerAddressList();
-    list.push({ label, address: fullAddr, pincode: pin, location_url: locUrl });
+    if (editIdx >= 0 && editIdx < list.length) {
+      list[editIdx] = { label, address: fullAddr, pincode: pin, location_url: locUrl };
+      selectedAddrIndex = editIdx;
+    } else {
+      list.push({ label, address: fullAddr, pincode: pin, location_url: locUrl });
+      selectedAddrIndex = list.length - 1;
+    }
 
     const { data, error } = await db.rpc('update_customer_profile', {
       p_customer_id: customer.id,
@@ -3124,12 +3184,12 @@
     if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
 
     saveCustomer(data.customer);
-    selectedAddrIndex = list.length - 1;
     try { localStorage.setItem('mvv_selected_addr_idx', String(selectedAddrIndex)); } catch (e) {}
     renderCheckoutSavedAddresses();
+    renderSettingsAddresses();
     updateHeaderAddressChip();
     closeAddressPickerModal();
-    toast('New address saved ✓');
+    toast(editIdx >= 0 ? 'Profile updated ✓' : 'New address saved ✓');
   }
 
   function syncCheckoutAuthSection() {
@@ -3282,6 +3342,14 @@
   }
 
   function logoutCustomer() {
+    selectedAddrIndex = 0;
+    try { localStorage.removeItem('mvv_selected_addr_idx'); } catch (e) {}
+    const aEl = document.getElementById('chkAddress');
+    const pEl = document.getElementById('chkPincode');
+    const lEl = document.getElementById('chkLocUrl');
+    if (aEl) aEl.value = '';
+    if (pEl) pEl.value = '';
+    if (lEl) lEl.value = '';
     saveCustomer(null);
     toast('Logged out');
     renderOrdersTab();
@@ -3355,35 +3423,80 @@
     document.getElementById('settingsModal').classList.add('hidden');
   }
   function toggleNewAddrForm() {
-    document.getElementById('newAddrFormBox').classList.toggle('hidden');
+    const box = document.getElementById('newAddrFormBox');
+    const isOpening = box.classList.contains('hidden') || Number(document.getElementById('setAddrEditIdx').value) >= 0;
+    document.getElementById('setAddrEditIdx').value = '-1';
+    document.getElementById('setAddrSaveBtn').textContent = T('Save This Address ✓');
+    if (isOpening) {
+      document.getElementById('newAddrLabel').value = '';
+      document.getElementById('newAddrText').value = '';
+      if (document.getElementById('newAddrPin')) document.getElementById('newAddrPin').value = '';
+      document.getElementById('newAddrMap').value = '';
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function editSavedAddressInSettings(idx) {
+    const list = getCustomerAddressList();
+    const item = list[idx];
+    if (!item) return;
+    const pin = item.pincode || extractPincodeFromAddress(item.address) || '';
+    const cleanAddr = pin
+      ? String(item.address || '').replace(new RegExp('\\s*-\\s*' + pin + '$'), '').trim()
+      : String(item.address || '').trim();
+    document.getElementById('setAddrEditIdx').value = String(idx);
+    document.getElementById('newAddrLabel').value = item.label || 'Primary';
+    document.getElementById('newAddrText').value = cleanAddr;
+    if (document.getElementById('newAddrPin')) document.getElementById('newAddrPin').value = pin;
+    document.getElementById('newAddrMap').value = item.location_url || '';
+    document.getElementById('setAddrSaveBtn').textContent = T('Update Address ✓');
+    document.getElementById('newAddrFormBox').classList.remove('hidden');
   }
 
   function renderSettingsAddresses() {
     const list = getCustomerAddressList();
     const box = document.getElementById('settingsAddrList');
+    if (!box) return;
     if (!list.length) {
       box.innerHTML = `<div style="font-size:12px; color:var(--muted);">Inka saved addresses levu. Paina "+ Add Address" click cheyandi.</div>`;
       return;
     }
     box.innerHTML = list.map((a, idx) => `
       <div style="border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div>
+        <div style="flex:1; min-width:0;">
           <strong style="font-size:12px; color:var(--primary);">📍 ${esc(a.label || 'Address')}</strong>
           <div style="font-size:12px; color:#374151;">${esc(a.address)}</div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="removeSavedAddress(${idx})">🗑️</button>
+        <div style="display:flex; gap:5px; flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="editSavedAddressInSettings(${idx})">✏️</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="removeSavedAddress(${idx})">🗑️</button>
+        </div>
       </div>
     `).join('');
   }
 
   async function addNewSavedAddress() {
+    const editIdx = Number(document.getElementById('setAddrEditIdx')?.value ?? -1);
     const label = document.getElementById('newAddrLabel').value.trim() || 'Other';
-    const address = document.getElementById('newAddrText').value.trim();
+    const rawAddr = document.getElementById('newAddrText').value.trim();
+    const pin = (document.getElementById('newAddrPin')?.value || '').replace(/\D/g, '').trim();
     const location_url = document.getElementById('newAddrMap').value.trim();
-    if (!address) return toast('Address enter cheyandi');
 
+    if (!rawAddr) return toast('Address enter cheyandi');
+    if (!/^\d{6}$/.test(pin)) return toast('Enter 6-digit delivery pincode');
+    if (!ALLOWED_PINCODES.includes(pin)) {
+      return toast(T('We are now available in 535558 pin'));
+    }
+
+    const address = rawAddr.includes(pin) ? rawAddr : `${rawAddr} - ${pin}`;
     const list = getCustomerAddressList();
-    list.push({ label, address, location_url });
+    if (editIdx >= 0 && editIdx < list.length) {
+      list[editIdx] = { label, address, pincode: pin, location_url };
+    } else {
+      list.push({ label, address, pincode: pin, location_url });
+    }
 
     const { data, error } = await db.rpc('update_customer_profile', {
       p_customer_id: customer.id,
@@ -3396,13 +3509,16 @@
     if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
 
     saveCustomer(data.customer);
+    document.getElementById('setAddrEditIdx').value = '-1';
     document.getElementById('newAddrLabel').value = '';
     document.getElementById('newAddrText').value = '';
+    if (document.getElementById('newAddrPin')) document.getElementById('newAddrPin').value = '';
     document.getElementById('newAddrMap').value = '';
     document.getElementById('newAddrFormBox').classList.add('hidden');
     renderSettingsAddresses();
     renderCheckoutSavedAddresses();
-    toast('New address saved ✓');
+    updateHeaderAddressChip();
+    toast(editIdx >= 0 ? 'Profile updated ✓' : 'New address saved ✓');
   }
 
   async function removeSavedAddress(idx) {
@@ -3637,7 +3753,7 @@
   async function verifyWithinBobbiliServiceArea(pincode, addressText) {
     const cleanPin = String(pincode || '').replace(/\D/g, '');
     if (!ALLOWED_PINCODES.includes(cleanPin)) {
-      openOutOfAreaModal(null, addressText, cleanPin);
+      toast(T('We are now available in 535558 pin'));
       return false;
     }
     return true;
@@ -3658,6 +3774,12 @@
     if (!codConfirmedBypass && !upiBypassModal && !upiPreConfirmedBypass) {
       const inArea = await verifyWithinBobbiliServiceArea(pincode, rawAddress);
       if (!inArea) return;
+      if (!hasShownShareLocPrompt() && !locUrl) {
+        shareLocTargetInputId = 'chkLocUrl';
+        markShareLocPromptShown();
+        document.getElementById('shareLocModal')?.classList.remove('hidden');
+        return;
+      }
     }
     const address = rawAddress.includes(pincode) ? rawAddress : `${rawAddress} - ${pincode}`;
 
