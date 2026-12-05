@@ -634,6 +634,40 @@
   </div>
 </div>
 
+<!-- OUT-OF-SERVICE-AREA POPUP (BOBBILI 3 KM GEOFENCE) -->
+<div id="outOfAreaModal" class="modal-backdrop hidden" style="z-index:122;" onclick="if(event.target===this) closeOutOfAreaModal()">
+  <div class="modal-sheet">
+    <div style="text-align:center; margin-bottom:10px;">
+      <div style="font-size:40px; margin-bottom:6px;">📍</div>
+      <h3 style="font-size:18px; font-weight:800; color:var(--red);" id="ooaTitle">Service Not Available in Your Area</h3>
+    </div>
+
+    <div id="ooaEnBlock" style="background:#fef2f2; border:1.5px solid #fecaca; border-radius:12px; padding:12px; margin-bottom:12px; font-size:13px; line-height:1.55; color:#7f1d1d;">
+      <p style="margin-bottom:6px;"><strong>Currently our service is not available at your location.</strong></p>
+      <p id="ooaDistEn" style="font-size:12px; font-weight:700; color:#991b1b; margin-bottom:6px;"></p>
+      <p style="font-size:12px;">If you want our service in your area soon, enter your area name below and tap <strong>We Want Your Service</strong> to submit your request!</p>
+    </div>
+
+    <div id="ooaTeBlock" class="hidden" style="background:#fef2f2; border:1.5px solid #fecaca; border-radius:12px; padding:12px; margin-bottom:12px; font-size:13px; line-height:1.55; color:#7f1d1d;">
+      <p style="margin-bottom:6px;"><strong>ప్రస్తుతం మీ లొకేషన్‌లో మా సర్వీస్ అందుబాటులో లేదు.</strong></p>
+      <p id="ooaDistTe" style="font-size:12px; font-weight:700; color:#991b1b; margin-bottom:6px;"></p>
+      <p style="font-size:12px;">మీ ఏరియాలో మా సర్వీస్ త్వరగా కావాలనుకుంటే, కింద మీ ఏరియా పేరు రాసి <strong>We Want Your Service</strong> పై క్లిక్ చేసి రిక్వెస్ట్ పంపండి!</p>
+    </div>
+
+    <div class="field">
+      <label id="ooaAreaLbl">Your Area / Village / Town Name *</label>
+      <input type="text" id="ooaAreaInput" placeholder="e.g. Parvathipuram, Salur, Ramabhadrapuram..." />
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" id="ooaSubmitBtn" onclick="submitServiceAreaRequest()">
+      🙋 We Want Your Service
+    </button>
+    <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeOutOfAreaModal()">
+      ✕ Close
+    </button>
+  </div>
+</div>
+
 <!-- IN-APP LEGAL DOCUMENT VIEWER (DIRECT DOM RENDERING WITHOUT IFRAME DISTURBANCE) -->
 <div id="inAppDocModal" class="modal-backdrop hidden" style="z-index:125;" onclick="if(event.target===this) closeInAppDoc()">
   <div class="doc-modal-sheet">
@@ -1172,6 +1206,12 @@
   const APP_NAME = "Mana Voori Vantalu";
   const ADMIN_WHATSAPP = "919346930149";
   const MERCHANT_UPI_ID = "kolla.ai@ptaxis";
+  // Bobbili Kota Center (https://maps.app.goo.gl/xFGErFsrvNHf9cRA6?g_st=ac -> H9F5+M6J)
+  const SERVICE_CENTER_LAT = 18.574213;
+  const SERVICE_CENTER_LNG = 83.358016;
+  const SERVICE_RADIUS_KM = 3.0;
+  let lastDetectedCoords = null;
+  let lastDetectedDistKm = null;
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -3006,6 +3046,106 @@
     document.getElementById('upiPayModal').classList.add('hidden');
   }
 
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function extractCoordsFromUrl(urlStr) {
+    if (!urlStr) return null;
+    const m = String(urlStr).match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (!m) return null;
+    const lat = parseFloat(m[1]);
+    const lng = parseFloat(m[2]);
+    if (isNaN(lat) || isNaN(lng)) return null;
+    return { lat, lng };
+  }
+
+  function getLiveGpsCoords() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve(null);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 6500, maximumAge: 60000 }
+      );
+    });
+  }
+
+  function openOutOfAreaModal(distKm, prefillArea) {
+    lastDetectedDistKm = distKm;
+    const isTe = appLang === 'te';
+    document.getElementById('ooaEnBlock').classList.toggle('hidden', isTe);
+    document.getElementById('ooaTeBlock').classList.toggle('hidden', !isTe);
+    document.getElementById('ooaTitle').textContent = isTe
+      ? 'మీ ఏరియాలో సర్వీస్ అందుబాటులో లేదు'
+      : 'Service Not Available in Your Area';
+    document.getElementById('ooaAreaLbl').textContent = isTe
+      ? 'మీ ఏరియా / గ్రామం / పట్టణం పేరు *'
+      : 'Your Area / Village / Town Name *';
+    const distTxtEn = distKm != null
+      ? `Service available only within ${SERVICE_RADIUS_KM} km of Bobbili center (You are ~${distKm.toFixed(1)} km away).`
+      : `Service available only within ${SERVICE_RADIUS_KM} km of Bobbili center.`;
+    const distTxtTe = distKm != null
+      ? `బొబ్బిలి సెంటర్ నుండి ${SERVICE_RADIUS_KM} కి.మీ పరిధిలో మాత్రమే సర్వీస్ ఉంది (మీరు ~${distKm.toFixed(1)} కి.మీ దూరంలో ఉన్నారు).`
+      : `బొబ్బిలి సెంటర్ నుండి ${SERVICE_RADIUS_KM} కి.మీ పరిధిలో మాత్రమే సర్వీస్ ఉంది.`;
+    document.getElementById('ooaDistEn').textContent = distTxtEn;
+    document.getElementById('ooaDistTe').textContent = distTxtTe;
+    document.getElementById('ooaAreaInput').value = prefillArea || '';
+    document.getElementById('outOfAreaModal').classList.remove('hidden');
+  }
+
+  function closeOutOfAreaModal() {
+    document.getElementById('outOfAreaModal').classList.add('hidden');
+  }
+
+  async function submitServiceAreaRequest() {
+    const areaName = (document.getElementById('ooaAreaInput').value || '').trim();
+    if (!areaName) {
+      return toast(appLang === 'te' ? 'మీ ఏరియా పేరు నమోదు చేయండి' : 'Please enter your area / village name');
+    }
+    const btn = document.getElementById('ooaSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = appLang === 'te' ? 'పంపుతున్నాం...' : 'Submitting...';
+
+    const { error } = await db.from('service_area_requests').insert([{
+      area_name: areaName,
+      customer_name: customer?.name || null,
+      customer_phone: customer?.phone || null,
+      latitude: lastDetectedCoords?.lat || null,
+      longitude: lastDetectedCoords?.lng || null,
+      distance_km: lastDetectedDistKm != null ? Number(lastDetectedDistKm.toFixed(2)) : null
+    }]);
+
+    btn.disabled = false;
+    btn.textContent = '🙋 We Want Your Service';
+
+    if (error) return toast('Error: ' + error.message);
+    closeOutOfAreaModal();
+    toast(appLang === 'te'
+      ? '✓ ధన్యవాదాలు! మీ ఏరియా రిక్వెస్ట్ నమోదైంది.'
+      : '✓ Thank you! Your area request has been submitted.');
+  }
+
+  async function verifyWithinBobbiliServiceArea(locUrl, addressText) {
+    let coords = extractCoordsFromUrl(locUrl);
+    if (!coords) {
+      coords = await getLiveGpsCoords();
+    }
+    if (!coords) return true; // If user has GPS off and no map link, don't hard-crash
+    lastDetectedCoords = coords;
+    const distKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, coords.lat, coords.lng);
+    if (distKm > SERVICE_RADIUS_KM) {
+      openOutOfAreaModal(distKm, addressText);
+      return false;
+    }
+    return true;
+  }
+
   async function placeOrder() {
     if (!cart.items.length || !cart.hotel_id) return;
     applyNightCodRule();
@@ -3015,6 +3155,11 @@
     const address = (document.getElementById('chkAddress').value || '').trim();
     const locUrl = (document.getElementById('chkLocUrl').value || '').trim();
     if (!address) return toast('Delivery address / landmark enter cheyandi');
+
+    if (!codConfirmedBypass && !upiBypassModal && !upiPreConfirmedBypass) {
+      const inArea = await verifyWithinBobbiliServiceArea(locUrl, address);
+      if (!inArea) return;
+    }
 
     if (paymentMode === 'COD' && !codConfirmedBypass) {
       const bill = getBillBreakdown();
