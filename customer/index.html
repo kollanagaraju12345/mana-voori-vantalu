@@ -2210,7 +2210,7 @@
 
   async function loadHotelsAndMenus() {
     const [hRes, mRes] = await Promise.all([
-      db.from('hotels').select('*').order('is_open', { ascending: false }).order('name'),
+      db.from('hotels_public').select('*').order('is_open', { ascending: false }).order('name'),
       db.from('menu_items').select('*').order('category').order('name')
     ]);
     hotels = (hRes.data || []).filter(h => !h.is_blocked && (h.approval_status || 'APPROVED') === 'APPROVED');
@@ -2275,6 +2275,8 @@
   }
 
   function subscribeRealtime() {
+    // hotels table is not broadcast any more (secrets) -> refresh shop open/close by polling
+    setInterval(() => { if (!document.hidden) loadHotelsAndMenus(); }, 30000);
     initPushBridge();
     checkRecentPushNotification();
     db.channel('customer-live')
@@ -2283,7 +2285,6 @@
         if (idx > -1) allMenuItems[idx] = payload.new;
         if (selectedHotel && payload.new.hotel_id === selectedHotel.id) renderHotelMenu();
       })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'hotels' }, () => loadHotelsAndMenus())
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
         if (customer && payload.new.customer_id === customer.id) {
           loadMyOrders();
