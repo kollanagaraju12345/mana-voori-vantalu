@@ -385,6 +385,20 @@
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
       max-width: 92vw; text-align: center; line-height: 1.35;
     }
+    #mvvPushBanner {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%) translateY(-130%);
+      width: min(94vw, 440px); z-index: 250;
+      background: #111827; color: #fff; border: 1.5px solid rgba(251,146,60,0.55);
+      border-radius: 16px; padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.35);
+      display: flex; align-items: flex-start; gap: 11px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0; pointer-events: none;
+    }
+    #mvvPushBanner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1; pointer-events: auto;
+    }
     .lang-opts { display: grid; gap: 10px; }
     .lang-opt {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -564,6 +578,20 @@
 <body>
 
 <div id="toast"></div>
+
+<!-- LIVE PUSH NOTIFICATION BANNER -->
+<div id="mvvPushBanner" role="alert" aria-live="polite" onclick="dismissPushBanner()">
+  <div style="width:36px; height:36px; border-radius:10px; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0;">🍲</div>
+  <div style="flex:1; min-width:0;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
+      <span style="font-size:10.5px; color:#fdba74; font-weight:800; letter-spacing:0.3px;">MANA VOORI VANTALU</span>
+      <span style="font-size:10px; color:#9ca3af;">now</span>
+    </div>
+    <div id="mvvPushTitle" style="font-size:14px; font-weight:800; color:#fff; line-height:1.25;"></div>
+    <div id="mvvPushBody" style="font-size:12.5px; color:#e5e7eb; line-height:1.38; margin-top:2px;"></div>
+  </div>
+  <button type="button" onclick="event.stopPropagation(); dismissPushBanner()" style="background:none; border:none; color:#9ca3af; font-size:15px; font-weight:800; cursor:pointer; padding:2px 4px;">✕</button>
+</div>
 
 <!-- BRAND SPLASH SCREEN -->
 <div id="brandSplashScreen" aria-hidden="true">
@@ -2191,7 +2219,43 @@
     if (selectedHotel) renderHotelMenu();
   }
 
+  let pushBannerTimer = null;
+  function showPushBanner(title, body) {
+    const el = document.getElementById('mvvPushBanner');
+    if (!el) return;
+    document.getElementById('mvvPushTitle').textContent = title || APP_NAME;
+    document.getElementById('mvvPushBody').textContent = body || '';
+    el.classList.add('show');
+    if (pushBannerTimer) clearTimeout(pushBannerTimer);
+    pushBannerTimer = setTimeout(dismissPushBanner, 7000);
+    // Also trigger native browser/WebView Notification if permitted
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title || APP_NAME, { body: body || '' });
+      }
+    } catch (_) {}
+  }
+
+  function dismissPushBanner() {
+    const el = document.getElementById('mvvPushBanner');
+    if (el) el.classList.remove('show');
+  }
+
+  function initPushBridge() {
+    // Subscribe via native Android WebView bridge if present
+    try {
+      if (window.Android && typeof window.Android.subscribeToTopic === 'function') {
+        window.Android.subscribeToTopic('all_customers');
+        window.Android.subscribeToTopic('all_users');
+      } else if (window.AndroidInterface && typeof window.AndroidInterface.subscribeToTopic === 'function') {
+        window.AndroidInterface.subscribeToTopic('all_customers');
+        window.AndroidInterface.subscribeToTopic('all_users');
+      }
+    } catch (_) {}
+  }
+
   function subscribeRealtime() {
+    initPushBridge();
     db.channel('customer-live')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'menu_items' }, (payload) => {
         const idx = allMenuItems.findIndex(m => m.id === payload.new.id);
@@ -2203,6 +2267,14 @@
         if (customer && payload.new.customer_id === customer.id) {
           loadMyOrders();
           toast(`Order ${payload.new.order_code}: ${payload.new.status}`);
+        }
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'push_notifications' }, (payload) => {
+        const n = payload.new;
+        if (!n) return;
+        const topic = String(n.topic || 'all_customers');
+        if (topic === 'all_customers' || topic === 'all_users') {
+          showPushBanner(n.title, n.body);
         }
       })
       .subscribe();
