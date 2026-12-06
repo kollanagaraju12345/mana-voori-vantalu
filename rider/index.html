@@ -2168,7 +2168,7 @@
         return;
       }
       if (!rpcRes.rider.is_online) {
-        await db.from('delivery_boys').update({ is_online: true }).eq('id', rpcRes.rider.id);
+        await db.rpc('rider_set_online', { p_online: true });
         rpcRes.rider.is_online = true;
       }
     }
@@ -2453,8 +2453,8 @@
   }
 
   async function toggleDuty(isOnline) {
-    const { error } = await db.from('delivery_boys').update({ is_online: isOnline }).eq('id', currentRider.id);
-    if (error) return toast(t('error') + error.message);
+    const { data: ok, error } = await db.rpc('rider_set_online', { p_online: !!isOnline });
+    if (error || !ok) { syncDutyUI(currentRider.is_online); return toast(t('error') + (error ? error.message : 'failed')); }
     currentRider.is_online = isOnline;
     localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
     syncDutyUI(isOnline);
@@ -2670,8 +2670,8 @@
   }
 
   async function markPickedUp(orderId) {
-    const { error } = await db.from('orders').update({ status: 'PICKED_UP' }).eq('id', orderId);
-    if (error) return toast(t('updateError') + error.message);
+    const { data: ok, error } = await db.rpc('rider_mark_picked_up', { p_order_id: String(orderId) });
+    if (error || !ok) { loadActiveOrders(); return toast(t('updateError') + (error ? error.message : 'failed')); }
     toast(t('pickedToast'));
     loadActiveOrders();
   }
@@ -2703,23 +2703,8 @@
     const ordObj = activeOrders.find(x => x.id === orderId) || availableOrders.find(x => x.id === orderId);
     const isUpiOrder = String(ordObj?.payment_mode || '').toUpperCase() === 'UPI';
 
-    const { error } = await db.from('orders').update({
-      status: 'DELIVERED',
-      payment_status: 'PAID',
-      delivered_at: new Date().toISOString()
-    }).eq('id', orderId);
-
-    if (error) return toast(t('error') + error.message);
-
-    if (customerId) {
-      const { data: cust } = await db.from('customers').select('total_orders').eq('id', customerId).single();
-      if (cust) {
-        await db.from('customers').update({
-          is_verified: true,
-          total_orders: (cust.total_orders || 0) + 1
-        }).eq('id', customerId);
-      }
-    }
+    const { data: ok, error } = await db.rpc('rider_mark_delivered', { p_order_id: String(orderId) });
+    if (error || !ok) { refreshAll(); return toast(t('error') + (error ? error.message : 'failed')); }
 
     toast(isUpiOrder ? t('deliveredUpiToast') : t('deliveredToast'));
     refreshAll();
