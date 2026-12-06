@@ -2254,8 +2254,29 @@
     } catch (_) {}
   }
 
+  async function checkRecentPushNotification() {
+    try {
+      const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await db
+        .from('push_notifications')
+        .select('id, title, body, topic, created_at')
+        .in('topic', ['all_customers', 'all_users'])
+        .gte('created_at', twoHoursAgo)
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error || !data || !data.length) return;
+      const latest = data[0];
+      const lastSeenId = localStorage.getItem('mvv_last_seen_push_id');
+      if (String(latest.id) !== String(lastSeenId)) {
+        localStorage.setItem('mvv_last_seen_push_id', String(latest.id));
+        setTimeout(() => showPushBanner(latest.title, latest.body), 3800);
+      }
+    } catch (_) {}
+  }
+
   function subscribeRealtime() {
     initPushBridge();
+    checkRecentPushNotification();
     db.channel('customer-live')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'menu_items' }, (payload) => {
         const idx = allMenuItems.findIndex(m => m.id === payload.new.id);
@@ -2274,6 +2295,9 @@
         if (!n) return;
         const topic = String(n.topic || 'all_customers');
         if (topic === 'all_customers' || topic === 'all_users') {
+          if (n.id) {
+            try { localStorage.setItem('mvv_last_seen_push_id', String(n.id)); } catch (_) {}
+          }
           showPushBanner(n.title, n.body);
         }
       })
@@ -2851,7 +2875,16 @@
   }
 
   function clearCartConfirm() {
-    showAppConfirm(T('Cart clear cheyala?'), () => {
+    showAppConfirm(T('Cart clear cheyala?'), async () => {
+      if (activePendingUpiOrder?.order_id) {
+        try {
+          await db.from('orders').update({
+            status: 'CANCELLED',
+            cancel_reason: 'Cart Cleared Before Payment'
+          }).eq('id', activePendingUpiOrder.order_id).eq('status', 'PAYMENT_PENDING');
+        } catch (_) {}
+        clearPendingUpiOrderState();
+      }
       cart = { hotel_id: null, hotel_name: '', items: [] };
       saveCart();
       refreshVisibleMenus();
@@ -3721,6 +3754,18 @@
   let pendingUpiUrl = '';
   let upiBypassModal = false;
   let upiPreConfirmedBypass = false;
+  let activePendingUpiOrder = null; // { order_id, order_code, amount, hotel_id, hotel_name, items, created_at }
+  const UPI_PENDING_MAX_MS = 10 * 60 * 1000; // 10 minutes validity while unpaid
+
+  function getCartSignature(itemsArr, hotelId) {
+    const clean = (itemsArr || []).map(i => `${i.menu_item_id}:${i.qty}`).sort().join('|');
+    return `${hotelId || ''}::${clean}`;
+  }
+
+  function clearPendingUpiOrderState() {
+    activePendingUpiOrder = null;
+    pendingUpiUrl = '';
+  }
 
   function cancelUpiPreConfirmPopup() {
     upiPreConfirmedBypass = false;
@@ -3737,21 +3782,43 @@
     if (pendingUpiUrl) window.location.href = pendingUpiUrl;
   }
 
-  function cancelUpiAndKeepCart() {
+  async function cancelUpiAndKeepCart() {
     document.getElementById('upiPayModal').classList.add('hidden');
+    if (activePendingUpiOrder?.order_id) {
+      try {
+        await db.from('orders').update({
+          status: 'CANCELLED',
+          cancel_reason: 'UPI Payment Cancelled by Customer'
+        }).eq('id', activePendingUpiOrder.order_id).eq('status', 'PAYMENT_PENDING');
+      } catch (_) {}
+      if (Array.isArray(activePendingUpiOrder.items) && activePendingUpiOrder.items.length > 0 && (!cart.items || !cart.items.length)) {
+        cart = {
+          hotel_id: activePendingUpiOrder.hotel_id,
+          hotel_name: activePendingUpiOrder.hotel_name,
+          items: activePendingUpiOrder.items.map(i => ({ ...i }))
+        };
+        saveCart();
+        refreshVisibleMenus();
+      }
+      clearPendingUpiOrderState();
+    }
     toast('Payment cancelled — mee cart items safe ga unnayi ✓');
   }
 
   async function confirmUpiPaidAndPlace() {
     const cBtn = document.getElementById('upiConfirmPaidBtn');
     cBtn.disabled = true;
-    cBtn.textContent = 'Placing Order...';
-    upiBypassModal = true;
-    await placeOrder();
-    upiBypassModal = false;
+    cBtn.textContent = T('Payment Done');
+    document.getElementById('upiPayModal').classList.add('hidden');
     cBtn.disabled = false;
     cBtn.textContent = '✓ Payment Done — Place Order';
-    document.getElementById('upiPayModal').classList.add('hidden');
+    const fixedCode = activePendingUpiOrder?.order_code || '';
+    clearPendingUpiOrderState();
+    if (customer) await loadMyOrders();
+    switchTab('orders');
+    toast(fixedCode
+      ? `✓ Order ${fixedCode} payment updated — Admin verification pending`
+      : '✓ UPI payment status updated — Admin verification pending');
   }
 
   function haversineKm(lat1, lng1, lat2, lng2) {
@@ -3898,17 +3965,6 @@
       return;
     }
 
-    if (paymentMode === 'UPI' && !upiBypassModal) {
-      upiPreConfirmedBypass = false;
-      const bill = getBillBreakdown();
-      const refCode = 'MVV' + String(Date.now()).slice(-6);
-      pendingUpiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${bill.grandTotal}&cu=INR&tn=${encodeURIComponent('Food Order ' + refCode)}`;
-      document.getElementById('upiModalAmt').textContent = inr(bill.grandTotal);
-      document.getElementById('upiPayModal').classList.remove('hidden');
-      window.location.href = pendingUpiUrl;
-      return;
-    }
-
     const btn = document.getElementById('placeOrderBtn');
     btn.disabled = true;
     btn.textContent = 'Placing Order...';
@@ -3921,45 +3977,33 @@
         openFullRegisterScreen(phone, true);
         return;
       }
-      if (false) {
 
-        const regRes = await db.rpc('register_customer', {
-          p_phone: phone, p_name: name, p_mpin: mpin, p_address: address, p_location_url: locUrl || null
-        });
-        if (regRes.error || !regRes.data?.success) {
-          btn.disabled = false;
-          btn.textContent = 'Confirm & Place Order';
-          return toast(regRes.data?.error || regRes.error?.message || 'Registration error');
-        }
-        saveCustomer(regRes.data.customer, mpin);
-      } else {
-        const addrList = getCustomerAddressList();
-        const existsIdx = addrList.findIndex(a => String(a.address || '').trim().toLowerCase() === address.toLowerCase());
-        if (existsIdx === -1) {
-          addrList.unshift({ label: addrList.length ? 'Saved' : 'Primary', address, pincode, location_url: locUrl || '' });
-          selectedAddrIndex = 0;
-          try { localStorage.setItem('mvv_selected_addr_idx', '0'); } catch (e) {}
-        } else if (locUrl && !addrList[existsIdx].location_url) {
-          addrList[existsIdx].location_url = locUrl;
-        }
-        customer.saved_address = addrList[0]?.address || address;
-        customer.saved_location_url = addrList[0]?.location_url || locUrl || '';
-        customer.saved_addresses = addrList;
-        saveCustomer(customer);
-        // Persist auto-saved address to Supabase in background
-        (async () => {
-          try {
-            await db.rpc('update_customer_profile', {
-              p_customer_id: customer.id,
-              p_name: customer.name,
-              p_email: customer.email || '',
-              p_saved_address: customer.saved_address,
-              p_saved_location_url: customer.saved_location_url,
-              p_saved_addresses: addrList
-            });
-          } catch (e) {}
-        })();
+      const addrList = getCustomerAddressList();
+      const existsIdx = addrList.findIndex(a => String(a.address || '').trim().toLowerCase() === address.toLowerCase());
+      if (existsIdx === -1) {
+        addrList.unshift({ label: addrList.length ? 'Saved' : 'Primary', address, pincode, location_url: locUrl || '' });
+        selectedAddrIndex = 0;
+        try { localStorage.setItem('mvv_selected_addr_idx', '0'); } catch (e) {}
+      } else if (locUrl && !addrList[existsIdx].location_url) {
+        addrList[existsIdx].location_url = locUrl;
       }
+      customer.saved_address = addrList[0]?.address || address;
+      customer.saved_location_url = addrList[0]?.location_url || locUrl || '';
+      customer.saved_addresses = addrList;
+      saveCustomer(customer);
+      // Persist auto-saved address to Supabase in background
+      (async () => {
+        try {
+          await db.rpc('update_customer_profile', {
+            p_customer_id: customer.id,
+            p_name: customer.name,
+            p_email: customer.email || '',
+            p_saved_address: customer.saved_address,
+            p_saved_location_url: customer.saved_location_url,
+            p_saved_addresses: addrList
+          });
+        } catch (e) {}
+      })();
 
       const hotel = hotels.find(h => h.id === cart.hotel_id);
       if (!hotel || !hotel.is_open || !isHotelReadyForOrders(hotel)) {
@@ -3970,29 +4014,84 @@
 
       const bill = getBillBreakdown();
       const secureItems = cart.items.map(i => ({ menu_item_id: i.menu_item_id, qty: i.qty }));
+      const currentSig = getCartSignature(cart.items, hotel.id) + `::tip=${bill.tip}::addr=${address}`;
+      const isExpiredPending = activePendingUpiOrder && (Date.now() - activePendingUpiOrder.created_at > UPI_PENDING_MAX_MS);
+      const canReusePending = paymentMode === 'UPI' &&
+        activePendingUpiOrder &&
+        activePendingUpiOrder.order_id &&
+        activePendingUpiOrder.order_code &&
+        !isExpiredPending &&
+        activePendingUpiOrder.sig === currentSig;
 
-      const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure', {
-        p_customer_id: customer.id,
-        p_mpin: customer.mpin || '',
-        p_hotel_id: hotel.id,
-        p_address: address,
-        p_location_url: locUrl || '',
-        p_payment_mode: paymentMode,
-        p_rider_tip: bill.tip,
-        p_items: secureItems
-      });
+      let orderCode = '';
+      let verifiedTotal = null;
 
-      if (ordErr) throw ordErr;
-      if (!rpcRes || !rpcRes.success) throw new Error(rpcRes?.error || 'Order verification failed');
-
-      const orderCode = rpcRes.order_code;
-      const verifiedTotal = rpcRes.customer_total;
-
-      if (paymentMode === 'UPI' && rpcRes.order_id) {
+      if (canReusePending) {
+        orderCode = activePendingUpiOrder.order_code;
+        verifiedTotal = activePendingUpiOrder.amount;
         await db.from('orders').update({
           status: 'PAYMENT_PENDING',
-          payment_status: 'PENDING'
-        }).eq('id', rpcRes.order_id);
+          payment_status: 'PENDING',
+          delivery_address: address,
+          location_url: locUrl || ''
+        }).eq('id', activePendingUpiOrder.order_id);
+      } else {
+        if (paymentMode === 'UPI' && activePendingUpiOrder?.order_id) {
+          try {
+            await db.from('orders').update({
+              status: 'CANCELLED',
+              cancel_reason: isExpiredPending ? 'UPI Order ID Session Expired' : 'Cart/Details Updated Before Payment'
+            }).eq('id', activePendingUpiOrder.order_id).eq('status', 'PAYMENT_PENDING');
+          } catch (_) {}
+          clearPendingUpiOrderState();
+        }
+
+        const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure', {
+          p_customer_id: customer.id,
+          p_mpin: customer.mpin || '',
+          p_hotel_id: hotel.id,
+          p_address: address,
+          p_location_url: locUrl || '',
+          p_payment_mode: paymentMode,
+          p_rider_tip: bill.tip,
+          p_items: secureItems
+        });
+
+        if (ordErr) throw ordErr;
+        if (!rpcRes || !rpcRes.success) throw new Error(rpcRes?.error || 'Order verification failed');
+
+        orderCode = rpcRes.order_code;
+        verifiedTotal = rpcRes.customer_total;
+
+        if (paymentMode === 'UPI' && rpcRes.order_id) {
+          await db.from('orders').update({
+            status: 'PAYMENT_PENDING',
+            payment_status: 'PENDING'
+          }).eq('id', rpcRes.order_id);
+
+          const payAmt = verifiedTotal != null ? Number(verifiedTotal) : bill.grandTotal;
+          activePendingUpiOrder = {
+            order_id: rpcRes.order_id,
+            order_code: orderCode,
+            amount: payAmt,
+            hotel_id: hotel.id,
+            hotel_name: hotel.name,
+            items: cart.items.map(i => ({ ...i })),
+            sig: currentSig,
+            created_at: Date.now()
+          };
+        }
+      }
+
+      if (paymentMode === 'UPI' && activePendingUpiOrder?.order_id) {
+        upiPreConfirmedBypass = false;
+        const payAmt = verifiedTotal != null ? Number(verifiedTotal) : bill.grandTotal;
+        pendingUpiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${payAmt}&cu=INR&tn=${encodeURIComponent(orderCode)}`;
+        document.getElementById('upiModalAmt').textContent = inr(payAmt);
+        document.getElementById('upiPayModal').classList.remove('hidden');
+        toast(`⏳ Order ID ${orderCode} ready — complete UPI payment`);
+        window.location.href = pendingUpiUrl;
+        return;
       }
 
       cart = { hotel_id: null, hotel_name: '', items: [] };
@@ -4003,10 +4102,8 @@
       });
       saveCart();
       refreshVisibleMenus();
+
       toast(`🎉 Order ${orderCode} Placed!`);
-
-
-
       switchTab('orders');
     } catch (err) {
       toast('Order failed: ' + (err.message || err));
