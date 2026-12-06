@@ -2463,14 +2463,12 @@
   }
 
   function subscribeRealtime() {
-    db.channel('rider-live-' + currentRider.id)
-      .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'orders'
-      }, () => {
-        loadActiveOrders();
-        if (document.getElementById('tab-tally').classList.contains('active')) loadTallyOrders();
-      })
-      .subscribe();
+    // orders are protected by the session token -> poll every 8s instead of realtime
+    setInterval(() => {
+      if (document.hidden || !currentRider) return;
+      loadActiveOrders();
+      if (document.getElementById('tab-tally').classList.contains('active')) loadTallyOrders();
+    }, 8000);
   }
 
   async function refreshAll() {
