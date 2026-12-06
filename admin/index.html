@@ -2871,7 +2871,7 @@
       let sentOk = false;
       let errMsg = '';
       try {
-        const { data, error } = await db.functions.invoke('send-push-notification', {
+        const { data, error } = await db.functions.invoke('smooth-handler', {
           body: { title, body, topic }
         });
         if (error) {
