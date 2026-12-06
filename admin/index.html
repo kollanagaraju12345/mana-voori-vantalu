@@ -1303,7 +1303,8 @@
   function sendOrderWhatsApp(orderId, target) {
     const o = cachedOrders.find(x => x.id === orderId);
     if (!o) return;
-    const itemsLines = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name} (${inr(i.line_total)})`).join('\n');
+    const itemsLines = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name} (${inr(i.line_total)})`).join('
+');
 
     if (target === 'HOTEL') {
       const phone = waPhone(o.hotels?.phone);
@@ -1315,8 +1316,10 @@
         ``, `*Items:*`, itemsLines, ``,
         `Food Total: *${inr(o.food_subtotal)}*`,
         `Your Payout: *${inr(o.hotel_payout)}*`,
-        ``, `Please check status & update in Kitchen Panel:\n${HOTEL_PANEL_URL}`
-      ].join('\n');
+        ``, `Please check status & update in Kitchen Panel:
+${HOTEL_PANEL_URL}`
+      ].join('
+');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
     }
@@ -1324,8 +1327,10 @@
     if (target === 'RIDER') {
       if (!o.rider_id || !o.delivery_boys?.phone) return toast('No rider has accepted this order yet!');
       const phone = waPhone(o.delivery_boys.phone);
-      const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('\n');
-      const mapLine = o.location_url ? `\n📍 Map: ${o.location_url}` : '';
+      const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('
+');
+      const mapLine = o.location_url ? `
+📍 Map: ${o.location_url}` : '';
       const cashLine = o.payment_mode === 'COD'
         ? `💵 *COLLECT CASH (COD): ${inr(o.customer_total)}*`
         : `📲 *UPI ORDER: ${inr(o.customer_total)}*`;
@@ -1341,8 +1346,11 @@
         `🏠 Address: ${o.delivery_address}${mapLine}`,
         ``, `*Parcel Items:*`, riderItems, ``,
         cashLine,
-        `Your Fee: *+${inr(o.rider_payout)}*\n\nRider Panel: ${RIDER_PANEL_URL}`
-      ].join('\n');
+        `Your Fee: *+${inr(o.rider_payout)}*
+
+Rider Panel: ${RIDER_PANEL_URL}`
+      ].join('
+');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
     }
@@ -1354,32 +1362,68 @@
         `🍲 *${APP_NAME} — Order Update*`,
         `Hi ${o.customer_name}, your order *${o.order_code}* (${o.hotels?.name || 'Hotel'}) status: *${o.status}*.`,
         `Total Bill: *${inr(o.customer_total)}* (${o.payment_mode})`
-      ].join('\n');
+      ].join('
+');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
   }
 
-  function confirmUpiPayment(orderId) {
+
+  // =====================================================================
+  // ADMIN SECURITY LEVEL 1: SESSION GUARD & FINANCIAL/STATUS INTEGRITY
+  // =====================================================================
+  async function requireAdminSession() {
+    try {
+      const { data: { session }, error } = await db.auth.getSession();
+      if (error || !session || !session.user) {
+        toast('Admin session expired — please login again');
+        document.getElementById('appView')?.classList.add('hidden');
+        document.getElementById('loginView')?.classList.remove('hidden');
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isFinalizedOrderStatus(st) {
+    const s = String(st || '').toUpperCase();
+    return s === 'DELIVERED' || s === 'CANCELLED';
+  }
+
+  async function confirmUpiPayment(orderId) {
+    if (!(await requireAdminSession())) return;
     const o = cachedOrders.find(x => x.id === orderId);
     if (!o) return;
+    if (isFinalizedOrderStatus(o.status)) {
+      return toast(`Order ${o.order_code} is already ${o.status}`);
+    }
     showAdminConfirm(`Confirm ${inr(o.customer_total)} (${o.order_code}) received in UPI account and send to Hotel?`, async () => {
+      if (!(await requireAdminSession())) return;
       const nextStatus = o.status === 'PAYMENT_PENDING' ? 'PLACED' : o.status;
       const { error } = await db.from('orders').update({
         status: nextStatus,
         payment_status: 'PAID'
-      }).eq('id', orderId);
+      }).eq('id', orderId).not('status', 'in', '("DELIVERED","CANCELLED")');
       if (error) return toast('Update failed: ' + error.message);
       toast('✅ UPI Confirmed & Sent to Hotel!');
       loadOrders();
     }, 'btn-green', 'Confirm UPI Payment');
   }
 
-  function rejectUpiPayment(orderId) {
+  async function rejectUpiPayment(orderId) {
+    if (!(await requireAdminSession())) return;
+    const o = cachedOrders.find(x => x.id === orderId);
+    if (o && isFinalizedOrderStatus(o.status)) {
+      return toast(`Order ${o.order_code} is already ${o.status}`);
+    }
     showAdminConfirm('Cancel this order because UPI payment was not received?', async () => {
+      if (!(await requireAdminSession())) return;
       const { error } = await db.from('orders').update({
         status: 'CANCELLED',
         cancel_reason: 'UPI Payment Not Received'
-      }).eq('id', orderId);
+      }).eq('id', orderId).not('status', 'in', '("DELIVERED","CANCELLED")');
       if (error) return toast('Cancel failed: ' + error.message);
       toast('❌ Order Cancelled (No Payment)');
       loadOrders();
@@ -1531,7 +1575,8 @@
     // Build Copy / WhatsApp Summary Text & Snapshot for Day Close
     const rangeLabel = isSingleDay ? fromDate : `${fromDate} to ${toDate}`;
     const hLines = hotelArr.length
-      ? hotelArr.map(h => `• ${h.name}: Pay ${inr(h.netPayout)} (${h.orders} orders)`).join('\n')
+      ? hotelArr.map(h => `• ${h.name}: Pay ${inr(h.netPayout)} (${h.orders} orders)`).join('
+')
       : '• None';
     const rLines = riderArr.length
       ? riderArr.map(r => {
@@ -1539,7 +1584,8 @@
           const netCollect = Number((r.codCash - totalEarn).toFixed(2));
           const label = netCollect >= 0 ? `Collect ${inr(netCollect)}` : `Pay Rider ${inr(Math.abs(netCollect))}`;
           return `• ${r.name}: ${label} (COD ${inr(r.codCash)}, Base ${inr(r.basePayout)}, Tips ${inr(r.tips)})`;
-        }).join('\n')
+        }).join('
+')
       : '• None';
 
     lastTallySummaryText = [
@@ -1553,7 +1599,8 @@
       ``,
       `*2. Riders Collection:*`,
       rLines
-    ].filter(Boolean).join('\n');
+    ].filter(Boolean).join('
+');
 
     lastTallySnapshot = { date: toDate, codTotal, upiTotal, gstTotal, netTotal, tipsTotal, ordersCount: orders.length };
 
@@ -1643,8 +1690,10 @@
     switchTallySubTab('DAYCLOSE', btn);
   }
 
-  function markSettled(dateStr, entityType, entityId, ordersCount, codCash, payableAmount) {
+  async function markSettled(dateStr, entityType, entityId, ordersCount, codCash, payableAmount) {
+    if (!(await requireAdminSession())) return;
     showAdminConfirm('Lock this settlement as PAID / SETTLED?', async () => {
+      if (!(await requireAdminSession())) return;
       const { error } = await db.from('daily_settlements').insert([{
         settlement_date: dateStr, entity_type: entityType, entity_id: entityId,
         orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
@@ -1811,7 +1860,8 @@
     }
   }
 
-  function toggleCloseDay() {
+  async function toggleCloseDay() {
+    if (!(await requireAdminSession())) return;
     const dateStr = document.getElementById('dcDate').value || getTodayIST();
     const store = loadJsonLS(LS_DAY_CLOSE, {});
     if (!store[dateStr]) store[dateStr] = { closed: false, closedAt: null };
@@ -2051,7 +2101,8 @@
       ``,
       `Open the app, log in with this temporary MPIN (${tempPin}), and set your own private 4-digit MPIN.`,
       `App Link: ${CUSTOMER_PANEL_URL}`
-    ].join('\n');
+    ].join('
+');
     const waUrl = `https://wa.me/${waPhone(cust.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('CUST_' + custId, tempPin, waUrl);
     toast(`Temp MPIN ${tempPin} visible for 1 min ✓`);
@@ -2281,7 +2332,8 @@
       setHotelSubTab('INACTIVE', inactBtn);
       openHotelSettingsModal(hotelId);
       if (hotel?.phone) {
-        const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. Add your menu items now:\n${HOTEL_PANEL_URL}`);
+        const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. Add your menu items now:
+${HOTEL_PANEL_URL}`);
         window.open(`https://wa.me/${waPhone(hotel.phone)}?text=${msg}`, '_blank');
       }
     }
@@ -2310,7 +2362,8 @@
       ``,
       `Log in to the Hotel App using this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Hotel Panel: ${HOTEL_PANEL_URL}`
-    ].join('\n');
+    ].join('
+');
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
     toast(`Hotel Temp PIN ${tempPin} visible for 1 min ✓`);
@@ -2399,14 +2452,16 @@
       return;
     }
     box.innerHTML = data.map(m => `
-      <div class="switch-row" style="border-top:1px solid var(--border);">
-        <div>
+      <div class="switch-row" style="border-top:1px solid var(--border); gap:8px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:140px;">
           <strong>${m.is_veg ? '🟢' : '🔴'} ${esc(m.name)}</strong>
-          <div style="font-size:12px; color:var(--muted);">${esc(m.category)} • <strong>${inr(m.price)}</strong></div>
+          <div style="font-size:12px; color:var(--muted);">${esc(m.category)} • <strong id="mprice-lbl-${m.id}">${inr(m.price)}</strong></div>
         </div>
-        <div style="display:flex; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <input type="number" id="mprice-${m.id}" value="${Number(m.price)}" step="1" min="1" style="width:76px; padding:6px 8px; font-size:13px; font-weight:700;" />
+          <button type="button" class="btn btn-blue btn-sm" onclick="updateMenuItemPrice('${m.id}', '${hotelId}')">Save ₹</button>
           <input type="checkbox" class="toggle" ${m.is_available ? 'checked' : ''} onchange="toggleMenuItem('${m.id}', this.checked)" />
-          <button class="btn btn-red btn-sm" onclick="deleteMenuItem('${m.id}', '${hotelId}')">✕</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="deleteMenuItem('${m.id}', '${hotelId}')">✕</button>
         </div>
       </div>
     `).join('');
@@ -2430,7 +2485,22 @@
     loadMenuItems(hotelId);
   });
 
+  async function updateMenuItemPrice(id, hotelId) {
+    if (!(await requireAdminSession())) return;
+    const inp = document.getElementById('mprice-' + id);
+    const newPrice = Number(inp?.value || 0);
+    if (!Number.isFinite(newPrice) || newPrice <= 0) {
+      return toast('Enter valid price (> ₹0)');
+    }
+    const { error } = await db.from('menu_items').update({ price: newPrice }).eq('id', id);
+    if (error) return toast('Price update failed: ' + error.message);
+    const lbl = document.getElementById('mprice-lbl-' + id);
+    if (lbl) lbl.textContent = inr(newPrice);
+    toast(`Price updated to ${inr(newPrice)} ✓`);
+  }
+
   async function toggleMenuItem(id, avail) {
+    if (!(await requireAdminSession())) return;
     await db.from('menu_items').update({ is_available: avail }).eq('id', id);
     toast(avail ? 'Stock ON' : 'Stock OFF');
   }
@@ -2572,7 +2642,8 @@
     toast(status === 'APPROVED' ? '🎉 Rider KYC Approved!' : 'Rider KYC Rejected');
     loadRiders();
     if (status === 'APPROVED' && rider?.phone) {
-      const msg = encodeURIComponent(`🎉 Congratulations ${rider.name}! Your Rider KYC on ${APP_NAME} is APPROVED. Go ONLINE to start taking deliveries:\n${RIDER_PANEL_URL}`);
+      const msg = encodeURIComponent(`🎉 Congratulations ${rider.name}! Your Rider KYC on ${APP_NAME} is APPROVED. Go ONLINE to start taking deliveries:
+${RIDER_PANEL_URL}`);
       window.open(`https://wa.me/${waPhone(rider.phone)}?text=${msg}`, '_blank');
     }
   }
@@ -2600,7 +2671,8 @@
       ``,
       `Log in to the Rider App with this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Rider Panel: ${RIDER_PANEL_URL}`
-    ].join('\n');
+    ].join('
+');
     const waUrl = `https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('RIDER_' + riderId, tempPin, waUrl);
     toast(`Rider Temp PIN ${tempPin} visible for 1 min ✓`);
