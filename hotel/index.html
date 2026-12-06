@@ -2183,8 +2183,8 @@
   }
 
   async function toggleShopStatus(isOpen) {
-    const { error } = await db.from('hotels').update({ is_open: isOpen }).eq('id', currentHotel.id);
-    if (error) return toast(t('err_prefix') + error.message);
+    const { data: ok, error } = await db.rpc('hotel_set_open', { p_open: !!isOpen });
+    if (error || !ok) { syncShopStatusUI(currentHotel.is_open); return toast(t('err_prefix') + (error ? error.message : 'failed')); }
     currentHotel.is_open = isOpen;
     localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
     syncShopStatusUI(isOpen);
@@ -2348,8 +2348,8 @@
   }
 
   async function acceptOrder(orderId) {
-    const { error } = await db.from('orders').update({ status: 'PREPARING' }).eq('id', orderId);
-    if (error) return toast(t('err_prefix') + error.message);
+    const { data: ok, error } = await db.rpc('hotel_accept_order', { p_order_id: String(orderId) });
+    if (error || !ok) { loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'Order cannot be accepted')); }
     toast(t('toast_accepted'));
     loadHotelOrders();
   }
@@ -2371,18 +2371,15 @@
     const orderId = document.getElementById('rejectOrderIdInput').value;
     const reason = (document.getElementById('rejectReasonInput').value || '').trim() || 'Rejected by Hotel';
     closeRejectOrderModal();
-    const { error } = await db.from('orders').update({
-      status: 'CANCELLED',
-      cancel_reason: reason
-    }).eq('id', orderId);
-    if (error) return toast(t('err_prefix') + error.message);
+    const { data: ok, error } = await db.rpc('hotel_reject_order', { p_order_id: String(orderId), p_reason: reason });
+    if (error || !ok) { loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'Order cannot be rejected')); }
     toast(t('toast_rejected'));
     loadHotelOrders();
   });
 
   async function markReady(orderId) {
-    const { error } = await db.from('orders').update({ status: 'READY' }).eq('id', orderId);
-    if (error) return toast(t('err_prefix') + error.message);
+    const { data: ok, error } = await db.rpc('hotel_mark_ready', { p_order_id: String(orderId) });
+    if (error || !ok) { loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'Order cannot be marked ready')); }
     toast(t('toast_marked_ready'));
     loadHotelOrders();
   }
@@ -2488,11 +2485,9 @@
       }
 
       const updatedPhotos = [...hotelPhotos, ...newUrls].slice(0, 5);
-      const { error: dbErr } = await db
-        .from('hotels')
-        .update({ photos: updatedPhotos })
-        .eq('id', currentHotel.id);
+      const { data: pOk, error: dbErr } = await db.rpc('hotel_set_photos', { p_photos: updatedPhotos });
       if (dbErr) throw dbErr;
+      if (!pOk) throw new Error('Photo save failed');
 
       hotelPhotos = updatedPhotos;
       currentHotel.photos = hotelPhotos;
@@ -2511,11 +2506,8 @@
     const urlToRemove = hotelPhotos[idx];
     const updatedPhotos = hotelPhotos.filter((_, i) => i !== idx);
 
-    const { error } = await db
-      .from('hotels')
-      .update({ photos: updatedPhotos })
-      .eq('id', currentHotel.id);
-    if (error) return toast(t('update_failed') + error.message);
+    const { data: pOk, error } = await db.rpc('hotel_set_photos', { p_photos: updatedPhotos });
+    if (error || !pOk) return toast(t('update_failed') + (error ? error.message : ''));
 
     // Best-effort cleanup in storage bucket
     if (urlToRemove && urlToRemove.includes('/hotel-photos/')) {
@@ -2561,15 +2553,10 @@
     btn.disabled = true;
     btn.textContent = t('saving');
 
-    const { error } = await db.from('menu_items').insert([{
-      hotel_id: currentHotel.id,
-      name,
-      description: description || null,
-      price,
-      category,
-      is_veg: addIsVeg,
-      is_available: true
-    }]);
+    const { data: addOk, error: addErr } = await db.rpc('hotel_add_menu_item', {
+      p_name: name, p_description: description || null, p_price: price, p_category: category, p_is_veg: addIsVeg
+    });
+    const error = addErr || (addOk ? null : { message: 'Not saved' });
 
     btn.disabled = false;
     btn.textContent = t('btn_save_item');
@@ -2648,8 +2635,8 @@
   }
 
   async function toggleItemStock(itemId, isAvail) {
-    const { error } = await db.from('menu_items').update({ is_available: isAvail }).eq('id', itemId);
-    if (error) return toast(t('update_failed') + error.message);
+    const { data: ok, error } = await db.rpc('hotel_set_item_available', { p_item_id: String(itemId), p_avail: !!isAvail });
+    if (error || !ok) return toast(t('update_failed') + (error ? error.message : ''));
     const item = hotelMenu.find(i => i.id === itemId);
     if (item) item.is_available = isAvail;
     renderMenuStock();
@@ -2685,13 +2672,11 @@
     const category = document.getElementById('editItemCat').value;
 
     if (!name || price <= 0) return toast(t('err_valid'));
-    const { error } = await db.from('menu_items').update({
-      name,
-      description: description || null,
-      price,
-      category,
-      is_veg: editIsVeg
-    }).eq('id', id);
+    const { data: updOk, error: updErr } = await db.rpc('hotel_update_menu_item', {
+      p_item_id: String(id), p_name: name, p_description: description || null,
+      p_price: price, p_category: category, p_is_veg: editIsVeg
+    });
+    const error = updErr || (updOk ? null : { message: 'Not saved' });
 
     if (error) return toast(t('edit_failed') + error.message);
     closeEditMenuModal();
