@@ -1303,8 +1303,7 @@
   function sendOrderWhatsApp(orderId, target) {
     const o = cachedOrders.find(x => x.id === orderId);
     if (!o) return;
-    const itemsLines = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name} (${inr(i.line_total)})`).join('
-');
+    const itemsLines = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name} (${inr(i.line_total)})`).join('\n');
 
     if (target === 'HOTEL') {
       const phone = waPhone(o.hotels?.phone);
@@ -1318,8 +1317,7 @@
         `Your Payout: *${inr(o.hotel_payout)}*`,
         ``, `Please check status & update in Kitchen Panel:
 ${HOTEL_PANEL_URL}`
-      ].join('
-');
+      ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
     }
@@ -1327,8 +1325,7 @@ ${HOTEL_PANEL_URL}`
     if (target === 'RIDER') {
       if (!o.rider_id || !o.delivery_boys?.phone) return toast('No rider has accepted this order yet!');
       const phone = waPhone(o.delivery_boys.phone);
-      const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('
-');
+      const riderItems = (o.order_items || []).map(i => `• ${i.qty} x ${i.item_name}`).join('\n');
       const mapLine = o.location_url ? `
 📍 Map: ${o.location_url}` : '';
       const cashLine = o.payment_mode === 'COD'
@@ -1349,8 +1346,7 @@ ${HOTEL_PANEL_URL}`
         `Your Fee: *+${inr(o.rider_payout)}*
 
 Rider Panel: ${RIDER_PANEL_URL}`
-      ].join('
-');
+      ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
     }
@@ -1362,8 +1358,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
         `🍲 *${APP_NAME} — Order Update*`,
         `Hi ${o.customer_name}, your order *${o.order_code}* (${o.hotels?.name || 'Hotel'}) status: *${o.status}*.`,
         `Total Bill: *${inr(o.customer_total)}* (${o.payment_mode})`
-      ].join('
-');
+      ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
   }
@@ -1575,8 +1570,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
     // Build Copy / WhatsApp Summary Text & Snapshot for Day Close
     const rangeLabel = isSingleDay ? fromDate : `${fromDate} to ${toDate}`;
     const hLines = hotelArr.length
-      ? hotelArr.map(h => `• ${h.name}: Pay ${inr(h.netPayout)} (${h.orders} orders)`).join('
-')
+      ? hotelArr.map(h => `• ${h.name}: Pay ${inr(h.netPayout)} (${h.orders} orders)`).join('\n')
       : '• None';
     const rLines = riderArr.length
       ? riderArr.map(r => {
@@ -1584,8 +1578,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
           const netCollect = Number((r.codCash - totalEarn).toFixed(2));
           const label = netCollect >= 0 ? `Collect ${inr(netCollect)}` : `Pay Rider ${inr(Math.abs(netCollect))}`;
           return `• ${r.name}: ${label} (COD ${inr(r.codCash)}, Base ${inr(r.basePayout)}, Tips ${inr(r.tips)})`;
-        }).join('
-')
+        }).join('\n')
       : '• None';
 
     lastTallySummaryText = [
@@ -1599,8 +1592,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
       ``,
       `*2. Riders Collection:*`,
       rLines
-    ].filter(Boolean).join('
-');
+    ].filter(Boolean).join('\n');
 
     lastTallySnapshot = { date: toDate, codTotal, upiTotal, gstTotal, netTotal, tipsTotal, ordersCount: orders.length };
 
@@ -2101,8 +2093,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
       ``,
       `Open the app, log in with this temporary MPIN (${tempPin}), and set your own private 4-digit MPIN.`,
       `App Link: ${CUSTOMER_PANEL_URL}`
-    ].join('
-');
+    ].join('\n');
     const waUrl = `https://wa.me/${waPhone(cust.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('CUST_' + custId, tempPin, waUrl);
     toast(`Temp MPIN ${tempPin} visible for 1 min ✓`);
@@ -2362,8 +2353,7 @@ ${HOTEL_PANEL_URL}`);
       ``,
       `Log in to the Hotel App using this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Hotel Panel: ${HOTEL_PANEL_URL}`
-    ].join('
-');
+    ].join('\n');
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
     toast(`Hotel Temp PIN ${tempPin} visible for 1 min ✓`);
@@ -2671,8 +2661,7 @@ ${RIDER_PANEL_URL}`);
       ``,
       `Log in to the Rider App with this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
       `Rider Panel: ${RIDER_PANEL_URL}`
-    ].join('
-');
+    ].join('\n');
     const waUrl = `https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('RIDER_' + riderId, tempPin, waUrl);
     toast(`Rider Temp PIN ${tempPin} visible for 1 min ✓`);
