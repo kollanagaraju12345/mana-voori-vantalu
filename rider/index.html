@@ -269,8 +269,9 @@
 
     #toast {
       position: fixed; top: 120px; left: 50%; transform: translateX(-50%); z-index: 120;
-      background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
+      background: #111827; color: #fff; padding: 10px 18px; border-radius: 16px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      max-width: 92vw; text-align: center; line-height: 1.35;
     }
     .hidden { display: none !important; }
     .tab-view { display: none; }
@@ -749,6 +750,19 @@
   </div>
 </div>
 
+<!-- CUSTOM IN-APP CONFIRMATION MODAL (NO BROWSER URL POPUP) -->
+<div id="riderConfirmModal" class="modal-bg hidden" style="z-index:135;" onclick="if(event.target===this) closeRiderConfirm(false)">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:36px; margin-bottom:6px;">✅</div>
+    <h3 id="rcTitle" style="font-size:18px; font-weight:800; margin-bottom:6px;">Confirm Delivery</h3>
+    <p id="rcMsg" style="font-size:13.5px; color:#374151; line-height:1.5; margin-bottom:16px;"></p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="btn btn-outline" id="rcCancelBtn" onclick="closeRiderConfirm(false)">Cancel</button>
+      <button type="button" class="btn btn-green" id="rcOkBtn" onclick="closeRiderConfirm(true)">Confirm ✓</button>
+    </div>
+  </div>
+</div>
+
 <!-- RATINGS MODAL -->
 <div id="riderRatingsModal" class="modal-bg hidden" onclick="if(event.target===this) closeRiderRatingsModal()">
   <div class="modal-card" style="max-width:430px; max-height:85vh; overflow-y:auto;">
@@ -1047,6 +1061,11 @@
       leg2: '2. Deliver To Customer',
       callCustomer: '📞 Call Customer',
       customerMap: '🗺️ Customer Map',
+      customerLiveMap: '📍 Live GPS Map',
+      customerAddrMap: '🗺️ Address Map',
+      noLiveGpsNote: 'ℹ️ Live GPS not shared — follow address & call customer',
+      confirmDeliveryTitle: 'Confirm Delivery',
+      confirmOkBtn: 'Confirm ✓',
       yourDeliveryFee: 'Your Delivery Fee:',
       newAvailToast: '🔔 New Delivery Available — Accept Fast!',
       newAssignedToast: '🛵 New Delivery Assigned!',
@@ -1259,6 +1278,11 @@
       leg2: '2. కస్టమర్‌కు డెలివరీ',
       callCustomer: '📞 కస్టమర్‌కు కాల్',
       customerMap: '🗺️ కస్టమర్ మ్యాప్',
+      customerLiveMap: '📍 లైవ్ జీపీఎస్ మ్యాప్',
+      customerAddrMap: '🗺️ చిరునామా మ్యాప్',
+      noLiveGpsNote: 'ℹ️ లైవ్ జీపీఎస్ లేదు — చిరునామా చూసి కస్టమర్‌కు కాల్ చేయండి',
+      confirmDeliveryTitle: 'డెలివరీ నిర్ధారించండి',
+      confirmOkBtn: 'నిర్ధారించు ✓',
       yourDeliveryFee: 'మీ డెలివరీ ఫీజు:',
       newAvailToast: '🔔 కొత్త డెలివరీ అందుబాటులో ఉంది — త్వరగా అంగీకరించండి!',
       newAssignedToast: '🛵 కొత్త డెలివరీ కేటాయించబడింది!',
@@ -2505,9 +2529,10 @@
             <div class="leg-tag">${esc(t('leg2'))}</div>
             <div class="leg-name">👤 ${esc(displayEntityName(o.customer_name))}</div>
             <div class="leg-addr">📍 ${esc(displayEntityName(o.delivery_address))}</div>
+            ${!o.location_url ? `<div style="font-size:11.5px; color:#b45309; background:#fef3c7; padding:5px 8px; border-radius:7px; margin-bottom:8px; font-weight:700;">${esc(t('noLiveGpsNote'))}</div>` : ''}
             <div class="leg-actions">
               <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">${esc(t('callCustomer'))}</a>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openMapUrl('${esc(custMap)}')">${esc(t('customerMap'))}</button>
+              <button type="button" class="btn ${o.location_url ? 'btn-green' : 'btn-outline'} btn-sm" onclick="openMapUrl('${esc(custMap)}')">${esc(o.location_url ? t('customerLiveMap') : t('customerAddrMap'))}</button>
             </div>
           </div>
 
@@ -2527,12 +2552,30 @@
     loadActiveOrders();
   }
 
+  let riderConfirmCb = null;
+  function showRiderConfirm(msg, onConfirm) {
+    document.getElementById('rcTitle').textContent = t('confirmDeliveryTitle');
+    document.getElementById('rcMsg').textContent = msg;
+    document.getElementById('rcCancelBtn').textContent = t('cancel');
+    document.getElementById('rcOkBtn').textContent = t('confirmOkBtn');
+    riderConfirmCb = onConfirm;
+    document.getElementById('riderConfirmModal').classList.remove('hidden');
+  }
+  function closeRiderConfirm(confirmed) {
+    document.getElementById('riderConfirmModal').classList.add('hidden');
+    const cb = riderConfirmCb;
+    riderConfirmCb = null;
+    if (confirmed && typeof cb === 'function') cb();
+  }
+
   async function markDelivered(orderId, customerId, payMode, totalAmt) {
     const msg = payMode === 'COD'
       ? t('confirmCod', { amt: inr(totalAmt) })
       : t('confirmDelivered');
-    if (!confirm(msg)) return;
+    showRiderConfirm(msg, () => completeOrderDelivery(orderId, customerId));
+  }
 
+  async function completeOrderDelivery(orderId, customerId) {
     const { error } = await db.from('orders').update({
       status: 'DELIVERED',
       payment_status: 'PAID',
