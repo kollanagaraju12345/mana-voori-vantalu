@@ -111,25 +111,30 @@
     }
     .ins-note { font-size: 12px; line-height: 1.45; color: #dbeafe; }
 
-    /* Header */
+    /* Header (Matches Customer & Hotel App White + Orange Logo + Pill Chips) */
     header {
-      position: sticky; top: 0; z-index: 50; background: var(--dark); color: #fff;
-      padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      position: sticky; top: 0; z-index: 50;
+      background: #fff; color: var(--dark);
+      padding: 12px 14px 10px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .hdr-title h2 { font-size: 16px; font-weight: 800; line-height: 1.2; }
-    .hdr-title span { font-size: 11px; color: #9ca3af; }
-    /* All header buttons: one row, identical size */
-    .hdr-btns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    .hdr-brand { display: flex; align-items: center; gap: 11px; width: 100%; }
+    .hdr-logo {
+      width: 42px; height: 42px; border-radius: 11px; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .hdr-title { min-width: 0; }
+    .hdr-title h2 { font-size: 18px; font-weight: 800; line-height: 1.15; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-title span { display: block; font-size: 12px; color: var(--green); font-weight: 600; margin-top: 2px; white-space: nowrap; }
+    .hdr-btns { display: flex; justify-content: flex-end; align-items: center; gap: 6px; width: 100%; flex-wrap: wrap; }
     .btn-dark-sm {
-      background: #374151; color: #fff; border: none; width: 100%; height: 48px; padding: 4px 2px;
-      border-radius: 10px; font-size: 10px; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      min-width: 0; overflow: hidden;
+      background: var(--bg); color: var(--dark); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
     }
-    .btn-dark-sm .ico { font-size: 17px; line-height: 1; }
-    .btn-dark-sm .lbl { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
-    .btn-dark-sm.sound-on { background: var(--green); }
+    .btn-dark-sm.sound-on { background: var(--green-soft); color: #166534; border-color: #86efac; }
+    .btn-dark-sm.exit-chip { background: #fff7ed; color: var(--primary-dark); border-color: #fdba74; }
 
     /* Language chip on login / register / KYC / pending screens */
     .auth-lang-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
@@ -249,21 +254,39 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.35);
     }
 
+    /* Settings Tab Cards */
+    .settings-item {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 10px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03); transition: background 0.15s;
+    }
+    .settings-item:active { background: #f9fafb; }
+    .settings-item-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .settings-ico {
+      width: 38px; height: 38px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .settings-title { font-size: 14.5px; font-weight: 800; color: var(--dark); line-height: 1.25; }
+    .settings-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .settings-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .settings-chevron { font-size: 15px; color: var(--muted); font-weight: 800; }
+
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(2, 1fr);
+      display: grid; grid-template-columns: repeat(3, 1fr);
       box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
     }
     .nav-btn {
-      background: none; border: none; padding: 10px 4px 11px; font-size: 12px; color: var(--muted);
+      background: none; border: none; padding: 9px 2px 10px; font-size: 11px; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 700;
       position: relative;
     }
     .nav-btn span.ico { font-size: 18px; }
     .nav-btn.active { color: var(--primary); border-top: 2.5px solid var(--primary); }
     .nav-badge {
-      position: absolute; top: 6px; right: 32%; background: var(--primary); color: #fff;
+      position: absolute; top: 5px; right: 24%; background: var(--primary); color: #fff;
       font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
     }
 
@@ -802,17 +825,17 @@
 <!-- 6. MAIN RIDER DASHBOARD -->
 <div id="appView" class="hidden">
   <header>
-    <div class="hdr-title">
-      <h2 id="hdrRiderName">Rider Name</h2>
-      <span id="hdrPayoutRate"></span>
+    <div class="hdr-brand">
+      <div class="hdr-logo">🛵</div>
+      <div class="hdr-title">
+        <h2 id="hdrRiderName">Rider Name</h2>
+        <span id="hdrPayoutRate"></span>
+      </div>
     </div>
     <div class="hdr-btns">
-      <button class="btn-dark-sm" id="langBtnRider" onclick="toggleRiderLang()"><span class="ico">🌐</span><span class="lbl" data-i18n="langBtn">తెలుగు</span></button>
-      <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()"><span class="ico" id="soundIco">🔊</span><span class="lbl" id="soundLbl">Sound ON</span></button>
-      <button class="btn-dark-sm" id="riderRatingBtn" onclick="openRiderRatingsModal()"><span class="ico">⭐</span><span class="lbl" id="riderRatingLbl">New</span></button>
-      <button class="btn-dark-sm" onclick="openChangePinModal(false)"><span class="ico">🔑</span><span class="lbl" data-i18n="btnPin">PIN</span></button>
-      <button class="btn-dark-sm" onclick="refreshAll()"><span class="ico">↻</span><span class="lbl" data-i18n="btnRefresh">Refresh</span></button>
-      <button class="btn-dark-sm" onclick="logoutRider()"><span class="ico">🚪</span><span class="lbl" data-i18n="btnExit">Exit</span></button>
+      <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()"><span id="soundIco">🔊</span> <span id="soundLbl">Sound ON</span></button>
+      <button class="btn-dark-sm" onclick="refreshAll()">↻ <span data-i18n="btnRefresh">Refresh</span></button>
+      <button class="btn-dark-sm exit-chip" onclick="logoutRider()" data-i18n="btnExit">Exit</button>
     </div>
   </header>
 
@@ -825,19 +848,19 @@
   </div>
 
   <main>
-    <div class="ins-card">
-      <div class="ins-top">
-        <strong style="font-size:13px;" data-i18n="insTitle">🛡️ ₹5–10 Lakh Accidental Insurance</strong>
-        <span class="ins-badge" id="insProgressText">0 / 50</span>
-      </div>
-      <div class="ins-bar-bg">
-        <div class="ins-bar-fill" id="insProgressBar" style="width:0%;"></div>
-      </div>
-      <div class="ins-note" id="insNoteText"></div>
-    </div>
-
     <!-- TAB 1 -->
     <section id="tab-active" class="tab-view active">
+      <div class="ins-card">
+        <div class="ins-top">
+          <strong style="font-size:13px;" data-i18n="insTitle">🛡️ ₹5–10 Lakh Accidental Insurance</strong>
+          <span class="ins-badge" id="insProgressText">0 / 50</span>
+        </div>
+        <div class="ins-bar-bg">
+          <div class="ins-bar-fill" id="insProgressBar" style="width:0%;"></div>
+        </div>
+        <div class="ins-note" id="insNoteText"></div>
+      </div>
+
       <div id="availableOrdersSection"></div>
       <div id="activeOrdersList"></div>
       <div id="noActiveBox" class="card empty-msg hidden">
@@ -878,6 +901,55 @@
       <h3 style="font-size:15px; margin-bottom:10px;" data-i18n="completedHeading">Completed Deliveries</h3>
       <div id="completedOrdersList"></div>
     </section>
+
+    <!-- TAB 3: SETTINGS (RATINGS, MPIN, LANGUAGE) -->
+    <section id="tab-settings" class="tab-view">
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:12px;" data-i18n="setHeading">⚙️ Rider Settings</h3>
+
+      <!-- 1. My Delivery Ratings -->
+      <div class="settings-item" id="riderRatingBtn" onclick="openRiderRatingsModal()">
+        <div class="settings-item-left">
+          <div class="settings-ico">⭐</div>
+          <div>
+            <div class="settings-title" data-i18n="setRatingsTitle">My Delivery Ratings</div>
+            <div class="settings-sub" data-i18n="setRatingsSub">View customer delivery ratings &amp; feedback</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="badge b-orange" id="riderRatingLbl">New</span>
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+
+      <!-- 2. Change Rider MPIN -->
+      <div class="settings-item" onclick="openChangePinModal(false)">
+        <div class="settings-item-left">
+          <div class="settings-ico">🔑</div>
+          <div>
+            <div class="settings-title" data-i18n="setPinTitle">Change Rider MPIN</div>
+            <div class="settings-sub" data-i18n="setPinSub">Update your 4-digit private rider login MPIN</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+
+      <!-- 3. Change Language -->
+      <div class="settings-item" id="langBtnRider" onclick="toggleRiderLang()">
+        <div class="settings-item-left">
+          <div class="settings-ico">🌐</div>
+          <div>
+            <div class="settings-title" data-i18n="setLangTitle">Change Language</div>
+            <div class="settings-sub" data-i18n="setLangSub">Switch between English and తెలుగు</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="badge b-blue" data-i18n="langBtn">తెలుగు</span>
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom-nav">
@@ -887,6 +959,9 @@
     </button>
     <button class="nav-btn" id="nav-tally" onclick="switchTab('tally')">
       <span class="ico">💵</span><span data-i18n="navTally">COD Cash Tally</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span><span data-i18n="navSettings">Settings</span>
     </button>
   </nav>
 </div>
@@ -1045,6 +1120,14 @@
       // active tab
       navDeliveries: 'My Deliveries',
       navTally: 'COD Cash Tally',
+      navSettings: 'Settings',
+      setHeading: '⚙️ Rider Settings',
+      setRatingsTitle: 'My Delivery Ratings',
+      setRatingsSub: 'View customer delivery ratings & feedback',
+      setPinTitle: 'Change Rider MPIN',
+      setPinSub: 'Update your 4-digit private rider login MPIN',
+      setLangTitle: 'Change Language',
+      setLangSub: 'Switch between English and తెలుగు',
       noActiveTitle: 'No new or assigned orders right now',
       noActiveSub: 'Stay online — orders accepted by hotels will appear here with a bell sound.',
       availHeader: '🔔 New Hotel-Accepted Orders ({n})',
@@ -1265,6 +1348,14 @@
       // active tab
       navDeliveries: 'నా డెలివరీలు',
       navTally: 'క్యాష్ ట్యాలీ',
+      navSettings: 'సెట్టింగ్స్',
+      setHeading: '⚙️ రైడర్ సెట్టింగ్స్',
+      setRatingsTitle: 'నా డెలివరీ రేటింగ్స్',
+      setRatingsSub: 'కస్టమర్ డెలివరీ రేటింగ్స్ మరియు ఫీడ్‌బ్యాక్ చూడండి',
+      setPinTitle: 'రైడర్ ఎంపిన్ మార్చండి',
+      setPinSub: 'మీ 4 అంకెల ప్రైవేట్ రైడర్ లాగిన్ ఎంపిన్ అప్‌డేట్ చేయండి',
+      setLangTitle: 'భాష మార్చండి',
+      setLangSub: 'తెలుగు మరియు English మధ్య మార్చుకోండి',
       noActiveTitle: 'ప్రస్తుతం కొత్త లేదా కేటాయించిన ఆర్డర్లు లేవు',
       noActiveSub: 'ఆన్‌లైన్‌లో ఉండండి — హోటల్ ఆమోదించిన ఆర్డర్లు బెల్ సౌండ్‌తో ఇక్కడ కనిపిస్తాయి.',
       availHeader: '🔔 హోటల్ ఆమోదించిన కొత్త ఆర్డర్లు ({n})',
