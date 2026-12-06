@@ -636,7 +636,15 @@ class MainActivity : AppCompatActivity() {
       prefs.edit().putString("last_entity_id", "ADMIN_MASTER").apply()
     }
 
-    FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+    val fcm = FirebaseMessaging.getInstance()
+    fcm.subscribeToTopic("all_users")
+    when ("$ROLE_UPPER") {
+      "CUSTOMER" -> fcm.subscribeToTopic("all_customers")
+      "RIDER" -> fcm.subscribeToTopic("all_riders")
+      "HOTEL" -> fcm.subscribeToTopic("all_hotels")
+    }
+
+    fcm.token.addOnSuccessListener { token ->
       prefs.edit().putString("fcm_token", token).apply()
       val eid = if ("$ROLE_UPPER" == "ADMIN") "ADMIN_MASTER" else (prefs.getString("last_entity_id", "") ?: "")
       if (eid.isNotBlank()) pushTokenDirect(eid)
