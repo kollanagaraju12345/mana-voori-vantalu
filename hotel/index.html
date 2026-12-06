@@ -86,34 +86,35 @@
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
     }
 
-    /* Header */
+    /* Header (Matches Customer App White + Orange Logo + Pill Chips) */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff;
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      box-shadow: 0 2px 10px rgba(234,88,12,0.28);
+      background: #fff; color: var(--dark);
+      padding: 12px 14px 10px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .hdr-title h2 { font-size: 16px; font-weight: 800; line-height: 1.2; color: #fff; }
-    .hdr-title span { font-size: 11px; color: #ffedd5; font-weight: 600; }
-    .hdr-btns { display: flex; gap: 6px; align-items: center; }
-    .btn-dark-sm {
-      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3);
-      padding: 7px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    .hdr-brand { display: flex; align-items: center; gap: 11px; width: 100%; }
+    .hdr-logo {
+      width: 42px; height: 42px; border-radius: 11px; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
+      flex-shrink: 0;
     }
-    .btn-dark-sm.sound-on { background: var(--green); border-color: #86efac; }
-    .btn-dark-sm { white-space: nowrap; }
     .hdr-title { min-width: 0; }
+    .hdr-title h2 { font-size: 18px; font-weight: 800; line-height: 1.15; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-title span { display: block; font-size: 12px; color: var(--green); font-weight: 600; margin-top: 2px; white-space: nowrap; }
+    .hdr-btns { display: flex; justify-content: flex-end; align-items: center; gap: 6px; width: 100%; flex-wrap: wrap; }
+    .btn-dark-sm {
+      background: var(--bg); color: var(--dark); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-dark-sm.sound-on { background: var(--green-soft); color: #166534; border-color: #86efac; }
+    .btn-dark-sm.exit-chip { background: #fff7ed; color: var(--primary-dark); border-color: #fdba74; }
     .lang-float {
       position: fixed; top: 12px; right: 12px; z-index: 60;
       background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35);
       padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
       backdrop-filter: blur(4px);
-    }
-    /* Small phones: title on top, all header buttons share ONE row with equal sizes */
-    @media (max-width: 520px) {
-      header { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 10px; }
-      .hdr-btns { width: 100%; gap: 5px; }
-      .hdr-btns .btn-dark-sm { flex: 1 1 auto; padding: 8px 3px; font-size: 10.5px; text-align: center; }
     }
 
     /* Shop Status Bar */
@@ -829,14 +830,17 @@
 <!-- 7. MAIN HOTEL PANEL -->
 <div id="appView" class="hidden">
   <header>
-    <div class="hdr-title">
-      <h2 id="hdrHotelName">Hotel Name</h2>
-      <span data-i18n="hdr_sub">Mana Voori Vantalu • Kitchen Panel</span>
+    <div class="hdr-brand">
+      <div class="hdr-logo">🍲</div>
+      <div class="hdr-title">
+        <h2 id="hdrHotelName">Hotel Name</h2>
+        <span data-i18n="hdr_sub">Mana Voori Vantalu • Kitchen Panel</span>
+      </div>
     </div>
     <div class="hdr-btns">
       <button class="btn-dark-sm" id="soundBtn" onclick="toggleSoundManual()">🔇 Sound</button>
-      <button class="btn-dark-sm" onclick="refreshAll()">↻</button>
-      <button class="btn-dark-sm" data-i18n="hdr_exit" onclick="logoutHotel()">Exit</button>
+      <button class="btn-dark-sm" onclick="refreshAll()">↻ <span data-i18n="btn_refresh">Refresh</span></button>
+      <button class="btn-dark-sm exit-chip" data-i18n="hdr_exit" onclick="logoutHotel()">Exit</button>
     </div>
   </header>
 
