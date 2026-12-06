@@ -576,9 +576,70 @@
       <div id="ridersList"></div>
     </section>
 
-    <!-- 6. SETTINGS TAB (PENDING DELETE REQUESTS + HISTORY TAB WITH APPROVED/REJECTED + PRICING & GST) -->
+    <!-- 6. SETTINGS TAB (PUSH NOTIFICATIONS + DELETE REQUESTS + AREA REQUESTS) -->
     <section id="tab-settings" class="tab-view">
-      <div class="section-title"><span>⚙️ Admin Settings &amp; Delete Requests</span></div>
+      <div class="section-title"><span>⚙️ Admin Settings &amp; Broadcasts</span></div>
+
+      <!-- Firebase Push Notification Broadcast Panel -->
+      <div class="card" style="border:1.5px solid #fdba74; background:#fffaf5;">
+        <div class="card-hdr">
+          <h4 style="color:var(--primary-dark);">🔔 Send Push Notification (Firebase FCM)</h4>
+          <span class="badge b-orange">LIVE PUSH</span>
+        </div>
+        <p style="font-size:12px; color:#7c2d12; margin-bottom:10px;">
+          Type any message (e.g. <em>"Thinnava Srujana? 🍲"</em>) and send instant mobile notifications to customers via Firebase.
+        </p>
+
+        <div class="pills" style="margin-bottom:8px; padding-bottom:4px;">
+          <button type="button" class="pill" onclick="fillPushTemplate('🍲 Thinnava Srujana?', 'Bobbili lo hot biryani &amp; tiffins hotel rate ke intike! Ippude order pettandi 😋')">🍲 Thinnava Srujana?</button>
+          <button type="button" class="pill" onclick="fillPushTemplate('🍛 Lunch Time!', 'Aakali vesthundha? Mana Voori Vantalu lo fresh lunch direct hotel rate ke order cheyandi!')">🍛 Lunch Time</button>
+          <button type="button" class="pill" onclick="fillPushTemplate('🌙 Dinner Ready!', 'Evening snacks &amp; dinner hot ga mee intike — zero menu markup! 🛵')">🌙 Dinner Ready</button>
+          <button type="button" class="pill" onclick="fillPushTemplate('🎉 Weekend Special!', 'Weekend treat kosam mee favourite hotel food ippude order cheyandi! 🔥')">🎉 Weekend</button>
+        </div>
+
+        <form id="pushBroadcastForm" class="form-grid" onsubmit="sendBroadcastPush(event)">
+          <div class="field">
+            <label>Target Audience *</label>
+            <select id="pushTopic">
+              <option value="all_customers">👥 All Customers (all_customers)</option>
+              <option value="all_riders">🛵 All Delivery Riders (all_riders)</option>
+              <option value="all_hotels">🍽️ All Partner Hotels (all_hotels)</option>
+              <option value="all_users">🌐 Everyone (all_users)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Notification Title *</label>
+            <input type="text" id="pushTitle" maxlength="65" placeholder="e.g. Thinnava Srujana? 🍲" oninput="updatePushPreview()" required />
+          </div>
+          <div class="field">
+            <label>Notification Message *</label>
+            <textarea id="pushBody" rows="2" maxlength="200" placeholder="e.g. Hot Biryani &amp; Tiffins hotel rate ke mee intike! Ippude order pettandi." oninput="updatePushPreview()" required></textarea>
+          </div>
+
+          <!-- Live Mobile Notification Preview -->
+          <div id="pushPreviewBox" style="background:#111827; color:#fff; border-radius:12px; padding:10px 12px; display:flex; align-items:flex-start; gap:10px;">
+            <div style="width:32px; height:32px; border-radius:8px; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">🍲</div>
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:#9ca3af; margin-bottom:2px;">
+                <span>Mana Voori Vantalu</span><span>now</span>
+              </div>
+              <div id="pushPrevTitle" style="font-size:13px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Thinnava Srujana? 🍲</div>
+              <div id="pushPrevBody" style="font-size:12px; color:#d1d5db; line-height:1.35; margin-top:2px;">Hot Biryani &amp; Tiffins hotel rate ke mee intike!</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="pushSendBtn" style="padding:12px; font-size:14px;">
+            🚀 Send Push Notification
+          </button>
+        </form>
+
+        <div class="divider"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:12.5px; color:#374151;">📜 Recent Sent Notifications</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadPushHistory()">↻</button>
+        </div>
+        <div id="pushHistoryList"></div>
+      </div>
 
       <!-- Account Delete Requests (Pending Only on Main + History Tab with Approved | Rejected) -->
       <div class="card" style="border:1.5px solid #fca5a5;">
@@ -672,6 +733,19 @@
         <button type="submit" class="btn btn-green btn-block" id="hsSaveBtn">✓ Save &amp; Activate Hotel</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- CUSTOM IN-APP CONFIRMATION MODAL (NO BROWSER URL POPUP) -->
+<div id="adminConfirmModal" class="modal-bg hidden" style="z-index:135;" onclick="if(event.target===this) closeAdminConfirm(false)">
+  <div class="modal-card" style="max-width:390px; text-align:center;">
+    <div style="font-size:34px; margin-bottom:6px;">⚠️</div>
+    <h4 id="acTitle" style="font-size:17px; font-weight:800; margin-bottom:6px;">Confirm Action</h4>
+    <p id="acMsg" style="font-size:13.5px; color:#374151; line-height:1.5; margin-bottom:16px;"></p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="btn btn-outline" onclick="closeAdminConfirm(false)">Cancel</button>
+      <button type="button" class="btn btn-primary" id="acOkBtn" onclick="closeAdminConfirm(true)">Confirm ✓</button>
+    </div>
   </div>
 </div>
 
@@ -792,6 +866,22 @@
   }
   function toggleBox(id) { document.getElementById(id).classList.toggle('hidden'); }
 
+  let adminConfirmCb = null;
+  function showAdminConfirm(msg, onConfirm, okBtnClass = 'btn-primary', titleText = 'Confirm Action') {
+    document.getElementById('acTitle').textContent = titleText;
+    document.getElementById('acMsg').textContent = msg;
+    const okBtn = document.getElementById('acOkBtn');
+    okBtn.className = 'btn ' + okBtnClass;
+    adminConfirmCb = onConfirm;
+    document.getElementById('adminConfirmModal').classList.remove('hidden');
+  }
+  function closeAdminConfirm(confirmed) {
+    document.getElementById('adminConfirmModal').classList.add('hidden');
+    const cb = adminConfirmCb;
+    adminConfirmCb = null;
+    if (confirmed && typeof cb === 'function') cb();
+  }
+
   // 2-Second Admin Splash Screen Auto-Dismiss
   let adminSplashDismissed = false;
   function dismissAdminSplash() {
@@ -910,7 +1000,8 @@
       loadHotels(),
       loadOrders(),
       loadDeleteRequests(),
-      loadAreaRequests()
+      loadAreaRequests(),
+      loadPushHistory()
     ]);
     subscribeRealtime();
   }
@@ -978,6 +1069,7 @@
     if (currentTab === 'settings') {
       loadDeleteRequests();
       loadAreaRequests();
+      loadPushHistory();
     }
   }
 
@@ -1267,29 +1359,31 @@
     }
   }
 
-  async function confirmUpiPayment(orderId) {
+  function confirmUpiPayment(orderId) {
     const o = cachedOrders.find(x => x.id === orderId);
     if (!o) return;
-    if (!confirm(`Confirm ${inr(o.customer_total)} (${o.order_code}) received in UPI account and send to Hotel?`)) return;
-    const nextStatus = o.status === 'PAYMENT_PENDING' ? 'PLACED' : o.status;
-    const { error } = await db.from('orders').update({
-      status: nextStatus,
-      payment_status: 'PAID'
-    }).eq('id', orderId);
-    if (error) return toast('Update failed: ' + error.message);
-    toast('✅ UPI Confirmed & Sent to Hotel!');
-    loadOrders();
+    showAdminConfirm(`Confirm ${inr(o.customer_total)} (${o.order_code}) received in UPI account and send to Hotel?`, async () => {
+      const nextStatus = o.status === 'PAYMENT_PENDING' ? 'PLACED' : o.status;
+      const { error } = await db.from('orders').update({
+        status: nextStatus,
+        payment_status: 'PAID'
+      }).eq('id', orderId);
+      if (error) return toast('Update failed: ' + error.message);
+      toast('✅ UPI Confirmed & Sent to Hotel!');
+      loadOrders();
+    }, 'btn-green', 'Confirm UPI Payment');
   }
 
-  async function rejectUpiPayment(orderId) {
-    if (!confirm('Cancel this order because UPI payment was not received?')) return;
-    const { error } = await db.from('orders').update({
-      status: 'CANCELLED',
-      cancel_reason: 'UPI Payment Not Received'
-    }).eq('id', orderId);
-    if (error) return toast('Cancel failed: ' + error.message);
-    toast('❌ Order Cancelled (No Payment)');
-    loadOrders();
+  function rejectUpiPayment(orderId) {
+    showAdminConfirm('Cancel this order because UPI payment was not received?', async () => {
+      const { error } = await db.from('orders').update({
+        status: 'CANCELLED',
+        cancel_reason: 'UPI Payment Not Received'
+      }).eq('id', orderId);
+      if (error) return toast('Cancel failed: ' + error.message);
+      toast('❌ Order Cancelled (No Payment)');
+      loadOrders();
+    }, 'btn-red', 'Reject UPI Order');
   }
 
   async function verifyCustomerQuick(customerId) {
@@ -1549,16 +1643,17 @@
     switchTallySubTab('DAYCLOSE', btn);
   }
 
-  async function markSettled(dateStr, entityType, entityId, ordersCount, codCash, payableAmount) {
-    if (!confirm('Lock this settlement as PAID / SETTLED?')) return;
-    const { error } = await db.from('daily_settlements').insert([{
-      settlement_date: dateStr, entity_type: entityType, entity_id: entityId,
-      orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
-      status: 'SETTLED', settled_at: new Date().toISOString()
-    }]);
-    if (error) return toast('Save error: ' + error.message);
-    toast('Settlement saved ✓');
-    loadSettlements();
+  function markSettled(dateStr, entityType, entityId, ordersCount, codCash, payableAmount) {
+    showAdminConfirm('Lock this settlement as PAID / SETTLED?', async () => {
+      const { error } = await db.from('daily_settlements').insert([{
+        settlement_date: dateStr, entity_type: entityType, entity_id: entityId,
+        orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
+        status: 'SETTLED', settled_at: new Date().toISOString()
+      }]);
+      if (error) return toast('Save error: ' + error.message);
+      toast('Settlement saved ✓');
+      loadSettlements();
+    }, 'btn-green', 'Confirm Settlement');
   }
 
   // AUTO DAY CLOSE LOGIC (ZERO MANUAL ENTRIES — LIVE PENDING CHECK)
@@ -1733,18 +1828,22 @@
         toast(`⚠️ Pending: ${names}`);
         return;
       }
-      if (!confirm(`All Clear for ${dateStr}! Lock and close this day financially?`)) return;
-      store[dateStr].closed = true;
-      store[dateStr].closedAt = new Date().toISOString();
-      store[dateStr].snapshot = dcLiveState.snapshot;
-      toast(`🔒 ${dateStr} Closed (All Clear ✓)`);
+      showAdminConfirm(`All Clear for ${dateStr}! Lock and close this day financially?`, () => {
+        store[dateStr].closed = true;
+        store[dateStr].closedAt = new Date().toISOString();
+        store[dateStr].snapshot = dcLiveState.snapshot;
+        saveJsonLS(LS_DAY_CLOSE, store);
+        toast(`🔒 ${dateStr} Closed (All Clear ✓)`);
+        loadDayCloseStatus();
+      }, 'btn-green', 'Close Day');
     } else {
-      if (!confirm(`Reopen ${dateStr}?`)) return;
-      store[dateStr].closed = false;
-      toast(`Day ${dateStr} Reopened`);
+      showAdminConfirm(`Reopen ${dateStr}?`, () => {
+        store[dateStr].closed = false;
+        saveJsonLS(LS_DAY_CLOSE, store);
+        toast(`Day ${dateStr} Reopened`);
+        loadDayCloseStatus();
+      }, 'btn-primary', 'Reopen Day');
     }
-    saveJsonLS(LS_DAY_CLOSE, store);
-    loadDayCloseStatus();
   }
 
   // MONTH-END SHOP-WISE GST & PROFIT / LOSS
@@ -2255,19 +2354,18 @@
     loadHotels();
   }
 
-  async function toggleHotelBlock(id, block) {
-    if (!confirm(block ? 'Block this Hotel?' : 'Unblock this Hotel?')) return;
-    const patch = { is_blocked: block };
-    if (block) patch.is_open = false;
-    const { error } = await db.from('hotels').update(patch).eq('id', id);
-    if (error) return toast('Error: ' + error.message);
-    toast(block ? 'Hotel Blocked 🚫' : 'Hotel Unblocked ✓');
-    loadHotels();
+  function toggleHotelBlock(id, block) {
+    showAdminConfirm(block ? 'Block this Hotel?' : 'Unblock this Hotel?', async () => {
+      const patch = { is_blocked: block };
+      if (block) patch.is_open = false;
+      const { error } = await db.from('hotels').update(patch).eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      toast(block ? 'Hotel Blocked 🚫' : 'Hotel Unblocked ✓');
+      loadHotels();
+    }, block ? 'btn-red' : 'btn-green', block ? 'Block Hotel' : 'Unblock Hotel');
   }
 
-  async function deleteHotel(id) {
-    const hotel = cachedHotels.find(h => h.id === id);
-    if (!confirm(`⚠️ Permanently DELETE "${hotel?.name || 'Hotel'}"?`)) return;
+  async function performDeleteHotel(id) {
     const { data: items } = await db.from('menu_items').select('id').eq('hotel_id', id);
     const itemIds = (items || []).map(x => x.id);
     if (itemIds.length > 0) await db.from('order_items').update({ menu_item_id: null }).in('menu_item_id', itemIds);
@@ -2277,6 +2375,11 @@
     if (error) return toast('Delete failed: ' + error.message);
     toast('Hotel Deleted 🗑️');
     loadHotels();
+  }
+
+  function deleteHotel(id) {
+    const hotel = cachedHotels.find(h => h.id === id);
+    showAdminConfirm(`Permanently DELETE "${hotel?.name || 'Hotel'}"?`, () => performDeleteHotel(id), 'btn-red', 'Delete Hotel');
   }
 
   async function openMenuManager(hotelId) {
@@ -2331,11 +2434,12 @@
     await db.from('menu_items').update({ is_available: avail }).eq('id', id);
     toast(avail ? 'Stock ON' : 'Stock OFF');
   }
-  async function deleteMenuItem(id, hotelId) {
-    if (!confirm('Delete item?')) return;
-    await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', id);
-    await db.from('menu_items').delete().eq('id', id);
-    loadMenuItems(hotelId);
+  function deleteMenuItem(id, hotelId) {
+    showAdminConfirm('Delete this menu item?', async () => {
+      await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', id);
+      await db.from('menu_items').delete().eq('id', id);
+      loadMenuItems(hotelId);
+    }, 'btn-red', 'Delete Item');
   }
 
   // =====================================================================
@@ -2527,24 +2631,28 @@
     loadRiders();
   }
 
-  async function toggleRiderBlock(id, block) {
-    if (!confirm(block ? 'Block this Rider?' : 'Unblock this Rider?')) return;
-    const patch = { is_blocked: block };
-    if (block) patch.is_online = false;
-    const { error } = await db.from('delivery_boys').update(patch).eq('id', id);
-    if (error) return toast('Error: ' + error.message);
-    toast(block ? 'Rider Blocked 🚫' : 'Rider Unblocked ✓');
-    loadRiders();
+  function toggleRiderBlock(id, block) {
+    showAdminConfirm(block ? 'Block this Rider?' : 'Unblock this Rider?', async () => {
+      const patch = { is_blocked: block };
+      if (block) patch.is_online = false;
+      const { error } = await db.from('delivery_boys').update(patch).eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      toast(block ? 'Rider Blocked 🚫' : 'Rider Unblocked ✓');
+      loadRiders();
+    }, block ? 'btn-red' : 'btn-green', block ? 'Block Rider' : 'Unblock Rider');
   }
 
-  async function deleteRider(id) {
-    const rider = cachedRiders.find(r => r.id === id);
-    if (!confirm(`⚠️ Permanently DELETE "${rider?.name || 'Rider'}"?`)) return;
+  async function performDeleteRider(id) {
     await db.from('orders').update({ rider_id: null }).eq('rider_id', id);
     const { error } = await db.from('delivery_boys').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
     toast('Rider Deleted 🗑️');
     loadRiders();
+  }
+
+  function deleteRider(id) {
+    const rider = cachedRiders.find(r => r.id === id);
+    showAdminConfirm(`Permanently DELETE "${rider?.name || 'Rider'}"?`, () => performDeleteRider(id), 'btn-red', 'Delete Rider');
   }
 
   // =====================================================================
@@ -2640,28 +2748,28 @@
     }
   }
 
-  async function approveDeleteAccount(reqId) {
+  function approveDeleteAccount(reqId) {
     const req = cachedDeleteReqs.find(r => r.id === reqId);
     if (!req) return;
-    if (!confirm(`⚠️ Permanently DELETE "${req.name || req.phone}" (${req.role}) account?`)) return;
+    showAdminConfirm(`Permanently DELETE "${req.name || req.phone}" (${req.role}) account?`, async () => {
+      if (req.role === 'CUSTOMER') {
+        await db.from('orders').update({ customer_id: null }).eq('customer_id', req.entity_id);
+        await db.from('customers').delete().eq('id', req.entity_id);
+      } else if (req.role === 'HOTEL') {
+        await performDeleteHotel(req.entity_id);
+      } else if (req.role === 'RIDER') {
+        await performDeleteRider(req.entity_id);
+      }
 
-    if (req.role === 'CUSTOMER') {
-      await db.from('orders').update({ customer_id: null }).eq('customer_id', req.entity_id);
-      await db.from('customers').delete().eq('id', req.entity_id);
-    } else if (req.role === 'HOTEL') {
-      await deleteHotel(req.entity_id);
-    } else if (req.role === 'RIDER') {
-      await deleteRider(req.entity_id);
-    }
+      await db.from('account_delete_requests').update({
+        status: 'APPROVED',
+        resolved_at: new Date().toISOString()
+      }).eq('id', reqId);
 
-    await db.from('account_delete_requests').update({
-      status: 'APPROVED',
-      resolved_at: new Date().toISOString()
-    }).eq('id', reqId);
-
-    toast('Account Deleted & Moved to History ✓');
-    loadDeleteRequests();
-    loadCustomers();
+      toast('Account Deleted & Moved to History ✓');
+      loadDeleteRequests();
+      loadCustomers();
+    }, 'btn-red', 'Approve Account Deletion');
   }
 
   async function rejectDeleteAccount(reqId) {
@@ -2728,6 +2836,121 @@
         </div>
       </div>`;
     }).join('');
+  }
+
+  // =====================================================================
+  // FIREBASE FCM PUSH NOTIFICATION BROADCAST (VIA SUPABASE EDGE FUNCTION)
+  // =====================================================================
+  const LS_PUSH_HISTORY = 'mvv_admin_push_history_v1';
+
+  function fillPushTemplate(title, body) {
+    document.getElementById('pushTitle').value = title;
+    document.getElementById('pushBody').value = body;
+    updatePushPreview();
+  }
+
+  function updatePushPreview() {
+    const tVal = (document.getElementById('pushTitle')?.value || '').trim();
+    const bVal = (document.getElementById('pushBody')?.value || '').trim();
+    document.getElementById('pushPrevTitle').textContent = tVal || 'Thinnava Srujana? 🍲';
+    document.getElementById('pushPrevBody').textContent = bVal || 'Hot Biryani & Tiffins hotel rate ke mee intike!';
+  }
+
+  async function sendBroadcastPush(e) {
+    e.preventDefault();
+    const topic = document.getElementById('pushTopic').value || 'all_customers';
+    const title = (document.getElementById('pushTitle').value || '').trim();
+    const body = (document.getElementById('pushBody').value || '').trim();
+    if (!title || !body) return toast('Enter both Title and Message');
+
+    showAdminConfirm(`Send push notification "${title}" to ${topic}?`, async () => {
+      const btn = document.getElementById('pushSendBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Sending via Firebase...';
+
+      let sentOk = false;
+      let errMsg = '';
+      try {
+        const { data, error } = await db.functions.invoke('send-push-notification', {
+          body: { title, body, topic }
+        });
+        if (error) {
+          errMsg = error.message || 'Edge Function error';
+        } else if (data && data.error) {
+          errMsg = data.error;
+        } else {
+          sentOk = true;
+        }
+      } catch (err) {
+        errMsg = err?.message || String(err);
+      }
+
+      // Save log to Supabase table (if present) & localStorage fallback
+      const logEntry = {
+        title,
+        body,
+        topic,
+        status: sentOk ? 'SENT' : 'FAILED',
+        error_text: errMsg || null,
+        created_at: new Date().toISOString()
+      };
+      try {
+        await db.from('push_notifications').insert([logEntry]);
+      } catch (_) {}
+
+      const localHist = loadJsonLS(LS_PUSH_HISTORY, []);
+      localHist.unshift(logEntry);
+      saveJsonLS(LS_PUSH_HISTORY, localHist.slice(0, 20));
+
+      btn.disabled = false;
+      btn.textContent = '🚀 Send Push Notification';
+
+      if (sentOk) {
+        document.getElementById('pushTitle').value = '';
+        document.getElementById('pushBody').value = '';
+        updatePushPreview();
+        toast('🔔 Push Notification Sent via Firebase ✓');
+      } else {
+        toast('⚠️ Edge Function not ready: ' + errMsg);
+      }
+      loadPushHistory();
+    }, 'btn-primary', 'Send Push Notification');
+  }
+
+  async function loadPushHistory() {
+    const box = document.getElementById('pushHistoryList');
+    if (!box) return;
+    let rows = [];
+    try {
+      const { data, error } = await db
+        .from('push_notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (!error && Array.isArray(data) && data.length) rows = data;
+    } catch (_) {}
+
+    if (!rows.length) {
+      rows = loadJsonLS(LS_PUSH_HISTORY, []).slice(0, 10);
+    }
+
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:10px;">No notifications sent yet.</div>`;
+      return;
+    }
+
+    box.innerHTML = rows.map(r => `
+      <div style="border:1px solid var(--border); border-radius:9px; padding:9px 10px; margin-bottom:6px; background:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+          <strong style="font-size:13px;">${esc(r.title)}</strong>
+          <span class="badge ${r.status === 'SENT' ? 'b-green' : 'b-red'}">${esc(r.status || 'SENT')}</span>
+        </div>
+        <div style="font-size:12px; color:#374151; margin-bottom:3px;">${esc(r.body)}</div>
+        <div style="font-size:10.5px; color:var(--muted);">
+          Topic: <strong>${esc(r.topic || 'all_customers')}</strong> • ${fmtDateTime(r.created_at)}
+        </div>
+      </div>
+    `).join('');
   }
 
 initAuth();
