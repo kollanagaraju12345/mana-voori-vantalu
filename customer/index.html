@@ -1409,7 +1409,20 @@
   let lastDetectedCoords = null;
   let lastDetectedDistKm = null;
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // ---- session token (sent as header on every request; the server checks it) ----
+  const TOKEN_KEY = 'mvv_customer_token';
+  function getCustomerToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setCustomerToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: {
+      fetch: (input, init = {}) => {
+        const h = new Headers(init.headers || {});
+        const t = getCustomerToken();
+        if (t) h.set('x-mvv-token', t);
+        return fetch(input, { ...init, headers: h });
+      }
+    }
+  });
 
   let settings = {
     min_order_value: 150, slab_threshold: 200, fee_below_slab: 20, fee_above_slab: 15,
@@ -2141,8 +2154,8 @@
     updateCartUI();
   }
   function saveCustomer(custObj, plainMpin) {
-    if (custObj && plainMpin) custObj.mpin = plainMpin;
-    else if (custObj && !custObj.mpin && customer?.mpin) custObj.mpin = customer.mpin;
+    // MPIN is never kept on the phone; the server session token is used instead
+    if (custObj) { custObj = { ...custObj }; delete custObj.mpin; delete custObj.mpin_hash; }
     customer = custObj;
     if (custObj) localStorage.setItem('kfd_customer', JSON.stringify(custObj));
     else localStorage.removeItem('kfd_customer');
@@ -2159,8 +2172,12 @@
     subscribeRealtime();
 
     if (customer && customer.id) {
-      const { data } = await db.from('customers').select('*').eq('id', customer.id).single();
-      if (data) {
+      const { data } = await db.rpc('customer_me');
+      if (!data) {
+        // session expired / invalid token -> ask for login again
+        setCustomerToken('');
+        saveCustomer(null);
+      } else {
         if (data.is_blocked) {
           saveCustomer(null);
         } else {
@@ -2183,7 +2200,7 @@
   }
 
   async function loadAllRatings() {
-    const { data } = await db.from('order_reviews').select('hotel_id, rider_id, food_rating, delivery_rating');
+    const { data } = await db.from('review_ratings_public').select('hotel_id, rider_id, food_rating, delivery_rating');
     const hAcc = {}, rAcc = {};
     (data || []).forEach(r => {
       if (r.hotel_id && r.food_rating) {
@@ -2274,7 +2291,27 @@
     } catch (_) {}
   }
 
+  // orders are protected by the session token, so live updates come by polling (every 10s)
+  let lastOrderStatus = {};
+  async function pollMyOrders() {
+    if (!customer || !customer.id || document.hidden) return;
+    const { data } = await db.from('orders').select('id, order_code, status')
+      .eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(40);
+    if (!data) return;
+    let changed = false;
+    data.forEach(o => {
+      const prev = lastOrderStatus[o.id];
+      if (prev !== undefined && prev !== o.status) {
+        changed = true;
+        toast(`Order ${o.order_code}: ${o.status}`);
+      }
+      lastOrderStatus[o.id] = o.status;
+    });
+    if (changed) loadMyOrders();
+  }
+
   function subscribeRealtime() {
+    setInterval(pollMyOrders, 10000);
     // hotels table is not broadcast any more (secrets) -> refresh shop open/close by polling
     setInterval(() => { if (!document.hidden) loadHotelsAndMenus(); }, 30000);
     initPushBridge();
@@ -2284,12 +2321,6 @@
         const idx = allMenuItems.findIndex(m => m.id === payload.new.id);
         if (idx > -1) allMenuItems[idx] = payload.new;
         if (selectedHotel && payload.new.hotel_id === selectedHotel.id) renderHotelMenu();
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
-        if (customer && payload.new.customer_id === customer.id) {
-          loadMyOrders();
-          toast(`Order ${payload.new.order_code}: ${payload.new.status}`);
-        }
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'push_notifications' }, (payload) => {
         const n = payload.new;
@@ -2757,7 +2788,7 @@
     btn.disabled = true;
     btn.textContent = 'Registering...';
 
-    const { data, error } = await db.rpc('register_customer', {
+    const { data, error } = await db.rpc('register_customer_v2', {
       p_phone: phone,
       p_name: name,
       p_mpin: mpin,
@@ -2772,6 +2803,7 @@
       return toast(data?.error || error?.message || 'Registration failed');
     }
 
+    setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
     closeFullRegisterScreen();
     toast('Account created! Welcome ✓');
@@ -2879,10 +2911,7 @@
     showAppConfirm(T('Cart clear cheyala?'), async () => {
       if (activePendingUpiOrder?.order_id) {
         try {
-          await db.from('orders').update({
-            status: 'CANCELLED',
-            cancel_reason: 'Cart Cleared Before Payment'
-          }).eq('id', activePendingUpiOrder.order_id).eq('status', 'PAYMENT_PENDING');
+          await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: 'Cart Cleared Before Payment' });
         } catch (_) {}
         clearPendingUpiOrderState();
       }
@@ -3347,8 +3376,7 @@
       selectedAddrIndex = list.length - 1;
     }
 
-    const { data, error } = await db.rpc('update_customer_profile', {
-      p_customer_id: customer.id,
+    const { data, error } = await db.rpc('update_customer_profile_v2', {
       p_name: customer.name,
       p_email: customer.email || '',
       p_saved_address: list[0]?.address || fullAddr,
@@ -3397,7 +3425,7 @@
 
     const btn = document.getElementById('chkLookupBtn');
     btn.textContent = '...';
-    const { data, error } = await db.rpc('check_customer_phone', { p_phone: phone });
+    const { data, error } = await db.rpc('check_customer_phone_v2', { p_phone: phone });
     btn.textContent = 'Next →';
 
     if (error) return toast('Error: ' + error.message);
@@ -3421,10 +3449,11 @@
     const mpin = (document.getElementById('chkLoginMpin').value || '').trim();
     if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN enter cheyandi');
 
-    const { data, error } = await db.rpc('login_customer', { p_phone: phone, p_mpin: mpin });
+    const { data, error } = await db.rpc('login_customer_v2', { p_phone: phone, p_mpin: mpin });
     if (error) return toast(error.message);
     if (!data?.success) return toast(data?.error || 'Wrong MPIN');
 
+    setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
     toast(`Welcome back, ${data.customer.name}!`);
     renderCartPage();
@@ -3459,7 +3488,7 @@
     if (btn.disabled) return;
     btn.disabled = true;
     btn.textContent = 'Checking...';
-    const { data, error } = await db.rpc('check_customer_phone', { p_phone: phone });
+    const { data, error } = await db.rpc('check_customer_phone_v2', { p_phone: phone });
     btn.disabled = false;
     btn.textContent = 'Continue →';
     if (error) return toast(error.message);
@@ -3481,10 +3510,11 @@
     const mpin = (document.getElementById('mLoginPin').value || '').trim();
     if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN enter cheyandi');
 
-    const { data, error } = await db.rpc('login_customer', { p_phone: phone, p_mpin: mpin });
+    const { data, error } = await db.rpc('login_customer_v2', { p_phone: phone, p_mpin: mpin });
     if (error) return toast(error.message);
     if (!data?.success) return toast(data?.error || 'Wrong MPIN');
 
+    setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
     closeAuthModal();
     toast(`Logged in as ${data.customer.name} ✓`);
@@ -3503,12 +3533,13 @@
     if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN set cheyandi');
     if (mpin !== mpin2) return toast('Rendu MPINs match avvaledhu');
 
-    const { data, error } = await db.rpc('register_customer', {
+    const { data, error } = await db.rpc('register_customer_v2', {
       p_phone: phone, p_name: name, p_mpin: mpin, p_address: addr || null, p_location_url: null
     });
     if (error) return toast(error.message);
     if (!data?.success) return toast(data?.error || 'Registration failed');
 
+    setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
     closeAuthModal();
     toast('Account created! Welcome ✓');
@@ -3524,6 +3555,8 @@
     if (aEl) aEl.value = '';
     if (pEl) pEl.value = '';
     if (lEl) lEl.value = '';
+    try { db.rpc('mvv_logout'); } catch (e) {}
+    setCustomerToken('');
     saveCustomer(null);
     toast('Logged out');
     renderOrdersTab();
@@ -3562,8 +3595,7 @@
     if (newPin !== confPin) return toast('New MPIN & Re-enter MPIN match avvaledhu');
     if (oldPin === newPin) return toast('Temporary MPIN kakunda kotha MPIN set cheyandi');
 
-    const { data: ok, error } = await db.rpc('customer_change_mpin', {
-      p_phone: customer.phone,
+    const { data: ok, error } = await db.rpc('customer_change_mpin_v2', {
       p_old_mpin: oldPin,
       p_new_mpin: newPin
     });
@@ -3672,8 +3704,7 @@
       list.push({ label, address, pincode: pin, location_url });
     }
 
-    const { data, error } = await db.rpc('update_customer_profile', {
-      p_customer_id: customer.id,
+    const { data, error } = await db.rpc('update_customer_profile_v2', {
       p_name: customer.name,
       p_email: customer.email || '',
       p_saved_address: list[0]?.address || address,
@@ -3698,8 +3729,7 @@
   async function removeSavedAddress(idx) {
     const list = getCustomerAddressList();
     list.splice(idx, 1);
-    const { data, error } = await db.rpc('update_customer_profile', {
-      p_customer_id: customer.id,
+    const { data, error } = await db.rpc('update_customer_profile_v2', {
       p_name: customer.name,
       p_email: customer.email || '',
       p_saved_address: list[0]?.address || '',
@@ -3719,8 +3749,7 @@
     if (!name) return toast('Name enter cheyandi');
 
     const list = getCustomerAddressList();
-    const { data, error } = await db.rpc('update_customer_profile', {
-      p_customer_id: customer.id,
+    const { data, error } = await db.rpc('update_customer_profile_v2', {
       p_name: name,
       p_email: email,
       p_saved_address: customer.saved_address || '',
@@ -3746,8 +3775,7 @@
     showAppConfirm(T('Mee Account Delete Request Admin ki pampala?'), async () => {
       btn.disabled = true;
       btn.textContent = 'Submitting Request...';
-      const { data, error } = await db.rpc('submit_account_delete_request', {
-        p_role: 'CUSTOMER',
+      const { data, error } = await db.rpc('submit_account_delete_request_v2', {
         p_phone: phone,
         p_mpin: mpin,
         p_reason: reason
@@ -3852,10 +3880,7 @@
     document.getElementById('upiPayModal').classList.add('hidden');
     if (activePendingUpiOrder?.order_id) {
       try {
-        await db.from('orders').update({
-          status: 'CANCELLED',
-          cancel_reason: 'UPI Payment Cancelled by Customer'
-        }).eq('id', activePendingUpiOrder.order_id).eq('status', 'PAYMENT_PENDING');
+        await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: 'UPI Payment Cancelled by Customer' });
       } catch (_) {}
       if (Array.isArray(activePendingUpiOrder.items) && activePendingUpiOrder.items.length > 0 && (!cart.items || !cart.items.length)) {
         cart = {
@@ -4060,9 +4085,8 @@
       // Persist auto-saved address to Supabase in background
       (async () => {
         try {
-          await db.rpc('update_customer_profile', {
-            p_customer_id: customer.id,
-            p_name: customer.name,
+          await db.rpc('update_customer_profile_v2', {
+      p_name: customer.name,
             p_email: customer.email || '',
             p_saved_address: customer.saved_address,
             p_saved_location_url: customer.saved_location_url,
@@ -4095,26 +4119,16 @@
       if (canReusePending) {
         orderCode = activePendingUpiOrder.order_code;
         verifiedTotal = activePendingUpiOrder.amount;
-        await db.from('orders').update({
-          status: 'PAYMENT_PENDING',
-          payment_status: 'PENDING',
-          delivery_address: address,
-          location_url: locUrl || ''
-        }).eq('id', activePendingUpiOrder.order_id);
+        await db.rpc('update_my_pending_order', { p_order_id: activePendingUpiOrder.order_id, p_address: address, p_location_url: locUrl || '' });
       } else {
         if (paymentMode === 'UPI' && activePendingUpiOrder?.order_id) {
           try {
-            await db.from('orders').update({
-              status: 'CANCELLED',
-              cancel_reason: isExpiredPending ? 'UPI Order ID Session Expired' : 'Cart/Details Updated Before Payment'
-            }).eq('id', activePendingUpiOrder.order_id).eq('status', 'PAYMENT_PENDING');
+            await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: isExpiredPending ? 'UPI Order ID Session Expired' : 'Cart/Details Updated Before Payment' });
           } catch (_) {}
           clearPendingUpiOrderState();
         }
 
-        const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure', {
-          p_customer_id: customer.id,
-          p_mpin: customer.mpin || '',
+        const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure_v2', {
           p_hotel_id: hotel.id,
           p_address: address,
           p_location_url: locUrl || '',
@@ -4130,11 +4144,6 @@
         verifiedTotal = rpcRes.customer_total;
 
         if (paymentMode === 'UPI' && rpcRes.order_id) {
-          await db.from('orders').update({
-            status: 'PAYMENT_PENDING',
-            payment_status: 'PENDING'
-          }).eq('id', rpcRes.order_id);
-
           const payAmt = verifiedTotal != null ? Number(verifiedTotal) : bill.grandTotal;
           activePendingUpiOrder = {
             order_id: rpcRes.order_id,
@@ -4354,22 +4363,15 @@
     btn.disabled = true;
     btn.textContent = 'Submitting...';
 
-    const payload = {
-      order_id: o.id,
-      order_code: o.order_code,
-      hotel_id: o.hotel_id,
-      rider_id: o.rider_id || null,
-      customer_id: customer.id,
-      customer_name: customer.name,
-      customer_phone: customer.phone,
-      food_rating: revFoodStars,
-      delivery_rating: revRiderStars,
-      review_type: revType,
-      comment: document.getElementById('revFoodComment').value.trim() || null,
-      rider_comment: document.getElementById('revRiderComment').value.trim() || null
-    };
-
-    const { error } = await db.from('order_reviews').upsert([payload], { onConflict: 'order_id' });
+    const { data: revRes, error: revErr } = await db.rpc('submit_order_review', {
+      p_order_id: o.id,
+      p_food_rating: revFoodStars,
+      p_delivery_rating: revRiderStars,
+      p_review_type: revType,
+      p_comment: document.getElementById('revFoodComment').value.trim() || null,
+      p_rider_comment: document.getElementById('revRiderComment').value.trim() || null
+    });
+    const error = revErr || (revRes && revRes.success === false ? { message: revRes.error } : null);
     btn.disabled = false;
     btn.textContent = 'Submit Feedback ✓';
 
