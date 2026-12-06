@@ -1181,6 +1181,7 @@
       confirmCod: 'Did you collect {amt} CASH from the customer? Mark as delivered?',
       confirmDelivered: 'Confirm that the order is delivered?',
       deliveredToast: '🎉 Delivered! Added to COD Cash Tally ✓',
+      deliveredUpiToast: '🎉 Delivered! UPI Order Completed ✓',
       noMapLink: 'Location link not available',
       // tally
       selectDate: 'SELECT DATE (IST)',
@@ -1409,6 +1410,7 @@
       confirmCod: 'కస్టమర్ దగ్గర {amt} క్యాష్ వసూలు చేశారా? డెలివరీ అయినట్లు మార్క్ చేయాలా?',
       confirmDelivered: 'ఆర్డర్ డెలివరీ అయినట్లు నిర్ధారించాలా?',
       deliveredToast: '🎉 డెలివరీ అయింది! సీఓడీ క్యాష్ ట్యాలీలో చేర్చబడింది ✓',
+      deliveredUpiToast: '🎉 డెలివరీ అయింది! యూపీఐ ఆర్డర్ పూర్తయింది ✓',
       noMapLink: 'లొకేషన్ లింక్ అందుబాటులో లేదు',
       // tally
       selectDate: 'తేదీ ఎంచుకోండి (ఐఎస్‌టీ)',
@@ -2709,6 +2711,9 @@
   }
 
   async function completeOrderDelivery(orderId, customerId) {
+    const ordObj = activeOrders.find(x => x.id === orderId) || availableOrders.find(x => x.id === orderId);
+    const isUpiOrder = String(ordObj?.payment_mode || '').toUpperCase() === 'UPI';
+
     const { error } = await db.from('orders').update({
       status: 'DELIVERED',
       payment_status: 'PAID',
@@ -2727,7 +2732,7 @@
       }
     }
 
-    toast(t('deliveredToast'));
+    toast(isUpiOrder ? t('deliveredUpiToast') : t('deliveredToast'));
     refreshAll();
   }
 
