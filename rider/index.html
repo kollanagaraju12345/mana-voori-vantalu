@@ -972,7 +972,20 @@
   const ADMIN_WHATSAPP = "919346930149";
   const APP_NAME = "Mana Voori Vantalu";
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // ---- session token (sent as header on every request; server checks it in RLS) ----
+  const TOKEN_KEY = 'mvv_rider_token';
+  function getRiderToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setRiderToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: {
+      fetch: (input, init = {}) => {
+        const h = new Headers(init.headers || {});
+        const t = getRiderToken();
+        if (t) h.set('x-mvv-token', t);
+        return fetch(input, { ...init, headers: h });
+      }
+    }
+  });
 
   /* =====================  LANGUAGE (English / తెలుగు)  ===================== */
   const I18N = {
@@ -1951,26 +1964,11 @@
   }
 
   async function checkRider15DaysInactive(rider) {
+    // decided + enforced on the server (it also blocks the rider there)
     if (!rider || !rider.id || rider.kyc_status !== 'APPROVED') return false;
-    let createdAt = rider.created_at;
-    if (!createdAt) {
-      const { data } = await db.from('delivery_boys').select('created_at').eq('id', rider.id).single();
-      createdAt = data?.created_at;
-    }
-    if (!createdAt) return false;
-    const ageDays = (Date.now() - new Date(createdAt).getTime()) / 86400000;
-    if (ageDays <= 15) return false;
-
-    const since15 = new Date(Date.now() - 15 * 86400000).toISOString();
-    const { count, error } = await db
-      .from('orders')
-      .select('id', { count: 'exact', head: true })
-      .eq('rider_id', rider.id)
-      .neq('status', 'CANCELLED')
-      .gte('created_at', since15);
-
+    const { data, error } = await db.rpc('rider_inactive_15d');
     if (error) return false;
-    return Number(count || 0) === 0;
+    return data === true;
   }
 
   /* =====================  LOGIN UX  ===================== */
@@ -2057,7 +2055,6 @@
     if (rider.kyc_status === 'APPROVED') {
       const inactive15 = await checkRider15DaysInactive(rider);
       if (inactive15) {
-        await db.from('delivery_boys').update({ is_online: false, is_blocked: true }).eq('id', rider.id);
         localStorage.removeItem('mvv_rider_session');
         currentRider = null;
         showScreen('loginView');
@@ -2110,11 +2107,7 @@
   async function init() {
     applyRiderLang();
     if (currentRider && currentRider.id) {
-      const { data } = await db
-        .from('delivery_boys')
-        .select('id, name, phone, is_online, per_order_payout, is_blocked, kyc_status, force_pin_change, created_at')
-        .eq('id', currentRider.id)
-        .single();
+      const { data } = await db.rpc('rider_me');
       if (data) {
         routeRiderState(data);
         return;
@@ -2145,7 +2138,7 @@
     errEl.style.display = 'none';
     btn.textContent = t('verifying');
 
-    const { data: rpcRes, error } = await db.rpc('login_rider_phone', {
+    const { data: rpcRes, error } = await db.rpc('login_rider_phone_v2', {
       p_phone: phone,
       p_pin: pin
     });
@@ -2165,11 +2158,11 @@
       return;
     }
 
+    setRiderToken(rpcRes.token);
     unlockAudioContext();
     if (rpcRes.rider && rpcRes.rider.kyc_status === 'APPROVED' && !rpcRes.rider.is_blocked) {
       const inactive15 = await checkRider15DaysInactive(rpcRes.rider);
       if (inactive15) {
-        await db.from('delivery_boys').update({ is_online: false, is_blocked: true }).eq('id', rpcRes.rider.id);
         showBlockedContactBox('INACTIVE_15D', rpcRes.rider.name, rpcRes.rider.phone);
         toast(t('blocked'));
         return;
@@ -2210,7 +2203,7 @@
     }
 
     btn.textContent = t('creating');
-    const { data: res, error } = await db.rpc('register_rider_self', {
+    const { data: res, error } = await db.rpc('register_rider_self_v2', {
       p_name: name,
       p_phone: phone,
       p_pin: pin
@@ -2223,6 +2216,7 @@
       return;
     }
 
+    setRiderToken(res.token);
     currentRider = {
       id: res.rider_id,
       name,
@@ -2310,8 +2304,7 @@
       ]);
 
       btn.textContent = t('savingKyc');
-      const { data: res, error } = await db.rpc('submit_rider_kyc', {
-        p_rider_id: currentRider.id,
+      const { data: res, error } = await db.rpc('submit_rider_kyc_v2', {
         p_aadhaar_number: aadhaar,
         p_aadhaar_front_url: frontUrl,
         p_aadhaar_back_url: backUrl,
@@ -2339,11 +2332,7 @@
 
   async function checkApprovalStatus() {
     if (!currentRider?.id) return;
-    const { data } = await db
-      .from('delivery_boys')
-      .select('id, name, phone, is_online, per_order_payout, is_blocked, kyc_status, force_pin_change, created_at')
-      .eq('id', currentRider.id)
-      .single();
+    const { data } = await db.rpc('rider_me');
     if (!data) return;
     if (data.kyc_status === 'APPROVED') {
       toast(t('approvedToast'));
@@ -2399,8 +2388,7 @@
     }
 
     btn.textContent = t('cpUpdating');
-    const { data: ok, error } = await db.rpc('rider_change_pin', {
-      p_phone: currentRider.phone,
+    const { data: ok, error } = await db.rpc('rider_change_pin_v2', {
       p_old_pin: oldPin,
       p_new_pin: newPin
     });
@@ -2418,7 +2406,9 @@
     toast(t('cpUpdated'));
   });
 
-  function logoutRider() {
+  async function logoutRider() {
+    try { await db.rpc('mvv_logout'); } catch (e) {}
+    setRiderToken('');
     localStorage.removeItem('mvv_rider_session');
     location.reload();
   }
@@ -2535,9 +2525,8 @@
 
   async function claimDeliveryOrder(orderId) {
     if (!currentRider.is_online) return toast(t('goOnlineFirst'));
-    const { data: rpcRes, error } = await db.rpc('accept_delivery_order', {
-      p_order_id: orderId,
-      p_rider_id: currentRider.id
+    const { data: rpcRes, error } = await db.rpc('accept_delivery_order_v2', {
+      p_order_id: orderId
     });
     if (error || !rpcRes || !rpcRes.success) {
       toast(rpcRes?.error || error?.message || t('otherRider'));
