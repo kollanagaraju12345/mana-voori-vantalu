@@ -2192,10 +2192,9 @@
   }
 
   function subscribeRealtime() {
+    // orders are protected by the session token -> poll every 8s instead of realtime
+    setInterval(() => { if (!document.hidden && currentHotel) loadHotelOrders(); }, 8000);
     db.channel('hotel-' + currentHotel.id)
-      .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'orders', filter: `hotel_id=eq.${currentHotel.id}`
-      }, () => loadHotelOrders())
       .on('postgres_changes', {
         event: '*', schema: 'public', table: 'menu_items', filter: `hotel_id=eq.${currentHotel.id}`
       }, () => loadHotelMenu())
