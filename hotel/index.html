@@ -1044,7 +1044,20 @@
     "Ice Creams & Desserts"
   ];
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // ---- session token (sent as header on every request; server checks it in RLS) ----
+  const TOKEN_KEY = 'mvv_hotel_token';
+  function getHotelToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setHotelToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: {
+      fetch: (input, init = {}) => {
+        const h = new Headers(init.headers || {});
+        const t = getHotelToken();
+        if (t) h.set('x-mvv-token', t);
+        return fetch(input, { ...init, headers: h });
+      }
+    }
+  });
 
   // ===================== LANGUAGE (English / తెలుగు) =====================
   const I18N = {
@@ -1824,11 +1837,7 @@
   async function init() {
     applyLang();
     if (currentHotel && currentHotel.id) {
-      const { data } = await db
-        .from('hotels')
-        .select('id, name, owner_name, area, phone, fssai_number, location_url, is_open, commission_pct, is_blocked, approval_status, force_pin_change')
-        .eq('id', currentHotel.id)
-        .single();
+      const { data } = await db.rpc('hotel_me');
       if (data) {
         routeHotelState(data);
         return;
@@ -1859,7 +1868,7 @@
     errEl.style.display = 'none';
     btn.textContent = t('verifying');
 
-    const { data: rpcRes, error } = await db.rpc('login_hotel_phone', {
+    const { data: rpcRes, error } = await db.rpc('login_hotel_phone_v2', {
       p_phone: phone,
       p_pin: pin
     });
@@ -1873,6 +1882,7 @@
       return;
     }
 
+    setHotelToken(rpcRes.token);
     routeHotelState(rpcRes.hotel);
   });
 
@@ -2007,7 +2017,7 @@
     btn.disabled = true;
     btn.textContent = t('submitting');
 
-    const { data: res, error } = await db.rpc('register_hotel_self', {
+    const { data: res, error } = await db.rpc('register_hotel_self_v2', {
       p_phone: pendingRegData.phone,
       p_hotel_name: pendingRegData.name,
       p_owner_name: pendingRegData.owner,
@@ -2026,6 +2036,7 @@
       return;
     }
 
+    setHotelToken(res.token);
     currentHotel = {
       id: res.hotel_id,
       name: pendingRegData.name,
@@ -2057,11 +2068,7 @@
 
   async function checkHotelApproval() {
     if (!currentHotel?.id) return;
-    const { data } = await db
-      .from('hotels')
-      .select('id, name, owner_name, area, phone, fssai_number, location_url, is_open, commission_pct, is_blocked, approval_status, force_pin_change')
-      .eq('id', currentHotel.id)
-      .single();
+    const { data } = await db.rpc('hotel_me');
     if (!data) return;
     if (data.approval_status === 'APPROVED') {
       toast(t('toast_approved'));
@@ -2125,8 +2132,7 @@
     }
 
     btn.textContent = t('updating_pin');
-    const { data: ok, error } = await db.rpc('hotel_change_pin', {
-      p_phone: currentHotel.phone,
+    const { data: ok, error } = await db.rpc('hotel_change_pin_v2', {
       p_old_pin: oldPin,
       p_new_pin: newPin
     });
@@ -2144,7 +2150,9 @@
     toast(t('toast_pin_updated'));
   });
 
-  function logoutHotel() {
+  async function logoutHotel() {
+    try { await db.rpc('mvv_logout'); } catch (e) {}
+    setHotelToken('');
     localStorage.removeItem('mvv_hotel_session');
     location.reload();
   }
@@ -2708,9 +2716,8 @@
     const item = hotelMenu.find(i => i.id === itemId);
     const msg = t('confirm_delete', { name: item?.name || t('word_item') });
     showHotelConfirm(msg, async () => {
-      await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', itemId);
-      const { error } = await db.from('menu_items').delete().eq('id', itemId);
-      if (error) return toast(t('delete_failed') + error.message);
+      const { data: delOk, error } = await db.rpc('hotel_delete_menu_item', { p_item_id: String(itemId) });
+      if (error || !delOk) return toast(t('delete_failed') + (error ? error.message : ''));
       toast(t('toast_deleted'));
       loadHotelMenu();
     });
