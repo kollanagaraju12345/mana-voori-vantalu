@@ -2903,9 +2903,74 @@
     handleSearch();
   }
 
+
+  // =====================================================================
+  // SECURITY LEVEL 1: CLIENT-SIDE HARDENING & PAYMENT/CART GUARDS
+  // =====================================================================
+  function sanitizeQtyInt(rawQty) {
+    const n = Number(rawQty);
+    if (!Number.isFinite(n) || !Number.isInteger(n)) return 0;
+    if (n < 1 || n > 99) return 0;
+    return n;
+  }
+
+  function sanitizeSafeUrl(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) return '';
+    return u;
+  }
+
+  function sanitizeCartState() {
+    if (!cart || !Array.isArray(cart.items)) {
+      cart = { hotel_id: null, hotel_name: '', items: [] };
+      return;
+    }
+    const cleanItems = [];
+    for (const row of cart.items) {
+      const qty = sanitizeQtyInt(row?.qty);
+      const menuItem = allMenuItems.find(m => m.id === row?.menu_item_id);
+      if (!qty || !menuItem) continue;
+      if (cart.hotel_id && menuItem.hotel_id !== cart.hotel_id) continue;
+      cleanItems.push({
+        menu_item_id: menuItem.id,
+        name: menuItem.name,
+        price: Number(menuItem.price),
+        qty
+      });
+    }
+    if (!cleanItems.length) {
+      cart = { hotel_id: null, hotel_name: '', items: [] };
+    } else {
+      const hObj = hotels.find(h => h.id === cart.hotel_id) || hotels.find(h => h.id === allMenuItems.find(m => m.id === cleanItems[0].menu_item_id)?.hotel_id);
+      cart.hotel_id = hObj ? hObj.id : cart.hotel_id;
+      cart.hotel_name = hObj ? hObj.name : (cart.hotel_name || '');
+      cart.items = cleanItems;
+    }
+  }
+
+  function buildLockedUpiIntentUrl(orderCode, amountVal) {
+    const numAmt = Number(amountVal);
+    if (!Number.isFinite(numAmt) || numAmt < 1) {
+      throw new Error('Invalid UPI payment amount');
+    }
+    const cleanCode = String(orderCode || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
+    if (!cleanCode) {
+      throw new Error('Missing order reference code');
+    }
+    const safeAmt = numAmt.toFixed(2).replace(/\.00$/, '');
+    return `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${encodeURIComponent(safeAmt)}&cu=INR&tn=${encodeURIComponent(cleanCode)}`;
+  }
+
   function getBillBreakdown() {
+    sanitizeCartState();
     const hCfg = getActiveHotelSettings(cart.hotel_id);
-    const subtotal = Number(cart.items.reduce((s, i) => s + i.price * i.qty, 0).toFixed(2));
+    const subtotal = Number(cart.items.reduce((s, i) => {
+      const q = sanitizeQtyInt(i.qty);
+      const p = Number(i.price);
+      if (!q || !Number.isFinite(p) || p <= 0) return s;
+      return s + (p * q);
+    }, 0).toFixed(2));
     const slab = hCfg.slab_threshold;
     const feeBelow = hCfg.fee_below_slab;
     const feeAbove = hCfg.fee_above_slab;
@@ -3923,7 +3988,7 @@
     }
     const rawAddress = (document.getElementById('chkAddress').value || '').trim();
     const pincode = (document.getElementById('chkPincode')?.value || '').replace(/\D/g, '').trim();
-    let locUrl = (document.getElementById('chkLocUrl').value || '').trim();
+    let locUrl = sanitizeSafeUrl((document.getElementById('chkLocUrl').value || '').trim());
     const parsedCoords = extractCoordsFromUrl(locUrl);
     if (parsedCoords && haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, parsedCoords.lat, parsedCoords.lng) > SERVICE_RADIUS_KM) {
       locUrl = '';
@@ -4086,7 +4151,7 @@
       if (paymentMode === 'UPI' && activePendingUpiOrder?.order_id) {
         upiPreConfirmedBypass = false;
         const payAmt = verifiedTotal != null ? Number(verifiedTotal) : bill.grandTotal;
-        pendingUpiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${payAmt}&cu=INR&tn=${encodeURIComponent(orderCode)}`;
+        pendingUpiUrl = buildLockedUpiIntentUrl(orderCode, payAmt);
         document.getElementById('upiModalAmt').textContent = inr(payAmt);
         document.getElementById('upiPayModal').classList.remove('hidden');
         toast(`⏳ Order ID ${orderCode} ready — complete UPI payment`);
