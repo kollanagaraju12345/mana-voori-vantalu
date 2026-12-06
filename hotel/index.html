@@ -260,22 +260,51 @@
     .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
     .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
 
+    /* Settings Tab Cards & Accordion */
+    .settings-item {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 10px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03); transition: background 0.15s;
+    }
+    .settings-item:active { background: #f9fafb; }
+    .settings-item-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .settings-ico {
+      width: 38px; height: 38px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .settings-title { font-size: 14.5px; font-weight: 800; color: var(--dark); line-height: 1.25; }
+    .settings-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .settings-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .settings-chevron { font-size: 15px; color: var(--muted); font-weight: 800; transition: transform 0.2s; }
+    .photo-accordion-card {
+      background: #fff; border: 1.5px solid #fed7aa; border-radius: var(--radius);
+      margin-bottom: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .photo-accordion-hdr {
+      padding: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .photo-accordion-hdr:active { background: #fffaf5; }
+    .photo-accordion-body {
+      padding: 0 14px 14px; border-top: 1px dashed #fed7aa;
+    }
+
     /* Bottom Nav */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr);
+      display: grid; grid-template-columns: repeat(4, 1fr);
       box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
     }
     .nav-btn {
-      background: none; border: none; padding: 9px 4px 10px; font-size: 12px; color: var(--muted);
+      background: none; border: none; padding: 9px 2px 10px; font-size: 11px; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 700;
       position: relative;
     }
     .nav-btn span.ico { font-size: 18px; }
     .nav-btn.active { color: var(--primary); border-top: 2.5px solid var(--primary); }
     .nav-badge {
-      position: absolute; top: 5px; right: 26%; background: var(--red); color: #fff;
+      position: absolute; top: 5px; right: 18%; background: var(--red); color: #fff;
       font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
     }
 
@@ -746,6 +775,38 @@
   </div>
 </div>
 
+<!-- 6A-1. CUSTOM IN-APP REJECT ORDER MODAL (NO BROWSER PROMPT URL) -->
+<div id="rejectOrderModal" class="modal-bg hidden" style="z-index:135;" onclick="if(event.target===this) closeRejectOrderModal()">
+  <div class="modal-card">
+    <div class="brand-pill" data-i18n="rej_modal_badge">❌ Reject Order</div>
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;" data-i18n="rej_modal_title">Enter Reject Reason</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;" data-i18n="prompt_reject">Enter reject reason (e.g. Item out of stock / Kitchen closed):</p>
+    <form id="rejectOrderForm">
+      <input type="hidden" id="rejectOrderIdInput" />
+      <div class="field">
+        <input type="text" id="rejectReasonInput" required />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeRejectOrderModal()" data-i18n="btn_cancel">Cancel</button>
+        <button type="submit" class="btn btn-red" data-i18n="btn_reject">✕ Reject</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 6A-2. CUSTOM IN-APP CONFIRM MODAL (NO BROWSER CONFIRM URL) -->
+<div id="hotelConfirmModal" class="modal-bg hidden" style="z-index:136;" onclick="if(event.target===this) closeHotelConfirm(false)">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:34px; margin-bottom:6px;">🗑️</div>
+    <h3 id="hcTitle" style="font-size:18px; font-weight:800; margin-bottom:6px;" data-i18n="hc_title">Confirm Delete</h3>
+    <p id="hcMsg" style="font-size:13.5px; color:#374151; line-height:1.5; margin-bottom:16px;"></p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="btn btn-outline" id="hcCancelBtn" onclick="closeHotelConfirm(false)" data-i18n="btn_cancel">Cancel</button>
+      <button type="button" class="btn btn-red" id="hcOkBtn" onclick="closeHotelConfirm(true)" data-i18n="btn_delete">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
 <!-- 6B. CUSTOMER RATINGS & COMPLAINTS MODAL -->
 <div id="ratingsModal" class="modal-bg hidden">
   <div class="modal-card" style="max-width:440px; max-height:85vh; overflow-y:auto;">
@@ -773,9 +834,6 @@
     </div>
     <div class="hdr-btns">
       <button class="btn-dark-sm" id="soundBtn" onclick="toggleSoundManual()">🔇 Sound</button>
-      <button class="btn-dark-sm" data-i18n="hdr_ratings" onclick="openRatingsModal()">⭐ Ratings</button>
-      <button class="btn-dark-sm" data-i18n="hdr_pin" onclick="openChangePinModal(false)">🔑 PIN</button>
-      <button class="btn-dark-sm lang-toggle" id="langBtn" onclick="toggleLang()">తెలుగు</button>
       <button class="btn-dark-sm" onclick="refreshAll()">↻</button>
       <button class="btn-dark-sm" data-i18n="hdr_exit" onclick="logoutHotel()">Exit</button>
     </div>
@@ -806,19 +864,6 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <h3 style="font-size:16px; font-weight:800;" id="menuHotelHeading">Menu &amp; Stock</h3>
         <button type="button" class="btn btn-primary btn-sm" data-i18n="btn_add_new" onclick="toggleAddMenuBox()">+ Add New Item</button>
-      </div>
-
-      <!-- Hotel Slider Photos Upload Card (3 to 5 Photos) -->
-      <div class="photo-upload-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <strong style="font-size:14px;" data-i18n="photos_title">📸 Hotel Slider Photos (3–5)</strong>
-            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" data-i18n="photos_sub">Shown as a swipeable slider on your hotel card in the customer app.</div>
-          </div>
-          <span class="badge b-orange" id="hotelPhotoCountBadge">0 / 5</span>
-        </div>
-        <input type="file" id="hotelPhotoInput" accept="image/*" multiple class="hidden" onchange="handleHotelPhotoUpload(event)" />
-        <div id="hotelPhotosGrid" class="photo-grid"></div>
       </div>
 
       <!-- Self-Service Add Menu Item Box -->
@@ -892,6 +937,75 @@
       <h3 style="font-size:15px; margin-bottom:10px;" data-i18n="earn_hist">Completed &amp; Cancelled Orders</h3>
       <div id="historyOrdersList"></div>
     </section>
+
+    <!-- TAB 4: SETTINGS (HOTEL SLIDER, RATINGS, MPIN, LANGUAGE) -->
+    <section id="tab-settings" class="tab-view">
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:12px;" data-i18n="set_heading">⚙️ Hotel Settings</h3>
+
+      <!-- 1. Collapsible Hotel Slider Photos (Tap to open photos + Add/Delete) -->
+      <div class="photo-accordion-card">
+        <div class="photo-accordion-hdr" onclick="toggleHotelPhotosPanel()">
+          <div class="settings-item-left">
+            <div class="settings-ico">📸</div>
+            <div>
+              <div class="settings-title" data-i18n="photos_title">Hotel Slider Photos (3–5)</div>
+              <div class="settings-sub" data-i18n="photos_tap_sub">Tap to view, upload or delete your hotel card slider photos</div>
+            </div>
+          </div>
+          <div class="settings-right">
+            <span class="badge b-orange" id="hotelPhotoCountBadge">0 / 5</span>
+            <span class="settings-chevron" id="hotelPhotosArrow">▾</span>
+          </div>
+        </div>
+        <div id="hotelPhotosBody" class="photo-accordion-body hidden">
+          <input type="file" id="hotelPhotoInput" accept="image/*" multiple class="hidden" onchange="handleHotelPhotoUpload(event)" />
+          <div id="hotelPhotosGrid" class="photo-grid"></div>
+        </div>
+      </div>
+
+      <!-- 2. Customer Ratings & Feedback -->
+      <div class="settings-item" onclick="openRatingsModal()">
+        <div class="settings-item-left">
+          <div class="settings-ico">⭐</div>
+          <div>
+            <div class="settings-title" data-i18n="set_ratings_title">Customer Ratings &amp; Reviews</div>
+            <div class="settings-sub" data-i18n="set_ratings_sub">View food ratings and customer feedback</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+
+      <!-- 3. Change Kitchen MPIN -->
+      <div class="settings-item" onclick="openChangePinModal(false)">
+        <div class="settings-item-left">
+          <div class="settings-ico">🔑</div>
+          <div>
+            <div class="settings-title" data-i18n="set_pin_title">Change Kitchen MPIN</div>
+            <div class="settings-sub" data-i18n="set_pin_sub">Update your 4-digit private kitchen login MPIN</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+
+      <!-- 4. Change Language -->
+      <div class="settings-item" onclick="toggleLang()">
+        <div class="settings-item-left">
+          <div class="settings-ico">🌐</div>
+          <div>
+            <div class="settings-title" data-i18n="set_lang_title">Change Language</div>
+            <div class="settings-sub" data-i18n="set_lang_sub">Switch between English and తెలుగు</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="badge b-blue lang-toggle" id="langBtn">తెలుగు</span>
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom-nav">
@@ -900,7 +1014,8 @@
       <span class="nav-badge hidden" id="newOrderBadge">0</span>
     </button>
     <button class="nav-btn" id="nav-menu" onclick="switchTab('menu')"><span class="ico">📋</span><span data-i18n="nav_menu">Menu &amp; Stock</span></button>
-    <button class="nav-btn" id="nav-earnings" onclick="switchTab('earnings')"><span class="ico">💰</span><span data-i18n="nav_earn">Today Payout</span></button>
+    <button class="nav-btn" id="nav-earnings" onclick="switchTab('earnings')"><span class="ico">💰</span><span data-i18n="nav_earn">Payout Tally</span></button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span data-i18n="nav_settings">Settings</span></button>
   </nav>
 </div>
 
@@ -1042,7 +1157,15 @@
       select_date: 'SELECT DATE (IST)', btn_refresh: 'Refresh', payout_status_lbl: 'Payout Settlement Status', badge_settled: '✓ SETTLED', badge_pending: '⏳ PENDING',
       kpi_delivered: 'Delivered Orders', kpi_sales: 'Food Sales', kpi_comm: 'Comm + GST', kpi_net: 'Net Receivable',
       earn_hist: 'Completed & Cancelled Orders',
-      nav_orders: 'Orders', nav_menu: 'Menu & Stock', nav_earn: 'Payout Tally',
+      nav_orders: 'Orders', nav_menu: 'Menu & Stock', nav_earn: 'Payout Tally', nav_settings: 'Settings',
+      set_heading: '⚙️ Hotel Settings',
+      photos_tap_sub: 'Tap to view, upload or delete your hotel card slider photos',
+      set_ratings_title: 'Customer Ratings & Reviews',
+      set_ratings_sub: 'View food ratings and customer feedback',
+      set_pin_title: 'Change Kitchen MPIN',
+      set_pin_sub: 'Update your 4-digit private kitchen login MPIN',
+      set_lang_title: 'Change Language',
+      set_lang_sub: 'Switch between English and తెలుగు',
       err_phone10: 'Enter an exact 10-digit mobile number.',
       err_pin4: 'Enter your 4-digit MPIN.',
       verifying: 'Verifying MPIN...',
@@ -1079,6 +1202,9 @@
       picked_up: '🛵 Picked Up by Rider',
       customer_lbl: 'Customer: ', food_bill: 'Food Bill: ', your_payout: 'Your Payout: ',
       toast_accepted: 'Order Accepted! Cooking started ✓',
+      rej_modal_badge: '❌ Reject Order',
+      rej_modal_title: 'Enter Reject Reason',
+      hc_title: 'Confirm Delete',
       prompt_reject: 'Enter reject reason (e.g. Item out of stock / Kitchen closed):',
       reject_default: 'Item out of stock',
       toast_rejected: 'Order Rejected',
@@ -1218,7 +1344,15 @@
       select_date: 'తేదీ ఎంచుకోండి (ఐఎస్‌టీ)', btn_refresh: 'రిఫ్రెష్', payout_status_lbl: 'పేమెంట్ సెటిల్మెంట్ స్థితి', badge_settled: '✓ సెటిల్ అయింది', badge_pending: '⏳ పెండింగ్',
       kpi_delivered: 'డెలివరీ అయిన ఆర్డర్లు', kpi_sales: 'ఫుడ్ అమ్మకాలు', kpi_comm: 'కమిషన్ + జీఎస్టీ', kpi_net: 'నికరంగా రావలసినది',
       earn_hist: 'పూర్తయిన & రద్దైన ఆర్డర్లు',
-      nav_orders: 'ఆర్డర్లు', nav_menu: 'మెనూ & స్టాక్', nav_earn: 'పేమెంట్ ట్యాలీ',
+      nav_orders: 'ఆర్డర్లు', nav_menu: 'మెనూ & స్టాక్', nav_earn: 'పేమెంట్ ట్యాలీ', nav_settings: 'సెట్టింగ్స్',
+      set_heading: '⚙️ హోటల్ సెట్టింగ్స్',
+      photos_tap_sub: 'హోటల్ స్లైడర్ ఫోటోలు చూడటానికి, అప్‌లోడ్ లేదా డిలీట్ చేయడానికి ట్యాప్ చేయండి',
+      set_ratings_title: 'కస్టమర్ రేటింగ్స్ & రివ్యూలు',
+      set_ratings_sub: 'ఫుడ్ రేటింగ్స్ మరియు కస్టమర్ ఫీడ్‌బ్యాక్ చూడండి',
+      set_pin_title: 'కిచెన్ ఎంపిన్ మార్చండి',
+      set_pin_sub: 'మీ 4 అంకెల ప్రైవేట్ కిచెన్ లాగిన్ ఎంపిన్ అప్‌డేట్ చేయండి',
+      set_lang_title: 'భాష మార్చండి',
+      set_lang_sub: 'తెలుగు మరియు English మధ్య మార్చుకోండి',
       err_phone10: 'సరిగ్గా 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.',
       err_pin4: '4 అంకెల ఎంపిన్ నమోదు చేయండి.',
       verifying: 'ఎంపిన్ ధృవీకరిస్తోంది...',
@@ -1255,6 +1389,9 @@
       picked_up: '🛵 రైడర్ పికప్ చేసుకున్నారు',
       customer_lbl: 'కస్టమర్: ', food_bill: 'ఫుడ్ బిల్: ', your_payout: 'మీ పేమెంట్: ',
       toast_accepted: 'ఆర్డర్ అంగీకరించబడింది! వంట మొదలైంది ✓',
+      rej_modal_badge: '❌ ఆర్డర్ తిరస్కరించు',
+      rej_modal_title: 'తిరస్కరణ కారణం నమోదు చేయండి',
+      hc_title: 'డిలీట్ నిర్ధారించండి',
       prompt_reject: 'తిరస్కరణ కారణం నమోదు చేయండి (ఉదా: ఐటమ్ స్టాక్ లేదు / కిచెన్ క్లోజ్):',
       reject_default: 'ఐటమ్ స్టాక్ లేదు',
       toast_rejected: 'ఆర్డర్ తిరస్కరించబడింది',
@@ -2062,6 +2199,16 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('nav-' + tab).classList.add('active');
     if (tab === 'earnings') loadEarningsByDate();
+    if (tab === 'settings') renderHotelPhotos();
+  }
+
+  function toggleHotelPhotosPanel() {
+    const body = document.getElementById('hotelPhotosBody');
+    const arrow = document.getElementById('hotelPhotosArrow');
+    if (!body) return;
+    const isHidden = body.classList.toggle('hidden');
+    if (arrow) arrow.textContent = isHidden ? '▾' : '▴';
+    if (!isHidden) renderHotelPhotos();
   }
 
   // LIVE ORDERS
@@ -2194,17 +2341,31 @@
     loadHotelOrders();
   }
 
-  async function rejectOrder(orderId) {
-    const reason = prompt(t('prompt_reject'), t('reject_default'));
-    if (reason === null) return;
+  function rejectOrder(orderId) {
+    document.getElementById('rejectOrderIdInput').value = orderId;
+    const inp = document.getElementById('rejectReasonInput');
+    inp.value = t('reject_default');
+    document.getElementById('rejectOrderModal').classList.remove('hidden');
+    setTimeout(() => { inp.focus(); inp.select(); }, 60);
+  }
+
+  function closeRejectOrderModal() {
+    document.getElementById('rejectOrderModal').classList.add('hidden');
+  }
+
+  document.getElementById('rejectOrderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const orderId = document.getElementById('rejectOrderIdInput').value;
+    const reason = (document.getElementById('rejectReasonInput').value || '').trim() || 'Rejected by Hotel';
+    closeRejectOrderModal();
     const { error } = await db.from('orders').update({
       status: 'CANCELLED',
-      cancel_reason: reason.trim() || 'Rejected by Hotel'
+      cancel_reason: reason
     }).eq('id', orderId);
     if (error) return toast(t('err_prefix') + error.message);
     toast(t('toast_rejected'));
     loadHotelOrders();
-  }
+  });
 
   async function markReady(orderId) {
     const { error } = await db.from('orders').update({ status: 'READY' }).eq('id', orderId);
@@ -2525,14 +2686,29 @@
     loadHotelMenu();
   });
 
-  async function deleteMenuItem(itemId) {
+  let hotelConfirmCb = null;
+  function showHotelConfirm(msg, onConfirm) {
+    document.getElementById('hcMsg').textContent = msg;
+    hotelConfirmCb = onConfirm;
+    document.getElementById('hotelConfirmModal').classList.remove('hidden');
+  }
+  function closeHotelConfirm(confirmed) {
+    document.getElementById('hotelConfirmModal').classList.add('hidden');
+    const cb = hotelConfirmCb;
+    hotelConfirmCb = null;
+    if (confirmed && typeof cb === 'function') cb();
+  }
+
+  function deleteMenuItem(itemId) {
     const item = hotelMenu.find(i => i.id === itemId);
-    if (!confirm(t('confirm_delete', { name: item?.name || t('word_item') }))) return;
-    await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', itemId);
-    const { error } = await db.from('menu_items').delete().eq('id', itemId);
-    if (error) return toast(t('delete_failed') + error.message);
-    toast(t('toast_deleted'));
-    loadHotelMenu();
+    const msg = t('confirm_delete', { name: item?.name || t('word_item') });
+    showHotelConfirm(msg, async () => {
+      await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', itemId);
+      const { error } = await db.from('menu_items').delete().eq('id', itemId);
+      if (error) return toast(t('delete_failed') + error.message);
+      toast(t('toast_deleted'));
+      loadHotelMenu();
+    });
   }
 
   // CUSTOMER RATINGS & COMPLAINTS
