@@ -381,9 +381,9 @@
 
     #toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 120;
-      background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
+      background: #111827; color: #fff; padding: 10px 18px; border-radius: 16px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-      white-space: nowrap;
+      max-width: 92vw; text-align: center; line-height: 1.35;
     }
     .lang-opts { display: grid; gap: 10px; }
     .lang-opt {
@@ -1670,6 +1670,7 @@
     ['GPS supported ledu', 'GPS is not supported', 'GPS సపోర్ట్ లేదు'],
     ['Location teesukuntunnam...', 'Getting your location...', 'లొకేషన్ తీసుకుంటున్నాం...'],
     ['GPS Location attached ✓', null, 'GPS లొకేషన్ జతచేయబడింది ✓'],
+    ['Meeru Bobbili bayata unnaru — GPS attach cheyaledhu. Address tho order place cheyachu!', 'You are outside Bobbili — live GPS was not attached. You can still place your order using the address!', 'మీరు బొబ్బిలి బయట ఉన్నారు — లైవ్ GPS జత చేయలేదు. మీరు చిరునామాతో ఆర్డర్ చేయవచ్చు!'],
     ['Location permission deny ayyindi — address type cheyandi', 'Location permission denied — please type the address', 'లొకేషన్ అనుమతి నిరాకరించబడింది — చిరునామా టైప్ చేయండి'],
     ['Delivery address / landmark enter cheyandi', 'Enter the delivery address / landmark', 'డెలివరీ చిరునామా / ల్యాండ్‌మార్క్ ఇవ్వండి'],
     ['Phone, Name, inka 4-digit MPIN complete cheyandi', 'Please complete phone, name and 4-digit MPIN', 'ఫోన్, పేరు, 4 అంకెల MPIN పూర్తి చేయండి'],
@@ -2095,11 +2096,13 @@
     });
     return appLang === 'te' ? out.replace(/\bAM\b/i, 'ఉదయం').replace(/\bPM\b/i, 'సాయంత్రం') : out;
   }
-  function toast(msg) {
+  let toastTimer = null;
+  function toast(msg, ms = 2800) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 2600);
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, ms);
   }
   function ratingBadgeHtml(stats) {
     if (!stats || !stats.count) return `<span class="rating-pill new">⭐ New</span>`;
@@ -3595,12 +3598,26 @@
     toast('Location teesukuntunnam...');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        document.getElementById(targetInputId).value = `https://maps.google.com/?q=${lat},${lng}`;
+        const latNum = pos.coords.latitude;
+        const lngNum = pos.coords.longitude;
+        const distKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, latNum, lngNum);
+        const targetEl = document.getElementById(targetInputId);
+        if (distKm > SERVICE_RADIUS_KM) {
+          if (targetEl) targetEl.value = '';
+          toast(T('Meeru Bobbili bayata unnaru — GPS attach cheyaledhu. Address tho order place cheyachu!'), 4200);
+          return;
+        }
+        const lat = latNum.toFixed(6);
+        const lng = lngNum.toFixed(6);
+        if (targetEl) targetEl.value = `https://maps.google.com/?q=${lat},${lng}`;
+        if (targetInputId === 'chkLocUrl') {
+          const gpsBadge = document.getElementById('activeAddrGpsBadge');
+          if (gpsBadge) gpsBadge.textContent = '✓ GPS Location Attached';
+        }
         toast('GPS Location attached ✓');
       },
-      () => toast('Location permission deny ayyindi — address type cheyandi')
+      () => toast('Location permission deny ayyindi — address type cheyandi'),
+      { enableHighAccuracy: true, timeout: 10000 }
     );
   }
 
@@ -3767,7 +3784,13 @@
     }
     const rawAddress = (document.getElementById('chkAddress').value || '').trim();
     const pincode = (document.getElementById('chkPincode')?.value || '').replace(/\D/g, '').trim();
-    const locUrl = (document.getElementById('chkLocUrl').value || '').trim();
+    let locUrl = (document.getElementById('chkLocUrl').value || '').trim();
+    const parsedCoords = extractCoordsFromUrl(locUrl);
+    if (parsedCoords && haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, parsedCoords.lat, parsedCoords.lng) > SERVICE_RADIUS_KM) {
+      locUrl = '';
+      const locEl = document.getElementById('chkLocUrl');
+      if (locEl) locEl.value = '';
+    }
     if (!rawAddress) return toast('Delivery address / landmark enter cheyandi');
     if (!/^\d{6}$/.test(pincode)) return toast('Enter 6-digit delivery pincode');
 
