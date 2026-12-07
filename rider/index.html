@@ -2267,7 +2267,7 @@
     const path = `${currentRider.id}/${key}_${Date.now()}.jpg`;
     const { error } = await db.storage.from('rider-kyc').upload(path, blob, {
       contentType: 'image/jpeg',
-      upsert: true
+      upsert: false
     });
     if (error) throw new Error(`${key} upload failed: ${error.message}`);
     const { data } = db.storage.from('rider-kyc').getPublicUrl(path);
