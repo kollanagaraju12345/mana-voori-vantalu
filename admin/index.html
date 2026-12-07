@@ -2287,7 +2287,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
           </div>
         </div>
         <div class="order-meta">
-          PIN: <strong>${h.force_pin_change ? esc(h.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Comm: <strong>${h.commission_pct}%</strong> | GST: <strong>${h.gst_enabled ? `ON (${h.food_gst_pct || 5}%)` : 'OFF'}</strong> | Min: <strong>${inr(h.min_order_value ?? 150)}</strong> | Fee: <strong>${inr(h.fee_below_slab ?? 20)}/${inr(h.fee_above_slab ?? 15)}</strong>
+          PIN: <strong>${h.force_pin_change ? '•••• (Temp PIN sent)' : '•••• (Private)'}</strong> | Comm: <strong>${h.commission_pct}%</strong> | GST: <strong>${h.gst_enabled ? `ON (${h.food_gst_pct || 5}%)` : 'OFF'}</strong> | Min: <strong>${inr(h.min_order_value ?? 150)}</strong> | Fee: <strong>${inr(h.fee_below_slab ?? 20)}/${inr(h.fee_above_slab ?? 15)}</strong>
         </div>
         <div class="row-actions" style="margin-bottom:8px;">
           <input type="text" id="hpin-${h.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
@@ -2519,6 +2519,18 @@ ${HOTEL_PANEL_URL}`);
     return false;
   }
 
+  // rider KYC photos are PRIVATE now -> short-lived signed links (admin login only)
+  let kycUrlMap = {};
+  function kycUrl(u) { return kycUrlMap[u] || u; }
+  async function signKycUrl(u) {
+    try {
+      const m = String(u).match(/\/rider-kyc\/([^?]+)/);
+      if (!m) return u;
+      const { data, error } = await db.storage.from('rider-kyc').createSignedUrl(decodeURIComponent(m[1]), 900);
+      return (!error && data && data.signedUrl) ? data.signedUrl : u;
+    } catch (e) { return u; }
+  }
+
   async function loadRiders() {
     const { data, error } = await db.from('delivery_boys').select('*').order('created_at', { ascending: false });
     if (error) return toast(error.message);
@@ -2537,6 +2549,12 @@ ${HOTEL_PANEL_URL}`);
       if (!todayPending.length && existingDot) existingDot.remove();
     }
 
+    kycUrlMap = {};
+    await Promise.all(todayPending
+      .flatMap(r => [r.selfie_url, r.aadhaar_front_url, r.aadhaar_back_url, r.dl_photo_url])
+      .filter(Boolean)
+      .map(async u => { kycUrlMap[u] = await signKycUrl(u); }));
+
     const pendSec = document.getElementById('pendingRidersSection');
     pendSec.innerHTML = todayPending.length ? `
       <h4 style="font-size:14px; color:var(--primary); margin-bottom:8px;">⏳ Today's New Rider Requests (${todayPending.length})</h4>
@@ -2550,10 +2568,10 @@ ${HOTEL_PANEL_URL}`);
             <span class="badge b-orange">TODAY'S REQUEST</span>
           </div>
           <div class="kyc-grid">
-            ${r.selfie_url ? `<div class="kyc-thumb"><img src="${esc(r.selfie_url)}" alt="Selfie"/><a href="${esc(r.selfie_url)}" target="_blank">🤳 Live Selfie ↗</a></div>` : ''}
-            ${r.aadhaar_front_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_front_url)}" alt="ID Front"/><a href="${esc(r.aadhaar_front_url)}" target="_blank">🪪 ID Front ↗</a></div>` : ''}
-            ${r.aadhaar_back_url ? `<div class="kyc-thumb"><img src="${esc(r.aadhaar_back_url)}" alt="ID Back"/><a href="${esc(r.aadhaar_back_url)}" target="_blank">🪪 ID Back ↗</a></div>` : ''}
-            ${r.dl_photo_url ? `<div class="kyc-thumb"><img src="${esc(r.dl_photo_url)}" alt="DL"/><a href="${esc(r.dl_photo_url)}" target="_blank">🏍️ Driving Lic ↗</a></div>` : ''}
+            ${r.selfie_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.selfie_url))}" alt="Selfie"/><a href="${esc(kycUrl(r.selfie_url))}" target="_blank">🤳 Live Selfie ↗</a></div>` : ''}
+            ${r.aadhaar_front_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.aadhaar_front_url))}" alt="ID Front"/><a href="${esc(kycUrl(r.aadhaar_front_url))}" target="_blank">🪪 ID Front ↗</a></div>` : ''}
+            ${r.aadhaar_back_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.aadhaar_back_url))}" alt="ID Back"/><a href="${esc(kycUrl(r.aadhaar_back_url))}" target="_blank">🪪 ID Back ↗</a></div>` : ''}
+            ${r.dl_photo_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.dl_photo_url))}" alt="DL"/><a href="${esc(kycUrl(r.dl_photo_url))}" target="_blank">🏍️ Driving Lic ↗</a></div>` : ''}
           </div>
           <div class="row-actions">
             <button class="btn btn-green btn-sm" onclick="decideRiderKyc('${r.id}', 'APPROVED')">✓ Approve Rider</button>
@@ -2603,7 +2621,7 @@ ${HOTEL_PANEL_URL}`);
           </div>
         </div>
         <div class="order-meta">
-          PIN: <strong>${r.force_pin_change ? esc(r.login_pin) + ' (Temp)' : '•••• (Private)'}</strong> | Per Order Payout: <strong>${inr(r.per_order_payout)}</strong>
+          PIN: <strong>${r.force_pin_change ? '•••• (Temp PIN sent)' : '•••• (Private)'}</strong> | Per Order Payout: <strong>${inr(r.per_order_payout)}</strong>
         </div>
         <div class="row-actions" style="margin-bottom:8px;">
           <input type="text" id="rpin-${r.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
