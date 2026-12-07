@@ -2200,7 +2200,7 @@
   }
 
   async function loadAllRatings() {
-    const { data } = await db.from('review_ratings_public').select('hotel_id, rider_id, food_rating, delivery_rating');
+    const { data } = await db.rpc('get_review_ratings');
     const hAcc = {}, rAcc = {};
     (data || []).forEach(r => {
       if (r.hotel_id && r.food_rating) {
