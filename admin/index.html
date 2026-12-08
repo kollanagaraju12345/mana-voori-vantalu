@@ -326,6 +326,24 @@
   <div class="splash-loader-dots"><span></span><span></span><span></span></div>
 </div>
 
+<!-- BIOMETRIC / FINGERPRINT UNLOCK OVERLAY -->
+<div id="bioLockOverlay" class="modal-bg hidden" style="z-index:250; background:rgba(17,24,39,0.94);">
+  <div class="modal-card" style="max-width:360px; text-align:center; padding:26px 20px;">
+    <div style="font-size:44px; margin-bottom:10px;">👆</div>
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:6px; color:var(--dark);">Admin Fingerprint Lock</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:18px;">
+      Verify your fingerprint / device biometric to unlock Mana Voori Vantalu Admin Panel.
+    </p>
+    <button type="button" class="btn btn-primary btn-block" id="bioUnlockBtn" onclick="verifyBiometricLock()" style="padding:12px; font-size:14px;">
+      🔓 Unlock with Fingerprint
+    </button>
+    <button type="button" class="btn btn-outline btn-block btn-sm" style="margin-top:10px;" onclick="logoutAdmin()">
+      Logout &amp; Use Password + 2FA
+    </button>
+    <p id="bioLockErr" style="color:var(--red); font-size:12px; margin-top:10px; display:none;"></p>
+  </div>
+</div>
+
 <section id="loginView">
   <div class="login-box">
     <div class="brand-pill">🍲 Mana Voori Vantalu • Only for Admin</div>
@@ -634,6 +652,22 @@
         </div>
       </div>
 
+
+      <!-- INBUILT FINGERPRINT / BIOMETRIC LOCK (WEBAUTHN) -->
+      <div class="card" style="border:1.5px solid #86efac; background:#f0fdf4;">
+        <div class="card-hdr">
+          <h4 style="color:#166534;">👆 Fingerprint / Biometric Lock</h4>
+          <span class="badge b-gray" id="bioStatusBadge">OFF</span>
+        </div>
+        <p style="font-size:12px; color:#374151; margin-bottom:10px;">
+          Enable inbuilt device fingerprint lock on app open/resume (works in supported browsers &amp; WebViews).
+        </p>
+        <div id="bioControlsBox" class="row-actions">
+          <button type="button" class="btn btn-green btn-sm" id="bioToggleBtn" onclick="toggleBiometricLock()">👆 Enable Fingerprint Lock</button>
+        </div>
+        <p id="bioSupportNote" style="font-size:11.5px; color:var(--muted); margin-top:8px; display:none;"></p>
+      </div>
+
       <!-- Firebase Push Notification Broadcast Panel -->
       <div class="card" style="border:1.5px solid #fdba74; background:#fffaf5;">
         <div class="card-hdr">
@@ -821,7 +855,7 @@
   const APP_NAME = "Mana Voori Vantalu";
   // Optional extra lock: add your exact Admin login email(s) here in lowercase (e.g. ['admin@gmail.com']).
   // Leave empty [] to allow any Supabase Auth admin account (ensure "Allow new users to sign up" is OFF in Supabase Auth).
-  const ALLOWED_ADMIN_EMAILS = [];
+  const ALLOWED_ADMIN_EMAILS = ['kollanagaraju12345@gmail.com'];
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
 
@@ -1262,8 +1296,10 @@
       loadDeleteRequests(),
       loadAreaRequests(),
       loadPushHistory(),
-      loadMfaSettingsUI()
+      loadMfaSettingsUI(),
+      updateBioSettingsUI()
     ]);
+    promptBioLockIfEnabled();
     subscribeRealtime();
   }
 
@@ -1332,6 +1368,7 @@
       loadAreaRequests();
       loadPushHistory();
       loadMfaSettingsUI();
+      updateBioSettingsUI();
     }
   }
 
@@ -3433,6 +3470,180 @@ ${RIDER_PANEL_URL}`);
     cachedPushRows = rows;
     renderPushHistoryUI();
   }
+
+
+  // =====================================================================
+  // INBUILT FINGERPRINT / BIOMETRIC LOCK (WEBAUTHN PLATFORM AUTHENTICATOR)
+  // =====================================================================
+  const LS_BIO_CRED_ID = 'mvv_admin_bio_cred_v1';
+  let bioUnlockedThisSession = false;
+
+  function bufToB64(buf) {
+    return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  }
+  function b64ToBuf(b64) {
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr.buffer;
+  }
+  function isBioEnabled() {
+    try { return Boolean(localStorage.getItem(LS_BIO_CRED_ID)); } catch { return false; }
+  }
+
+  async function isWebAuthnPlatformAvailable() {
+    try {
+      if (!window.PublicKeyCredential || !navigator.credentials) return false;
+      if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+        return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      }
+      return true;
+    } catch { return false; }
+  }
+
+  async function updateBioSettingsUI() {
+    const badge = document.getElementById('bioStatusBadge');
+    const btn = document.getElementById('bioToggleBtn');
+    const note = document.getElementById('bioSupportNote');
+    if (!badge || !btn) return;
+
+    const supported = await isWebAuthnPlatformAvailable();
+    const enabled = isBioEnabled();
+
+    if (!supported) {
+      badge.className = 'badge b-amber';
+      badge.textContent = 'USE PHONE LOCK';
+      btn.disabled = true;
+      btn.className = 'btn btn-outline btn-sm';
+      btn.textContent = '👆 Not supported in this WebView';
+      if (note) {
+        note.style.display = 'block';
+        note.textContent = 'Note: Your Vivo iManager Fingerprint App Lock already protects this app.';
+      }
+      return;
+    }
+
+    if (note) note.style.display = 'none';
+    btn.disabled = false;
+    if (enabled) {
+      badge.className = 'badge b-green';
+      badge.textContent = 'ENABLED ✓';
+      btn.className = 'btn btn-red btn-sm';
+      btn.textContent = 'Disable Fingerprint Lock';
+    } else {
+      badge.className = 'badge b-gray';
+      badge.textContent = 'OFF';
+      btn.className = 'btn btn-green btn-sm';
+      btn.textContent = '👆 Enable Fingerprint Lock';
+    }
+  }
+
+  async function toggleBiometricLock() {
+    if (!(await requireAdminSession())) return;
+    if (isBioEnabled()) {
+      showAdminConfirm('Disable inbuilt Fingerprint Lock?', () => {
+        try { localStorage.removeItem(LS_BIO_CRED_ID); } catch {}
+        bioUnlockedThisSession = true;
+        toast('Fingerprint Lock Disabled');
+        updateBioSettingsUI();
+      }, 'btn-red', 'Disable Fingerprint Lock');
+      return;
+    }
+
+    const supported = await isWebAuthnPlatformAvailable();
+    if (!supported) return toast('Device fingerprint API not supported here');
+
+    const btn = document.getElementById('bioToggleBtn');
+    btn.disabled = true;
+    btn.textContent = 'Touch fingerprint sensor...';
+    try {
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const userId = crypto.getRandomValues(new Uint8Array(16));
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: APP_NAME + ' Admin' },
+          user: {
+            id: userId,
+            name: 'kollanagaraju12345@gmail.com',
+            displayName: 'MVV Admin'
+          },
+          pubKeyCredParams: [
+            { type: 'public-key', alg: -7 },
+            { type: 'public-key', alg: -257 }
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            userVerification: 'required'
+          },
+          timeout: 60000
+        }
+      });
+      if (!cred || !cred.rawId) throw new Error('Biometric registration cancelled');
+      localStorage.setItem(LS_BIO_CRED_ID, bufToB64(cred.rawId));
+      bioUnlockedThisSession = true;
+      toast('👆 Fingerprint Lock Enabled ✓');
+    } catch (err) {
+      toast('Fingerprint setup failed: ' + (err?.message || 'Cancelled'));
+    } finally {
+      btn.disabled = false;
+      updateBioSettingsUI();
+    }
+  }
+
+  async function verifyBiometricLock() {
+    const errEl = document.getElementById('bioLockErr');
+    const btn = document.getElementById('bioUnlockBtn');
+    const credB64 = localStorage.getItem(LS_BIO_CRED_ID);
+    if (!credB64) {
+      document.getElementById('bioLockOverlay')?.classList.add('hidden');
+      bioUnlockedThisSession = true;
+      return true;
+    }
+
+    if (errEl) errEl.style.display = 'none';
+    if (btn) { btn.disabled = true; btn.textContent = 'Verifying Fingerprint...'; }
+    try {
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: [{ id: b64ToBuf(credB64), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      bioUnlockedThisSession = true;
+      document.getElementById('bioLockOverlay')?.classList.add('hidden');
+      return true;
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = 'Fingerprint verification failed or cancelled. Try again.';
+        errEl.style.display = 'block';
+      }
+      return false;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔓 Unlock with Fingerprint'; }
+    }
+  }
+
+  function promptBioLockIfEnabled() {
+    if (!isBioEnabled() || bioUnlockedThisSession) return;
+    const appVisible = !document.getElementById('appView')?.classList.contains('hidden');
+    if (!appVisible) return;
+    document.getElementById('bioLockOverlay')?.classList.remove('hidden');
+    setTimeout(() => verifyBiometricLock(), 250);
+  }
+
+  // Re-lock when app goes to background & comes back
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isBioEnabled()) {
+      bioUnlockedThisSession = false;
+    } else if (!document.hidden && isBioEnabled() && !bioUnlockedThisSession) {
+      promptBioLockIfEnabled();
+    }
+  });
+
 
 initAuth();
 </script>
