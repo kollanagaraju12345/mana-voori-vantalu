@@ -343,6 +343,20 @@
       <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Login to Dashboard</button>
       <p id="loginErr" style="color:var(--red); font-size:12px; display:none;"></p>
     </form>
+
+    <!-- 2FA TOTP VERIFICATION STEP -->
+    <form id="mfaChallengeForm" class="form-grid hidden">
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px; font-size:12.5px; color:#1e40af; font-weight:600;">
+        🔐 2FA Security Active — Enter the 6-digit code from your Google Authenticator app.
+      </div>
+      <div class="field">
+        <label>6-Digit Authenticator Code</label>
+        <input type="text" inputmode="numeric" id="mfaCodeInput" maxlength="6" placeholder="000000" autocomplete="one-time-code" style="text-align:center; font-size:20px; font-weight:800; letter-spacing:6px;" required />
+      </div>
+      <button type="submit" class="btn btn-green btn-block" id="mfaVerifyBtn">Verify &amp; Open Dashboard ✓</button>
+      <button type="button" class="btn btn-outline btn-block btn-sm" onclick="cancelMfaLogin()">← Back to Login</button>
+      <p id="mfaErr" style="color:var(--red); font-size:12px; display:none;"></p>
+    </form>
   </div>
 </section>
 
@@ -580,6 +594,46 @@
     <section id="tab-settings" class="tab-view">
       <div class="section-title"><span>⚙️ Admin Settings &amp; Broadcasts</span></div>
 
+      <!-- 2FA SECURITY (GOOGLE AUTHENTICATOR TOTP) -->
+      <div class="card" style="border:1.5px solid #93c5fd; background:#f8fafc;">
+        <div class="card-hdr">
+          <h4 style="color:#1e40af;">🔐 Two-Factor Authentication (2FA)</h4>
+          <span class="badge b-gray" id="mfaStatusBadge">CHECKING...</span>
+        </div>
+        <p style="font-size:12px; color:#374151; margin-bottom:10px;">
+          Protect Admin login with Google Authenticator / Authy 6-digit TOTP code. Even if someone knows your password, they cannot login without your phone.
+        </p>
+
+        <div id="mfaDisabledBox" class="hidden">
+          <button type="button" class="btn btn-blue btn-sm" id="mfaStartEnrollBtn" onclick="startMfaEnroll()">🛡️ Enable 2FA (Google Authenticator)</button>
+        </div>
+
+        <div id="mfaEnrollBox" class="hidden" style="background:#fff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-top:8px;">
+          <div style="font-size:12.5px; font-weight:700; color:#1e40af; margin-bottom:8px;">1. Scan this QR Code in Google Authenticator:</div>
+          <div style="text-align:center; margin-bottom:10px;">
+            <img id="mfaQrImg" src="" alt="2FA QR Code" style="width:180px; height:180px; border:1px solid var(--border); border-radius:10px; background:#fff; padding:6px;" />
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">Or enter secret key manually:</div>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
+            <code id="mfaSecretText" style="flex:1; background:#f3f4f6; padding:6px 8px; border-radius:6px; font-size:12px; word-break:break-all; font-weight:700;"></code>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyMfaSecret()">Copy</button>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">2. Enter 6-digit code from app to activate:</div>
+          <div class="row-actions">
+            <input type="text" inputmode="numeric" id="mfaEnrollCode" maxlength="6" placeholder="6-digit code" style="max-width:150px; text-align:center; font-weight:800; letter-spacing:3px;" />
+            <button type="button" class="btn btn-green btn-sm" id="mfaConfirmEnrollBtn" onclick="confirmMfaEnroll()">Verify &amp; Activate ✓</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="cancelMfaEnroll()">Cancel</button>
+          </div>
+        </div>
+
+        <div id="mfaEnabledBox" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:700; color:var(--green);">✅ 2FA is Active on this Admin account</span>
+            <button type="button" class="btn btn-red btn-sm" onclick="disableMfa()">Disable 2FA</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Firebase Push Notification Broadcast Panel -->
       <div class="card" style="border:1.5px solid #fdba74; background:#fffaf5;">
         <div class="card-hdr">
@@ -762,6 +816,9 @@
 
 <script>
   const APP_NAME = "Mana Voori Vantalu";
+  // Optional extra lock: add your exact Admin login email(s) here in lowercase (e.g. ['admin@gmail.com']).
+  // Leave empty [] to allow any Supabase Auth admin account (ensure "Allow new users to sign up" is OFF in Supabase Auth).
+  const ALLOWED_ADMIN_EMAILS = [];
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
 
@@ -953,9 +1010,51 @@
     if (box) box.innerHTML = renderTempPinBoxHtml(key);
   }
 
+  let pendingMfaFactorId = null;
+  let enrollingMfaFactorId = null;
+  let activeVerifiedMfaFactorId = null;
+
+  function isAuthorizedAdminUser(user) {
+    if (!user || !user.email) return false;
+    if (Array.isArray(ALLOWED_ADMIN_EMAILS) && ALLOWED_ADMIN_EMAILS.length > 0) {
+      const email = String(user.email).trim().toLowerCase();
+      return ALLOWED_ADMIN_EMAILS.map(e => String(e).trim().toLowerCase()).includes(email);
+    }
+    return true;
+  }
+
+  async function checkMfaAndRoute() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session || !isAuthorizedAdminUser(session.user)) {
+      await db.auth.signOut();
+      const errEl = document.getElementById('loginErr');
+      if (errEl) {
+        errEl.textContent = 'Access denied: Unauthorized admin account.';
+        errEl.style.display = 'block';
+      }
+      toast('Unauthorized admin account');
+      return;
+    }
+    const { data: aalData, error: aalErr } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (!aalErr && aalData && aalData.nextLevel === 'aal2' && aalData.currentLevel !== 'aal2') {
+      const { data: factors } = await db.auth.mfa.listFactors();
+      const totpFactor = (factors?.totp || []).find(f => f.status === 'verified');
+      if (totpFactor) {
+        pendingMfaFactorId = totpFactor.id;
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('mfaChallengeForm').classList.remove('hidden');
+        document.getElementById('mfaCodeInput').value = '';
+        document.getElementById('mfaErr').style.display = 'none';
+        setTimeout(() => document.getElementById('mfaCodeInput')?.focus(), 80);
+        return;
+      }
+    }
+    showApp();
+  }
+
   async function initAuth() {
     const { data: { session } } = await db.auth.getSession();
-    if (session) showApp();
+    if (session) await checkMfaAndRoute();
   }
 
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -975,10 +1074,168 @@
       errEl.style.display = 'block';
       return;
     }
+    await checkMfaAndRoute();
+  });
+
+  document.getElementById('mfaChallengeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = (document.getElementById('mfaCodeInput').value || '').replace(/\D/g, '').trim();
+    const errEl = document.getElementById('mfaErr');
+    const btn = document.getElementById('mfaVerifyBtn');
+    errEl.style.display = 'none';
+
+    if (code.length !== 6) {
+      errEl.textContent = 'Enter exact 6-digit code from Authenticator app.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (!pendingMfaFactorId) {
+      errEl.textContent = '2FA session expired. Please login again.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Verifying 2FA...';
+    const { error } = await db.auth.mfa.challengeAndVerify({
+      factorId: pendingMfaFactorId,
+      code
+    });
+    btn.disabled = false;
+    btn.textContent = 'Verify & Open Dashboard ✓';
+
+    if (error) {
+      errEl.textContent = error.message || 'Invalid 2FA code. Try again.';
+      errEl.style.display = 'block';
+      return;
+    }
+    pendingMfaFactorId = null;
+    document.getElementById('mfaChallengeForm').classList.add('hidden');
+    document.getElementById('loginForm').classList.remove('hidden');
     showApp();
   });
 
+  async function cancelMfaLogin() {
+    pendingMfaFactorId = null;
+    await db.auth.signOut();
+    document.getElementById('mfaChallengeForm').classList.add('hidden');
+    document.getElementById('loginForm').classList.remove('hidden');
+  }
+
+  async function loadMfaSettingsUI() {
+    const badge = document.getElementById('mfaStatusBadge');
+    const disBox = document.getElementById('mfaDisabledBox');
+    const enrBox = document.getElementById('mfaEnrollBox');
+    const enaBox = document.getElementById('mfaEnabledBox');
+    if (!badge) return;
+
+    enrBox.classList.add('hidden');
+    const { data: factors, error } = await db.auth.mfa.listFactors();
+    if (error) {
+      badge.className = 'badge b-red';
+      badge.textContent = 'ERROR';
+      return;
+    }
+    const verified = (factors?.totp || []).find(f => f.status === 'verified');
+    if (verified) {
+      activeVerifiedMfaFactorId = verified.id;
+      badge.className = 'badge b-green';
+      badge.textContent = 'ENABLED ✓';
+      disBox.classList.add('hidden');
+      enaBox.classList.remove('hidden');
+    } else {
+      activeVerifiedMfaFactorId = null;
+      badge.className = 'badge b-amber';
+      badge.textContent = 'NOT ENABLED';
+      enaBox.classList.add('hidden');
+      disBox.classList.remove('hidden');
+    }
+  }
+
+  async function startMfaEnroll() {
+    if (!(await requireAdminSession())) return;
+    const btn = document.getElementById('mfaStartEnrollBtn');
+    btn.disabled = true;
+    btn.textContent = 'Generating QR...';
+
+    // Clean up any old unverified factors first
+    try {
+      const { data: existing } = await db.auth.mfa.listFactors();
+      const unverified = (existing?.all || []).filter(f => f.status === 'unverified');
+      for (const f of unverified) {
+        await db.auth.mfa.unenroll({ factorId: f.id });
+      }
+    } catch (_) {}
+
+    const { data, error } = await db.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: 'MVV Admin Authenticator'
+    });
+    btn.disabled = false;
+    btn.textContent = '🛡️ Enable 2FA (Google Authenticator)';
+
+    if (error || !data) {
+      return toast('2FA setup error: ' + (error?.message || 'Enable MFA in Supabase Auth settings'));
+    }
+
+    enrollingMfaFactorId = data.id;
+    document.getElementById('mfaQrImg').src = data.totp.qr_code;
+    document.getElementById('mfaSecretText').textContent = data.totp.secret;
+    document.getElementById('mfaEnrollCode').value = '';
+    document.getElementById('mfaDisabledBox').classList.add('hidden');
+    document.getElementById('mfaEnrollBox').classList.remove('hidden');
+  }
+
+  function copyMfaSecret() {
+    const sec = document.getElementById('mfaSecretText')?.textContent || '';
+    if (!sec) return;
+    navigator.clipboard?.writeText(sec);
+    toast('2FA Secret Key copied ✓');
+  }
+
+  async function cancelMfaEnroll() {
+    if (enrollingMfaFactorId) {
+      try { await db.auth.mfa.unenroll({ factorId: enrollingMfaFactorId }); } catch (_) {}
+      enrollingMfaFactorId = null;
+    }
+    loadMfaSettingsUI();
+  }
+
+  async function confirmMfaEnroll() {
+    const code = (document.getElementById('mfaEnrollCode').value || '').replace(/\D/g, '').trim();
+    if (code.length !== 6) return toast('Enter exact 6-digit code');
+    if (!enrollingMfaFactorId) return toast('Restart 2FA setup');
+
+    const btn = document.getElementById('mfaConfirmEnrollBtn');
+    btn.disabled = true;
+    btn.textContent = 'Verifying...';
+    const { error } = await db.auth.mfa.challengeAndVerify({
+      factorId: enrollingMfaFactorId,
+      code
+    });
+    btn.disabled = false;
+    btn.textContent = 'Verify & Activate ✓';
+
+    if (error) return toast('Invalid code: ' + error.message);
+    enrollingMfaFactorId = null;
+    toast('🔐 2FA Enabled Successfully!');
+    loadMfaSettingsUI();
+  }
+
+  function disableMfa() {
+    if (!activeVerifiedMfaFactorId) return;
+    showAdminConfirm('Disable 2FA security on this Admin account?', async () => {
+      if (!(await requireAdminSession())) return;
+      const { error } = await db.auth.mfa.unenroll({ factorId: activeVerifiedMfaFactorId });
+      if (error) return toast('Disable failed: ' + error.message);
+      activeVerifiedMfaFactorId = null;
+      toast('2FA Disabled');
+      loadMfaSettingsUI();
+    }, 'btn-red', 'Disable 2FA');
+  }
+
   async function logoutAdmin() {
+    try { await db.removeAllChannels(); } catch (_) {}
     await db.auth.signOut();
     location.reload();
   }
@@ -1001,7 +1258,8 @@
       loadOrders(),
       loadDeleteRequests(),
       loadAreaRequests(),
-      loadPushHistory()
+      loadPushHistory(),
+      loadMfaSettingsUI()
     ]);
     subscribeRealtime();
   }
@@ -1070,6 +1328,7 @@
       loadDeleteRequests();
       loadAreaRequests();
       loadPushHistory();
+      loadMfaSettingsUI();
     }
   }
 
@@ -1370,10 +1629,20 @@ Rider Panel: ${RIDER_PANEL_URL}`
   async function requireAdminSession() {
     try {
       const { data: { session }, error } = await db.auth.getSession();
-      if (error || !session || !session.user) {
-        toast('Admin session expired — please login again');
+      if (error || !session || !session.user || !isAuthorizedAdminUser(session.user)) {
+        toast('Admin session expired or unauthorized — please login again');
+        try { await db.removeAllChannels(); } catch (_) {}
+        try { await db.auth.signOut(); } catch (_) {}
         document.getElementById('appView')?.classList.add('hidden');
         document.getElementById('loginView')?.classList.remove('hidden');
+        return false;
+      }
+      const { data: aal } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+        toast('2FA verification required');
+        document.getElementById('appView')?.classList.add('hidden');
+        document.getElementById('loginView')?.classList.remove('hidden');
+        await checkMfaAndRoute();
         return false;
       }
       return true;
@@ -1492,6 +1761,11 @@ Rider Panel: ${RIDER_PANEL_URL}`
   async function loadSettlements() {
     const fromDate = document.getElementById('settleFromDate').value || getTodayIST();
     const toDate = document.getElementById('settleToDate').value || fromDate;
+    if (fromDate > toDate) {
+      toast('⚠️ From Date cannot be after To Date');
+      document.getElementById('settleToDate').value = fromDate;
+      return;
+    }
     const isSingleDay = fromDate === toDate;
     const { start, end } = istRange(fromDate, toDate);
 
@@ -1682,18 +1956,48 @@ Rider Panel: ${RIDER_PANEL_URL}`
     switchTallySubTab('DAYCLOSE', btn);
   }
 
+  const settlingInFlight = new Set();
+
   async function markSettled(dateStr, entityType, entityId, ordersCount, codCash, payableAmount) {
     if (!(await requireAdminSession())) return;
+    const lockKey = `${dateStr}_${entityType}_${entityId}`;
+    if (settlingInFlight.has(lockKey)) return toast('Settlement already in progress...');
+
     showAdminConfirm('Lock this settlement as PAID / SETTLED?', async () => {
       if (!(await requireAdminSession())) return;
-      const { error } = await db.from('daily_settlements').insert([{
-        settlement_date: dateStr, entity_type: entityType, entity_id: entityId,
-        orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
-        status: 'SETTLED', settled_at: new Date().toISOString()
-      }]);
-      if (error) return toast('Save error: ' + error.message);
-      toast('Settlement saved ✓');
-      loadSettlements();
+      if (settlingInFlight.has(lockKey)) return;
+      settlingInFlight.add(lockKey);
+      try {
+        const { data: existing } = await db.from('daily_settlements')
+          .select('id')
+          .eq('settlement_date', dateStr)
+          .eq('entity_type', entityType)
+          .eq('entity_id', entityId)
+          .eq('status', 'SETTLED')
+          .limit(1);
+        if (existing && existing.length > 0) {
+          toast('Already settled ✓');
+          loadSettlements();
+          return;
+        }
+        const { error } = await db.from('daily_settlements').insert([{
+          settlement_date: dateStr, entity_type: entityType, entity_id: entityId,
+          orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
+          status: 'SETTLED', settled_at: new Date().toISOString()
+        }]);
+        if (error) {
+          if (error.code === '23505' || /duplicate/i.test(error.message || '')) {
+            toast('Already settled ✓');
+            loadSettlements();
+            return;
+          }
+          return toast('Save error: ' + error.message);
+        }
+        toast('Settlement saved ✓');
+        loadSettlements();
+      } finally {
+        settlingInFlight.delete(lockKey);
+      }
     }, 'btn-green', 'Confirm Settlement');
   }
 
@@ -1788,7 +2092,26 @@ Rider Panel: ${RIDER_PANEL_URL}`
     document.getElementById('dcUpiTotal').textContent = inr(upiTotal);
     document.getElementById('dcNetProfit').textContent = inr(netTotal);
 
-    const store = loadJsonLS(LS_DAY_CLOSE, {});
+    let store = loadJsonLS(LS_DAY_CLOSE, {});
+    try {
+      const { data: dcRows, error: dcErr } = await db
+        .from('admin_day_closes')
+        .select('*')
+        .order('close_date', { ascending: false })
+        .limit(90);
+      if (!dcErr && Array.isArray(dcRows)) {
+        const merged = { ...store };
+        dcRows.forEach(row => {
+          merged[row.close_date] = {
+            closed: Boolean(row.is_closed),
+            closedAt: row.closed_at,
+            snapshot: row.snapshot || {}
+          };
+        });
+        store = merged;
+        saveJsonLS(LS_DAY_CLOSE, store);
+      }
+    } catch (_) {}
     const dayObj = store[dateStr] || { closed: false, closedAt: null };
 
     const badge = document.getElementById('dcStatusBadge');
@@ -1870,18 +2193,35 @@ Rider Panel: ${RIDER_PANEL_URL}`
         toast(`⚠️ Pending: ${names}`);
         return;
       }
-      showAdminConfirm(`All Clear for ${dateStr}! Lock and close this day financially?`, () => {
+      showAdminConfirm(`All Clear for ${dateStr}! Lock and close this day financially?`, async () => {
+        const closedAt = new Date().toISOString();
         store[dateStr].closed = true;
-        store[dateStr].closedAt = new Date().toISOString();
+        store[dateStr].closedAt = closedAt;
         store[dateStr].snapshot = dcLiveState.snapshot;
         saveJsonLS(LS_DAY_CLOSE, store);
+        try {
+          await db.from('admin_day_closes').upsert([{
+            close_date: dateStr,
+            is_closed: true,
+            closed_at: closedAt,
+            snapshot: dcLiveState.snapshot || {}
+          }], { onConflict: 'close_date' });
+        } catch (_) {}
         toast(`🔒 ${dateStr} Closed (All Clear ✓)`);
         loadDayCloseStatus();
       }, 'btn-green', 'Close Day');
     } else {
-      showAdminConfirm(`Reopen ${dateStr}?`, () => {
+      showAdminConfirm(`Reopen ${dateStr}?`, async () => {
         store[dateStr].closed = false;
         saveJsonLS(LS_DAY_CLOSE, store);
+        try {
+          await db.from('admin_day_closes').upsert([{
+            close_date: dateStr,
+            is_closed: false,
+            closed_at: null,
+            snapshot: store[dateStr].snapshot || dcLiveState.snapshot || {}
+          }], { onConflict: 'close_date' });
+        } catch (_) {}
         toast(`Day ${dateStr} Reopened`);
         loadDayCloseStatus();
       }, 'btn-primary', 'Reopen Day');
@@ -1899,7 +2239,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
 
     const { data, error } = await db
       .from('orders')
-      .select('*, hotels(id, name, phone, fssai_number)')
+      .select('*, hotels(id, name, phone, fssai_number, gst_number)')
       .eq('status', 'DELIVERED')
       .gte('created_at', start)
       .lte('created_at', end);
@@ -1943,7 +2283,25 @@ Rider Panel: ${RIDER_PANEL_URL}`
     profEl.className = 'val ' + (totalProfit >= 0 ? 'green' : 'red');
 
     const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    orders.forEach(o => {
+      if (o.hotel_id && o.hotels?.gst_number) gstNos[o.hotel_id] = o.hotels.gst_number;
+    });
     const gstSettled = loadJsonLS(LS_GST_SETTLED, {});
+    try {
+      const { data: mRows, error: mErr } = await db
+        .from('monthly_gst_settlements')
+        .select('*')
+        .eq('month_str', monthStr);
+      if (!mErr && Array.isArray(mRows)) {
+        mRows.forEach(r => {
+          const k = `${r.month_str}_${r.hotel_id}`;
+          gstSettled[k] = { amount: Number(r.gst_amount || 0), gstNo: r.gst_number || '', settledAt: r.settled_at };
+          if (r.gst_number) gstNos[r.hotel_id] = r.gst_number;
+        });
+        saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
+        saveJsonLS(LS_GST_SETTLED, gstSettled);
+      }
+    } catch (_) {}
 
     const shopArr = Object.values(shopMap);
     const box = document.getElementById('shopGstList');
@@ -1983,25 +2341,50 @@ Rider Panel: ${RIDER_PANEL_URL}`
     }).join('');
   }
 
-  function saveHotelGstNo(hotelId) {
+  async function saveHotelGstNo(hotelId) {
+    if (!(await requireAdminSession())) return;
     const val = (document.getElementById('gstno-' + hotelId)?.value || '').trim().toUpperCase();
     const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
     gstNos[hotelId] = val;
     saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
+    try {
+      await db.from('hotels').update({ gst_number: val || null }).eq('id', hotelId);
+    } catch (_) {}
     toast('Hotel GST Number saved ✓');
   }
 
-  function toggleMonthlyGstSettled(monthStr, hotelId, amount, markSettled) {
+  async function toggleMonthlyGstSettled(monthStr, hotelId, amount, markSettled) {
+    if (!(await requireAdminSession())) return;
     const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
     const gstSettled = loadJsonLS(LS_GST_SETTLED, {});
     const key = `${monthStr}_${hotelId}`;
     if (markSettled) {
       const gstNo = (document.getElementById('gstno-' + hotelId)?.value || gstNos[hotelId] || '').trim().toUpperCase();
-      if (gstNo) { gstNos[hotelId] = gstNo; saveJsonLS(LS_HOTEL_GST_NOS, gstNos); }
-      gstSettled[key] = { amount: Number(amount), gstNo, settledAt: new Date().toISOString() };
+      const settledAt = new Date().toISOString();
+      if (gstNo) {
+        gstNos[hotelId] = gstNo;
+        saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
+        try { await db.from('hotels').update({ gst_number: gstNo }).eq('id', hotelId); } catch (_) {}
+      }
+      gstSettled[key] = { amount: Number(amount), gstNo, settledAt };
+      try {
+        await db.from('monthly_gst_settlements').upsert([{
+          month_str: monthStr,
+          hotel_id: hotelId,
+          gst_number: gstNo || null,
+          gst_amount: Number(amount),
+          settled_at: settledAt
+        }], { onConflict: 'month_str,hotel_id' });
+      } catch (_) {}
       toast('Monthly GST Settlement saved ✓');
     } else {
       delete gstSettled[key];
+      try {
+        await db.from('monthly_gst_settlements')
+          .delete()
+          .eq('month_str', monthStr)
+          .eq('hotel_id', hotelId);
+      } catch (_) {}
       toast('GST settlement reverted');
     }
     saveJsonLS(LS_GST_SETTLED, gstSettled);
