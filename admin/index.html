@@ -688,9 +688,12 @@
         </form>
 
         <div class="divider"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong style="font-size:12.5px; color:#374151;">📜 Recent Sent Notifications</strong>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadPushHistory()">↻</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+          <strong style="font-size:12.5px; color:#374151;">🔔 Latest Sent Notification</strong>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadPushHistory()">↻</button>
+            <button type="button" class="btn btn-outline btn-sm" id="pushHistoryToggleBtn" onclick="togglePushHistoryView()">📜 History</button>
+          </div>
         </div>
         <div id="pushHistoryList"></div>
       </div>
@@ -2124,10 +2127,9 @@ Rider Panel: ${RIDER_PANEL_URL}`
     if (dayObj.closed) {
       warnBox.innerHTML = `
         <div style="background:#dcfce7; border:1.5px solid #86efac; color:#166534; padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700;">
-          🔒 Day <strong>${dateStr}</strong> is Financially Closed (${fmtDateTime(dayObj.closedAt)}).
+          🔒 Day <strong>${dateStr}</strong> is Financially Closed &amp; Locked (${fmtDateTime(dayObj.closedAt)}).
         </div>`;
-      closeBtn.className = 'btn btn-outline btn-block';
-      closeBtn.textContent = '🔓 Reopen Day';
+      closeBtn.className = 'btn btn-outline btn-block hidden';
     } else if (hasPending) {
       const hItems = pendingHotels.map(h => `<li>🍽️ <strong>${esc(h.name)}</strong> — Pay ${inr(h.netPayout)}</li>`).join('');
       const rItems = pendingRiders.map(r => {
@@ -2211,20 +2213,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
         loadDayCloseStatus();
       }, 'btn-green', 'Close Day');
     } else {
-      showAdminConfirm(`Reopen ${dateStr}?`, async () => {
-        store[dateStr].closed = false;
-        saveJsonLS(LS_DAY_CLOSE, store);
-        try {
-          await db.from('admin_day_closes').upsert([{
-            close_date: dateStr,
-            is_closed: false,
-            closed_at: null,
-            snapshot: store[dateStr].snapshot || dcLiveState.snapshot || {}
-          }], { onConflict: 'close_date' });
-        } catch (_) {}
-        toast(`Day ${dateStr} Reopened`);
-        loadDayCloseStatus();
-      }, 'btn-primary', 'Reopen Day');
+      toast(`🔒 ${dateStr} is permanently closed & locked.`);
     }
   }
 
@@ -3379,29 +3368,38 @@ ${RIDER_PANEL_URL}`);
     }, 'btn-primary', 'Send Push Notification');
   }
 
-  async function loadPushHistory() {
+  let showAllPushHistory = false;
+  let cachedPushRows = [];
+
+  function togglePushHistoryView() {
+    showAllPushHistory = !showAllPushHistory;
+    renderPushHistoryUI();
+  }
+
+  function renderPushHistoryUI() {
     const box = document.getElementById('pushHistoryList');
+    const toggleBtn = document.getElementById('pushHistoryToggleBtn');
     if (!box) return;
-    let rows = [];
-    try {
-      const { data, error } = await db
-        .from('push_notifications')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(10);
-      if (!error && Array.isArray(data) && data.length) rows = data;
-    } catch (_) {}
 
-    if (!rows.length) {
-      rows = loadJsonLS(LS_PUSH_HISTORY, []).slice(0, 10);
-    }
-
-    if (!rows.length) {
+    if (!cachedPushRows.length) {
+      if (toggleBtn) toggleBtn.classList.add('hidden');
       box.innerHTML = `<div class="empty-msg" style="padding:10px;">No notifications sent yet.</div>`;
       return;
     }
 
-    box.innerHTML = rows.map(r => `
+    const olderCount = Math.max(0, cachedPushRows.length - 1);
+    if (toggleBtn) {
+      if (olderCount > 0) {
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.className = 'btn btn-sm ' + (showAllPushHistory ? 'btn-primary' : 'btn-outline');
+        toggleBtn.textContent = showAllPushHistory ? '✕ Hide History' : `📜 History (${olderCount})`;
+      } else {
+        toggleBtn.classList.add('hidden');
+      }
+    }
+
+    const displayRows = showAllPushHistory ? cachedPushRows : cachedPushRows.slice(0, 1);
+    box.innerHTML = displayRows.map(r => `
       <div style="border:1px solid var(--border); border-radius:9px; padding:9px 10px; margin-bottom:6px; background:#fff;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
           <strong style="font-size:13px;">${esc(r.title)}</strong>
@@ -3413,6 +3411,27 @@ ${RIDER_PANEL_URL}`);
         </div>
       </div>
     `).join('');
+  }
+
+  async function loadPushHistory() {
+    const box = document.getElementById('pushHistoryList');
+    if (!box) return;
+    let rows = [];
+    try {
+      const { data, error } = await db
+        .from('push_notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (!error && Array.isArray(data) && data.length) rows = data;
+    } catch (_) {}
+
+    if (!rows.length) {
+      rows = loadJsonLS(LS_PUSH_HISTORY, []).slice(0, 20);
+    }
+
+    cachedPushRows = rows;
+    renderPushHistoryUI();
   }
 
 initAuth();
