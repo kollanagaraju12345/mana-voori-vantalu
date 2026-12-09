@@ -2476,6 +2476,7 @@
 
   // orders are protected by the session token, so live updates come by polling (every 10s)
   let lastOrderStatus = {};
+  let lastOrderArrived = {};
   let pollTickCount = 0;
   async function pollMyOrders() {
     if (!customer || !customer.id || document.hidden) return;
@@ -2494,7 +2495,7 @@
         }
       } catch (_) {}
     }
-    const { data } = await db.from('orders').select('id, order_code, status')
+    const { data } = await db.from('orders').select('id, order_code, status, arrived_at')
       .eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(40);
     if (!data) return;
     let changed = false;
@@ -2505,6 +2506,16 @@
         toast(`Order ${o.order_code}: ${o.status}`);
       }
       lastOrderStatus[o.id] = o.status;
+
+      const prevArr = lastOrderArrived[o.id];
+      const hasArr = Boolean(o.arrived_at);
+      if (prevArr === false && hasArr) {
+        changed = true;
+        toast(appLang === 'te'
+          ? `📍 ఆర్డర్ ${o.order_code}: రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు!`
+          : `📍 Order ${o.order_code}: Rider has arrived at your location!`, 4500);
+      }
+      lastOrderArrived[o.id] = hasArr;
     });
     if (changed) {
       loadMyOrders();
@@ -4943,8 +4954,20 @@
     const isTe = appLang === 'te';
     const liveBadge = `<span class="live-dist-badge"><span class="live-pulse-dot"></span> ${isTe ? 'లైవ్ దూరం' : 'LIVE DISTANCE'}</span>`;
 
-    // After Pickup: Show Rider -> Customer Home Distance
+    // After Pickup: Show Arrived Banner first if Rider tapped Location Arrived
     if (o.status === 'PICKED_UP') {
+      if (o.arrived_at) {
+        return `
+        <div class="live-dist-card" style="background:#dcfce7; border:1.5px solid #22c55e;">
+          <div class="live-dist-hdr" style="margin-bottom:4px;">
+            <strong style="font-size:13px; color:#15803d;">📍 ${isTe ? 'రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు!' : 'Rider has arrived at your location!'}</strong>
+            <span class="live-dist-badge" style="background:#16a34a; color:#fff; border-color:#15803d;">${isTe ? 'చేరుకున్నారు' : 'ARRIVED'}</span>
+          </div>
+          <div style="font-size:12px; color:#166534; font-weight:700;">
+            ${isTe ? 'దయచేసి బయటకు వచ్చి మీ ఆర్డర్ తీసుకోండి.' : 'Please step out &amp; collect your order.'}
+          </div>
+        </div>`;
+      }
       if (hasRiderGps && custCoords) {
         const km = haversineKm(riderLat, riderLng, custCoords.lat, custCoords.lng);
         const distStr = fmtRoadDistance(km);
