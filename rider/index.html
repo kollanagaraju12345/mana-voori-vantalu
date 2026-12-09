@@ -1233,6 +1233,9 @@
       st_PREPARING: 'PREPARING',
       st_READY: 'READY',
       pickedUpBtn: '📦 Picked Up Parcel from Hotel',
+      locationArrivedBtn: '📍 Location Arrived (Notify Customer)',
+      arrivedAtLocation: '📍 ARRIVED AT LOCATION',
+      arrivedToast: '📍 Location Arrived! Customer notified ✓',
       deliveredCod: '✅ Cash {amt} Collected & Delivered',
       deliveredUpi: '✅ UPI Verified & Delivered',
       parcelCheck: '🛍️ Parcel Check: {items}',
@@ -1454,6 +1457,9 @@
       st_PREPARING: 'తయారవుతోంది',
       st_READY: 'సిద్ధం',
       pickedUpBtn: '📦 హోటల్ నుండి పార్సిల్ తీసుకున్నాను',
+      locationArrivedBtn: '📍 లొకేషన్‌కు చేరుకున్నాను (కస్టమర్‌కు తెలియజేయండి)',
+      arrivedAtLocation: '📍 లొకేషన్‌కు చేరుకున్నారు',
+      arrivedToast: '📍 లొకేషన్‌కు చేరుకున్నారు! కస్టమర్‌కు తెలియజేయబడింది ✓',
       deliveredCod: '✅ {amt} క్యాష్ వసూలు చేశాను & డెలివరీ అయింది',
       deliveredUpi: '✅ యూపీఐ ధృవీకరించాను & డెలివరీ అయింది',
       parcelCheck: '🛍️ పార్సిల్ చెక్: {items}',
@@ -1684,14 +1690,23 @@
     toast._t = setTimeout(() => el.style.display = 'none', 2800);
   }
   function mapsLink(url, fallbackQuery) {
-    const raw = String(url || '').trim();
-    if (raw && /^https?:\/\//i.test(raw)) {
+    const rawAll = String(url || '').trim();
+    const urlMatch = rawAll.match(/https?:\/\/[^\s"'<>]+/i);
+    const raw = urlMatch ? urlMatch[0] : '';
+    if (raw) {
+      // 1. Exact !3dLAT!4dLNG coordinates inside full Google Maps place URL
+      const bang = raw.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+      if (bang) return `https://maps.google.com/?q=${bang[1]},${bang[2]}`;
+      // 2. Exact ?q=LAT,LNG or ?query=LAT,LNG
       const qMatch = raw.match(/[?&](?:q|query)=([^&]+)/i);
-      if (qMatch && qMatch[1]) {
-        return `https://maps.google.com/?q=${qMatch[1]}`;
+      if (qMatch && qMatch[1]) return `https://maps.google.com/?q=${qMatch[1]}`;
+      // 3. Exact @LAT,LNG
+      const atMatch = raw.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+      if (atMatch) return `https://maps.google.com/?q=${atMatch[1]},${atMatch[2]}`;
+      // 4. Preserve Google Maps short links (maps.app.goo.gl / goo.gl/maps) & full maps URLs directly!
+      if (/(maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|google\.com\/maps)/i.test(raw)) {
+        return raw;
       }
-      if (raw.includes('maps.google.com')) return raw;
-      if (fallbackQuery) return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery)}`;
       return raw;
     }
     return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery || '')}`;
@@ -1701,7 +1716,7 @@
     window.location.href = url;
   }
   function openFullAddressModal(orderId) {
-    const o = activeOrders.find(x => x.id === orderId) || availableOrders.find(x => x.id === orderId);
+    const o = activeOrders.find(x => x.id === orderId);
     if (!o) return;
     document.getElementById('faCustName').textContent = '👤 ' + displayEntityName(o.customer_name || t('customerWord'));
     document.getElementById('faFullAddress').textContent = '📍 ' + displayEntityName(o.delivery_address || '');
@@ -2519,17 +2534,13 @@
         .not('status', 'in', '("DELIVERED","CANCELLED")')
         .order('created_at', { ascending: true }),
       currentRider.is_online
-        ? db.from('orders')
-            .select('*, hotels(name, phone, area, location_url), order_items(item_name, qty)')
-            .is('rider_id', null)
-            .in('status', ['ACCEPTED', 'PREPARING', 'READY'])
-            .order('created_at', { ascending: true })
+        ? db.rpc('get_available_pool_orders')
         : Promise.resolve({ data: [] })
     ]);
 
     if (myRes.error) return;
     activeOrders = myRes.data || [];
-    availableOrders = poolRes.data || [];
+    availableOrders = Array.isArray(poolRes?.data) ? poolRes.data : [];
     syncRiderLiveGpsState();
 
     const totalRelevant = activeOrders.length + availableOrders.length;
@@ -2583,8 +2594,12 @@
     if (availableOrders.length > 0) {
       availBox.innerHTML = `<h3 style="font-size:15px; color:var(--primary); margin-bottom:8px;">${esc(t('availHeader', { n: availableOrders.length }))}</h3>` +
         availableOrders.map(o => {
-          const hotelName = o.hotels?.name ? displayEntityName(o.hotels.name) : t('hotel');
-          const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ');
+          const rawHotelName = o.hotel_name || o.hotels?.name || '';
+          const rawHotelArea = o.hotel_area || o.hotels?.area || '';
+          const rawDropArea = o.drop_area || o.delivery_address || t('local');
+          const rawItems = Array.isArray(o.items) ? o.items : (o.order_items || []);
+          const hotelName = rawHotelName ? displayEntityName(rawHotelName) : t('hotel');
+          const itemsSummary = rawItems.map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ');
           return `
           <div class="card new-pool-card">
             <div class="card-hdr">
@@ -2594,8 +2609,8 @@
               </div>
               <span class="badge b-orange">${esc(t('newRequest'))}</span>
             </div>
-            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">${esc(t('pickupLine', { hotel: hotelName, area: o.hotels?.area ? displayEntityName(o.hotels.area) : t('local') }))}</div>
-            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: displayEntityName(o.delivery_address) }))}</div>
+            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">${esc(t('pickupLine', { hotel: hotelName, area: rawHotelArea ? displayEntityName(rawHotelArea) : t('local') }))}</div>
+            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: displayEntityName(rawDropArea) }))}</div>
             <div class="items-strip">🛍️ ${itemsSummary || esc(t('parcelItems'))}</div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:10px;">
               <span>${esc(t('billLbl'))} <strong>${inr(o.customer_total)}</strong> (${esc(payLabel(o.payment_mode))})</span>
@@ -2626,6 +2641,7 @@
       activeOrders.map(o => {
         const isReady = o.status === 'READY';
         const isPicked = o.status === 'PICKED_UP';
+        const isArrived = isPicked && Boolean(o.arrived_at);
         const hotelNameRaw = o.hotels?.name || t('hotel');
         const hotelName = o.hotels?.name ? displayEntityName(o.hotels.name) : t('hotel');
         const hotelPhone = o.hotels?.phone || '';
@@ -2649,7 +2665,9 @@
                 <span style="font-size:16px;">${inr(o.customer_total)}</span>
               </div>`);
 
-        const statusBadge = isReady
+        const statusBadge = isArrived
+          ? `<span class="badge b-green">${esc(t('arrivedAtLocation'))}</span>`
+          : isReady
           ? `<span class="badge b-green">${esc(t('foodReady'))}</span>`
           : isPicked
           ? `<span class="badge b-blue">${esc(t('outForDelivery'))}</span>`
@@ -2658,6 +2676,10 @@
         const actionBtn = !isPicked
           ? `<button class="btn btn-primary btn-block" onclick="markPickedUp('${o.id}')">
               ${esc(t('pickedUpBtn'))}
+            </button>`
+          : !isArrived
+          ? `<button class="btn btn-blue btn-block" onclick="markLocationArrived('${o.id}')">
+              ${esc(t('locationArrivedBtn'))}
             </button>`
           : `<button class="btn btn-green btn-block" onclick="markDelivered('${o.id}', '${o.customer_id || ''}', '${o.payment_mode}', ${o.customer_total})">
               ${o.payment_mode === 'COD' ? esc(t('deliveredCod', { amt: inr(o.customer_total) })) : esc(t('deliveredUpi'))}
@@ -2725,6 +2747,26 @@
         return toast(t('updateError') + (error ? error.message : 'failed'));
       }
       toast(t('pickedToast'));
+      await loadActiveOrders();
+      pingRiderLiveGpsOnce();
+    } finally {
+      orderActionInFlight.delete(key);
+    }
+  }
+
+  // LEVEL 4: Double-tap lock on markLocationArrived
+  async function markLocationArrived(orderId) {
+    const key = 'arrived_' + orderId;
+    if (orderActionInFlight.has(key)) return;
+    orderActionInFlight.add(key);
+    try {
+      const { data: ok, error } = await db.rpc('rider_mark_arrived', { p_order_id: String(orderId) });
+      if (error || !ok) {
+        if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
+        loadActiveOrders();
+        return toast(t('updateError') + (error ? error.message : 'failed'));
+      }
+      toast(t('arrivedToast'));
       await loadActiveOrders();
       pingRiderLiveGpsOnce();
     } finally {
