@@ -326,24 +326,6 @@
   <div class="splash-loader-dots"><span></span><span></span><span></span></div>
 </div>
 
-<!-- BIOMETRIC / FINGERPRINT UNLOCK OVERLAY -->
-<div id="bioLockOverlay" class="modal-bg hidden" style="z-index:250; background:rgba(17,24,39,0.94);">
-  <div class="modal-card" style="max-width:360px; text-align:center; padding:26px 20px;">
-    <div style="font-size:44px; margin-bottom:10px;">👆</div>
-    <h3 style="font-size:18px; font-weight:800; margin-bottom:6px; color:var(--dark);">Admin Fingerprint Lock</h3>
-    <p style="font-size:12.5px; color:var(--muted); margin-bottom:18px;">
-      Verify your fingerprint / device biometric to unlock Mana Voori Vantalu Admin Panel.
-    </p>
-    <button type="button" class="btn btn-primary btn-block" id="bioUnlockBtn" onclick="verifyBiometricLock()" style="padding:12px; font-size:14px;">
-      🔓 Unlock with Fingerprint
-    </button>
-    <button type="button" class="btn btn-outline btn-block btn-sm" style="margin-top:10px;" onclick="logoutAdmin()">
-      Logout &amp; Use Password + 2FA
-    </button>
-    <p id="bioLockErr" style="color:var(--red); font-size:12px; margin-top:10px; display:none;"></p>
-  </div>
-</div>
-
 <section id="loginView">
   <div class="login-box">
     <div class="brand-pill">🍲 Mana Voori Vantalu • Only for Admin</div>
@@ -653,19 +635,19 @@
       </div>
 
 
-      <!-- INBUILT FINGERPRINT / BIOMETRIC LOCK (WEBAUTHN) -->
-      <div class="card" style="border:1.5px solid #86efac; background:#f0fdf4;">
+      <!-- LEVEL 4: PERMANENT ADMIN AUDIT LOGS (INSERT-ONLY) -->
+      <div class="card" style="border:1.5px solid #c7d2fe; background:#eef2ff;">
         <div class="card-hdr">
-          <h4 style="color:#166534;">👆 Fingerprint / Biometric Lock</h4>
-          <span class="badge b-gray" id="bioStatusBadge">OFF</span>
+          <h4 style="color:#3730a3;">📜 Admin Audit Logs (Level 4)</h4>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAuditLogs()">↻</button>
+            <button type="button" class="btn btn-outline btn-sm" id="auditToggleBtn" onclick="toggleAuditLogsView()">Show All</button>
+          </div>
         </div>
-        <p style="font-size:12px; color:#374151; margin-bottom:10px;">
-          Enable inbuilt device fingerprint lock on app open/resume (works in supported browsers &amp; WebViews).
+        <p style="font-size:12px; color:#312e81; margin-bottom:8px;">
+          Tamper-proof permanent record of UPI verifications, menu price edits, settlements, day closes, PIN resets &amp; blocks.
         </p>
-        <div id="bioControlsBox" class="row-actions">
-          <button type="button" class="btn btn-green btn-sm" id="bioToggleBtn" onclick="toggleBiometricLock()">👆 Enable Fingerprint Lock</button>
-        </div>
-        <p id="bioSupportNote" style="font-size:11.5px; color:var(--muted); margin-top:8px; display:none;"></p>
+        <div id="auditLogsList"></div>
       </div>
 
       <!-- Firebase Push Notification Broadcast Panel -->
@@ -1297,9 +1279,8 @@
       loadAreaRequests(),
       loadPushHistory(),
       loadMfaSettingsUI(),
-      updateBioSettingsUI()
+      loadAuditLogs()
     ]);
-    promptBioLockIfEnabled();
     subscribeRealtime();
   }
 
@@ -1368,7 +1349,7 @@
       loadAreaRequests();
       loadPushHistory();
       loadMfaSettingsUI();
-      updateBioSettingsUI();
+      loadAuditLogs();
     }
   }
 
@@ -1711,6 +1692,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
         payment_status: 'PAID'
       }).eq('id', orderId).not('status', 'in', '("DELIVERED","CANCELLED")');
       if (error) return toast('Update failed: ' + error.message);
+      logAdminAction('UPI_CONFIRMED', 'ORDER', orderId, { code: o.order_code, amount: o.customer_total });
       toast('✅ UPI Confirmed & Sent to Hotel!');
       loadOrders();
     }, 'btn-green', 'Confirm UPI Payment');
@@ -1729,6 +1711,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
         cancel_reason: 'UPI Payment Not Received'
       }).eq('id', orderId).not('status', 'in', '("DELIVERED","CANCELLED")');
       if (error) return toast('Cancel failed: ' + error.message);
+      logAdminAction('UPI_REJECTED', 'ORDER', orderId, { code: o?.order_code || orderId, amount: o?.customer_total || 0 });
       toast('❌ Order Cancelled (No Payment)');
       loadOrders();
     }, 'btn-red', 'Reject UPI Order');
@@ -2033,6 +2016,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
           }
           return toast('Save error: ' + error.message);
         }
+        logAdminAction('SETTLEMENT_MARKED', entityType, entityId, { date: dateStr, orders: ordersCount, payable: payableAmount });
         toast('Settlement saved ✓');
         loadSettlements();
       } finally {
@@ -2246,6 +2230,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
             snapshot: dcLiveState.snapshot || {}
           }], { onConflict: 'close_date' });
         } catch (_) {}
+        logAdminAction('DAY_CLOSED', 'DAY_CLOSE', dateStr, { orders: dcLiveState.snapshot?.ordersCount || 0, profit: dcLiveState.snapshot?.netTotal || 0 });
         toast(`🔒 ${dateStr} Closed (All Clear ✓)`);
         loadDayCloseStatus();
       }, 'btn-green', 'Close Day');
@@ -2402,6 +2387,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
           settled_at: settledAt
         }], { onConflict: 'month_str,hotel_id' });
       } catch (_) {}
+      logAdminAction('GST_SETTLED', 'HOTEL', hotelId, { month: monthStr, amount: Number(amount), gstin: gstNo || '-' });
       toast('Monthly GST Settlement saved ✓');
     } else {
       delete gstSettled[key];
@@ -2505,6 +2491,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(cust.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('CUST_' + custId, tempPin, waUrl);
+    logAdminAction('CUSTOMER_MPIN_RESET', 'CUSTOMER', custId, { name: cust.name });
     toast(`Temp MPIN ${tempPin} visible for 1 min ✓`);
   }
 
@@ -2725,6 +2712,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
       settings_configured: false
     }).eq('id', hotelId);
     if (error) return toast('Update failed: ' + error.message);
+    logAdminAction(status === 'APPROVED' ? 'HOTEL_APPROVED' : 'HOTEL_REJECTED', 'HOTEL', hotelId, { name: hotel?.name || '' });
     toast(status === 'APPROVED' ? 'Approved! Now fill Pricing & GST to activate shop.' : 'Hotel Rejected');
     await loadHotels();
     if (status === 'APPROVED') {
@@ -2765,6 +2753,7 @@ ${HOTEL_PANEL_URL}`);
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
+    logAdminAction('HOTEL_PIN_RESET', 'HOTEL', hotelId, { name: hotel.name });
     toast(`Hotel Temp PIN ${tempPin} visible for 1 min ✓`);
   }
 
@@ -2812,6 +2801,7 @@ ${HOTEL_PANEL_URL}`);
       if (block) patch.is_open = false;
       const { error } = await db.from('hotels').update(patch).eq('id', id);
       if (error) return toast('Error: ' + error.message);
+      logAdminAction(block ? 'HOTEL_BLOCKED' : 'HOTEL_UNBLOCKED', 'HOTEL', id, {});
       toast(block ? 'Hotel Blocked 🚫' : 'Hotel Unblocked ✓');
       loadHotels();
     }, block ? 'btn-red' : 'btn-green', block ? 'Block Hotel' : 'Unblock Hotel');
@@ -2825,6 +2815,7 @@ ${HOTEL_PANEL_URL}`);
     await db.from('orders').update({ hotel_id: null }).eq('hotel_id', id);
     const { error } = await db.from('hotels').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
+    logAdminAction('HOTEL_DELETED', 'HOTEL', id, {});
     toast('Hotel Deleted 🗑️');
     loadHotels();
   }
@@ -2895,6 +2886,7 @@ ${HOTEL_PANEL_URL}`);
     if (error) return toast('Price update failed: ' + error.message);
     const lbl = document.getElementById('mprice-lbl-' + id);
     if (lbl) lbl.textContent = inr(newPrice);
+    logAdminAction('MENU_PRICE_UPDATED', 'MENU_ITEM', id, { hotel_id: hotelId, new_price: newPrice });
     toast(`Price updated to ${inr(newPrice)} ✓`);
   }
 
@@ -3056,6 +3048,7 @@ ${HOTEL_PANEL_URL}`);
       is_online: status === 'APPROVED'
     }).eq('id', riderId);
     if (error) return toast('Update failed: ' + error.message);
+    logAdminAction(status === 'APPROVED' ? 'RIDER_APPROVED' : 'RIDER_REJECTED', 'RIDER', riderId, { name: rider?.name || '' });
     toast(status === 'APPROVED' ? '🎉 Rider KYC Approved!' : 'Rider KYC Rejected');
     loadRiders();
     if (status === 'APPROVED' && rider?.phone) {
@@ -3091,6 +3084,7 @@ ${RIDER_PANEL_URL}`);
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('RIDER_' + riderId, tempPin, waUrl);
+    logAdminAction('RIDER_PIN_RESET', 'RIDER', riderId, { name: rider.name });
     toast(`Rider Temp PIN ${tempPin} visible for 1 min ✓`);
   }
 
@@ -3125,6 +3119,7 @@ ${RIDER_PANEL_URL}`);
       if (block) patch.is_online = false;
       const { error } = await db.from('delivery_boys').update(patch).eq('id', id);
       if (error) return toast('Error: ' + error.message);
+      logAdminAction(block ? 'RIDER_BLOCKED' : 'RIDER_UNBLOCKED', 'RIDER', id, {});
       toast(block ? 'Rider Blocked 🚫' : 'Rider Unblocked ✓');
       loadRiders();
     }, block ? 'btn-red' : 'btn-green', block ? 'Block Rider' : 'Unblock Rider');
@@ -3134,6 +3129,7 @@ ${RIDER_PANEL_URL}`);
     await db.from('orders').update({ rider_id: null }).eq('rider_id', id);
     const { error } = await db.from('delivery_boys').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
+    logAdminAction('RIDER_DELETED', 'RIDER', id, {});
     toast('Rider Deleted 🗑️');
     loadRiders();
   }
@@ -3254,6 +3250,7 @@ ${RIDER_PANEL_URL}`);
         resolved_at: new Date().toISOString()
       }).eq('id', reqId);
 
+      logAdminAction('DELETE_REQ_APPROVED', req.role, req.entity_id, { name: req.name || req.phone });
       toast('Account Deleted & Moved to History ✓');
       loadDeleteRequests();
       loadCustomers();
@@ -3346,6 +3343,7 @@ ${RIDER_PANEL_URL}`);
 
   async function sendBroadcastPush(e) {
     e.preventDefault();
+    if (!(await requireAdminSession())) return;
     const topic = document.getElementById('pushTopic').value || 'all_customers';
     const title = (document.getElementById('pushTitle').value || '').trim();
     const body = (document.getElementById('pushBody').value || '').trim();
@@ -3397,6 +3395,7 @@ ${RIDER_PANEL_URL}`);
         document.getElementById('pushTitle').value = '';
         document.getElementById('pushBody').value = '';
         updatePushPreview();
+        logAdminAction('PUSH_SENT', 'PUSH', topic, { title });
         toast('🔔 Push Notification Sent via Firebase ✓');
       } else {
         toast('⚠️ Edge Function not ready: ' + errMsg);
@@ -3473,177 +3472,84 @@ ${RIDER_PANEL_URL}`);
 
 
   // =====================================================================
-  // INBUILT FINGERPRINT / BIOMETRIC LOCK (WEBAUTHN PLATFORM AUTHENTICATOR)
+  // LEVEL 4: TAMPER-PROOF ADMIN AUDIT LOGS (INSERT-ONLY IN SUPABASE)
   // =====================================================================
-  const LS_BIO_CRED_ID = 'mvv_admin_bio_cred_v1';
-  let bioUnlockedThisSession = false;
+  let cachedAuditLogs = [];
+  let showAllAuditLogs = false;
 
-  function bufToB64(buf) {
-    return btoa(String.fromCharCode(...new Uint8Array(buf)));
-  }
-  function b64ToBuf(b64) {
-    const bin = atob(b64);
-    const arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    return arr.buffer;
-  }
-  function isBioEnabled() {
-    try { return Boolean(localStorage.getItem(LS_BIO_CRED_ID)); } catch { return false; }
-  }
-
-  async function isWebAuthnPlatformAvailable() {
+  async function logAdminAction(action, entityType = null, entityId = null, details = {}) {
     try {
-      if (!window.PublicKeyCredential || !navigator.credentials) return false;
-      if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
-        return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-      }
-      return true;
-    } catch { return false; }
+      const { data: { session } } = await db.auth.getSession();
+      const adminEmail = session?.user?.email || 'kollanagaraju12345@gmail.com';
+      await db.from('admin_audit_logs').insert([{
+        admin_email: adminEmail,
+        action: String(action || 'ACTION'),
+        entity_type: entityType ? String(entityType) : null,
+        entity_id: entityId ? String(entityId) : null,
+        details: details || {}
+      }]);
+    } catch (_) {}
   }
 
-  async function updateBioSettingsUI() {
-    const badge = document.getElementById('bioStatusBadge');
-    const btn = document.getElementById('bioToggleBtn');
-    const note = document.getElementById('bioSupportNote');
-    if (!badge || !btn) return;
+  function toggleAuditLogsView() {
+    showAllAuditLogs = !showAllAuditLogs;
+    renderAuditLogsUI();
+  }
 
-    const supported = await isWebAuthnPlatformAvailable();
-    const enabled = isBioEnabled();
-
-    if (!supported) {
-      badge.className = 'badge b-amber';
-      badge.textContent = 'USE PHONE LOCK';
-      btn.disabled = true;
-      btn.className = 'btn btn-outline btn-sm';
-      btn.textContent = '👆 Not supported in this WebView';
-      if (note) {
-        note.style.display = 'block';
-        note.textContent = 'Note: Your Vivo iManager Fingerprint App Lock already protects this app.';
-      }
+  function renderAuditLogsUI() {
+    const box = document.getElementById('auditLogsList');
+    const btn = document.getElementById('auditToggleBtn');
+    if (!box) return;
+    if (!cachedAuditLogs.length) {
+      if (btn) btn.classList.add('hidden');
+      box.innerHTML = `<div class="empty-msg" style="padding:10px;">No audit logs yet (run Level 4 SQL to activate).</div>`;
       return;
     }
-
-    if (note) note.style.display = 'none';
-    btn.disabled = false;
-    if (enabled) {
-      badge.className = 'badge b-green';
-      badge.textContent = 'ENABLED ✓';
-      btn.className = 'btn btn-red btn-sm';
-      btn.textContent = 'Disable Fingerprint Lock';
-    } else {
-      badge.className = 'badge b-gray';
-      badge.textContent = 'OFF';
-      btn.className = 'btn btn-green btn-sm';
-      btn.textContent = '👆 Enable Fingerprint Lock';
-    }
-  }
-
-  async function toggleBiometricLock() {
-    if (!(await requireAdminSession())) return;
-    if (isBioEnabled()) {
-      showAdminConfirm('Disable inbuilt Fingerprint Lock?', () => {
-        try { localStorage.removeItem(LS_BIO_CRED_ID); } catch {}
-        bioUnlockedThisSession = true;
-        toast('Fingerprint Lock Disabled');
-        updateBioSettingsUI();
-      }, 'btn-red', 'Disable Fingerprint Lock');
-      return;
-    }
-
-    const supported = await isWebAuthnPlatformAvailable();
-    if (!supported) return toast('Device fingerprint API not supported here');
-
-    const btn = document.getElementById('bioToggleBtn');
-    btn.disabled = true;
-    btn.textContent = 'Touch fingerprint sensor...';
-    try {
-      const challenge = crypto.getRandomValues(new Uint8Array(32));
-      const userId = crypto.getRandomValues(new Uint8Array(16));
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge,
-          rp: { name: APP_NAME + ' Admin' },
-          user: {
-            id: userId,
-            name: 'kollanagaraju12345@gmail.com',
-            displayName: 'MVV Admin'
-          },
-          pubKeyCredParams: [
-            { type: 'public-key', alg: -7 },
-            { type: 'public-key', alg: -257 }
-          ],
-          authenticatorSelection: {
-            authenticatorAttachment: 'platform',
-            userVerification: 'required'
-          },
-          timeout: 60000
-        }
-      });
-      if (!cred || !cred.rawId) throw new Error('Biometric registration cancelled');
-      localStorage.setItem(LS_BIO_CRED_ID, bufToB64(cred.rawId));
-      bioUnlockedThisSession = true;
-      toast('👆 Fingerprint Lock Enabled ✓');
-    } catch (err) {
-      toast('Fingerprint setup failed: ' + (err?.message || 'Cancelled'));
-    } finally {
-      btn.disabled = false;
-      updateBioSettingsUI();
-    }
-  }
-
-  async function verifyBiometricLock() {
-    const errEl = document.getElementById('bioLockErr');
-    const btn = document.getElementById('bioUnlockBtn');
-    const credB64 = localStorage.getItem(LS_BIO_CRED_ID);
-    if (!credB64) {
-      document.getElementById('bioLockOverlay')?.classList.add('hidden');
-      bioUnlockedThisSession = true;
-      return true;
-    }
-
-    if (errEl) errEl.style.display = 'none';
-    if (btn) { btn.disabled = true; btn.textContent = 'Verifying Fingerprint...'; }
-    try {
-      const challenge = crypto.getRandomValues(new Uint8Array(32));
-      await navigator.credentials.get({
-        publicKey: {
-          challenge,
-          allowCredentials: [{ id: b64ToBuf(credB64), type: 'public-key' }],
-          userVerification: 'required',
-          timeout: 60000
-        }
-      });
-      bioUnlockedThisSession = true;
-      document.getElementById('bioLockOverlay')?.classList.add('hidden');
-      return true;
-    } catch (err) {
-      if (errEl) {
-        errEl.textContent = 'Fingerprint verification failed or cancelled. Try again.';
-        errEl.style.display = 'block';
+    const extra = Math.max(0, cachedAuditLogs.length - 5);
+    if (btn) {
+      if (extra > 0) {
+        btn.classList.remove('hidden');
+        btn.className = 'btn btn-sm ' + (showAllAuditLogs ? 'btn-primary' : 'btn-outline');
+        btn.textContent = showAllAuditLogs ? 'Show Latest 5' : `All (${cachedAuditLogs.length})`;
+      } else {
+        btn.classList.add('hidden');
       }
-      return false;
-    } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '🔓 Unlock with Fingerprint'; }
     }
+    const list = showAllAuditLogs ? cachedAuditLogs : cachedAuditLogs.slice(0, 5);
+    box.innerHTML = list.map(row => {
+      const d = row.details && typeof row.details === 'object' ? row.details : {};
+      const summary = Object.entries(d)
+        .filter(([, v]) => v !== null && v !== undefined && v !== '')
+        .map(([k, v]) => `${k}: ${v}`)
+        .join(' • ');
+      return `
+      <div style="border:1px solid #c7d2fe; border-radius:9px; padding:8px 10px; margin-bottom:6px; background:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
+          <span class="badge b-blue" style="font-size:10.5px;">${esc(row.action)}</span>
+          <span style="font-size:10.5px; color:var(--muted);">${fmtDateTime(row.created_at)}</span>
+        </div>
+        ${summary ? `<div style="font-size:11.5px; color:#374151; margin-top:2px;">${esc(summary)}</div>` : ''}
+      </div>`;
+    }).join('');
   }
 
-  function promptBioLockIfEnabled() {
-    if (!isBioEnabled() || bioUnlockedThisSession) return;
-    const appVisible = !document.getElementById('appView')?.classList.contains('hidden');
-    if (!appVisible) return;
-    document.getElementById('bioLockOverlay')?.classList.remove('hidden');
-    setTimeout(() => verifyBiometricLock(), 250);
+  async function loadAuditLogs() {
+    const box = document.getElementById('auditLogsList');
+    if (!box) return;
+    try {
+      const { data, error } = await db
+        .from('admin_audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) {
+        box.innerHTML = `<div class="empty-msg" style="padding:10px;">Run Level 4 SQL migration to enable Audit Logs.</div>`;
+        return;
+      }
+      cachedAuditLogs = data || [];
+      renderAuditLogsUI();
+    } catch (_) {}
   }
-
-  // Re-lock when app goes to background & comes back
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && isBioEnabled()) {
-      bioUnlockedThisSession = false;
-    } else if (!document.hidden && isBioEnabled() && !bioUnlockedThisSession) {
-      promptBioLockIfEnabled();
-    }
-  });
-
 
 initAuth();
 </script>
