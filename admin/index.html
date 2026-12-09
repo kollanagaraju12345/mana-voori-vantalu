@@ -1586,15 +1586,26 @@
           </div>`;
       }
 
-      const needsUpiVerify = o.payment_mode === 'UPI' && (o.status === 'PAYMENT_PENDING' || o.payment_status !== 'PAID') && o.status !== 'CANCELLED';
-      const upiVerifyBanner = needsUpiVerify ? `
+      const isUpiSubmitted = o.payment_mode === 'UPI' && o.payment_status === 'SUBMITTED' && o.status !== 'CANCELLED';
+      const isUpiWaitingCust = o.payment_mode === 'UPI' && (o.status === 'PAYMENT_PENDING' || o.payment_status === 'PENDING') && o.payment_status !== 'PAID' && o.payment_status !== 'SUBMITTED' && o.status !== 'CANCELLED';
+      const needsUpiVerify = isUpiSubmitted;
+      const upiVerifyBanner = isUpiSubmitted ? `
         <div style="background:#fef3c7; border:1.5px solid #f59e0b; border-radius:10px; padding:10px 11px; margin-bottom:10px;">
           <div style="font-size:12px; font-weight:800; color:#92400e; margin-bottom:6px;">
-            ⚠️ UPI PAYMENT VERIFICATION REQUIRED — ${inr(o.customer_total)} (kolla.ai@ptaxis)
+            ⚠️ UPI PAYMENT SUBMITTED — VERIFY ${inr(o.customer_total)} (kolla.ai@ptaxis)
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="confirmUpiPayment('${o.id}')">✓ Payment Received — Send to Hotel</button>
             <button type="button" class="btn btn-red btn-sm" onclick="rejectUpiPayment('${o.id}')">✕ Reject (No Pay)</button>
+          </div>
+        </div>` : isUpiWaitingCust ? `
+        <div style="background:#f3f4f6; border:1.5px dashed #9ca3af; border-radius:10px; padding:9px 11px; margin-bottom:10px;">
+          <div style="font-size:12px; font-weight:800; color:#374151; margin-bottom:6px;">
+            ⏳ Customer still in UPI app or 1-min Cancel Window (Not yet submitted) — ${inr(o.customer_total)}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="confirmUpiPayment('${o.id}')">✓ Manual Verify (If Already Paid)</button>
+            <button type="button" class="btn btn-red btn-sm" onclick="rejectUpiPayment('${o.id}')">✕ Cancel</button>
           </div>
         </div>` : (o.payment_mode === 'UPI' && o.payment_status === 'PAID' ? `<div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:8px;">✅ UPI PAYMENT CONFIRMED (${inr(o.customer_total)})</div>` : '');
 
