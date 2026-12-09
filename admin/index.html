@@ -635,18 +635,58 @@
       </div>
 
 
-      <!-- LEVEL 4: PERMANENT ADMIN AUDIT LOGS (INSERT-ONLY) -->
+      <!-- LEVEL 4: PERMANENT ADMIN AUDIT LOGS (LATEST 1 + HISTORY WITH FILTER MODE) -->
       <div class="card" style="border:1.5px solid #c7d2fe; background:#eef2ff;">
         <div class="card-hdr">
           <h4 style="color:#3730a3;">📜 Admin Audit Logs (Level 4)</h4>
           <div style="display:flex; gap:6px; align-items:center;">
             <button type="button" class="btn btn-outline btn-sm" onclick="loadAuditLogs()">↻</button>
-            <button type="button" class="btn btn-outline btn-sm" id="auditToggleBtn" onclick="toggleAuditLogsView()">Show All</button>
+            <button type="button" class="btn btn-outline btn-sm" id="auditToggleBtn" onclick="toggleAuditLogsView()">📜 History</button>
           </div>
         </div>
-        <p style="font-size:12px; color:#312e81; margin-bottom:8px;">
-          Tamper-proof permanent record of UPI verifications, menu price edits, settlements, day closes, PIN resets &amp; blocks.
+        <p style="font-size:12px; color:#312e81; margin-bottom:8px;" id="auditSubDesc">
+          Showing latest 1 update. Open <strong>History</strong> to filter any admin/assistant edit, delete, accept or reject.
         </p>
+
+        <!-- History Filter Bar (Hidden on main view, shown when History is open) -->
+        <div id="auditFilterBox" class="hidden" style="background:#fff; border:1px solid #c7d2fe; border-radius:10px; padding:10px; margin-bottom:10px;">
+          <div class="form-grid two" style="gap:8px; margin-bottom:8px;">
+            <div class="field">
+              <label style="font-size:11px;">Function / Category</label>
+              <select id="auditFilterCat" onchange="renderAuditLogsUI()" style="padding:7px 9px; font-size:12px;">
+                <option value="ALL">All Functions</option>
+                <option value="ORDERS">📦 Orders &amp; UPI</option>
+                <option value="MENU">🍲 Menu (Add/Edit/Stock/Del)</option>
+                <option value="HOTELS">🍽️ Hotels (Add/Approve/Block/PIN)</option>
+                <option value="RIDERS">🛵 Riders (Add/KYC/Block/PIN)</option>
+                <option value="CUSTOMERS">👤 Customers (Verify/Block/MPIN)</option>
+                <option value="FINANCE">💰 Tally, Day Close &amp; GST</option>
+                <option value="SYSTEM">⚙️ Push, Delete Reqs &amp; 2FA</option>
+              </select>
+            </div>
+            <div class="field">
+              <label style="font-size:11px;">Admin / Assistant ID</label>
+              <select id="auditFilterAdmin" onchange="renderAuditLogsUI()" style="padding:7px 9px; font-size:12px;">
+                <option value="ALL">All Admins</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid two" style="gap:8px;">
+            <div class="field">
+              <label style="font-size:11px;">Date (Optional)</label>
+              <input type="date" id="auditFilterDate" onchange="renderAuditLogsUI()" style="padding:7px 9px; font-size:12px;" />
+            </div>
+            <div class="field">
+              <label style="font-size:11px;">Search Keyword</label>
+              <input type="text" id="auditFilterSearch" placeholder="e.g. price, name, UPI..." oninput="renderAuditLogsUI()" style="padding:7px 9px; font-size:12px;" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <span id="auditMatchCount" style="font-size:11.5px; font-weight:700; color:#3730a3;"></span>
+            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:11px;" onclick="resetAuditFilters()">Clear Filters</button>
+          </div>
+        </div>
+
         <div id="auditLogsList"></div>
       </div>
 
@@ -1237,6 +1277,7 @@
 
     if (error) return toast('Invalid code: ' + error.message);
     enrollingMfaFactorId = null;
+    logAdminAction('2FA_ENABLED', 'SECURITY', null, {});
     toast('🔐 2FA Enabled Successfully!');
     loadMfaSettingsUI();
   }
@@ -1248,6 +1289,7 @@
       const { error } = await db.auth.mfa.unenroll({ factorId: activeVerifiedMfaFactorId });
       if (error) return toast('Disable failed: ' + error.message);
       activeVerifiedMfaFactorId = null;
+      logAdminAction('2FA_DISABLED', 'SECURITY', null, {});
       toast('2FA Disabled');
       loadMfaSettingsUI();
     }, 'btn-red', 'Disable 2FA');
@@ -1718,8 +1760,10 @@ Rider Panel: ${RIDER_PANEL_URL}`
   }
 
   async function verifyCustomerQuick(customerId) {
+    if (!(await requireAdminSession())) return;
     const { error } = await db.from('customers').update({ is_verified: true }).eq('id', customerId);
     if (error) return toast(error.message);
+    logAdminAction('CUSTOMER_VERIFIED', 'CUSTOMER', customerId, { via: 'orders_tab' });
     toast('Customer marked Verified ✓');
     loadOrders();
   }
@@ -2361,6 +2405,8 @@ Rider Panel: ${RIDER_PANEL_URL}`
     try {
       await db.from('hotels').update({ gst_number: val || null }).eq('id', hotelId);
     } catch (_) {}
+    const hObj = cachedHotels.find(x => x.id === hotelId);
+    logAdminAction('HOTEL_GSTIN_UPDATED', 'HOTEL', hotelId, { name: hObj?.name || '', gstin: val || 'CLEARED' });
     toast('Hotel GST Number saved ✓');
   }
 
@@ -2397,6 +2443,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
           .eq('month_str', monthStr)
           .eq('hotel_id', hotelId);
       } catch (_) {}
+      logAdminAction('GST_SETTLEMENT_REVERTED', 'HOTEL', hotelId, { month: monthStr, amount: Number(amount) });
       toast('GST settlement reverted');
     }
     saveJsonLS(LS_GST_SETTLED, gstSettled);
@@ -2496,8 +2543,14 @@ Rider Panel: ${RIDER_PANEL_URL}`
   }
 
   async function toggleCustFlag(id, field, val) {
+    if (!(await requireAdminSession())) return;
+    const cust = cachedCustomers.find(c => c.id === id);
     const { error } = await db.from('customers').update({ [field]: val }).eq('id', id);
     if (error) return toast(error.message);
+    const act = field === 'is_blocked'
+      ? (val ? 'CUSTOMER_BLOCKED' : 'CUSTOMER_UNBLOCKED')
+      : (val ? 'CUSTOMER_VERIFIED' : 'CUSTOMER_UNVERIFIED');
+    logAdminAction(act, 'CUSTOMER', id, { name: cust?.name || '' });
     toast('Updated ✓');
     loadCustomers();
   }
@@ -2598,6 +2651,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
     }
 
     closeHotelSettingsModal();
+    logAdminAction('HOTEL_SETTINGS_SAVED', 'HOTEL', hotelId, { name: hotel?.name || '', comm_pct: payload.commission_pct, gst: payload.gst_enabled });
     toast('✓ Hotel Pricing & GST Saved! Shop is now Active & Open.');
     await loadHotels();
   });
@@ -2759,11 +2813,15 @@ ${HOTEL_PANEL_URL}`);
 
   document.getElementById('hotelForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!(await requireAdminSession())) return;
+    const hNameVal = document.getElementById('hName').value.trim();
+    const hPhoneVal = document.getElementById('hPhone').value.trim();
+    const hAreaVal = document.getElementById('hArea').value.trim();
     const gstNo = (document.getElementById('hGstNo').value || '').trim().toUpperCase();
     const { data, error } = await db.from('hotels').insert([{
-      name: document.getElementById('hName').value.trim(),
-      phone: document.getElementById('hPhone').value.trim(),
-      area: document.getElementById('hArea').value.trim(),
+      name: hNameVal,
+      phone: hPhoneVal,
+      area: hAreaVal,
       login_pin: document.getElementById('hPin').value.trim(),
       force_pin_change: true,
       approval_status: 'APPROVED',
@@ -2779,6 +2837,7 @@ ${HOTEL_PANEL_URL}`);
       gstNos[data.id] = gstNo;
       saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
     }
+    logAdminAction('HOTEL_ADDED', 'HOTEL', data?.id || null, { name: hNameVal, area: hAreaVal });
     e.target.reset();
     toggleBox('addHotelBox');
     toast('Hotel added — now configure Pricing & GST to activate ✓');
@@ -2790,7 +2849,10 @@ ${HOTEL_PANEL_URL}`);
   });
 
   async function toggleHotelOpen(id, isOpen) {
+    if (!(await requireAdminSession())) return;
+    const h = cachedHotels.find(x => x.id === id);
     await db.from('hotels').update({ is_open: isOpen }).eq('id', id);
+    logAdminAction(isOpen ? 'HOTEL_OPENED' : 'HOTEL_CLOSED', 'HOTEL', id, { name: h?.name || '' });
     toast(isOpen ? 'Hotel Opened' : 'Hotel Closed');
     loadHotels();
   }
@@ -2859,16 +2921,20 @@ ${HOTEL_PANEL_URL}`);
 
   document.getElementById('menuForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!(await requireAdminSession())) return;
     const hotelId = document.getElementById('mHotelId').value;
+    const itemName = document.getElementById('mName').value.trim();
+    const itemPrice = Number(document.getElementById('mPrice').value);
     const { error } = await db.from('menu_items').insert([{
       hotel_id: hotelId,
-      name: document.getElementById('mName').value.trim(),
-      price: Number(document.getElementById('mPrice').value),
+      name: itemName,
+      price: itemPrice,
       category: document.getElementById('mCat').value.trim() || 'Main Course',
       is_veg: document.getElementById('mVeg').value === 'true',
       is_available: true
     }]);
     if (error) return toast(error.message);
+    logAdminAction('MENU_ITEM_ADDED', 'MENU_ITEM', hotelId, { name: itemName, price: itemPrice });
     document.getElementById('mName').value = '';
     document.getElementById('mPrice').value = '';
     toast('Item added ✓');
@@ -2893,12 +2959,14 @@ ${HOTEL_PANEL_URL}`);
   async function toggleMenuItem(id, avail) {
     if (!(await requireAdminSession())) return;
     await db.from('menu_items').update({ is_available: avail }).eq('id', id);
+    logAdminAction('MENU_STOCK_TOGGLED', 'MENU_ITEM', id, { available: avail });
     toast(avail ? 'Stock ON' : 'Stock OFF');
   }
   function deleteMenuItem(id, hotelId) {
     showAdminConfirm('Delete this menu item?', async () => {
       await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', id);
       await db.from('menu_items').delete().eq('id', id);
+      logAdminAction('MENU_ITEM_DELETED', 'MENU_ITEM', id, { hotel_id: hotelId });
       loadMenuItems(hotelId);
     }, 'btn-red', 'Delete Item');
   }
@@ -3090,17 +3158,21 @@ ${RIDER_PANEL_URL}`);
 
   document.getElementById('riderForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const { error } = await db.from('delivery_boys').insert([{
-      name: document.getElementById('rName').value.trim(),
+    if (!(await requireAdminSession())) return;
+    const rNameVal = document.getElementById('rName').value.trim();
+    const rPayoutVal = Number(document.getElementById('rPayout').value || 25);
+    const { data, error } = await db.from('delivery_boys').insert([{
+      name: rNameVal,
       phone: document.getElementById('rPhone').value.trim(),
       login_pin: document.getElementById('rPin').value.trim(),
       force_pin_change: true,
       kyc_status: 'APPROVED',
-      per_order_payout: Number(document.getElementById('rPayout').value || 25),
+      per_order_payout: rPayoutVal,
       telegram_chat_id: document.getElementById('rTg').value.trim() || null,
       is_online: true
-    }]);
+    }]).select('id').single();
     if (error) return toast(error.message);
+    logAdminAction('RIDER_ADDED', 'RIDER', data?.id || null, { name: rNameVal, payout: rPayoutVal });
     e.target.reset();
     toggleBox('addRiderBox');
     toast('Rider added ✓');
@@ -3108,7 +3180,10 @@ ${RIDER_PANEL_URL}`);
   });
 
   async function toggleRiderOnline(id, online) {
+    if (!(await requireAdminSession())) return;
+    const r = cachedRiders.find(x => x.id === id);
     await db.from('delivery_boys').update({ is_online: online }).eq('id', id);
+    logAdminAction(online ? 'RIDER_ONLINE' : 'RIDER_OFFLINE', 'RIDER', id, { name: r?.name || '' });
     toast(online ? 'Rider Online' : 'Rider Offline');
     loadRiders();
   }
@@ -3258,10 +3333,13 @@ ${RIDER_PANEL_URL}`);
   }
 
   async function rejectDeleteAccount(reqId) {
+    if (!(await requireAdminSession())) return;
+    const req = cachedDeleteReqs.find(r => r.id === reqId);
     await db.from('account_delete_requests').update({
       status: 'REJECTED',
       resolved_at: new Date().toISOString()
     }).eq('id', reqId);
+    logAdminAction('DELETE_REQ_REJECTED', req?.role || 'USER', req?.entity_id || reqId, { name: req?.name || req?.phone || '' });
     toast('Request Rejected & Moved to History');
     loadDeleteRequests();
   }
@@ -3472,15 +3550,15 @@ ${RIDER_PANEL_URL}`);
 
 
   // =====================================================================
-  // LEVEL 4: TAMPER-PROOF ADMIN AUDIT LOGS (INSERT-ONLY IN SUPABASE)
+  // LEVEL 4: TAMPER-PROOF ADMIN AUDIT LOGS (LATEST 1 + FILTERED HISTORY)
   // =====================================================================
   let cachedAuditLogs = [];
-  let showAllAuditLogs = false;
+  let showAuditHistory = false;
 
   async function logAdminAction(action, entityType = null, entityId = null, details = {}) {
     try {
       const { data: { session } } = await db.auth.getSession();
-      const adminEmail = session?.user?.email || 'kollanagaraju12345@gmail.com';
+      const adminEmail = session?.user?.email || 'unknown_admin';
       await db.from('admin_audit_logs').insert([{
         admin_email: adminEmail,
         action: String(action || 'ACTION'),
@@ -3491,44 +3569,112 @@ ${RIDER_PANEL_URL}`);
     } catch (_) {}
   }
 
+  function getAuditCategory(row) {
+    const act = String(row.action || '').toUpperCase();
+    const ent = String(row.entity_type || '').toUpperCase();
+    if (act.startsWith('UPI_') || ent === 'ORDER') return 'ORDERS';
+    if (act.startsWith('MENU_') || ent === 'MENU_ITEM') return 'MENU';
+    if (act.startsWith('SETTLEMENT_') || act.startsWith('DAY_') || act.startsWith('GST_')) return 'FINANCE';
+    if (act.startsWith('HOTEL_') || ent === 'HOTEL') return 'HOTELS';
+    if (act.startsWith('RIDER_') || ent === 'RIDER') return 'RIDERS';
+    if (act.startsWith('CUSTOMER_') || ent === 'CUSTOMER') return 'CUSTOMERS';
+    return 'SYSTEM';
+  }
+
   function toggleAuditLogsView() {
-    showAllAuditLogs = !showAllAuditLogs;
+    showAuditHistory = !showAuditHistory;
     renderAuditLogsUI();
+  }
+
+  function resetAuditFilters() {
+    const cat = document.getElementById('auditFilterCat');
+    const adm = document.getElementById('auditFilterAdmin');
+    const dt = document.getElementById('auditFilterDate');
+    const q = document.getElementById('auditFilterSearch');
+    if (cat) cat.value = 'ALL';
+    if (adm) adm.value = 'ALL';
+    if (dt) dt.value = '';
+    if (q) q.value = '';
+    renderAuditLogsUI();
+  }
+
+  function populateAuditAdminFilter() {
+    const sel = document.getElementById('auditFilterAdmin');
+    if (!sel) return;
+    const prev = sel.value || 'ALL';
+    const emails = [...new Set(cachedAuditLogs.map(r => (r.admin_email || '').trim().toLowerCase()).filter(Boolean))];
+    sel.innerHTML = `<option value="ALL">All Admins (${emails.length})</option>` +
+      emails.map(em => `<option value="${esc(em)}">${esc(em)}</option>`).join('');
+    if (emails.includes(prev)) sel.value = prev;
   }
 
   function renderAuditLogsUI() {
     const box = document.getElementById('auditLogsList');
     const btn = document.getElementById('auditToggleBtn');
+    const filterBox = document.getElementById('auditFilterBox');
+    const countEl = document.getElementById('auditMatchCount');
     if (!box) return;
+
     if (!cachedAuditLogs.length) {
       if (btn) btn.classList.add('hidden');
-      box.innerHTML = `<div class="empty-msg" style="padding:10px;">No audit logs yet (run Level 4 SQL to activate).</div>`;
+      if (filterBox) filterBox.classList.add('hidden');
+      box.innerHTML = `<div class="empty-msg" style="padding:10px;">No audit logs recorded yet.</div>`;
       return;
     }
-    const extra = Math.max(0, cachedAuditLogs.length - 5);
+
+    const totalCount = cachedAuditLogs.length;
     if (btn) {
-      if (extra > 0) {
-        btn.classList.remove('hidden');
-        btn.className = 'btn btn-sm ' + (showAllAuditLogs ? 'btn-primary' : 'btn-outline');
-        btn.textContent = showAllAuditLogs ? 'Show Latest 5' : `All (${cachedAuditLogs.length})`;
-      } else {
-        btn.classList.add('hidden');
-      }
+      btn.classList.remove('hidden');
+      btn.className = 'btn btn-sm ' + (showAuditHistory ? 'btn-primary' : 'btn-outline');
+      btn.textContent = showAuditHistory ? '✕ Latest Only' : `📜 History (${Math.max(0, totalCount - 1)})`;
     }
-    const list = showAllAuditLogs ? cachedAuditLogs : cachedAuditLogs.slice(0, 5);
+    if (filterBox) filterBox.classList.toggle('hidden', !showAuditHistory);
+
+    let list;
+    if (!showAuditHistory) {
+      // Main view: show ONLY the latest 1 update
+      list = cachedAuditLogs.slice(0, 1);
+    } else {
+      const catVal = document.getElementById('auditFilterCat')?.value || 'ALL';
+      const admVal = (document.getElementById('auditFilterAdmin')?.value || 'ALL').toLowerCase();
+      const dateVal = document.getElementById('auditFilterDate')?.value || '';
+      const qVal = (document.getElementById('auditFilterSearch')?.value || '').trim().toLowerCase();
+
+      list = cachedAuditLogs.filter(row => {
+        if (catVal !== 'ALL' && getAuditCategory(row) !== catVal) return false;
+        if (admVal !== 'all' && (row.admin_email || '').trim().toLowerCase() !== admVal) return false;
+        if (dateVal && isoToISTDate(row.created_at) !== dateVal) return false;
+        if (qVal) {
+          const hay = `${row.action || ''} ${row.entity_type || ''} ${row.admin_email || ''} ${JSON.stringify(row.details || {})}`.toLowerCase();
+          if (!hay.includes(qVal)) return false;
+        }
+        return true;
+      });
+      if (countEl) countEl.textContent = `Showing ${list.length} of ${totalCount} logs`;
+    }
+
+    if (!list.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:12px;">No matching logs found for this filter.</div>`;
+      return;
+    }
+
     box.innerHTML = list.map(row => {
       const d = row.details && typeof row.details === 'object' ? row.details : {};
       const summary = Object.entries(d)
         .filter(([, v]) => v !== null && v !== undefined && v !== '')
         .map(([k, v]) => `${k}: ${v}`)
         .join(' • ');
+      const byEmail = row.admin_email || 'admin';
+      const isDestructive = /DELETE|REJECT|BLOCK|REVERT|DISABLED/.test(String(row.action || ''));
+      const badgeCls = isDestructive ? 'b-red' : 'b-blue';
       return `
       <div style="border:1px solid #c7d2fe; border-radius:9px; padding:8px 10px; margin-bottom:6px; background:#fff;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
-          <span class="badge b-blue" style="font-size:10.5px;">${esc(row.action)}</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px; flex-wrap:wrap;">
+          <span class="badge ${badgeCls}" style="font-size:10.5px;">${esc(row.action)}</span>
           <span style="font-size:10.5px; color:var(--muted);">${fmtDateTime(row.created_at)}</span>
         </div>
-        ${summary ? `<div style="font-size:11.5px; color:#374151; margin-top:2px;">${esc(summary)}</div>` : ''}
+        ${summary ? `<div style="font-size:11.5px; color:#111827; margin-top:2px;">${esc(summary)}</div>` : ''}
+        <div style="font-size:10.5px; color:#4f46e5; font-weight:600; margin-top:3px;">👤 By: ${esc(byEmail)}</div>
       </div>`;
     }).join('');
   }
@@ -3541,12 +3687,13 @@ ${RIDER_PANEL_URL}`);
         .from('admin_audit_logs')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(200);
       if (error) {
         box.innerHTML = `<div class="empty-msg" style="padding:10px;">Run Level 4 SQL migration to enable Audit Logs.</div>`;
         return;
       }
       cachedAuditLogs = data || [];
+      populateAuditAdminFilter();
       renderAuditLogsUI();
     } catch (_) {}
   }
