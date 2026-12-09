@@ -1142,7 +1142,7 @@
 
     <!-- Existing Customer -> Direct MPIN -->
     <div id="modalStepLogin" class="hidden">
-      <p style="font-size:13px; margin-bottom:10px;">Welcome back, <strong id="mExistName"></strong>!</p>
+      <p style="font-size:13px; margin-bottom:10px; font-weight:700; color:var(--primary-dark);">Welcome back to Mana Voori Vantalu!</p>
       <div class="field">
         <label>Enter 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="mLoginPin" maxlength="4" placeholder="••••" />
@@ -1632,6 +1632,7 @@
     ['Customer Login / Signup', null, 'కస్టమర్ లాగిన్ / సైన్అప్'],
     ['Continue →', null, 'కొనసాగించండి →'],
     ['Checking...', null, 'చూస్తున్నాం...'],
+    ['Welcome back to Mana Voori Vantalu!', null, 'మన ఊరి వంటలుకు తిరిగి స్వాగతం!'],
     ['Welcome back,', null, 'తిరిగి స్వాగతం,'],
     ['Enter 4-Digit MPIN *', null, '4 అంకెల MPIN ఇవ్వండి *'],
     ['Login →', null, 'లాగిన్ →'],
@@ -2162,6 +2163,18 @@
     updateAuthUI();
   }
 
+  function forceLogoutBlockedCustomer(msg) {
+    try { db.rpc('mvv_logout'); } catch (_) {}
+    setCustomerToken('');
+    saveCustomer(null);
+    clearPendingUpiOrderState();
+    ['settingsModal', 'addressPickerModal', 'reviewModal', 'upiPayModal', 'codConfirmModal', 'upiPreConfirmModal'].forEach(id => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+    if (document.getElementById('tab-orders')?.classList.contains('active')) renderOrdersTab();
+    toast(msg || '🚫 Account blocked. Please contact Mana Voori Vantalu support.', 4500);
+  }
+
   async function init() {
     document.getElementById('appTitle').textContent = APP_NAME;
     startLangObserver();
@@ -2177,13 +2190,11 @@
         // session expired / invalid token -> ask for login again
         setCustomerToken('');
         saveCustomer(null);
+      } else if (data.is_blocked) {
+        forceLogoutBlockedCustomer();
       } else {
-        if (data.is_blocked) {
-          saveCustomer(null);
-        } else {
-          saveCustomer(data);
-          if (data.force_pin_change) openChangeMpinModal(true);
-        }
+        saveCustomer(data);
+        if (data.force_pin_change) openChangeMpinModal(true);
       }
     }
   }
@@ -2293,8 +2304,24 @@
 
   // orders are protected by the session token, so live updates come by polling (every 10s)
   let lastOrderStatus = {};
+  let pollTickCount = 0;
   async function pollMyOrders() {
     if (!customer || !customer.id || document.hidden) return;
+    pollTickCount += 1;
+    if (pollTickCount % 6 === 0) {
+      try {
+        const { data: me } = await db.rpc('customer_me');
+        if (!me) {
+          setCustomerToken('');
+          saveCustomer(null);
+          return;
+        }
+        if (me.is_blocked) {
+          forceLogoutBlockedCustomer();
+          return;
+        }
+      } catch (_) {}
+    }
     const { data } = await db.from('orders').select('id, order_code, status')
       .eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(40);
     if (!data) return;
@@ -2771,9 +2798,9 @@
   }
 
   async function submitFullRegistration() {
-    const name = (document.getElementById('frName').value || '').trim();
+    const name = (document.getElementById('frName').value || '').trim().slice(0, 60);
     const phone = (document.getElementById('frPhone').value || '').trim();
-    const address = (document.getElementById('frAddress').value || '').trim();
+    const address = (document.getElementById('frAddress').value || '').trim().slice(0, 250);
     const mpin = (document.getElementById('frMpin').value || '').trim();
     const confirmMpin = (document.getElementById('frConfirmMpin').value || '').trim();
     const agreed = Boolean(document.getElementById('frTermsCheck').checked);
@@ -3355,10 +3382,10 @@
 
   async function saveQuickNewAddress() {
     const editIdx = Number(document.getElementById('qaEditIdx')?.value ?? -1);
-    const label = (document.getElementById('qaLabel').value || '').trim() || 'Other';
-    const rawAddr = (document.getElementById('qaAddress').value || '').trim();
+    const label = ((document.getElementById('qaLabel').value || '').trim() || 'Other').slice(0, 30);
+    const rawAddr = (document.getElementById('qaAddress').value || '').trim().slice(0, 250);
     const pin = (document.getElementById('qaPincode').value || '').replace(/\D/g, '').trim();
-    const locUrl = (document.getElementById('qaLocUrl').value || '').trim();
+    const locUrl = sanitizeSafeUrl((document.getElementById('qaLocUrl').value || '').trim());
 
     if (!rawAddr) return toast('Address enter cheyandi');
     if (!/^\d{6}$/.test(pin)) return toast('Enter 6-digit delivery pincode');
@@ -3432,11 +3459,11 @@
 
     if (data && data.exists) {
       checkoutPhoneState = 'EXISTING';
-      document.getElementById('chkWelcomeText').textContent = `Welcome back, ${data.name}!`;
+      document.getElementById('chkWelcomeText').textContent = 'Welcome back to Mana Voori Vantalu!';
       document.getElementById('chkExistingBox').classList.remove('hidden');
       document.getElementById('chkNewUserBox').classList.add('hidden');
       document.getElementById('checkoutAddressBox').classList.add('hidden');
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone}${data.name ? ` (${data.name})` : ''} ki ${APP_NAME} MPIN reset cheyandi.`);
+      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} ki ${APP_NAME} MPIN reset cheyandi.`);
       document.getElementById('chkForgotLink').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
     } else {
       checkoutPhoneState = 'NEW';
@@ -3444,14 +3471,22 @@
     }
   }
 
+  let loginCooldownUntil = 0;
+  let loginInFlight = false;
+
   async function verifyCheckoutMpin() {
+    if (loginInFlight) return;
+    if (Date.now() < loginCooldownUntil) return toast('Please wait a moment before trying again');
     const phone = (document.getElementById('chkPhone').value || '').trim();
     const mpin = (document.getElementById('chkLoginMpin').value || '').trim();
     if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN enter cheyandi');
 
+    loginInFlight = true;
     const { data, error } = await db.rpc('login_customer_v2', { p_phone: phone, p_mpin: mpin });
-    if (error) return toast(error.message);
-    if (!data?.success) return toast(data?.error || 'Wrong MPIN');
+    loginInFlight = false;
+    if (error) { loginCooldownUntil = Date.now() + 2000; return toast(error.message); }
+    if (!data?.success) { loginCooldownUntil = Date.now() + 2000; return toast(data?.error || 'Wrong MPIN', 3500); }
+    if (data.customer?.is_blocked) return forceLogoutBlockedCustomer();
 
     setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
@@ -3495,8 +3530,7 @@
 
     document.getElementById('modalStepPhone').classList.add('hidden');
     if (data && data.exists) {
-      document.getElementById('mExistName').textContent = data.name;
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone}${data.name ? ` (${data.name})` : ''} ki ${APP_NAME} MPIN reset cheyandi.`);
+      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} ki ${APP_NAME} MPIN reset cheyandi.`);
       document.getElementById('mForgotWa').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
       document.getElementById('modalStepLogin').classList.remove('hidden');
       document.getElementById('mLoginPin').focus();
@@ -3506,13 +3540,18 @@
   }
 
   async function modalDoLogin() {
+    if (loginInFlight) return;
+    if (Date.now() < loginCooldownUntil) return toast('Please wait a moment before trying again');
     const phone = (document.getElementById('mPhone').value || '').trim();
     const mpin = (document.getElementById('mLoginPin').value || '').trim();
     if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN enter cheyandi');
 
+    loginInFlight = true;
     const { data, error } = await db.rpc('login_customer_v2', { p_phone: phone, p_mpin: mpin });
-    if (error) return toast(error.message);
-    if (!data?.success) return toast(data?.error || 'Wrong MPIN');
+    loginInFlight = false;
+    if (error) { loginCooldownUntil = Date.now() + 2000; return toast(error.message); }
+    if (!data?.success) { loginCooldownUntil = Date.now() + 2000; return toast(data?.error || 'Wrong MPIN', 3500); }
+    if (data.customer?.is_blocked) { closeAuthModal(); return forceLogoutBlockedCustomer(); }
 
     setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
@@ -3685,10 +3724,10 @@
 
   async function addNewSavedAddress() {
     const editIdx = Number(document.getElementById('setAddrEditIdx')?.value ?? -1);
-    const label = document.getElementById('newAddrLabel').value.trim() || 'Other';
-    const rawAddr = document.getElementById('newAddrText').value.trim();
+    const label = (document.getElementById('newAddrLabel').value.trim() || 'Other').slice(0, 30);
+    const rawAddr = document.getElementById('newAddrText').value.trim().slice(0, 250);
     const pin = (document.getElementById('newAddrPin')?.value || '').replace(/\D/g, '').trim();
-    const location_url = document.getElementById('newAddrMap').value.trim();
+    const location_url = sanitizeSafeUrl(document.getElementById('newAddrMap').value.trim());
 
     if (!rawAddr) return toast('Address enter cheyandi');
     if (!/^\d{6}$/.test(pin)) return toast('Enter 6-digit delivery pincode');
@@ -3744,8 +3783,8 @@
   }
 
   async function saveProfileDetails() {
-    const name = document.getElementById('setProfName').value.trim();
-    const email = document.getElementById('setProfEmail').value.trim();
+    const name = document.getElementById('setProfName').value.trim().slice(0, 60);
+    const email = document.getElementById('setProfEmail').value.trim().slice(0, 100);
     if (!name) return toast('Name enter cheyandi');
 
     const list = getCustomerAddressList();
@@ -3905,6 +3944,17 @@
     cBtn.textContent = '✓ Payment Done — Place Order';
     const fixedCode = activePendingUpiOrder?.order_code || '';
     clearPendingUpiOrderState();
+
+    // Clear cart & reset rider tip immediately after UPI Payment Done
+    cart = { hotel_id: null, hotel_name: '', items: [] };
+    riderTip = 0;
+    [0, 10, 20, 30, 50].forEach(v => {
+      const b = document.getElementById('tipBtn' + v);
+      if (b) b.classList.toggle('selected', v === 0);
+    });
+    saveCart();
+    refreshVisibleMenus();
+
     if (customer) await loadMyOrders();
     switchTab('orders');
     toast(fixedCode
@@ -3970,27 +4020,54 @@
   }
 
   async function submitServiceAreaRequest() {
-    const areaName = (document.getElementById('ooaAreaInput').value || '').trim();
-    if (!areaName) {
+    const areaName = (document.getElementById('ooaAreaInput').value || '').trim().slice(0, 80);
+    if (!areaName || areaName.length < 2) {
       return toast(appLang === 'te' ? 'మీ ఏరియా పేరు నమోదు చేయండి' : 'Please enter your area / village name');
     }
+    if (!customer || !getCustomerToken()) {
+      closeOutOfAreaModal();
+      openAuthModal();
+      return toast(appLang === 'te'
+        ? 'ఏరియా రిక్వెస్ట్ పంపడానికి ముందుగా లాగిన్ అవ్వండి'
+        : 'Please login in Customer App first to submit your area request');
+    }
+
+    const lastReqKey = 'mvv_last_area_req_ts';
+    const lastReqTs = Number(localStorage.getItem(lastReqKey) || 0);
+    if (Date.now() - lastReqTs < 24 * 60 * 60 * 1000) {
+      closeOutOfAreaModal();
+      return toast(appLang === 'te'
+        ? '✓ మీ ఏరియా రిక్వెస్ట్ ఇప్పటికే నమోదైంది!'
+        : '✓ Your area request is already submitted today!');
+    }
+
     const btn = document.getElementById('ooaSubmitBtn');
     btn.disabled = true;
     btn.textContent = appLang === 'te' ? 'పంపుతున్నాం...' : 'Submitting...';
 
-    const { error } = await db.from('service_area_requests').insert([{
-      area_name: areaName,
-      customer_name: customer?.name || null,
-      customer_phone: customer?.phone || null,
-      latitude: lastDetectedCoords?.lat || null,
-      longitude: lastDetectedCoords?.lng || null,
-      distance_km: lastDetectedDistKm != null ? Number(lastDetectedDistKm.toFixed(2)) : null
-    }]);
+    const latVal = lastDetectedCoords?.lat || null;
+    const lngVal = lastDetectedCoords?.lng || null;
+    const distVal = lastDetectedDistKm != null ? Number(lastDetectedDistKm.toFixed(2)) : null;
+
+    let finalErr = null;
+    const { data: rpcRes, error: rpcErr } = await db.rpc('submit_service_area_request_v2', {
+      p_area_name: areaName,
+      p_latitude: latVal,
+      p_longitude: lngVal,
+      p_distance_km: distVal
+    });
+
+    if (rpcErr) {
+      finalErr = rpcErr;
+    } else if (rpcRes && rpcRes.success === false) {
+      finalErr = { message: rpcRes.error || 'Request blocked' };
+    }
 
     btn.disabled = false;
     btn.textContent = '🙋 We Want Your Service';
 
-    if (error) return toast('Error: ' + error.message);
+    if (finalErr) return toast('Error: ' + finalErr.message);
+    try { localStorage.setItem(lastReqKey, String(Date.now())); } catch (_) {}
     closeOutOfAreaModal();
     toast(appLang === 'te'
       ? '✓ ధన్యవాదాలు! మీ ఏరియా రిక్వెస్ట్ నమోదైంది.'
@@ -4012,7 +4089,7 @@
     if (paymentMode === 'COD' && isNightNoCodActive()) {
       return toast('8:00 PM – 6:00 AM COD available ledu — Online/UPI matrame select cheyandi');
     }
-    const rawAddress = (document.getElementById('chkAddress').value || '').trim();
+    const rawAddress = (document.getElementById('chkAddress').value || '').trim().slice(0, 250);
     const pincode = (document.getElementById('chkPincode')?.value || '').replace(/\D/g, '').trim();
     let locUrl = sanitizeSafeUrl((document.getElementById('chkLocUrl').value || '').trim());
     const parsedCoords = extractCoordsFromUrl(locUrl);
@@ -4066,6 +4143,19 @@
         btn.textContent = 'Confirm & Place Order';
         const phone = (document.getElementById('chkPhone')?.value || '').trim();
         openFullRegisterScreen(phone, true);
+        return;
+      }
+
+      // Live session & blocked check before placing order
+      const { data: liveMe } = await db.rpc('customer_me');
+      if (!liveMe) {
+        setCustomerToken('');
+        saveCustomer(null);
+        openAuthModal();
+        return toast('Session expired — please login again');
+      }
+      if (liveMe.is_blocked) {
+        forceLogoutBlockedCustomer();
         return;
       }
 
@@ -4181,7 +4271,12 @@
       toast(`🎉 Order ${orderCode} Placed!`);
       switchTab('orders');
     } catch (err) {
-      toast('Order failed: ' + (err.message || err));
+      const msg = String(err?.message || err || '');
+      if (/account is blocked/i.test(msg)) {
+        forceLogoutBlockedCustomer();
+      } else {
+        toast('Order failed: ' + msg, 3800);
+      }
     } finally {
       btn.disabled = false;
       btn.textContent = 'Confirm & Place Order';
@@ -4358,6 +4453,15 @@
     const orderId = document.getElementById('revOrderId').value;
     const o = cachedMyOrders.find(x => x.id === orderId);
     if (!o) return;
+    if (o.status !== 'DELIVERED') {
+      return toast('Reviews are only allowed for delivered orders');
+    }
+
+    const safeFoodStars = Math.min(5, Math.max(1, Math.round(Number(revFoodStars) || 5)));
+    const safeRiderStars = Math.min(5, Math.max(1, Math.round(Number(revRiderStars) || 5)));
+    const safeRevType = revType === 'COMPLAINT' ? 'COMPLAINT' : 'REVIEW';
+    const safeFoodComment = (document.getElementById('revFoodComment').value || '').trim().slice(0, 400) || null;
+    const safeRiderComment = (document.getElementById('revRiderComment').value || '').trim().slice(0, 400) || null;
 
     const btn = document.getElementById('revSubmitBtn');
     btn.disabled = true;
@@ -4365,11 +4469,11 @@
 
     const { data: revRes, error: revErr } = await db.rpc('submit_order_review', {
       p_order_id: o.id,
-      p_food_rating: revFoodStars,
-      p_delivery_rating: revRiderStars,
-      p_review_type: revType,
-      p_comment: document.getElementById('revFoodComment').value.trim() || null,
-      p_rider_comment: document.getElementById('revRiderComment').value.trim() || null
+      p_food_rating: safeFoodStars,
+      p_delivery_rating: safeRiderStars,
+      p_review_type: safeRevType,
+      p_comment: safeFoodComment,
+      p_rider_comment: safeRiderComment
     });
     const error = revErr || (revRes && revRes.success === false ? { message: revRes.error } : null);
     btn.disabled = false;
