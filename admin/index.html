@@ -600,7 +600,7 @@
           <h4 style="color:#1e40af;">🔐 Two-Factor Authentication (2FA)</h4>
           <span class="badge b-gray" id="mfaStatusBadge">CHECKING...</span>
         </div>
-        <p style="font-size:12px; color:#374151; margin-bottom:10px;">
+        <p id="mfaDescText" style="font-size:12px; color:#374151; margin-bottom:10px;">
           Protect Admin login with Google Authenticator / Authy 6-digit TOTP code. Even if someone knows your password, they cannot login without your phone.
         </p>
 
@@ -878,6 +878,17 @@
   // Optional extra lock: add your exact Admin login email(s) here in lowercase (e.g. ['admin@gmail.com']).
   // Leave empty [] to allow any Supabase Auth admin account (ensure "Allow new users to sign up" is OFF in Supabase Auth).
   const ALLOWED_ADMIN_EMAILS = ['kollanagaraju12345@gmail.com'];
+  // Map admin & future sub-user/assistant emails to clean display names in Audit Logs
+  const ADMIN_DISPLAY_NAMES = {
+    'kollanagaraju12345@gmail.com': 'Admin'
+    // Example for future assistant: 'assistant@gmail.com': 'Ravi (Assistant)'
+  };
+  function getAdminDisplayName(email) {
+    const em = String(email || '').trim().toLowerCase();
+    if (!em) return 'Admin';
+    if (ADMIN_DISPLAY_NAMES[em]) return ADMIN_DISPLAY_NAMES[em];
+    return em.split('@')[0] || em;
+  }
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
 
@@ -1195,17 +1206,20 @@
       badge.textContent = 'ERROR';
       return;
     }
+    const descEl = document.getElementById('mfaDescText');
     const verified = (factors?.totp || []).find(f => f.status === 'verified');
     if (verified) {
       activeVerifiedMfaFactorId = verified.id;
       badge.className = 'badge b-green';
       badge.textContent = 'ENABLED ✓';
+      if (descEl) descEl.classList.add('hidden');
       disBox.classList.add('hidden');
       enaBox.classList.remove('hidden');
     } else {
       activeVerifiedMfaFactorId = null;
       badge.className = 'badge b-amber';
       badge.textContent = 'NOT ENABLED';
+      if (descEl) descEl.classList.remove('hidden');
       enaBox.classList.add('hidden');
       disBox.classList.remove('hidden');
     }
@@ -2896,14 +2910,17 @@ ${HOTEL_PANEL_URL}`);
   }
   function closeMenuManager() { document.getElementById('menuManagerBox').classList.add('hidden'); }
 
+  let cachedMenuItems = [];
+
   async function loadMenuItems(hotelId) {
     const { data } = await db.from('menu_items').select('*').eq('hotel_id', hotelId).order('category');
+    cachedMenuItems = data || [];
     const box = document.getElementById('menuItemsList');
-    if (!data?.length) {
+    if (!cachedMenuItems.length) {
       box.innerHTML = `<div class="empty-msg">No items in this hotel menu.</div>`;
       return;
     }
-    box.innerHTML = data.map(m => `
+    box.innerHTML = cachedMenuItems.map(m => `
       <div class="switch-row" style="border-top:1px solid var(--border); gap:8px; flex-wrap:wrap;">
         <div style="flex:1; min-width:140px;">
           <strong>${m.is_veg ? '🟢' : '🔴'} ${esc(m.name)}</strong>
@@ -2912,7 +2929,7 @@ ${HOTEL_PANEL_URL}`);
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <input type="number" id="mprice-${m.id}" value="${Number(m.price)}" step="1" min="1" style="width:76px; padding:6px 8px; font-size:13px; font-weight:700;" />
           <button type="button" class="btn btn-blue btn-sm" onclick="updateMenuItemPrice('${m.id}', '${hotelId}')">Save ₹</button>
-          <input type="checkbox" class="toggle" ${m.is_available ? 'checked' : ''} onchange="toggleMenuItem('${m.id}', this.checked)" />
+          <input type="checkbox" class="toggle" ${m.is_available ? 'checked' : ''} onchange="toggleMenuItem('${m.id}', '${hotelId}', this.checked)" />
           <button type="button" class="btn btn-red btn-sm" onclick="deleteMenuItem('${m.id}', '${hotelId}')">✕</button>
         </div>
       </div>
@@ -2923,6 +2940,7 @@ ${HOTEL_PANEL_URL}`);
     e.preventDefault();
     if (!(await requireAdminSession())) return;
     const hotelId = document.getElementById('mHotelId').value;
+    const hotelName = cachedHotels.find(h => h.id === hotelId)?.name || 'Hotel';
     const itemName = document.getElementById('mName').value.trim();
     const itemPrice = Number(document.getElementById('mPrice').value);
     const { error } = await db.from('menu_items').insert([{
@@ -2934,7 +2952,7 @@ ${HOTEL_PANEL_URL}`);
       is_available: true
     }]);
     if (error) return toast(error.message);
-    logAdminAction('MENU_ITEM_ADDED', 'MENU_ITEM', hotelId, { name: itemName, price: itemPrice });
+    logAdminAction('MENU_ITEM_ADDED', 'MENU_ITEM', hotelId, { hotel: hotelName, item: itemName, price: inr(itemPrice) });
     document.getElementById('mName').value = '';
     document.getElementById('mPrice').value = '';
     toast('Item added ✓');
@@ -2948,25 +2966,45 @@ ${HOTEL_PANEL_URL}`);
     if (!Number.isFinite(newPrice) || newPrice <= 0) {
       return toast('Enter valid price (> ₹0)');
     }
+    const itemObj = cachedMenuItems.find(m => m.id === id);
+    const oldPrice = itemObj ? Number(itemObj.price) : null;
+    const hotelName = cachedHotels.find(h => h.id === hotelId)?.name || 'Hotel';
     const { error } = await db.from('menu_items').update({ price: newPrice }).eq('id', id);
     if (error) return toast('Price update failed: ' + error.message);
+    if (itemObj) itemObj.price = newPrice;
     const lbl = document.getElementById('mprice-lbl-' + id);
     if (lbl) lbl.textContent = inr(newPrice);
-    logAdminAction('MENU_PRICE_UPDATED', 'MENU_ITEM', id, { hotel_id: hotelId, new_price: newPrice });
+    logAdminAction('MENU_PRICE_UPDATED', 'MENU_ITEM', id, {
+      hotel: hotelName,
+      item: itemObj?.name || 'Item',
+      price: (oldPrice != null && oldPrice !== newPrice) ? `${inr(oldPrice)} → ${inr(newPrice)}` : inr(newPrice)
+    });
     toast(`Price updated to ${inr(newPrice)} ✓`);
   }
 
-  async function toggleMenuItem(id, avail) {
+  async function toggleMenuItem(id, hotelId, avail) {
     if (!(await requireAdminSession())) return;
+    const itemObj = cachedMenuItems.find(m => m.id === id);
+    const hotelName = cachedHotels.find(h => h.id === hotelId)?.name || 'Hotel';
     await db.from('menu_items').update({ is_available: avail }).eq('id', id);
-    logAdminAction('MENU_STOCK_TOGGLED', 'MENU_ITEM', id, { available: avail });
+    if (itemObj) itemObj.is_available = avail;
+    logAdminAction('MENU_STOCK_TOGGLED', 'MENU_ITEM', id, {
+      hotel: hotelName,
+      item: itemObj?.name || 'Item',
+      stock: avail ? 'ON' : 'OFF'
+    });
     toast(avail ? 'Stock ON' : 'Stock OFF');
   }
   function deleteMenuItem(id, hotelId) {
+    const itemObj = cachedMenuItems.find(m => m.id === id);
+    const hotelName = cachedHotels.find(h => h.id === hotelId)?.name || 'Hotel';
     showAdminConfirm('Delete this menu item?', async () => {
       await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', id);
       await db.from('menu_items').delete().eq('id', id);
-      logAdminAction('MENU_ITEM_DELETED', 'MENU_ITEM', id, { hotel_id: hotelId });
+      logAdminAction('MENU_ITEM_DELETED', 'MENU_ITEM', id, {
+        hotel: hotelName,
+        item: itemObj?.name || 'Item'
+      });
       loadMenuItems(hotelId);
     }, 'btn-red', 'Delete Item');
   }
@@ -3603,21 +3641,51 @@ ${RIDER_PANEL_URL}`);
     if (!sel) return;
     const prev = sel.value || 'ALL';
     const emails = [...new Set(cachedAuditLogs.map(r => (r.admin_email || '').trim().toLowerCase()).filter(Boolean))];
-    sel.innerHTML = `<option value="ALL">All Admins (${emails.length})</option>` +
-      emails.map(em => `<option value="${esc(em)}">${esc(em)}</option>`).join('');
+    sel.innerHTML = `<option value="ALL">All Users (${emails.length})</option>` +
+      emails.map(em => `<option value="${esc(em)}">${esc(getAdminDisplayName(em))}</option>`).join('');
     if (emails.includes(prev)) sel.value = prev;
+  }
+
+  function formatAuditDetails(row) {
+    const d = row.details && typeof row.details === 'object' ? row.details : {};
+    const parts = [];
+    for (const [k, v] of Object.entries(d)) {
+      if (v === null || v === undefined || v === '') continue;
+      if (k === 'hotel_id') {
+        const hName = cachedHotels.find(h => h.id === v)?.name;
+        parts.push(`Hotel: ${hName || v}`);
+      } else if (k === 'available') {
+        parts.push(`Stock: ${v ? 'ON' : 'OFF'}`);
+      } else if (k === 'new_price') {
+        parts.push(`New Price: ${inr(v)}`);
+      } else if (k === 'hotel') {
+        parts.push(`🍽️ ${v}`);
+      } else if (k === 'item') {
+        parts.push(String(v));
+      } else if (k === 'price') {
+        parts.push(`Price: ${v}`);
+      } else if (k === 'stock') {
+        parts.push(`Stock: ${v}`);
+      } else {
+        const label = k.replace(/_/g, ' ').replace(/\w/g, c => c.toUpperCase());
+        parts.push(`${label}: ${v}`);
+      }
+    }
+    return parts.join(' • ');
   }
 
   function renderAuditLogsUI() {
     const box = document.getElementById('auditLogsList');
     const btn = document.getElementById('auditToggleBtn');
     const filterBox = document.getElementById('auditFilterBox');
+    const subDesc = document.getElementById('auditSubDesc');
     const countEl = document.getElementById('auditMatchCount');
     if (!box) return;
 
     if (!cachedAuditLogs.length) {
       if (btn) btn.classList.add('hidden');
       if (filterBox) filterBox.classList.add('hidden');
+      if (subDesc) subDesc.classList.remove('hidden');
       box.innerHTML = `<div class="empty-msg" style="padding:10px;">No audit logs recorded yet.</div>`;
       return;
     }
@@ -3626,9 +3694,10 @@ ${RIDER_PANEL_URL}`);
     if (btn) {
       btn.classList.remove('hidden');
       btn.className = 'btn btn-sm ' + (showAuditHistory ? 'btn-primary' : 'btn-outline');
-      btn.textContent = showAuditHistory ? '✕ Latest Only' : `📜 History (${Math.max(0, totalCount - 1)})`;
+      btn.textContent = showAuditHistory ? '✕ Latest Only' : `📜 History (${totalCount})`;
     }
     if (filterBox) filterBox.classList.toggle('hidden', !showAuditHistory);
+    if (subDesc) subDesc.classList.toggle('hidden', showAuditHistory);
 
     let list;
     if (!showAuditHistory) {
@@ -3645,7 +3714,9 @@ ${RIDER_PANEL_URL}`);
         if (admVal !== 'all' && (row.admin_email || '').trim().toLowerCase() !== admVal) return false;
         if (dateVal && isoToISTDate(row.created_at) !== dateVal) return false;
         if (qVal) {
-          const hay = `${row.action || ''} ${row.entity_type || ''} ${row.admin_email || ''} ${JSON.stringify(row.details || {})}`.toLowerCase();
+          const dispName = getAdminDisplayName(row.admin_email);
+          const pretty = formatAuditDetails(row);
+          const hay = `${row.action || ''} ${row.entity_type || ''} ${row.admin_email || ''} ${dispName} ${pretty} ${JSON.stringify(row.details || {})}`.toLowerCase();
           if (!hay.includes(qVal)) return false;
         }
         return true;
@@ -3659,12 +3730,8 @@ ${RIDER_PANEL_URL}`);
     }
 
     box.innerHTML = list.map(row => {
-      const d = row.details && typeof row.details === 'object' ? row.details : {};
-      const summary = Object.entries(d)
-        .filter(([, v]) => v !== null && v !== undefined && v !== '')
-        .map(([k, v]) => `${k}: ${v}`)
-        .join(' • ');
-      const byEmail = row.admin_email || 'admin';
+      const summary = formatAuditDetails(row);
+      const byName = getAdminDisplayName(row.admin_email);
       const isDestructive = /DELETE|REJECT|BLOCK|REVERT|DISABLED/.test(String(row.action || ''));
       const badgeCls = isDestructive ? 'b-red' : 'b-blue';
       return `
@@ -3674,7 +3741,7 @@ ${RIDER_PANEL_URL}`);
           <span style="font-size:10.5px; color:var(--muted);">${fmtDateTime(row.created_at)}</span>
         </div>
         ${summary ? `<div style="font-size:11.5px; color:#111827; margin-top:2px;">${esc(summary)}</div>` : ''}
-        <div style="font-size:10.5px; color:#4f46e5; font-weight:600; margin-top:3px;">👤 By: ${esc(byEmail)}</div>
+        <div style="font-size:10.5px; color:#4f46e5; font-weight:700; margin-top:3px;">👤 By: ${esc(byName)}</div>
       </div>`;
     }).join('');
   }
