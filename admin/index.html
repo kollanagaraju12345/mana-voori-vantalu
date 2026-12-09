@@ -912,9 +912,6 @@
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
 
-  const CUSTOMER_PANEL_URL = "https://kollanagaraju12345.github.io/mana-voori-vantalu/customer/";
-  const HOTEL_PANEL_URL = "https://kollanagaraju12345.github.io/mana-voori-vantalu/hotel/";
-  const RIDER_PANEL_URL = "https://kollanagaraju12345.github.io/mana-voori-vantalu/rider/";
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1671,8 +1668,7 @@
         ``, `*Items:*`, itemsLines, ``,
         `Food Total: *${inr(o.food_subtotal)}*`,
         `Your Payout: *${inr(o.hotel_payout)}*`,
-        ``, `Please check status & update in Kitchen Panel:
-${HOTEL_PANEL_URL}`
+        ``, `Please open your Mana Voori Vantalu Hotel App to check status & update.`
       ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
@@ -1699,9 +1695,8 @@ ${HOTEL_PANEL_URL}`
         `🏠 Address: ${o.delivery_address}${mapLine}`,
         ``, `*Parcel Items:*`, riderItems, ``,
         cashLine,
-        `Your Fee: *+${inr(o.rider_payout)}*
-
-Rider Panel: ${RIDER_PANEL_URL}`
+        `Your Fee: *+${inr(o.rider_payout)}*`,
+        ``, `Please open your Mana Voori Vantalu Rider App to update delivery status.`
       ].join('\n');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
       return;
@@ -2567,8 +2562,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
       `🔑 *${APP_NAME} — Temporary MPIN*`,
       `Hi ${cust.name}, your temporary reset MPIN: *${tempPin}*`,
       ``,
-      `Open the app, log in with this temporary MPIN (${tempPin}), and set your own private 4-digit MPIN.`,
-      `App Link: ${CUSTOMER_PANEL_URL}`
+      `Open your Mana Voori Vantalu Customer App, log in with this temporary MPIN (${tempPin}), and set your own private 4-digit MPIN.`
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(cust.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('CUST_' + custId, tempPin, waUrl);
@@ -2808,8 +2802,7 @@ Rider Panel: ${RIDER_PANEL_URL}`
       setHotelSubTab('INACTIVE', inactBtn);
       openHotelSettingsModal(hotelId);
       if (hotel?.phone) {
-        const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. Add your menu items now:
-${HOTEL_PANEL_URL}`);
+        const msg = encodeURIComponent(`🎉 Congratulations ${hotel.name}! Your Hotel Partner account on ${APP_NAME} is APPROVED. Open your Mana Voori Vantalu Hotel App to add your menu items and start accepting orders.`);
         window.open(`https://wa.me/${waPhone(hotel.phone)}?text=${msg}`, '_blank');
       }
     }
@@ -2836,8 +2829,7 @@ ${HOTEL_PANEL_URL}`);
       `🔑 *${APP_NAME} — Hotel Partner Temp PIN*`,
       `Hi ${hotel.name}, your temporary reset PIN: *${tempPin}*`,
       ``,
-      `Log in to the Hotel App using this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
-      `Hotel Panel: ${HOTEL_PANEL_URL}`
+      `Open your Mana Voori Vantalu Hotel App, log in using this temporary PIN (${tempPin}), and set your own private 4-digit PIN.`
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
@@ -3192,8 +3184,7 @@ ${HOTEL_PANEL_URL}`);
     toast(status === 'APPROVED' ? '🎉 Rider KYC Approved!' : 'Rider KYC Rejected');
     loadRiders();
     if (status === 'APPROVED' && rider?.phone) {
-      const msg = encodeURIComponent(`🎉 Congratulations ${rider.name}! Your Rider KYC on ${APP_NAME} is APPROVED. Go ONLINE to start taking deliveries:
-${RIDER_PANEL_URL}`);
+      const msg = encodeURIComponent(`🎉 Congratulations ${rider.name}! Your Rider KYC on ${APP_NAME} is APPROVED. Open your Mana Voori Vantalu Rider App and go ONLINE to start taking deliveries.`);
       window.open(`https://wa.me/${waPhone(rider.phone)}?text=${msg}`, '_blank');
     }
   }
@@ -3219,8 +3210,7 @@ ${RIDER_PANEL_URL}`);
       `🔑 *${APP_NAME} — Delivery Partner Temp PIN*`,
       `Hi ${rider.name}, your temporary reset PIN: *${tempPin}*`,
       ``,
-      `Log in to the Rider App with this temporary PIN (${tempPin}) and set your own private 4-digit PIN.`,
-      `Rider Panel: ${RIDER_PANEL_URL}`
+      `Open your Mana Voori Vantalu Rider App, log in with this temporary PIN (${tempPin}), and set your own private 4-digit PIN.`
     ].join('\n');
     const waUrl = `https://wa.me/${waPhone(rider.phone)}?text=${encodeURIComponent(msg)}`;
     showTempPinFor1Min('RIDER_' + riderId, tempPin, waUrl);
