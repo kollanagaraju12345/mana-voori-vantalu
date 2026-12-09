@@ -1236,6 +1236,8 @@
       locationArrivedBtn: '📍 Location Arrived (Notify Customer)',
       arrivedAtLocation: '📍 ARRIVED AT LOCATION',
       arrivedToast: '📍 Location Arrived! Customer notified ✓',
+      tooFarToArrive: '📍 You are {dist} away from customer. Move within 300 m to mark Location Arrived!',
+      gettingGpsForArrive: '📡 Checking distance to customer (300 m limit)...',
       deliveredCod: '✅ Cash {amt} Collected & Delivered',
       deliveredUpi: '✅ UPI Verified & Delivered',
       parcelCheck: '🛍️ Parcel Check: {items}',
@@ -1460,6 +1462,8 @@
       locationArrivedBtn: '📍 లొకేషన్‌కు చేరుకున్నాను (కస్టమర్‌కు తెలియజేయండి)',
       arrivedAtLocation: '📍 లొకేషన్‌కు చేరుకున్నారు',
       arrivedToast: '📍 లొకేషన్‌కు చేరుకున్నారు! కస్టమర్‌కు తెలియజేయబడింది ✓',
+      tooFarToArrive: '📍 మీరు కస్టమర్ నుండి {dist} దూరంలో ఉన్నారు. లొకేషన్ చేరుకున్నట్లు మార్క్ చేయడానికి 300 మీ లోపలికి వెళ్లాలి!',
+      gettingGpsForArrive: '📡 కస్టమర్ దూరం చెక్ చేస్తున్నాం (300 మీ పరిమితి)...',
       deliveredCod: '✅ {amt} క్యాష్ వసూలు చేశాను & డెలివరీ అయింది',
       deliveredUpi: '✅ యూపీఐ ధృవీకరించాను & డెలివరీ అయింది',
       parcelCheck: '🛍️ పార్సిల్ చెక్: {items}',
@@ -2754,12 +2758,72 @@
     }
   }
 
-  // LEVEL 4: Double-tap lock on markLocationArrived
+  function extractCustomerCoordsFromOrder(orderObj) {
+    const urlStr = String(orderObj?.location_url || '');
+    if (!urlStr) return null;
+    const bang = urlStr.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+    if (bang) {
+      const lat = parseFloat(bang[1]), lng = parseFloat(bang[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+    }
+    const m = urlStr.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (!m) return null;
+    const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+    if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+    return { lat, lng };
+  }
+
+  function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function fmtMetersOrKm(meters) {
+    if (meters < 1000) return `${Math.round(meters)} m`;
+    return `${(meters / 1000).toFixed(2)} km`;
+  }
+
+  function getRiderCurrentPositionPromise() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve(null);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
+      );
+    });
+  }
+
+  // LEVEL 4: Double-tap lock on markLocationArrived + 300m customer proximity check
   async function markLocationArrived(orderId) {
     const key = 'arrived_' + orderId;
     if (orderActionInFlight.has(key)) return;
     orderActionInFlight.add(key);
     try {
+      const ord = activeOrders.find(x => String(x.id) === String(orderId));
+      const custCoords = extractCustomerCoordsFromOrder(ord);
+      if (custCoords) {
+        toast(t('gettingGpsForArrive'));
+        const riderPos = await getRiderCurrentPositionPromise();
+        if (!riderPos) {
+          return toast(t('liveGpsPermHint'));
+        }
+        const distM = calcDistanceMeters(riderPos.lat, riderPos.lng, custCoords.lat, custCoords.lng);
+        if (distM > 300) {
+          return toast(t('tooFarToArrive', { dist: fmtMetersOrKm(distM) }), 4200);
+        }
+        try {
+          await db.rpc('rider_update_live_location', {
+            p_lat: Number(riderPos.lat.toFixed(6)),
+            p_lng: Number(riderPos.lng.toFixed(6))
+          });
+        } catch (_) {}
+      }
+
       const { data: ok, error } = await db.rpc('rider_mark_arrived', { p_order_id: String(orderId) });
       if (error || !ok) {
         if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
