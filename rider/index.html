@@ -986,6 +986,48 @@
   const orderActionInFlight = new Set();
   let riderPollTimer = null;
   let riderPollTicks = 0;
+  let riderGpsTimer = null;
+  let riderGpsActive = false;
+  let riderGpsDenied = false;
+
+  function stopRiderLiveGps() {
+    if (riderGpsTimer) { clearInterval(riderGpsTimer); riderGpsTimer = null; }
+    riderGpsActive = false;
+  }
+
+  function pingRiderLiveGpsOnce() {
+    if (!currentRider?.id || !navigator.geolocation || !activeOrders.length) return;
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        riderGpsDenied = false;
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        try {
+          await db.rpc('rider_update_live_location', { p_lat: lat, p_lng: lng });
+        } catch (_) {}
+      },
+      () => {
+        riderGpsDenied = true;
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+    );
+  }
+
+  function syncRiderLiveGpsState() {
+    const hasActive = Array.isArray(activeOrders) && activeOrders.length > 0;
+    if (hasActive && currentRider?.id) {
+      if (!riderGpsTimer) {
+        riderGpsActive = true;
+        pingRiderLiveGpsOnce();
+        riderGpsTimer = setInterval(() => {
+          if (!document.hidden && activeOrders.length > 0) pingRiderLiveGpsOnce();
+        }, 12000);
+      }
+    } else {
+      stopRiderLiveGps();
+    }
+  }
 
   function sanitizeRiderSession(obj) {
     if (!obj || typeof obj !== 'object') return null;
@@ -1010,6 +1052,7 @@
 
   function forceLogoutBlockedRider(reasonType, name, phone) {
     if (riderPollTimer) { clearInterval(riderPollTimer); riderPollTimer = null; }
+    stopRiderLiveGps();
     try { db.rpc('mvv_logout'); } catch (_) {}
     setRiderToken('');
     persistRiderSession(null);
@@ -1210,6 +1253,8 @@
       confirmDeliveryTitle: 'Confirm Delivery',
       confirmOkBtn: 'Confirm ✓',
       yourDeliveryFee: 'Your Delivery Fee:',
+      liveGpsSharingOn: '📡 Live Distance Sharing ON (Active Delivery)',
+      liveGpsPermHint: '📍 Allow Location Permission for Live Distance',
       newAvailToast: '🔔 New Delivery Available — Accept Fast!',
       newAssignedToast: '🛵 New Delivery Assigned!',
       goOnlineFirst: 'Please go ONLINE first!',
@@ -1429,6 +1474,8 @@
       confirmDeliveryTitle: 'డెలివరీ నిర్ధారించండి',
       confirmOkBtn: 'నిర్ధారించు ✓',
       yourDeliveryFee: 'మీ డెలివరీ ఫీజు:',
+      liveGpsSharingOn: '📡 లైవ్ దూరం షేరింగ్ ఆన్ (యాక్టివ్ డెలివరీ)',
+      liveGpsPermHint: '📍 లైవ్ దూరం కోసం లొకేషన్ అనుమతి ఇవ్వండి',
       newAvailToast: '🔔 కొత్త డెలివరీ అందుబాటులో ఉంది — త్వరగా అంగీకరించండి!',
       newAssignedToast: '🛵 కొత్త డెలివరీ కేటాయించబడింది!',
       goOnlineFirst: 'ముందు డ్యూటీ ఆన్‌లైన్ చేయండి!',
@@ -2371,6 +2418,7 @@
 
   async function logoutRider() {
     if (riderPollTimer) { clearInterval(riderPollTimer); riderPollTimer = null; }
+    stopRiderLiveGps();
     try { await db.rpc('mvv_logout'); } catch (e) {}
     setRiderToken('');
     persistRiderSession(null);
@@ -2482,6 +2530,7 @@
     if (myRes.error) return;
     activeOrders = myRes.data || [];
     availableOrders = poolRes.data || [];
+    syncRiderLiveGpsState();
 
     const totalRelevant = activeOrders.length + availableOrders.length;
     if (totalRelevant > lastAlertTotal) {
@@ -2519,7 +2568,8 @@
         return;
       }
       toast(t('acceptedToast'));
-      loadActiveOrders();
+      await loadActiveOrders();
+      pingRiderLiveGpsOnce();
     } finally {
       orderActionInFlight.delete(key);
     }
@@ -2567,7 +2617,12 @@
     }
     emptyBox.classList.add('hidden');
 
-    listBox.innerHTML = (activeOrders.length ? `<h3 style="font-size:15px; margin:8px 0;">${esc(t('activeHeader', { n: activeOrders.length }))}</h3>` : '') +
+    const gpsPillHtml = activeOrders.length
+      ? (riderGpsDenied
+          ? `<div style="font-size:11.5px; font-weight:700; color:#92400e; background:#fef3c7; border:1px solid #fcd34d; padding:6px 10px; border-radius:9px; margin-bottom:8px;">${esc(t('liveGpsPermHint'))}</div>`
+          : `<div style="font-size:11.5px; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #86efac; padding:6px 10px; border-radius:9px; margin-bottom:8px;">${esc(t('liveGpsSharingOn'))}</div>`)
+      : '';
+    listBox.innerHTML = (activeOrders.length ? `<h3 style="font-size:15px; margin:8px 0;">${esc(t('activeHeader', { n: activeOrders.length }))}</h3>${gpsPillHtml}` : '') +
       activeOrders.map(o => {
         const isReady = o.status === 'READY';
         const isPicked = o.status === 'PICKED_UP';
@@ -2670,7 +2725,8 @@
         return toast(t('updateError') + (error ? error.message : 'failed'));
       }
       toast(t('pickedToast'));
-      loadActiveOrders();
+      await loadActiveOrders();
+      pingRiderLiveGpsOnce();
     } finally {
       orderActionInFlight.delete(key);
     }
