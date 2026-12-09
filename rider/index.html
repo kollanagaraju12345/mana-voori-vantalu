@@ -111,7 +111,7 @@
     }
     .ins-note { font-size: 12px; line-height: 1.45; color: #dbeafe; }
 
-    /* Header (Matches Customer & Hotel App White + Orange Logo + Pill Chips) */
+    /* Header */
     header {
       position: sticky; top: 0; z-index: 50;
       background: #fff; color: var(--dark);
@@ -136,7 +136,6 @@
     .btn-dark-sm.sound-on { background: var(--green-soft); color: #166534; border-color: #86efac; }
     .btn-dark-sm.exit-chip { background: #fff7ed; color: var(--primary-dark); border-color: #fdba74; }
 
-    /* Language chip on login / register / KYC / pending screens */
     .auth-lang-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
     .lang-chip {
       background: #111827; color: #fff; border: none; padding: 7px 13px; border-radius: 999px;
@@ -301,7 +300,7 @@
     .tab-view.active { display: block; }
     .empty-msg { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
 
-    /* Rider Brand Splash Screen ("Welcome Partner") */
+    /* Rider Brand Splash Screen */
     #riderSplashScreen {
       position: fixed;
       inset: 0;
@@ -398,7 +397,7 @@
     }
     .blocked-contact-box strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
 
-    /* In-App Legal Doc Viewer (Strictly Scoped — Zero CSS Leak) */
+    /* In-App Legal Doc Viewer */
     .doc-modal-sheet {
       background: #fff; width: 100%; max-width: 640px; height: 86vh;
       border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
@@ -412,19 +411,18 @@
       flex: 1; overflow-y: auto; padding: 14px; background: #f9fafb;
     }
     .mvv-doc-wrap {
-      background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; color: #1f2937; line-height: 1.6;
+      background: #f9fafb; color: #1f2937; line-height: 1.62;
     }
     .mvv-doc-hdr {
       background: #d94f04; color: #fff; padding: 18px 16px; text-align: center;
     }
-    .mvv-doc-hdr h2 { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
-    .mvv-doc-hdr p { font-size: 12px; opacity: 0.92; }
+    .mvv-doc-hdr h2 { font-size: 18px; font-weight: 800; margin-bottom: 3px; color: #fff; }
+    .mvv-doc-hdr p { font-size: 12px; opacity: 0.92; color: #fff; }
     .mvv-doc-meta {
       background: #fff4ee; padding: 9px 14px; font-size: 11.5px; color: #7c2d12;
       border-bottom: 1px solid #fed7aa; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
     }
-    .mvv-doc-inner { padding: 16px; font-size: 13px; }
+    .mvv-doc-inner { padding: 16px; font-size: 13px; background: #fff; }
     .mvv-doc-inner h3 {
       font-size: 14px; color: #d94f04; margin: 16px 0 6px;
       border-bottom: 1px solid #e5e7eb; padding-bottom: 3px;
@@ -445,9 +443,6 @@
       border-radius: 10px; padding: 14px;
     }
     .mvv-doc-te h3 { color: #b45309; border-bottom-color: #fde68a; margin-top: 0; }
-    .mvv-doc-wrap {
-      background: #f9fafb; color: #1f2937; line-height: 1.62;
-    }
     .mvv-doc-wrap .container {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
@@ -490,8 +485,7 @@
       text-align: center; padding: 13px; font-size: 12px; color: #6b7280;
       border-top: 1px solid #e5e7eb; background: #fafafa;
     }
-
-    </style>
+  </style>
 </head>
 <body>
 
@@ -505,7 +499,7 @@
   <div class="splash-loader-dots"><span></span><span></span><span></span></div>
 </div>
 
-<!-- IN-APP LEGAL DOCUMENT VIEWER (ZERO CSS LEAK) -->
+<!-- IN-APP LEGAL DOCUMENT VIEWER -->
 <div id="inAppDocModal" class="modal-bg hidden" style="z-index:130;" onclick="if(event.target===this) closeInAppDoc()">
   <div class="doc-modal-sheet">
     <div class="doc-modal-hdr">
@@ -585,7 +579,7 @@
     <form id="riderRegisterForm">
       <div class="field">
         <label data-i18n="lblFullName">Full Name (As per Aadhaar) *</label>
-        <input type="text" id="regName" placeholder="Ravi Kumar" data-i18n-placeholder="phFullName" required />
+        <input type="text" id="regName" maxlength="60" placeholder="Ravi Kumar" data-i18n-placeholder="phFullName" required />
       </div>
       <div class="field">
         <label data-i18n="lblMobileS">Mobile Number *</label>
@@ -723,12 +717,12 @@
   </div>
 </section>
 
-<!-- 4B. IN-APP MPIN RESET MODAL (NO BROWSER PROMPT) -->
+<!-- 4B. IN-APP MPIN RESET MODAL -->
 <div id="mpinResetModal" class="modal-bg hidden" style="z-index:125;" onclick="if(event.target===this) closeMpinResetModal()">
   <div class="modal-card">
     <div class="brand-pill" data-i18n="mrBadge">🔑 MPIN Reset Request</div>
     <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" data-i18n="mrTitle">Reset Rider MPIN</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" data-i18n="mrSub">Enter your registered 10-digit mobile number to send a WhatsApp reset request with your name.</p>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" data-i18n="mrSub">Enter your registered 10-digit mobile number to send a WhatsApp reset request.</p>
     <form id="mpinResetForm">
       <div class="field">
         <label data-i18n="lblMobile">Registered Mobile Number *</label>
@@ -773,11 +767,11 @@
   </div>
 </div>
 
-<!-- FULL DELIVERY ADDRESS MODAL (WHEN LIVE GPS IS NOT AVAILABLE) -->
+<!-- FULL DELIVERY ADDRESS MODAL -->
 <div id="fullAddressModal" class="modal-bg hidden" style="z-index:136;" onclick="if(event.target===this) closeFullAddressModal()">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-      <span class="badge b-red" style="font-size:11.5px; padding:5px 10px;" data-i18n="noLocBadge">🚫 No Live GPS Location</span>
+      <span class="badge b-orange" style="font-size:11.5px; padding:5px 10px;" data-i18n="noLocBadge">📍 Delivery Address (No Live GPS)</span>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeFullAddressModal()">✕</button>
     </div>
     <h3 id="faCustName" style="font-size:17px; font-weight:800; margin-bottom:6px;"></h3>
@@ -791,7 +785,7 @@
   </div>
 </div>
 
-<!-- CUSTOM IN-APP CONFIRMATION MODAL (NO BROWSER URL POPUP) -->
+<!-- CUSTOM IN-APP CONFIRMATION MODAL -->
 <div id="riderConfirmModal" class="modal-bg hidden" style="z-index:135;" onclick="if(event.target===this) closeRiderConfirm(false)">
   <div class="modal-card" style="text-align:center;">
     <div style="font-size:36px; margin-bottom:6px;">✅</div>
@@ -902,11 +896,10 @@
       <div id="completedOrdersList"></div>
     </section>
 
-    <!-- TAB 3: SETTINGS (RATINGS, MPIN, LANGUAGE) -->
+    <!-- TAB 3: SETTINGS -->
     <section id="tab-settings" class="tab-view">
       <h3 style="font-size:16px; font-weight:800; margin-bottom:12px;" data-i18n="setHeading">⚙️ Rider Settings</h3>
 
-      <!-- 1. My Delivery Ratings -->
       <div class="settings-item" id="riderRatingBtn" onclick="openRiderRatingsModal()">
         <div class="settings-item-left">
           <div class="settings-ico">⭐</div>
@@ -921,7 +914,6 @@
         </div>
       </div>
 
-      <!-- 2. Change Rider MPIN -->
       <div class="settings-item" onclick="openChangePinModal(false)">
         <div class="settings-item-left">
           <div class="settings-ico">🔑</div>
@@ -935,7 +927,6 @@
         </div>
       </div>
 
-      <!-- 3. Change Language -->
       <div class="settings-item" id="langBtnRider" onclick="toggleRiderLang()">
         <div class="settings-item-left">
           <div class="settings-ico">🌐</div>
@@ -987,6 +978,49 @@
     }
   });
 
+  // LEVEL 4 SECURITY HELPERS
+  const MAX_KYC_BYTES = 8 * 1024 * 1024; // 8 MB
+  const ALLOWED_KYC_MIME = /^image\/(jpeg|jpg|png|webp|heic|heif)$/i;
+  let loginCooldownUntil = 0;
+  let loginInFlight = false;
+  const orderActionInFlight = new Set();
+  let riderPollTimer = null;
+  let riderPollTicks = 0;
+
+  function sanitizeRiderSession(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const clean = { ...obj };
+    delete clean.login_pin;
+    delete clean.pin_hash;
+    delete clean.mpin;
+    delete clean.mpin_hash;
+    delete clean.aadhaar_number;
+    delete clean.aadhaar_front_url;
+    delete clean.aadhaar_back_url;
+    delete clean.dl_photo_url;
+    delete clean.selfie_url;
+    return clean;
+  }
+
+  function persistRiderSession(obj) {
+    currentRider = sanitizeRiderSession(obj);
+    if (currentRider) localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+    else localStorage.removeItem('mvv_rider_session');
+  }
+
+  function forceLogoutBlockedRider(reasonType, name, phone) {
+    if (riderPollTimer) { clearInterval(riderPollTimer); riderPollTimer = null; }
+    try { db.rpc('mvv_logout'); } catch (_) {}
+    setRiderToken('');
+    persistRiderSession(null);
+    ['changePinModal', 'fullAddressModal', 'riderConfirmModal', 'riderRatingsModal', 'mpinResetModal'].forEach(id => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+    showScreen('loginView');
+    if (reasonType) showBlockedContactBox(reasonType, name || '', phone || '');
+    toast(t('blocked'));
+  }
+
   /* =====================  LANGUAGE (English / తెలుగు)  ===================== */
   const I18N = {
     en: {
@@ -998,7 +1032,6 @@
       pay_COD: 'COD',
       pay_UPI: 'UPI',
       perOrder: 'order',
-      // login
       brandLogin: '🍲 Mana Voori Vantalu • Welcome Partner',
       closeBtn: '✕ Close',
       termsDocTitle: 'Delivery Partner Terms & Conditions',
@@ -1019,6 +1052,8 @@
       lblMpin: '4-Digit Rider MPIN *',
       startDuty: 'Start Duty →',
       verifying: 'Verifying MPIN...',
+      waitLogin: 'Please wait a moment before trying again.',
+      invalidImg: 'Please select a valid image (JPG/PNG/WEBP, max 8 MB).',
       newPartner: '🛵 New Delivery Partner?',
       insPromo: 'Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!',
       joinRider: 'Join as Rider',
@@ -1029,7 +1064,6 @@
       err4: 'Please enter your 4-digit MPIN.',
       wrongLogin: 'Wrong mobile number or 4-digit MPIN!',
       blocked: 'Your rider account has been blocked.',
-      // register
       step1Pill: '🛵 Step 1 of 2 • Join as Rider',
       regTitle: 'Create Rider Account',
       regSub: 'Enter your details and set your own private 4-digit MPIN.',
@@ -1044,7 +1078,6 @@
       creating: 'Creating Account...',
       regFailed: 'Registration failed',
       accountCreated: 'Account created! Now submit your KYC & selfie',
-      // kyc
       step2Pill: '🪪 Step 2 of 2 • KYC Verification',
       kycTitle: 'Submit KYC & Live Selfie',
       kycSub: 'Upload these 4 proofs for safety & insurance eligibility.',
@@ -1067,7 +1100,6 @@
       savingKyc: 'Saving KYC Details...',
       kycSaveFailed: 'KYC save failed',
       kycSubmitted: 'KYC submitted! Admin verification pending',
-      // pending
       pendBadge: '⏳ Verification Pending from Admin',
       pendRejBadge: '❌ KYC Rejected — Re-submit Needed',
       pendTitle: 'Verification Pending from Admin',
@@ -1080,7 +1112,6 @@
       logout: 'Logout',
       approvedToast: '🎉 Approved! Welcome to Mana Voori Vantalu!',
       stillPending: 'Admin approval is still pending...',
-      // change pin
       cpBrand: '🔑 Private MPIN Security',
       cpTitleForced: '⚠️ Set Your Own Private MPIN',
       cpTitleNormal: '🔑 Change Rider MPIN',
@@ -1099,9 +1130,8 @@
       cpSupportReset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
       mrBadge: '🔑 MPIN Reset Request',
       mrTitle: 'Reset Rider MPIN',
-      mrSub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request with your name.',
+      mrSub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request.',
       mrSend: '📲 Send Reset Request (WhatsApp)',
-      // ratings
       ratingsTitle: '⭐ My Delivery Ratings',
       overallRating: 'Overall Rider Rating',
       ratingNew: 'New',
@@ -1111,7 +1141,6 @@
       ratedDelivery: 'Rated delivery',
       orderWord: 'Order',
       customerWord: 'Customer',
-      // header
       btnPin: 'PIN',
       btnRefresh: 'Refresh',
       btnExit: 'Exit',
@@ -1119,18 +1148,15 @@
       soundOff: 'Sound OFF',
       bellOn: '🔔 Notification Bell ON ✓',
       bellOff: '🔕 Notification Bell Muted',
-      // duty
       dutyOnline: 'Duty Status: <span style="color:var(--green);">🟢 ONLINE (Ready for Orders)</span>',
       dutyOffline: 'Duty Status: <span style="color:var(--red);">⚪ OFFLINE</span>',
       toastOnline: 'You are ONLINE • Sound ON ✓',
       toastOffline: 'You are OFFLINE • Sound OFF',
       error: 'Error: ',
-      // insurance
       insTitle: '🛡️ ₹5–10 Lakh Accidental Insurance',
       insOrders: '{n} / 50 Orders',
       insNoteRem: 'Complete <strong>{n} more orders</strong> and the company will provide you 1-year Accidental Insurance of <strong>₹5 Lakh – ₹10 Lakh</strong>!',
       insNoteDone: '🎉 <strong>Congratulations!</strong> You have completed 50+ orders — you are eligible for the ₹5–10 Lakh 1-Year Accidental Insurance!',
-      // active tab
       navDeliveries: 'My Deliveries',
       navTally: 'COD Cash Tally',
       navSettings: 'Settings',
@@ -1176,9 +1202,9 @@
       callCustomer: '📞 Call Customer',
       customerMap: '🗺️ Customer Map',
       customerLiveMap: '📍 Live GPS Map',
-      customerAddrMap: '🚫 No Location',
-      noLiveGpsNote: '🚫 Location Not Available — Tap "No Location" to view full address',
-      noLocBadge: '🚫 No Live GPS Location',
+      customerAddrMap: '📍 View Full Address',
+      noLiveGpsNote: '📍 Live GPS not shared — tap "View Full Address" or call customer',
+      noLocBadge: '📍 Delivery Address (No Live GPS)',
       faAddrHeading: 'Customer Full Address',
       faHint: 'Customer did not share live GPS. Follow the full address above or call the customer for directions.',
       confirmDeliveryTitle: 'Confirm Delivery',
@@ -1196,7 +1222,6 @@
       deliveredToast: '🎉 Delivered! Added to COD Cash Tally ✓',
       deliveredUpiToast: '🎉 Delivered! UPI Order Completed ✓',
       noMapLink: 'Location link not available',
-      // tally
       selectDate: 'SELECT DATE (IST)',
       kpiDelivered: 'Delivered Orders',
       kpiEarned: 'Your Payout Earned',
@@ -1204,7 +1229,7 @@
       kpiCod: 'COD Cash Collected',
       kpiUpi: 'UPI Orders Total',
       tallyDefault: 'Night Settlement Tally',
-      toAdmin: 'Pay to Admin Tonight (COD − Payout)',
+      toAdmin: 'Pay to Admin (COD − Payout − Tips)',
       fromAdmin: 'To Receive from Admin',
       even: '₹0 (Even)',
       settled: '✓ SETTLED',
@@ -1213,7 +1238,6 @@
       noDelivered: 'No delivered orders on this date.',
       billCollected: 'Bill Collected:',
       yourFee: 'Your Fee:',
-      // whatsapp (sent to admin, always English)
       waReset: 'Hi Admin, please reset the MPIN for my Rider number {ph} on {app}.',
       waKyc: '🛵 *New Rider KYC Verification Request*\nName: {name}\nPhone: {phone}\nI have submitted my Selfie, Aadhaar & Driving Licence. Please approve my Rider ID!',
       waUnblock: 'Hi Admin, my Rider ID ({name} - {phone}) on {app} is temporarily blocked / 15-days inactive. Please reactivate my account.'
@@ -1227,7 +1251,6 @@
       pay_COD: 'నగదు',
       pay_UPI: 'యూపీఐ',
       perOrder: 'ఆర్డర్',
-      // login
       brandLogin: '🍲 మన ఊరి వంటలు • వెల్కమ్ పార్టనర్',
       closeBtn: '✕ మూసివేయి',
       termsDocTitle: 'డెలివరీ పార్టనర్ నియమాలు & షరతులు',
@@ -1248,6 +1271,8 @@
       lblMpin: '4 అంకెల రైడర్ ఎంపిన్ *',
       startDuty: 'డ్యూటీ ప్రారంభించండి →',
       verifying: 'ఎంపిన్ ధృవీకరిస్తోంది...',
+      waitLogin: 'కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి.',
+      invalidImg: 'సరైన ఫోటో ఎంచుకోండి (JPG/PNG/WEBP, గరిష్టంగా 8 MB).',
       newPartner: '🛵 కొత్త డెలివరీ పార్టనరా?',
       insPromo: '50 ఆర్డర్లు పూర్తి చేస్తే ₹5–10 లక్షల ప్రమాద బీమా!',
       joinRider: 'రైడర్‌గా చేరండి',
@@ -1258,7 +1283,6 @@
       err4: '4 అంకెల ఎంపిన్ ఇవ్వండి.',
       wrongLogin: 'మొబైల్ నంబర్ లేదా 4 అంకెల ఎంపిన్ తప్పు!',
       blocked: 'మీ రైడర్ ఖాతా బ్లాక్ చేయబడింది.',
-      // register
       step1Pill: '🛵 దశ 1/2 • రైడర్‌గా చేరండి',
       regTitle: 'రైడర్ ఖాతా సృష్టించండి',
       regSub: 'మీ వివరాలు ఇచ్చి, మీ సొంత 4 అంకెల ఎంపిన్ సెట్ చేసుకోండి.',
@@ -1273,7 +1297,6 @@
       creating: 'ఖాతా సృష్టిస్తోంది...',
       regFailed: 'నమోదు విఫలమైంది',
       accountCreated: 'ఖాతా సృష్టించబడింది! ఇప్పుడు కేవైసీ & సెల్ఫీ సమర్పించండి',
-      // kyc
       step2Pill: '🪪 దశ 2/2 • కేవైసీ ధృవీకరణ',
       kycTitle: 'కేవైసీ & లైవ్ సెల్ఫీ సమర్పించండి',
       kycSub: 'భద్రత & బీమా అర్హత కోసం ఈ 4 ఆధారాలను అప్‌లోడ్ చేయండి.',
@@ -1296,7 +1319,6 @@
       savingKyc: 'కేవైసీ వివరాలు సేవ్ అవుతున్నాయి...',
       kycSaveFailed: 'కేవైసీ సేవ్ విఫలమైంది',
       kycSubmitted: 'కేవైసీ సమర్పించబడింది! అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
-      // pending
       pendBadge: '⏳ అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
       pendRejBadge: '❌ కేవైసీ తిరస్కరించబడింది — మళ్లీ సమర్పించాలి',
       pendTitle: 'అడ్మిన్ ధృవీకరణ పెండింగ్‌లో ఉంది',
@@ -1309,7 +1331,6 @@
       logout: 'లాగ్అవుట్',
       approvedToast: '🎉 ఆమోదించబడింది! మన ఊరి వంటలుకు స్వాగతం!',
       stillPending: 'అడ్మిన్ ఆమోదం ఇంకా పెండింగ్‌లో ఉంది...',
-      // change pin
       cpBrand: '🔑 ప్రైవేట్ ఎంపిన్ భద్రత',
       cpTitleForced: '⚠️ మీ సొంత ప్రైవేట్ ఎంపిన్ సెట్ చేయండి',
       cpTitleNormal: '🔑 రైడర్ ఎంపిన్ మార్చండి',
@@ -1328,9 +1349,8 @@
       cpSupportReset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
       mrBadge: '🔑 ఎంపిన్ రీసెట్ అభ్యర్థన',
       mrTitle: 'రైడర్ ఎంపిన్ రీసెట్',
-      mrSub: 'మీ పేరుతో వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.',
+      mrSub: 'వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.',
       mrSend: '📲 రీసెట్ అభ్యర్థన పంపండి (వాట్సాప్)',
-      // ratings
       ratingsTitle: '⭐ నా డెలివరీ రేటింగ్‌లు',
       overallRating: 'మొత్తం రైడర్ రేటింగ్',
       ratingNew: 'కొత్త',
@@ -1340,7 +1360,6 @@
       ratedDelivery: 'రేటింగ్ ఇచ్చిన డెలివరీ',
       orderWord: 'ఆర్డర్',
       customerWord: 'కస్టమర్',
-      // header
       btnPin: 'పిన్',
       btnRefresh: 'రిఫ్రెష్',
       btnExit: 'ఎగ్జిట్',
@@ -1348,18 +1367,15 @@
       soundOff: 'సౌండ్ ఆఫ్',
       bellOn: '🔔 నోటిఫికేషన్ బెల్ ఆన్ ✓',
       bellOff: '🔕 నోటిఫికేషన్ బెల్ మ్యూట్ చేయబడింది',
-      // duty
       dutyOnline: 'డ్యూటీ స్థితి: <span style="color:var(--green);">🟢 ఆన్‌లైన్ (ఆర్డర్లకు సిద్ధం)</span>',
       dutyOffline: 'డ్యూటీ స్థితి: <span style="color:var(--red);">⚪ ఆఫ్‌లైన్</span>',
       toastOnline: 'మీరు ఆన్‌లైన్‌లో ఉన్నారు • సౌండ్ ఆన్ ✓',
       toastOffline: 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు • సౌండ్ ఆఫ్',
       error: 'లోపం: ',
-      // insurance
       insTitle: '🛡️ ₹5–10 లక్షల ప్రమాద బీమా',
       insOrders: '{n} / 50 ఆర్డర్లు',
       insNoteRem: 'ఇంకా <strong>{n} ఆర్డర్లు</strong> పూర్తి చేస్తే కంపెనీ నుండి <strong>₹5 లక్షలు – ₹10 లక్షల</strong> వరకు 1 సంవత్సరం ప్రమాద బీమా లభిస్తుంది!',
       insNoteDone: '🎉 <strong>అభినందనలు!</strong> మీరు 50+ ఆర్డర్లు పూర్తి చేశారు — ₹5–10 లక్షల 1 సంవత్సరం ప్రమాద బీమాకు మీరు అర్హులు!',
-      // active tab
       navDeliveries: 'నా డెలివరీలు',
       navTally: 'క్యాష్ ట్యాలీ',
       navSettings: 'సెట్టింగ్స్',
@@ -1405,9 +1421,9 @@
       callCustomer: '📞 కస్టమర్‌కు కాల్',
       customerMap: '🗺️ కస్టమర్ మ్యాప్',
       customerLiveMap: '📍 లైవ్ జీపీఎస్ మ్యాప్',
-      customerAddrMap: '🚫 లొకేషన్ లేదు',
-      noLiveGpsNote: '🚫 లొకేషన్ అందుబాటులో లేదు — పూర్తి చిరునామా చూడటానికి నొక్కండి',
-      noLocBadge: '🚫 లైవ్ జీపీఎస్ లొకేషన్ లేదు',
+      customerAddrMap: '📍 పూర్తి చిరునామా చూడండి',
+      noLiveGpsNote: '📍 లైవ్ జీపీఎస్ లేదు — పూర్తి చిరునామా చూడండి లేదా కాల్ చేయండి',
+      noLocBadge: '📍 డెలివరీ చిరునామా (లైవ్ జీపీఎస్ లేదు)',
       faAddrHeading: 'కస్టమర్ పూర్తి చిరునామా',
       faHint: 'కస్టమర్ లైవ్ జీపీఎస్ షేర్ చేయలేదు. పైన ఉన్న పూర్తి చిరునామా చూసి వెళ్ళండి లేదా కస్టమర్‌కు కాల్ చేయండి.',
       confirmDeliveryTitle: 'డెలివరీ నిర్ధారించండి',
@@ -1425,7 +1441,6 @@
       deliveredToast: '🎉 డెలివరీ అయింది! సీఓడీ క్యాష్ ట్యాలీలో చేర్చబడింది ✓',
       deliveredUpiToast: '🎉 డెలివరీ అయింది! యూపీఐ ఆర్డర్ పూర్తయింది ✓',
       noMapLink: 'లొకేషన్ లింక్ అందుబాటులో లేదు',
-      // tally
       selectDate: 'తేదీ ఎంచుకోండి (ఐఎస్‌టీ)',
       kpiDelivered: 'డెలివరీ అయిన ఆర్డర్లు',
       kpiEarned: 'మీ పేఅవుట్ సంపాదన',
@@ -1433,7 +1448,7 @@
       kpiCod: 'వసూలు చేసిన సీఓడీ క్యాష్',
       kpiUpi: 'యూపీఐ ఆర్డర్ల మొత్తం',
       tallyDefault: 'రాత్రి సెటిల్మెంట్ ట్యాలీ',
-      toAdmin: 'ఈ రాత్రి అడ్మిన్‌కు ఇవ్వాల్సింది (సీఓడీ − పేఅవుట్)',
+      toAdmin: 'అడ్మిన్‌కు ఇవ్వాల్సింది (సీఓడీ − పేఅవుట్ − టిప్స్)',
       fromAdmin: 'అడ్మిన్ నుండి మీకు రావాల్సింది',
       even: '₹0 (సమానం)',
       settled: '✓ సెటిల్ అయింది',
@@ -1442,10 +1457,10 @@
       noDelivered: 'ఈ తేదీలో డెలివరీ అయిన ఆర్డర్లు లేవు.',
       billCollected: 'వసూలు చేసిన బిల్:',
       yourFee: 'మీ ఫీజు:',
-      // whatsapp (sent to admin, always English)
       waReset: 'Hi Admin, please reset the MPIN for my Rider number {ph} on {app}.',
       waKyc: '🛵 *New Rider KYC Verification Request*\nName: {name}\nPhone: {phone}\nI have submitted my Selfie, Aadhaar & Driving Licence. Please approve my Rider ID!'
-    }  };
+    }
+  };
 
   let rdrLang = localStorage.getItem('mvv_lang') === 'te' ? 'te' : 'en';
 
@@ -1456,7 +1471,6 @@
     if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
     return s;
   }
-  // WhatsApp messages to Admin are always English
   function tEn(key, vars) {
     let s = I18N.en[key] || key;
     if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
@@ -1471,99 +1485,35 @@
     return I18N.en[k] ? t(k) : (mode || '');
   }
 
-  /* =====================  BILINGUAL NAME TRANSLITERATION (EN -> తెలుగు)  ===================== */
+  /* =====================  BILINGUAL NAME TRANSLITERATION  ===================== */
   const RIDER_TE_GLOSSARY = {
     'mana voori vantalu': 'మన ఊరి వంటలు',
-    'restaurant': 'రెస్టారెంట్',
-    'restaurants': 'రెస్టారెంట్లు',
-    'hotel': 'హోటల్',
-    'hotels': 'హోటళ్లు',
-    'tiffin': 'టిఫిన్',
-    'tiffins': 'టిఫిన్లు',
-    'center': 'సెంటర్',
-    'centre': 'సెంటర్',
-    'mess': 'మెస్',
-    'catering': 'కేటరింగ్',
-    'bakery': 'బేకరీ',
-    'sweets': 'స్వీట్స్',
-    'fast food': 'ఫాస్ట్ ఫుడ్',
-    'fast foods': 'ఫాస్ట్ ఫుడ్స్',
-    'family': 'ఫ్యామిలీ',
-    'dhaba': 'ధాబా',
-    'cafe': 'కేఫ్',
-    'kitchen': 'కిచెన్',
-    'foods': 'ఫుడ్స్',
-    'food': 'ఫుడ్',
-    'biryani': 'బిర్యానీ',
-    'dum biryani': 'దమ్ బిర్యానీ',
-    'chicken': 'చికెన్',
-    'mutton': 'మటన్',
-    'fish': 'చేపల',
-    'prawns': 'రొయ్యల',
-    'egg': 'ఎగ్',
-    'veg': 'వెజ్',
-    'non veg': 'నాన్ వెజ్',
-    'non-veg': 'నాన్-వెజ్',
-    'meals': 'భోజనం',
-    'full meals': 'ఫుల్ మీల్స్',
-    'mini meals': 'మినీ మీల్స్',
-    'dosa': 'దోశ',
-    'masala dosa': 'మసాలా దోశ',
-    'idli': 'ఇడ్లీ',
-    'vada': 'వడ',
-    'poori': 'పూరీ',
-    'puri': 'పూరీ',
-    'chapati': 'చపాతీ',
-    'parotta': 'పరోటా',
-    'fried rice': 'ఫ్రైడ్ రైస్',
-    'noodles': 'నూడుల్స్',
-    'manchurian': 'మంచూరియా',
-    'curry': 'కూర',
-    'fry': 'ఫ్రై',
-    'roast': 'రోస్ట్',
-    'special': 'స్పెషల్',
-    'bobbili': 'బొబ్బిలి',
-    'nandigama': 'నందిగామ',
-    'vizianagaram': 'విజయనగరం',
-    'main road': 'మెయిన్ రోడ్',
-    'road': 'రోడ్',
-    'street': 'వీధి',
-    'veedhi': 'వీధి',
-    'colony': 'కాలనీ',
-    'nagar': 'నగర్',
-    'near': 'దగ్గర',
-    'opp': 'ఎదురుగా',
-    'opposite': 'ఎదురుగా',
-    'junction': 'జంక్షన్',
-    'bazar': 'బజార్',
-    'bazaar': 'బజార్',
-    'gate': 'గేట్',
-    'local': 'స్థానిక',
-    'chandhu': 'చందు',
-    'chandu': 'చందు',
-    'kolla': 'కొల్లా',
-    'nagaraju': 'నాగరాజు',
-    'karthik': 'కార్తీక్',
-    'ravi': 'రవి',
-    'kumar': 'కుమార్',
-    'suresh': 'సురేష్',
-    'naga': 'నాగ',
-    'sri': 'శ్రీ',
-    'sai': 'సాయి',
-    'balaji': 'బాలాజీ',
-    'venkateswara': 'వెంకటేశ్వర',
-    'lakshmi': 'లక్ష్మీ',
-    'durga': 'దుర్గ',
-    'krishna': 'కృష్ణ',
-    'rama': 'రామ',
-    'annapurna': 'అన్నపూర్ణ',
-    'andhra': 'ఆంధ్ర',
-    'royal': 'రాయల్',
-    'grand': 'గ్రాండ్',
-    'spice': 'స్పైస్',
-    'spicy': 'స్పైసీ',
-    'tasty': 'టేస్టీ',
-    'new': 'న్యూ'
+    'restaurant': 'రెస్టారెంట్', 'restaurants': 'రెస్టారెంట్లు',
+    'hotel': 'హోటల్', 'hotels': 'హోటళ్లు',
+    'tiffin': 'టిఫిన్', 'tiffins': 'టిఫిన్లు',
+    'center': 'సెంటర్', 'centre': 'సెంటర్', 'mess': 'మెస్',
+    'catering': 'కేటరింగ్', 'bakery': 'బేకరీ', 'sweets': 'స్వీట్స్',
+    'fast food': 'ఫాస్ట్ ఫుడ్', 'fast foods': 'ఫాస్ట్ ఫుడ్స్',
+    'family': 'ఫ్యామిలీ', 'dhaba': 'ధాబా', 'cafe': 'కేఫ్', 'kitchen': 'కిచెన్',
+    'foods': 'ఫుడ్స్', 'food': 'ఫుడ్',
+    'biryani': 'బిర్యానీ', 'dum biryani': 'దమ్ బిర్యానీ',
+    'chicken': 'చికెన్', 'mutton': 'మటన్', 'fish': 'చేపల', 'prawns': 'రొయ్యల', 'egg': 'ఎగ్',
+    'veg': 'వెజ్', 'non veg': 'నాన్ వెజ్', 'non-veg': 'నాన్-వెజ్',
+    'meals': 'భోజనం', 'full meals': 'ఫుల్ మీల్స్', 'mini meals': 'మినీ మీల్స్',
+    'dosa': 'దోశ', 'masala dosa': 'మసాలా దోశ', 'idli': 'ఇడ్లీ', 'vada': 'వడ',
+    'poori': 'పూరీ', 'puri': 'పూరీ', 'chapati': 'చపాతీ', 'parotta': 'పరోటా',
+    'fried rice': 'ఫ్రైడ్ రైస్', 'noodles': 'నూడుల్స్', 'manchurian': 'మంచూరియా',
+    'curry': 'కూర', 'fry': 'ఫ్రై', 'roast': 'రోస్ట్', 'special': 'స్పెషల్',
+    'bobbili': 'బొబ్బిలి', 'nandigama': 'నందిగామ', 'vizianagaram': 'విజయనగరం',
+    'main road': 'మెయిన్ రోడ్', 'road': 'రోడ్', 'street': 'వీధి', 'veedhi': 'వీధి',
+    'colony': 'కాలనీ', 'nagar': 'నగర్', 'near': 'దగ్గర', 'opp': 'ఎదురుగా', 'opposite': 'ఎదురుగా',
+    'junction': 'జంక్షన్', 'bazar': 'బజార్', 'bazaar': 'బజార్', 'gate': 'గేట్', 'local': 'స్థానిక',
+    'chandhu': 'చందు', 'chandu': 'చందు', 'kolla': 'కొల్లా', 'nagaraju': 'నాగరాజు',
+    'karthik': 'కార్తీక్', 'ravi': 'రవి', 'kumar': 'కుమార్', 'suresh': 'సురేష్',
+    'naga': 'నాగ', 'sri': 'శ్రీ', 'sai': 'సాయి', 'balaji': 'బాలాజీ',
+    'venkateswara': 'వెంకటేశ్వర', 'lakshmi': 'లక్ష్మీ', 'durga': 'దుర్గ', 'krishna': 'కృష్ణ',
+    'rama': 'రామ', 'annapurna': 'అన్నపూర్ణ', 'andhra': 'ఆంధ్ర', 'royal': 'రాయల్',
+    'grand': 'గ్రాండ్', 'spice': 'స్పైస్', 'spicy': 'స్పైసీ', 'tasty': 'టేస్టీ', 'new': 'న్యూ'
   };
 
   function enWordToTeluguScript(word) {
@@ -1589,8 +1539,7 @@
       ['a', ''], ['i', 'ి'], ['u', 'ు'], ['e', 'ె'], ['o', 'ొ']
     ];
 
-    let out = '';
-    let i = 0;
+    let out = '', i = 0;
     const s = lower;
     while (i < s.length) {
       let matchedC = null;
@@ -1646,9 +1595,8 @@
     return rdrLang === 'te' ? toTeluguDisplay(rawText) : String(rawText);
   }
 
-
   /* =====================  STATE  ===================== */
-  let currentRider = JSON.parse(localStorage.getItem('mvv_rider_session') || 'null');
+  let currentRider = sanitizeRiderSession(JSON.parse(localStorage.getItem('mvv_rider_session') || 'null'));
   let availableOrders = [];
   let activeOrders = [];
   let audioCtx = null;
@@ -1702,7 +1650,7 @@
     return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery || '')}`;
   }
   function openMapUrl(url) {
-    if (!url) return toast(t('noMapLink'));
+    if (!url || !/^https?:\/\//i.test(url)) return toast(t('noMapLink'));
     window.location.href = url;
   }
   function openFullAddressModal(orderId) {
@@ -1887,7 +1835,6 @@
     toast(t('langSelected'));
   }
 
-
   /* =====================  SPLASH SCREEN (2.5s)  ===================== */
   let riderSplashDismissed = false;
   function dismissRiderSplash() {
@@ -1900,15 +1847,15 @@
   }
   setTimeout(dismissRiderSplash, 2500);
 
-  /* =====================  IN-APP LEGAL DOC VIEWER (ZERO CSS LEAK)  ===================== */
+  /* =====================  IN-APP LEGAL DOC VIEWER  ===================== */
   const RIDER_DOC_PATHS = {
     partner_terms: '../partner_terms.html',
     privacy: '../privacy.html',
     kyc: '../kyc.html'
   };
   const RIDER_EMBEDDED_DOCS = {
-    partner_terms: "\n      <div class=\"mvv-doc-wrap\">\n        <div class=\"mvv-doc-hdr\">\n          <h2>Mana Voori Vantalu</h2>\n          <p>Delivery Partner Terms &amp; Conditions</p>\n        </div>\n        <div class=\"mvv-doc-meta\">\n          <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., AP</span>\n          <span><strong>Effective:</strong> December 2026</span>\n        </div>\n        <div class=\"mvv-doc-inner\">\n          <p>Welcome Partner! By registering as a Delivery Partner on <strong>Mana Voori Vantalu</strong>, you agree to these Terms &amp; Conditions:</p>\n\n          <h3>1. Independent Gig Partner Relationship</h3>\n          <ul>\n            <li>You operate as an independent delivery partner (gig worker) and not an employee of Mana Voori Vantalu.</li>\n            <li>You are free to choose your working hours by toggling your Duty Status ONLINE / OFFLINE.</li>\n          </ul>\n\n          <h3>2. Mandatory KYC &amp; Valid Licence</h3>\n          <ul>\n            <li>You must hold a valid 2-wheeler Driving Licence, vehicle documents, and submit accurate KYC proofs &amp; live selfie for verification.</li>\n            <li>Sharing your Rider ID or allowing another person to deliver using your account is strictly prohibited.</li>\n          </ul>\n\n          <h3>3. COD Cash Collection &amp; 24-Hour Settlement Rule</h3>\n          <div class=\"mvv-doc-alert\">\n            <strong>Strict COD Settlement Rule:</strong> All Cash on Delivery (COD) cash collected from customers must be settled with Admin by <strong>10:00 AM the next day (within 24 hours)</strong>. Non-settlement or cash default will lead to immediate permanent ban and legal/police action.\n          </div>\n\n          <h3>4. 15-Day Inactivity Temporary Block Rule</h3>\n          <ul>\n            <li>If an approved Delivery Partner remains inactive with <strong>zero deliveries for 15 consecutive days</strong>, the account will be temporarily blocked for safety and roster accuracy.</li>\n            <li>To reactivate, contact Admin via WhatsApp from the login screen.</li>\n          </ul>\n\n          <h3>5. Night-Time Safety (No-COD 8:00 PM \u2013 6:00 AM)</h3>\n          <ul>\n            <li>For Delivery Partner safety, Cash on Delivery (COD) is disabled between 8:00 PM and 6:00 AM; only prepaid UPI orders operate during night hours.</li>\n          </ul>\n\n          <h3>6. Conduct, Food Safety &amp; Welfare</h3>\n          <ul>\n            <li>Never tamper with food parcels. Deliver orders politely and safely following traffic rules and wearing a helmet.</li>\n            <li><strong>Insurance Welfare:</strong> Completing 50 verified deliveries makes active partners eligible for the company's \u20b95\u201310 Lakh 1-year Accidental Insurance benefit.</li>\n          </ul>\n\n          <h3>7. Grievance Officer &amp; Jurisdiction</h3>\n          <div class=\"mvv-doc-info\">\n            <strong>Grievance Officer:</strong> Kolla Nagaraju<br/>\n            <strong>Business:</strong> Mana Voori Vantalu, Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558<br/>\n            <strong>Email:</strong> manavoorivantalu.official@gmail.com<br/>\n            <strong>Jurisdiction:</strong> Courts of Bobbili / Vizianagaram District, Andhra Pradesh.\n          </div>\n\n          <div class=\"mvv-doc-te\">\n            <h3>\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41 \u0c38\u0c3e\u0c30\u0c3e\u0c02\u0c36\u0c02 (\u0c2e\u0c41\u0c16\u0c4d\u0c2f \u0c28\u0c3f\u0c2c\u0c02\u0c27\u0c28\u0c32\u0c41)</h3>\n            <ul>\n              <li><strong>\u0c38\u0c4d\u0c35\u0c24\u0c02\u0c24\u0c4d\u0c30 \u0c2a\u0c3e\u0c30\u0c4d\u0c1f\u0c28\u0c30\u0c4d:</strong> \u0c2e\u0c40\u0c30\u0c41 \u0c38\u0c4d\u0c35\u0c24\u0c02\u0c24\u0c4d\u0c30 \u0c21\u0c46\u0c32\u0c3f\u0c35\u0c30\u0c40 \u0c2a\u0c3e\u0c30\u0c4d\u0c1f\u0c28\u0c30\u0c4d\u200c\u0c17\u0c3e \u0c2e\u0c40\u0c15\u0c41 \u0c28\u0c1a\u0c4d\u0c1a\u0c3f\u0c28 \u0c38\u0c2e\u0c2f\u0c02\u0c32\u0c4b \u0c06\u0c28\u0c4d\u200c\u0c32\u0c48\u0c28\u0c4d/\u0c06\u0c2b\u0c4d\u200c\u0c32\u0c48\u0c28\u0c4d \u0c2a\u0c28\u0c3f \u0c1a\u0c47\u0c38\u0c41\u0c15\u0c4b\u0c35\u0c1a\u0c4d\u0c1a\u0c41.</li>\n              <li><strong>COD \u0c15\u0c4d\u0c2f\u0c3e\u0c37\u0c4d \u0c38\u0c46\u0c1f\u0c3f\u0c32\u0c4d\u0c2e\u0c46\u0c02\u0c1f\u0c4d (24 \u0c17\u0c02\u0c1f\u0c32\u0c4d\u0c32\u0c4b\u0c2a\u0c41):</strong> \u0c15\u0c38\u0c4d\u0c1f\u0c2e\u0c30\u0c4d\u0c32 \u0c28\u0c41\u0c02\u0c21\u0c3f \u0c35\u0c38\u0c42\u0c32\u0c41 \u0c1a\u0c47\u0c38\u0c3f\u0c28 COD \u0c28\u0c17\u0c26\u0c41\u0c28\u0c41 \u0c2e\u0c30\u0c41\u0c38\u0c1f\u0c3f \u0c30\u0c4b\u0c1c\u0c41 \u0c09\u0c26\u0c2f\u0c02 10:00 \u0c17\u0c02\u0c1f\u0c32\u0c32\u0c4b\u0c2a\u0c41 \u0c05\u0c21\u0c4d\u0c2e\u0c3f\u0c28\u0c4d\u200c\u0c15\u0c41 \u0c38\u0c46\u0c1f\u0c3f\u0c32\u0c4d \u0c1a\u0c47\u0c2f\u0c3e\u0c32\u0c3f.</li>\n              <li><strong>15 \u0c30\u0c4b\u0c1c\u0c41\u0c32 \u0c07\u0c28\u0c4d\u200c\u0c2f\u0c3e\u0c15\u0c4d\u0c1f\u0c3f\u0c35\u0c4d \u0c28\u0c3f\u0c2f\u0c2e\u0c02:</strong> \u0c35\u0c30\u0c41\u0c38\u0c17\u0c3e 15 \u0c30\u0c4b\u0c1c\u0c41\u0c32\u0c41 \u0c0e\u0c1f\u0c41\u0c35\u0c02\u0c1f\u0c3f \u0c21\u0c46\u0c32\u0c3f\u0c35\u0c30\u0c40 \u0c1a\u0c47\u0c2f\u0c15\u0c2a\u0c4b\u0c24\u0c47 \u0c16\u0c3e\u0c24\u0c3e \u0c24\u0c3e\u0c24\u0c4d\u0c15\u0c3e\u0c32\u0c3f\u0c15\u0c02\u0c17\u0c3e \u0c2c\u0c4d\u0c32\u0c3e\u0c15\u0c4d \u0c05\u0c35\u0c41\u0c24\u0c41\u0c02\u0c26\u0c3f. \u0c24\u0c3f\u0c30\u0c3f\u0c17\u0c3f \u0c2f\u0c3e\u0c15\u0c4d\u0c1f\u0c3f\u0c35\u0c47\u0c1f\u0c4d \u0c15\u0c4b\u0c38\u0c02 \u0c35\u0c3e\u0c1f\u0c4d\u0c38\u0c3e\u0c2a\u0c4d\u200c\u0c32\u0c4b \u0c05\u0c21\u0c4d\u0c2e\u0c3f\u0c28\u0c4d\u200c\u0c28\u0c41 \u0c38\u0c02\u0c2a\u0c4d\u0c30\u0c26\u0c3f\u0c02\u0c1a\u0c3e\u0c32\u0c3f.</li>\n              <li><strong>\u0c2d\u0c26\u0c4d\u0c30\u0c24 &amp; \u0c2c\u0c40\u0c2e\u0c3e:</strong> \u0c30\u0c3e\u0c24\u0c4d\u0c30\u0c3f 8:00 \u0c28\u0c41\u0c02\u0c21\u0c3f \u0c09\u0c26\u0c2f\u0c02 6:00 \u0c35\u0c30\u0c15\u0c41 COD \u0c09\u0c02\u0c21\u0c26\u0c41. 50 \u0c06\u0c30\u0c4d\u0c21\u0c30\u0c4d\u0c32\u0c41 \u0c2a\u0c42\u0c30\u0c4d\u0c24\u0c3f \u0c1a\u0c47\u0c38\u0c4d\u0c24\u0c47 \u20b95\u201310 \u0c32\u0c15\u0c4d\u0c37\u0c32 \u0c2a\u0c4d\u0c30\u0c2e\u0c3e\u0c26 \u0c2c\u0c40\u0c2e\u0c3e \u0c2a\u0c4d\u0c30\u0c2f\u0c4b\u0c1c\u0c28\u0c02 \u0c35\u0c30\u0c4d\u0c24\u0c3f\u0c38\u0c4d\u0c24\u0c41\u0c02\u0c26\u0c3f.</li>\n            </ul>\n          </div>\n        </div>\n      </div>",
-    privacy: "<div class=\"mvv-doc-wrap\"><div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>\u00e0\u00b0\u00a4\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b1\u0081\u00e0\u00b0\u0097\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u00b6\u00e0\u00b0\u0082 (\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u0080 \u00e0\u00b0\u00ae\u00e0\u00b1\u0081\u00e0\u00b0\u0096\u00e0\u00b1\u008d\u00e0\u00b0\u00af \u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00ac\u00e0\u00b0\u0082\u00e0\u00b0\u00a7\u00e0\u00b0\u00a8\u00e0\u00b0\u00b2\u00e0\u00b1\u0081)</h2>\n        <ul>\n          <li><strong>\u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u0095\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b1\u0087 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081:</strong> \u00e0\u00b0\u00ae\u00e0\u00b1\u0080 \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b1\u0081, \u00e0\u00b0\u00ab\u00e0\u00b1\u008b\u00e0\u00b0\u00a8\u00e0\u00b1\u008d \u00e0\u00b0\u00a8\u00e0\u00b0\u0082\u00e0\u00b0\u00ac\u00e0\u00b0\u00b0\u00e0\u00b1\u008d, \u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u0085\u00e0\u00b0\u00a1\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00b8\u00e0\u00b1\u008d, \u00e0\u00b0\u00b2\u00e0\u00b1\u008a\u00e0\u00b0\u0095\u00e0\u00b1\u0087\u00e0\u00b0\u00b7\u00e0\u00b0\u00a8\u00e0\u00b1\u008d, \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081, \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00ae\u00e0\u00b1\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0087\u00e0\u00b0\u009f\u00e0\u00b0\u00b8\u00e0\u00b1\u008d, \u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u0081 \u00e0\u00b0\u00aa\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d/\u00e0\u00b0\u00b9\u00e0\u00b1\u008b\u00e0\u00b0\u009f\u00e0\u00b0\u00b2\u00e0\u00b1\u008d \u00e0\u00b0\u0085\u00e0\u00b0\u00af\u00e0\u00b0\u00bf\u00e0\u00b0\u00a4\u00e0\u00b1\u0087 KYC/FSSAI/\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00af\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u0095\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u0095\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00ae\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u008b\u00e0\u00b0\u0097\u00e0\u00b0\u0082:</strong> \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u009a\u00e0\u00b1\u0087\u00e0\u00b0\u00af\u00e0\u00b0\u00a1\u00e0\u00b0\u0082, \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00ae\u00e0\u00b1\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u008d/\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00ab\u00e0\u00b0\u0082\u00e0\u00b0\u00a1\u00e0\u00b1\u008d/\u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b1\u0081\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u0095\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b0\u00b2\u00e0\u00b1\u0081, \u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b2 \u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u00ab\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0080 (8:00 PM \u00e2\u0080\u0093 6:00 AM No-COD), \u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u0081 \u00e0\u00b0\u0095\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00b8\u00e0\u00b0\u00aa\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087 \u00e0\u00b0\u00ae\u00e0\u00b1\u0080 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b0\u00a8\u00e0\u00b1\u0081 \u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a1\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00ae\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2 \u00e0\u00b0\u00ad\u00e0\u00b0\u00a6\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a4 &amp; \u00e0\u00b0\u00b7\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b1\u008d:</strong> \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00aa\u00e0\u00b1\u0082\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00bf \u00e0\u00b0\u009a\u00e0\u00b1\u0087\u00e0\u00b0\u00af\u00e0\u00b0\u00a1\u00e0\u00b0\u00be\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u0095\u00e0\u00b0\u00bf \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u00ae\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b0\u0095\u00e0\u00b1\u0087 \u00e0\u00b0\u00b9\u00e0\u00b1\u008b\u00e0\u00b0\u009f\u00e0\u00b0\u00b2\u00e0\u00b1\u008d/\u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u00aa\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u0095\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00aa\u00e0\u00b0\u00bf\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00af\u00e0\u00b0\u00bf. \u00e0\u00b0\u00ae\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00b2\u00e0\u00b1\u0087\u00e0\u00b0\u00a6\u00e0\u00b0\u00be \u00e0\u00b0\u009a\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b0\u0082 \u00e0\u00b0\u0089\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u0087 \u00e0\u00b0\u00aa\u00e0\u00b1\u008b\u00e0\u00b0\u00b2\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b1\u0081\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081/\u00e0\u00b0\u0085\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf\u00e0\u00b0\u0095\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u0081\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u0085\u00e0\u00b0\u0082\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00b5\u00e0\u00b0\u009a\u00e0\u00b1\u008d\u00e0\u00b0\u009a\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00a8\u00e0\u00b1\u008d\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d &amp; \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0081 \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf:</strong> \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u0080 \u00e0\u00b0\u00b8\u00e0\u00b0\u00ae\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00af\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u00ac\u00e0\u00b1\u008a\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00ac\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00a8\u00e0\u00b1\u008d\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u0082\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00b5\u00e0\u00b0\u009a\u00e0\u00b1\u008d\u00e0\u00b0\u009a\u00e0\u00b1\u0081. \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a6\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00ac\u00e0\u00b1\u008a\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00ac\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf / \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u009c\u00e0\u00b0\u00af\u00e0\u00b0\u00a8\u00e0\u00b0\u0097\u00e0\u00b0\u00b0\u00e0\u00b0\u0082 (\u00e0\u00b0\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u00a7\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a6\u00e0\u00b1\u0087\u00e0\u00b0\u00b6\u00e0\u00b1\u008d) \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0081\u00e0\u00b0\u00b2 \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b1\u008b\u00e0\u00b0\u0095\u00e0\u00b0\u00bf \u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00af\u00e0\u00b0\u00bf.</li>\n        </ul>\n        <p class=\"note\">\n          * \u00e0\u00b0\u0097\u00e0\u00b0\u00ae\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u0095: \u00e0\u00b0\u0088 \u00e0\u00b0\u00a4\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b1\u0081\u00e0\u00b0\u0097\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u00b6\u00e0\u00b0\u0082 \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u0097\u00e0\u00b0\u00be\u00e0\u00b0\u00b9\u00e0\u00b0\u00a8 \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087. \u00e0\u00b0\u008f\u00e0\u00b0\u00a6\u00e0\u00b1\u0088\u00e0\u00b0\u00a8\u00e0\u00b0\u00be \u00e0\u00b0\u009a\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a6\u00e0\u00b0\u0082 \u00e0\u00b0\u00a4\u00e0\u00b0\u00b2\u00e0\u00b1\u0086\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00bf\u00e0\u00b0\u00a4\u00e0\u00b1\u0087 \u00e0\u00b0\u00aa\u00e0\u00b1\u0088 \u00e0\u00b0\u0087\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b2\u00e0\u00b1\u0080\u00e0\u00b0\u00b7\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b7\u00e0\u00b0\u00a8\u00e0\u00b1\u008d \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087 \u00e0\u00b0\u00a4\u00e0\u00b1\u0081\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a3\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b0\u00be \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0097\u00e0\u00b0\u00a3\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00ac\u00e0\u00b0\u00a1\u00e0\u00b1\u0081\u00e0\u00b0\u00a4\u00e0\u00b1\u0081\u00e0\u00b0\u0082\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>"
+    partner_terms: "\n      <div class=\"mvv-doc-wrap\">\n        <div class=\"mvv-doc-hdr\">\n          <h2>Mana Voori Vantalu</h2>\n          <p>Delivery Partner Terms &amp; Conditions</p>\n        </div>\n        <div class=\"mvv-doc-meta\">\n          <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., AP</span>\n          <span><strong>Effective:</strong> December 2026</span>\n        </div>\n        <div class=\"mvv-doc-inner\">\n          <p>Welcome Partner! By registering as a Delivery Partner on <strong>Mana Voori Vantalu</strong>, you agree to these Terms &amp; Conditions:</p>\n\n          <h3>1. Independent Gig Partner Relationship</h3>\n          <ul>\n            <li>You operate as an independent delivery partner (gig worker) and not an employee of Mana Voori Vantalu.</li>\n            <li>You are free to choose your working hours by toggling your Duty Status ONLINE / OFFLINE.</li>\n          </ul>\n\n          <h3>2. Mandatory KYC &amp; Valid Licence</h3>\n          <ul>\n            <li>You must hold a valid 2-wheeler Driving Licence, vehicle documents, and submit accurate KYC proofs &amp; live selfie for verification.</li>\n            <li>Sharing your Rider ID or allowing another person to deliver using your account is strictly prohibited.</li>\n          </ul>\n\n          <h3>3. COD Cash Collection &amp; 24-Hour Settlement Rule</h3>\n          <div class=\"mvv-doc-alert\">\n            <strong>Strict COD Settlement Rule:</strong> All Cash on Delivery (COD) cash collected from customers must be settled with Admin by <strong>10:00 AM the next day (within 24 hours)</strong>. Non-settlement or cash default will lead to immediate permanent ban and legal/police action.\n          </div>\n\n          <h3>4. 15-Day Inactivity Temporary Block Rule</h3>\n          <ul>\n            <li>If an approved Delivery Partner remains inactive with <strong>zero deliveries for 15 consecutive days</strong>, the account will be temporarily blocked for safety and roster accuracy.</li>\n            <li>To reactivate, contact Admin via WhatsApp from the login screen.</li>\n          </ul>\n\n          <h3>5. Night-Time Safety (No-COD 8:00 PM – 6:00 AM)</h3>\n          <ul>\n            <li>For Delivery Partner safety, Cash on Delivery (COD) is disabled between 8:00 PM and 6:00 AM; only prepaid UPI orders operate during night hours.</li>\n          </ul>\n\n          <h3>6. Conduct, Food Safety &amp; Welfare</h3>\n          <ul>\n            <li>Never tamper with food parcels. Deliver orders politely and safely following traffic rules and wearing a helmet.</li>\n            <li><strong>Insurance Welfare:</strong> Completing 50 verified deliveries makes active partners eligible for the company's ₹5–10 Lakh 1-year Accidental Insurance benefit.</li>\n          </ul>\n\n          <h3>7. Grievance Officer &amp; Jurisdiction</h3>\n          <div class=\"mvv-doc-info\">\n            <strong>Grievance Officer:</strong> Kolla Nagaraju<br/>\n            <strong>Business:</strong> Mana Voori Vantalu, Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558<br/>\n            <strong>Email:</strong> manavoorivantalu.official@gmail.com<br/>\n            <strong>Jurisdiction:</strong> Courts of Bobbili / Vizianagaram District, Andhra Pradesh.\n          </div>\n\n          <div class=\"mvv-doc-te\">\n            <h3>తెలుగు సారాంశం (ముఖ్య నిబంధనలు)</h3>\n            <ul>\n              <li><strong>స్వతంత్ర పార్టనర్:</strong> మీరు స్వతంత్ర డెలివరీ పార్టనర్‌గా మీకు నచ్చిన సమయంలో ఆన్‌లైన్/ఆఫ్‌లైన్ పని చేసుకోవచ్చు.</li>\n              <li><strong>COD క్యాష్ సెటిల్మెంట్ (24 గంటల్లోపు):</strong> కస్టమర్ల నుండి వసూలు చేసిన COD నగదును మరుసటి రోజు ఉదయం 10:00 గంటలలోపు అడ్మిన్‌కు సెటిల్ చేయాలి.</li>\n              <li><strong>15 రోజుల ఇన్‌యాక్టివ్ నియమం:</strong> వరుసగా 15 రోజులు ఎటువంటి డెలివరీ చేయకపోతే ఖాతా తాత్కాలికంగా బ్లాక్ అవుతుంది. తిరిగి యాక్టివేట్ కోసం వాట్సాప్‌లో అడ్మిన్‌ను సంప్రదించాలి.</li>\n              <li><strong>భద్రత &amp; బీమా:</strong> రాత్రి 8:00 నుండి ఉదయం 6:00 వరకు COD ఉండదు. 50 ఆర్డర్లు పూర్తి చేస్తే ₹5–10 లక్షల ప్రమాద బీమా ప్రయోజనం వర్తిస్తుంది.</li>\n            </ul>\n          </div>\n        </div>\n      </div>",
+    privacy: "<div class=\"mvv-doc-wrap\"><div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ప్రైవసీ ముఖ్య నిబంధనలు)</h2>\n        <ul>\n          <li><strong>సేకరించే వివరాలు:</strong> మీ పేరు, ఫోన్ నంబర్, డెలివరీ అడ్రస్, లొకేషన్, ఆర్డర్ వివరాలు, పేమెంట్ స్టేటస్, మరియు పార్ట్‌నర్/హోటల్ అయితే KYC/FSSAI/బ్యాంక్ వివరాలు సేకరిస్తాము.</li>\n          <li><strong>వివరాల వినియోగం:</strong> ఆర్డర్లు డెలివరీ చేయడం, పేమెంట్/రీఫండ్/పేఅవుట్ ప్రక్రియలు, రైడర్ల సేఫ్టీ (8:00 PM – 6:00 AM No-COD), మరియు కస్టమర్ సపోర్ట్ కోసం మాత్రమే మీ వివరాలను వాడతాము.</li>\n          <li><strong>వివరాల భద్రత &amp; షేరింగ్:</strong> ఆర్డర్ పూర్తి చేయడానికి అవసరమైన మేరకే హోటల్/డెలివరీ పార్ట్‌నర్‌కు వివరాలు కనిపిస్తాయి. మోసం లేదా చట్టపరమైన అవసరం ఉంటే పోలీసులకు/అధికారులకు అందించవచ్చు.</li>\n          <li><strong>గ్రీవెన్స్ ఆఫీసర్ &amp; కోర్టు పరిధి:</strong> ప్రైవసీ సమస్యలకు బొబ్బిలి ఆఫీస్ గ్రీవెన్స్ ఆఫీసర్‌ను సంప్రదించవచ్చు. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>"
   };
 
   function extractDocInnerHtml(rawHtml) {
@@ -1964,7 +1911,6 @@
   }
 
   async function checkRider15DaysInactive(rider) {
-    // decided + enforced on the server (it also blocks the rider there)
     if (!rider || !rider.id || rider.kyc_status !== 'APPROVED') return false;
     const { data, error } = await db.rpc('rider_inactive_15d');
     if (error) return false;
@@ -1988,14 +1934,9 @@
     if (e.target.value.length === 10) pinInputs[0].focus();
   });
 
-  async function sendRiderResetWhatsApp(ph) {
-    let riderName = (currentRider?.phone && String(currentRider.phone).replace(/\D/g, '').slice(-10) === ph) ? (currentRider.name || '') : '';
-    if (!riderName) {
-      try {
-        const { data: row } = await db.from('delivery_boys').select('name').eq('phone', ph).maybeSingle();
-        if (row?.name) riderName = row.name;
-      } catch (err) {}
-    }
+  // LEVEL 4: No unauthenticated delivery_boys lookup (prevents phone enumeration)
+  function sendRiderResetWhatsApp(ph) {
+    const riderName = (currentRider?.phone && String(currentRider.phone).replace(/\D/g, '').slice(-10) === ph) ? (currentRider.name || '') : '';
     const namePart = riderName ? ` (${riderName})` : '';
     const msg = encodeURIComponent(`Hi Admin, na Rider number ${ph}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
@@ -2009,7 +1950,7 @@
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
   });
 
-  document.getElementById('mpinResetForm')?.addEventListener('submit', async (e) => {
+  document.getElementById('mpinResetForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const ph = (document.getElementById('mrPhoneInput').value || '').replace(/\D/g, '').slice(0, 10);
     const errEl = document.getElementById('mrErr');
@@ -2022,16 +1963,16 @@
     const phInput = document.getElementById('riderPhoneInput');
     if (phInput) phInput.value = ph;
     closeMpinResetModal();
-    await sendRiderResetWhatsApp(ph);
+    sendRiderResetWhatsApp(ph);
   });
 
-  async function forgotRiderPin(e) {
+  function forgotRiderPin(e) {
     e.preventDefault();
     const phInput = document.getElementById('riderPhoneInput');
     const inputPh = (phInput?.value || '').replace(/\D/g, '').slice(0, 10);
     const ph = currentRider?.phone ? String(currentRider.phone).replace(/\D/g, '').slice(-10) : inputPh;
     if (/^\d{10}$/.test(ph)) {
-      await sendRiderResetWhatsApp(ph);
+      sendRiderResetWhatsApp(ph);
       return;
     }
     const mrInput = document.getElementById('mrPhoneInput');
@@ -2044,36 +1985,27 @@
 
   async function routeRiderState(rider) {
     if (rider.is_blocked) {
-      localStorage.removeItem('mvv_rider_session');
-      currentRider = null;
-      showScreen('loginView');
-      showBlockedContactBox('ADMIN_BLOCKED', rider.name, rider.phone);
-      toast(t('blocked'));
+      forceLogoutBlockedRider('ADMIN_BLOCKED', rider.name, rider.phone);
       return;
     }
 
     if (rider.kyc_status === 'APPROVED') {
       const inactive15 = await checkRider15DaysInactive(rider);
       if (inactive15) {
-        localStorage.removeItem('mvv_rider_session');
-        currentRider = null;
-        showScreen('loginView');
-        showBlockedContactBox('INACTIVE_15D', rider.name, rider.phone);
-        toast(t('blocked'));
+        forceLogoutBlockedRider('INACTIVE_15D', rider.name, rider.phone);
         return;
       }
     }
 
     hideBlockedContactBox();
-    currentRider = rider;
-    localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+    persistRiderSession(rider);
 
     if (rider.kyc_status === 'KYC_INCOMPLETE') {
       showScreen('kycView');
       return;
     }
     if (rider.kyc_status === 'PENDING_APPROVAL' || rider.kyc_status === 'REJECTED') {
-      renderPendingScreen(rider);
+      renderPendingScreen(currentRider);
       showScreen('pendingView');
       return;
     }
@@ -2111,14 +2043,20 @@
       if (data) {
         routeRiderState(data);
         return;
+      } else {
+        setRiderToken('');
+        persistRiderSession(null);
       }
     }
     showScreen('loginView');
   }
 
-  // LOGIN SUBMIT
+  // LOGIN SUBMIT (Level 4 cooldown & double-tap guard)
   document.getElementById('riderLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (loginInFlight) return;
+    if (Date.now() < loginCooldownUntil) return toast(t('waitLogin'));
+
     const phone = document.getElementById('riderPhoneInput').value.trim();
     const pin = pinInputs.map(b => b.value).join('');
     const errEl = document.getElementById('pinErr');
@@ -2136,6 +2074,8 @@
     }
 
     errEl.style.display = 'none';
+    loginInFlight = true;
+    btn.disabled = true;
     btn.textContent = t('verifying');
 
     const { data: rpcRes, error } = await db.rpc('login_rider_phone_v2', {
@@ -2143,8 +2083,12 @@
       p_pin: pin
     });
 
+    loginInFlight = false;
+    btn.disabled = false;
     btn.textContent = t('startDuty');
+
     if (error || !rpcRes || !rpcRes.success) {
+      loginCooldownUntil = Date.now() + 2000;
       const errMsg = rpcRes?.error || t('wrongLogin');
       errEl.textContent = errMsg;
       errEl.style.display = 'block';
@@ -2163,8 +2107,7 @@
     if (rpcRes.rider && rpcRes.rider.kyc_status === 'APPROVED' && !rpcRes.rider.is_blocked) {
       const inactive15 = await checkRider15DaysInactive(rpcRes.rider);
       if (inactive15) {
-        showBlockedContactBox('INACTIVE_15D', rpcRes.rider.name, rpcRes.rider.phone);
-        toast(t('blocked'));
+        forceLogoutBlockedRider('INACTIVE_15D', rpcRes.rider.name, rpcRes.rider.phone);
         return;
       }
       if (!rpcRes.rider.is_online) {
@@ -2181,8 +2124,8 @@
   // JOIN AS RIDER (STEP 1)
   document.getElementById('riderRegisterForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('regName').value.trim();
-    const phone = document.getElementById('regPhone').value.trim();
+    const name = document.getElementById('regName').value.trim().slice(0, 60);
+    const phone = document.getElementById('regPhone').value.replace(/\D/g, '').trim();
     const pin = document.getElementById('regPin').value.trim();
     const pin2 = document.getElementById('regPinConfirm').value.trim();
     const errEl = document.getElementById('regErr');
@@ -2196,18 +2139,25 @@
       toast(t('errTerms'));
       return;
     }
-    if (pin !== pin2) {
+    if (!/^\d{10}$/.test(phone)) {
+      errEl.textContent = t('err10');
+      errEl.style.display = 'block';
+      return;
+    }
+    if (!/^\d{4}$/.test(pin) || pin !== pin2) {
       errEl.textContent = t('pinMismatch');
       errEl.style.display = 'block';
       return;
     }
 
+    btn.disabled = true;
     btn.textContent = t('creating');
     const { data: res, error } = await db.rpc('register_rider_self_v2', {
       p_name: name,
       p_phone: phone,
       p_pin: pin
     });
+    btn.disabled = false;
     btn.textContent = t('regBtn');
 
     if (error || !res || !res.success) {
@@ -2217,22 +2167,26 @@
     }
 
     setRiderToken(res.token);
-    currentRider = {
+    persistRiderSession({
       id: res.rider_id,
       name,
       phone,
       kyc_status: 'KYC_INCOMPLETE',
       is_online: false,
       per_order_payout: 25
-    };
-    localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+    });
     toast(t('accountCreated'));
     showScreen('kycView');
   });
 
+  // LEVEL 4: KYC file MIME & 8 MB size validation
   function handleKycFile(key, input) {
     const file = input.files && input.files[0];
     if (!file) return;
+    if (!ALLOWED_KYC_MIME.test(file.type || '') || file.size > MAX_KYC_BYTES) {
+      input.value = '';
+      return toast(t('invalidImg'));
+    }
     kycFiles[key] = file;
     document.getElementById('box-' + key).classList.add('done');
     renderKycHints();
@@ -2317,7 +2271,7 @@
       }
 
       currentRider.kyc_status = 'PENDING_APPROVAL';
-      localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+      persistRiderSession(currentRider);
       renderPendingScreen(currentRider);
       showScreen('pendingView');
       toast(t('kycSubmitted'));
@@ -2333,7 +2287,14 @@
   async function checkApprovalStatus() {
     if (!currentRider?.id) return;
     const { data } = await db.rpc('rider_me');
-    if (!data) return;
+    if (!data) {
+      forceLogoutBlockedRider(null);
+      return;
+    }
+    if (data.is_blocked) {
+      forceLogoutBlockedRider('ADMIN_BLOCKED', data.name, data.phone);
+      return;
+    }
     if (data.kyc_status === 'APPROVED') {
       toast(t('approvedToast'));
       routeRiderState(data);
@@ -2387,11 +2348,13 @@
       return;
     }
 
+    btn.disabled = true;
     btn.textContent = t('cpUpdating');
     const { data: ok, error } = await db.rpc('rider_change_pin_v2', {
       p_old_pin: oldPin,
       p_new_pin: newPin
     });
+    btn.disabled = false;
     btn.textContent = t('cpSave');
 
     if (error || !ok) {
@@ -2401,22 +2364,24 @@
     }
 
     currentRider.force_pin_change = false;
-    localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+    persistRiderSession(currentRider);
     closeChangePinModal();
     toast(t('cpUpdated'));
   });
 
   async function logoutRider() {
+    if (riderPollTimer) { clearInterval(riderPollTimer); riderPollTimer = null; }
     try { await db.rpc('mvv_logout'); } catch (e) {}
     setRiderToken('');
-    localStorage.removeItem('mvv_rider_session');
+    persistRiderSession(null);
     location.reload();
   }
 
   function backToRegisterFromKyc(e) {
     if (e) e.preventDefault();
-    localStorage.removeItem('mvv_rider_session');
-    currentRider = null;
+    try { db.rpc('mvv_logout'); } catch (_) {}
+    setRiderToken('');
+    persistRiderSession(null);
     showScreen('registerView');
   }
 
@@ -2441,7 +2406,6 @@
 
     await refreshAll();
     subscribeRealtime();
-    setInterval(loadActiveOrders, 12000);
   }
 
   function syncDutyUI(isOnline) {
@@ -2454,18 +2418,33 @@
 
   async function toggleDuty(isOnline) {
     const { data: ok, error } = await db.rpc('rider_set_online', { p_online: !!isOnline });
-    if (error || !ok) { syncDutyUI(currentRider.is_online); return toast(t('error') + (error ? error.message : 'failed')); }
+    if (error || !ok) {
+      if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
+      syncDutyUI(currentRider.is_online);
+      return toast(t('error') + (error ? error.message : 'failed'));
+    }
     currentRider.is_online = isOnline;
-    localStorage.setItem('mvv_rider_session', JSON.stringify(currentRider));
+    persistRiderSession(currentRider);
     syncDutyUI(isOnline);
     toast(isOnline ? t('toastOnline') : t('toastOffline'));
     loadActiveOrders();
   }
 
+  // LEVEL 4: Single clean 8s polling timer + ~60s live blocked/session kill-switch
   function subscribeRealtime() {
-    // orders are protected by the session token -> poll every 8s instead of realtime
-    setInterval(() => {
+    if (riderPollTimer) return;
+    riderPollTimer = setInterval(async () => {
       if (document.hidden || !currentRider) return;
+      riderPollTicks += 1;
+      if (riderPollTicks % 8 === 0) {
+        try {
+          const { data: me } = await db.rpc('rider_me');
+          if (!me || me.is_blocked || me.kyc_status !== 'APPROVED') {
+            forceLogoutBlockedRider(me?.is_blocked ? 'ADMIN_BLOCKED' : null, me?.name || currentRider?.name, me?.phone || currentRider?.phone);
+            return;
+          }
+        } catch (_) {}
+      }
       loadActiveOrders();
       if (document.getElementById('tab-tally').classList.contains('active')) loadTallyOrders();
     }, 8000);
@@ -2484,6 +2463,7 @@
   }
 
   async function loadActiveOrders() {
+    if (!currentRider?.id) return;
     const [myRes, poolRes] = await Promise.all([
       db.from('orders')
         .select('*, hotels(name, phone, area, location_url), order_items(item_name, qty)')
@@ -2521,18 +2501,28 @@
     renderActiveOrders();
   }
 
+  // LEVEL 4: Double-tap lock on claimDeliveryOrder
   async function claimDeliveryOrder(orderId) {
     if (!currentRider.is_online) return toast(t('goOnlineFirst'));
-    const { data: rpcRes, error } = await db.rpc('accept_delivery_order_v2', {
-      p_order_id: orderId
-    });
-    if (error || !rpcRes || !rpcRes.success) {
-      toast(rpcRes?.error || error?.message || t('otherRider'));
+    const key = 'claim_' + orderId;
+    if (orderActionInFlight.has(key)) return;
+    orderActionInFlight.add(key);
+    try {
+      const { data: rpcRes, error } = await db.rpc('accept_delivery_order_v2', {
+        p_order_id: orderId
+      });
+      if (error || !rpcRes || !rpcRes.success) {
+        const msg = rpcRes?.error || error?.message || t('otherRider');
+        if (/block/i.test(msg)) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
+        toast(msg);
+        loadActiveOrders();
+        return;
+      }
+      toast(t('acceptedToast'));
       loadActiveOrders();
-      return;
+    } finally {
+      orderActionInFlight.delete(key);
     }
-    toast(t('acceptedToast'));
-    loadActiveOrders();
   }
 
   function renderActiveOrders() {
@@ -2648,12 +2638,12 @@
             <div class="leg-tag">${esc(t('leg2'))}</div>
             <div class="leg-name">👤 ${esc(displayEntityName(o.customer_name))}</div>
             <div class="leg-addr">📍 ${esc(displayEntityName(o.delivery_address))}</div>
-            ${!o.location_url ? `<div style="font-size:11.5px; color:#991b1b; background:#fee2e2; border:1px solid #fecaca; padding:6px 8px; border-radius:7px; margin-bottom:8px; font-weight:700;">${esc(t('noLiveGpsNote'))}</div>` : ''}
+            ${!o.location_url ? `<div style="font-size:11.5px; color:#9a3412; background:#fff7ed; border:1px solid #fed7aa; padding:6px 8px; border-radius:7px; margin-bottom:8px; font-weight:700;">${esc(t('noLiveGpsNote'))}</div>` : ''}
             <div class="leg-actions">
               <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">${esc(t('callCustomer'))}</a>
               ${o.location_url
                 ? `<button type="button" class="btn btn-green btn-sm" onclick="openMapUrl('${esc(custMap)}')">${esc(t('customerLiveMap'))}</button>`
-                : `<button type="button" class="btn btn-outline btn-sm" style="color:var(--red); border-color:#fca5a5; background:#fef2f2;" onclick="openFullAddressModal('${o.id}')">${esc(t('customerAddrMap'))}</button>`
+                : `<button type="button" class="btn btn-outline btn-sm" style="color:var(--primary-dark); border-color:#fdba74; background:#fff7ed;" onclick="openFullAddressModal('${o.id}')">${esc(t('customerAddrMap'))}</button>`
               }
             </div>
           </div>
@@ -2667,11 +2657,23 @@
       }).join('');
   }
 
+  // LEVEL 4: Double-tap lock on markPickedUp
   async function markPickedUp(orderId) {
-    const { data: ok, error } = await db.rpc('rider_mark_picked_up', { p_order_id: String(orderId) });
-    if (error || !ok) { loadActiveOrders(); return toast(t('updateError') + (error ? error.message : 'failed')); }
-    toast(t('pickedToast'));
-    loadActiveOrders();
+    const key = 'pickup_' + orderId;
+    if (orderActionInFlight.has(key)) return;
+    orderActionInFlight.add(key);
+    try {
+      const { data: ok, error } = await db.rpc('rider_mark_picked_up', { p_order_id: String(orderId) });
+      if (error || !ok) {
+        if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
+        loadActiveOrders();
+        return toast(t('updateError') + (error ? error.message : 'failed'));
+      }
+      toast(t('pickedToast'));
+      loadActiveOrders();
+    } finally {
+      orderActionInFlight.delete(key);
+    }
   }
 
   let riderConfirmCb = null;
@@ -2697,18 +2699,29 @@
     showRiderConfirm(msg, () => completeOrderDelivery(orderId, customerId));
   }
 
+  // LEVEL 4: Double-tap lock on completeOrderDelivery
   async function completeOrderDelivery(orderId, customerId) {
+    const key = 'deliver_' + orderId;
+    if (orderActionInFlight.has(key)) return;
+    orderActionInFlight.add(key);
     const ordObj = activeOrders.find(x => x.id === orderId) || availableOrders.find(x => x.id === orderId);
     const isUpiOrder = String(ordObj?.payment_mode || '').toUpperCase() === 'UPI';
 
-    const { data: ok, error } = await db.rpc('rider_mark_delivered', { p_order_id: String(orderId) });
-    if (error || !ok) { refreshAll(); return toast(t('error') + (error ? error.message : 'failed')); }
-
-    toast(isUpiOrder ? t('deliveredUpiToast') : t('deliveredToast'));
-    refreshAll();
+    try {
+      const { data: ok, error } = await db.rpc('rider_mark_delivered', { p_order_id: String(orderId) });
+      if (error || !ok) {
+        if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
+        refreshAll();
+        return toast(t('error') + (error ? error.message : 'failed'));
+      }
+      toast(isUpiOrder ? t('deliveredUpiToast') : t('deliveredToast'));
+      refreshAll();
+    } finally {
+      orderActionInFlight.delete(key);
+    }
   }
 
-  /* =====================  TALLY  ===================== */
+  /* =====================  TALLY (TIPS BUG FIXED)  ===================== */
   function extractRiderOrderTip(o) {
     if (o.rider_tip != null && !isNaN(Number(o.rider_tip))) return Number(o.rider_tip);
     const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
@@ -2717,6 +2730,7 @@
   }
 
   async function loadTallyOrders() {
+    if (!currentRider?.id) return;
     const dateStr = document.getElementById('tallyDate').value || getTodayIST();
     const { start, end } = istRange(dateStr);
 
@@ -2768,7 +2782,9 @@
     document.getElementById('tCod').textContent = inr(codCash);
     document.getElementById('tUpi').textContent = inr(upiTotal);
 
-    const netToAdmin = Number((codCash - earned).toFixed(2));
+    // Fixed: 100% of Rider Tips belong to the rider, matching Admin Tally calculation
+    const totalRiderEarned = Number((earned + tipsTotal).toFixed(2));
+    const netToAdmin = Number((codCash - totalRiderEarned).toFixed(2));
     if (netToAdmin > 0) {
       vLbl.textContent = t('toAdmin');
       vVal.textContent = inr(netToAdmin);
