@@ -541,7 +541,27 @@
           <input type="hidden" id="mHotelId" />
           <div class="field"><label>Item Name *</label><input id="mName" required placeholder="Chicken Dum Biryani" /></div>
           <div class="field"><label>Hotel Rate (₹) *</label><input id="mPrice" type="number" step="1" required placeholder="180" /></div>
-          <div class="field"><label>Category</label><input id="mCat" value="Biryani" placeholder="Biryani / Tiffins / Starters" /></div>
+          <div class="field">
+            <label>Category *</label>
+            <select id="mCat" onchange="toggleCustomMenuCat()">
+              <option value="Biryani">Biryani</option>
+              <option value="Meals">Meals</option>
+              <option value="Rice">Rice</option>
+              <option value="Curries">Curries</option>
+              <option value="Starters">Starters</option>
+              <option value="Tiffins">Tiffins</option>
+              <option value="Fast Food">Fast Food</option>
+              <option value="Chinese">Chinese</option>
+              <option value="Breads">Breads</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Soups">Soups</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Desserts">Desserts</option>
+              <option value="__CUSTOM__">+ Custom Category...</option>
+            </select>
+            <input id="mCatCustom" class="hidden" placeholder="Type custom category..." style="margin-top:6px;" />
+          </div>
           <div class="field">
             <label>Type</label>
             <select id="mVeg"><option value="false">Non-Veg</option><option value="true">Veg</option></select>
@@ -2936,6 +2956,15 @@ ${HOTEL_PANEL_URL}`);
     `).join('');
   }
 
+  function toggleCustomMenuCat() {
+    const sel = document.getElementById('mCat');
+    const customInp = document.getElementById('mCatCustom');
+    if (!sel || !customInp) return;
+    const isCustom = sel.value === '__CUSTOM__';
+    customInp.classList.toggle('hidden', !isCustom);
+    if (isCustom) customInp.focus();
+  }
+
   document.getElementById('menuForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!(await requireAdminSession())) return;
@@ -2943,18 +2972,23 @@ ${HOTEL_PANEL_URL}`);
     const hotelName = cachedHotels.find(h => h.id === hotelId)?.name || 'Hotel';
     const itemName = document.getElementById('mName').value.trim();
     const itemPrice = Number(document.getElementById('mPrice').value);
+    const catSel = document.getElementById('mCat').value;
+    const finalCat = (catSel === '__CUSTOM__'
+      ? (document.getElementById('mCatCustom')?.value || '').trim()
+      : catSel.trim()) || 'Main Course';
     const { error } = await db.from('menu_items').insert([{
       hotel_id: hotelId,
       name: itemName,
       price: itemPrice,
-      category: document.getElementById('mCat').value.trim() || 'Main Course',
+      category: finalCat,
       is_veg: document.getElementById('mVeg').value === 'true',
       is_available: true
     }]);
     if (error) return toast(error.message);
-    logAdminAction('MENU_ITEM_ADDED', 'MENU_ITEM', hotelId, { hotel: hotelName, item: itemName, price: inr(itemPrice) });
+    logAdminAction('MENU_ITEM_ADDED', 'MENU_ITEM', hotelId, { hotel: hotelName, item: itemName, category: finalCat, price: inr(itemPrice) });
     document.getElementById('mName').value = '';
     document.getElementById('mPrice').value = '';
+    if (document.getElementById('mCatCustom')) document.getElementById('mCatCustom').value = '';
     toast('Item added ✓');
     loadMenuItems(hotelId);
   });
