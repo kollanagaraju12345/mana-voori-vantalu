@@ -50,6 +50,8 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg: #f6f7fb;
@@ -497,6 +499,46 @@
     }
     .dist-pill.near { background: #dcfce7; border-color: #86efac; color: #166534; }
 
+    /* In-App Free Map Pin Picker (Leaflet + OpenStreetMap) */
+    .map-picker-sheet {
+      background: #fff; width: 100%; max-width: 560px; height: 88vh;
+      border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 600px) { .map-picker-sheet { border-radius: 18px; height: 82vh; } }
+    .map-picker-hdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 14px; border-bottom: 1px solid var(--border); background: #fff;
+    }
+    .map-stage {
+      position: relative; flex: 1; width: 100%; min-height: 260px; background: #e5e7eb;
+    }
+    #custPinMapCanvas { width: 100%; height: 100%; z-index: 1; }
+    .map-center-pin {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -100%);
+      z-index: 400; pointer-events: none; font-size: 38px; line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.38));
+    }
+    .map-center-dot {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 10px; height: 10px; border-radius: 50%; background: rgba(234,88,12,0.45);
+      border: 2px solid #ea580c; z-index: 399; pointer-events: none;
+    }
+    .map-gps-float {
+      position: absolute; right: 12px; bottom: 14px; z-index: 410;
+      background: #fff; color: var(--dark); border: 1.5px solid #d1d5db;
+      padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18); cursor: pointer;
+    }
+    .map-picker-ftr {
+      padding: 12px 14px 16px; border-top: 1px solid var(--border); background: #fff;
+    }
+    .map-zone-status {
+      padding: 9px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+      margin-bottom: 10px; line-height: 1.4;
+    }
+    .map-zone-status.in-zone { background: #dcfce7; border: 1.5px solid #86efac; color: #166534; }
+    .map-zone-status.out-zone { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+
     .doc-modal-body {
       flex: 1; overflow-y: auto; padding: 14px 16px; background: #f9fafb;
     }
@@ -797,20 +839,25 @@
 
     <div id="cwRuleEn" style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:10px 11px; margin-bottom:14px; font-size:12px; color:#7c2d12; line-height:1.5; text-align:left;">
       <strong>1-Minute Cancellation Window:</strong><br/>
+      • Don't want to wait? Tap <strong>Confirm &amp; Send Now</strong> to place immediately.<br/>
       • Ordered by mistake? Tap <strong>Cancel Order</strong> before the timer hits 0.<br/>
-      • <strong>After 1 minute, no cancellation is allowed</strong> — your order will automatically be sent for confirmation &amp; cooking.
+      • <strong>No cancellation is allowed</strong> after tapping Confirm Now or after 1 minute.
     </div>
     <div id="cwRuleTe" class="hidden" style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:10px 11px; margin-bottom:14px; font-size:12px; color:#7c2d12; line-height:1.5; text-align:left;">
       <strong>1 నిమిషం క్యాన్సిలేషన్ సమయం:</strong><br/>
+      • వెయిట్ చేయకుండా ఇప్పుడే పంపాలా? <strong>Confirm &amp; Send Now</strong> నొక్కండి.<br/>
       • పొరపాటున ఆర్డర్ పెట్టారా? టైమర్ 0 అయ్యేలోపు <strong>Cancel Order</strong> నొక్కండి.<br/>
-      • <strong>1 నిమిషం తర్వాత క్యాన్సిలేషన్ అనుమతించబడదు</strong> — ఆర్డర్ ఆటోమేటిక్‌గా కన్ఫర్మేషన్ &amp; వంటకు వెళ్తుంది.
+      • <strong>Confirm Now నొక్కాక లేదా 1 నిమిషం తర్వాత క్యాన్సిలేషన్ అనుమతించబడదు.</strong>
     </div>
 
+    <button type="button" class="btn btn-green btn-block" id="cwConfirmNowBtn" onclick="confirmNowDuring1MinWindow()" style="margin-bottom:8px;">
+      ✓ Confirm &amp; Send Now
+    </button>
     <button type="button" class="btn btn-red btn-block" id="cwCancelBtn" onclick="cancelDuring1MinWindow()">
       ✕ Cancel Order (60s)
     </button>
     <p id="cwStayNote" style="font-size:11px; color:var(--muted); margin-top:9px;">
-      Please stay on this screen until countdown finishes.
+      Tap Confirm &amp; Send Now to skip waiting, or stay until countdown finishes.
     </p>
   </div>
 </div>
@@ -841,7 +888,8 @@
       </p>
     </div>
     <div style="display:grid; gap:8px; margin-top:14px;">
-      <button type="button" class="btn btn-green btn-block" onclick="respondShareLocation(true)">📍 Yes, Share Live Location</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="openMapFromSharePrompt()">🗺️ Pin Exact House on Map</button>
+      <button type="button" class="btn btn-green btn-block" onclick="respondShareLocation(true)">📍 Yes, Share Live GPS</button>
       <button type="button" class="btn btn-outline btn-block" onclick="respondShareLocation(false)">✕ No, Continue Without GPS</button>
     </div>
   </div>
@@ -877,12 +925,38 @@
       </div>
       <div class="field">
         <label>Google Maps Location Link (Optional)</label>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="qaLocUrl" placeholder="Optional GPS link" />
-          <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('qaLocUrl')">📍 My GPS</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="qaLocUrl" placeholder="Pin on map or paste link" style="flex:1; min-width:140px;" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="openMapPinPicker('qaLocUrl')">🗺️ Pin</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('qaLocUrl')">📍 GPS</button>
         </div>
       </div>
       <button type="button" class="btn btn-green btn-block btn-sm" id="qaSaveBtn" onclick="saveQuickNewAddress()">Save &amp; Use Address ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP FREE MAP PIN PICKER (2 KM RADIUS FROM RAJA VARI VINDHU) -->
+<div id="mapPinModal" class="modal-backdrop hidden" style="z-index:129;" onclick="if(event.target===this) closeMapPinPicker()">
+  <div class="map-picker-sheet">
+    <div class="map-picker-hdr">
+      <div>
+        <strong id="mpTitle" style="font-size:15px; font-weight:800;">📍 Pin Your Exact Delivery Location</strong>
+        <div id="mpSub" style="font-size:11px; color:var(--muted);">Drag map or tap on your house inside the green 2 km circle</div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeMapPinPicker()">✕</button>
+    </div>
+    <div class="map-stage">
+      <div id="custPinMapCanvas"></div>
+      <div class="map-center-dot"></div>
+      <div class="map-center-pin">📍</div>
+      <button type="button" class="map-gps-float" id="mpMyGpsBtn" onclick="centerMapOnMyGps()">🎯 My GPS</button>
+    </div>
+    <div class="map-picker-ftr">
+      <div id="mpZoneStatus" class="map-zone-status in-zone">Checking distance...</div>
+      <button type="button" class="btn btn-green btn-block" id="mpActionBtn" onclick="handleMapPinAction()">
+        ✓ Confirm Exact Location
+      </button>
     </div>
   </div>
 </div>
@@ -914,6 +988,9 @@
 
     <button type="button" class="btn btn-primary btn-block" id="ooaSubmitBtn" onclick="submitServiceAreaRequest()">
       🙋 We Want Your Service
+    </button>
+    <button type="button" class="btn btn-outline btn-block" style="margin-top:8px; color:var(--blue); border-color:#93c5fd;" onclick="closeOutOfAreaModal(); openMapPinPicker('chkLocUrl');">
+      🗺️ Pin Another Location (Inside 2 km)
     </button>
     <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeOutOfAreaModal()">
       ✕ Close
@@ -1125,9 +1202,10 @@
           </div>
           <div class="field">
             <label>Google Maps Location Link (Optional)</label>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="chkLocUrl" placeholder="Paste Maps link or tap GPS button" />
-              <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('chkLocUrl')">📍 My GPS</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input type="text" id="chkLocUrl" placeholder="Pin on map or paste link" style="flex:1; min-width:150px;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="openMapPinPicker('chkLocUrl')">🗺️ Pin on Map</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('chkLocUrl')">📍 GPS</button>
             </div>
           </div>
 
@@ -1342,8 +1420,9 @@
         </div>
         <div class="field">
           <label>Location Link (Optional)</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="newAddrMap" placeholder="Google Maps link" />
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="newAddrMap" placeholder="Pin on map or paste link" style="flex:1; min-width:130px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="openMapPinPicker('newAddrMap')">🗺️ Pin</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('newAddrMap')">📍 GPS</button>
           </div>
         </div>
@@ -1482,10 +1561,11 @@
   const APP_NAME = "Mana Voori Vantalu";
   const ADMIN_WHATSAPP = "919346930149";
   const MERCHANT_UPI_ID = "kolla.ai@ptaxis";
-  // Bobbili Kota Center (https://maps.app.goo.gl/xFGErFsrvNHf9cRA6?g_st=ac -> H9F5+M6J)
-  const SERVICE_CENTER_LAT = 18.574213;
-  const SERVICE_CENTER_LNG = 83.358016;
-  const SERVICE_RADIUS_KM = 2.0;
+  // Service Zone Center: dynamically synced from "Raja vari vindhu" coordinates (fallback: Bobbili center)
+  let SERVICE_CENTER_LAT = 18.574213;
+  let SERVICE_CENTER_LNG = 83.358016;
+  let SERVICE_CENTER_NAME = "Raja vari vindhu";
+  let SERVICE_RADIUS_KM = 2.0;
   const ALLOWED_PINCODES = ['535558'];
   let lastDetectedCoords = null;
   let lastDetectedDistKm = null;
@@ -2261,7 +2341,7 @@
     startLangObserver();
     applyLanguage();
     updateAuthUI();
-    await Promise.all([loadSettings(), loadHotelsAndMenus(), loadAllRatings()]);
+    await Promise.all([loadSettings(), loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()]);
     updateCartUI();
     subscribeRealtime();
 
@@ -2324,6 +2404,15 @@
       db.from('menu_items').select('*').order('category').order('name')
     ]);
     hotels = (hRes.data || []).filter(h => !h.is_blocked && (h.approval_status || 'APPROVED') === 'APPROVED');
+    const rvv = hotels.find(h => /raja\s*vari\s*vindhu/i.test(String(h.name || '')));
+    if (rvv?.location_url) {
+      const rvvCoords = extractCoordsFromUrl(rvv.location_url);
+      if (rvvCoords) {
+        SERVICE_CENTER_LAT = rvvCoords.lat;
+        SERVICE_CENTER_LNG = rvvCoords.lng;
+        SERVICE_CENTER_NAME = rvv.name || 'Raja vari vindhu';
+      }
+    }
     allMenuItems = mRes.data || [];
     renderHotels();
     if (selectedHotel) renderHotelMenu();
@@ -2369,7 +2458,8 @@
       const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
       const { data, error } = await db
         .from('push_notifications')
-        .select('id, title, body, topic, created_at')
+        .select('id, title, body, topic, status, created_at')
+        .eq('status', 'SENT')
         .in('topic', ['all_customers', 'all_users'])
         .gte('created_at', twoHoursAgo)
         .order('created_at', { ascending: false })
@@ -2440,7 +2530,8 @@
         const n = payload.new;
         if (!n) return;
         const topic = String(n.topic || 'all_customers');
-        if (topic === 'all_customers' || topic === 'all_users') {
+        const st = String(n.status || 'SENT').toUpperCase();
+        if (st === 'SENT' && (topic === 'all_customers' || topic === 'all_users')) {
           if (n.id) {
             try { localStorage.setItem('mvv_last_seen_push_id', String(n.id)); } catch (_) {}
           }
@@ -2773,7 +2864,7 @@
 
 
   const EMBEDDED_DOCS = {
-    'customer_terms.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Customer Terms &amp; Conditions - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 {\n      font-size: 1.5rem;\n      margin-bottom: 6px;\n    }\n    header p {\n      font-size: 0.92rem;\n      opacity: 0.95;\n    }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main {\n      padding: 22px 20px;\n    }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child {\n      margin-top: 0;\n    }\n    p {\n      margin-bottom: 10px;\n      font-size: 0.95rem;\n    }\n    ul {\n      margin: 6px 0 12px 20px;\n      font-size: 0.95rem;\n    }\n    li {\n      margin-bottom: 6px;\n    }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong {\n      color: #991b1b;\n    }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Customer Terms &amp; Conditions of Use</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        Welcome to <strong>Mana Voori Vantalu</strong>. By downloading, registering on, or placing an order through the Mana Voori Vantalu Customer Application or Website (\"Platform\"), you (\"Customer\" or \"User\") agree to be bound by these Terms &amp; Conditions. Please read them carefully before using our services.\n      </p>\n\n      <h2>1. Role of the Platform (Intermediary)</h2>\n      <p>\n        Mana Voori Vantalu operates strictly as an online technology and food-ordering aggregator platform that connects Customers with independent local Restaurant Partners and independent Delivery Partners in and around Bobbili, Andhra Pradesh.\n      </p>\n      <ul>\n        <li>Mana Voori Vantalu does not cook, prepare, or manufacture any food items.</li>\n        <li>The respective Restaurant Partner is solely responsible for food quality, taste, freshness, hygiene, packaging, allergen disclosures, and compliance with the Food Safety and Standards Act, 2006 (FSSAI).</li>\n      </ul>\n\n      <h2>2. Eligibility, Account &amp; Security</h2>\n      <ul>\n        <li>You must be at least 18 years of age to create an account and place orders on the Platform.</li>\n        <li>You agree to provide accurate and complete information, including your active mobile number and precise delivery address/landmarks.</li>\n        <li>You are solely responsible for maintaining the confidentiality of your login credentials and MPIN. Any order placed through your account will be deemed authorized by you.</li>\n      </ul>\n\n      <h2>3. Menu Prices, Taxes &amp; Additional Charges</h2>\n      <ul>\n        <li>Food prices displayed on the Platform are set by the respective Restaurant Partners.</li>\n        <li>Applicable <strong>5% GST</strong> on restaurant services (collected and remitted under Section 9(5) of the CGST Act, 2017), delivery fees, packaging charges, and platform fees (if any) will be transparently displayed on the checkout screen before you confirm your order.</li>\n      </ul>\n\n      <h2>4. Payment Policy &amp; Night-Time No-COD Rule</h2>\n      <p>\n        We support online payments (UPI and other digital payment methods) as well as Cash on Delivery (COD), subject to the following rules:\n      </p>\n      <div class=\"highlight-box\">\n        <strong>Night-Time No-COD Policy (8:00 PM to 6:00 AM):</strong><br />\n        For the safety of our Delivery Partners and to prevent fraudulent or uncollected orders, <strong>Cash on Delivery (COD) is strictly unavailable every day between 8:00 PM and 6:00 AM</strong>. During these hours, only prepaid online/UPI orders will be accepted.\n      </div>\n      <ul>\n        <li>For UPI/Online orders, order confirmation is subject to successful payment verification.</li>\n        <li>Mana Voori Vantalu reserves the right to restrict or permanently disable the COD option for any customer account that has a history of refusing COD orders, providing fake addresses, or misbehaving with Delivery Partners.</li>\n      </ul>\n\n      <h2>5. Order Cancellation Policy (1-Minute Window)</h2>\n      <div class=\"highlight-box\">\n        <strong>Strict 1-Minute Cancellation Rule (COD &amp; UPI):</strong><br />\n        Customers are given a <strong>1-minute (60-second) cancellation window</strong> immediately after confirming a COD or UPI order in case of accidental or wrong orders. <strong>Strictly no cancellation is allowed after 1 minute.</strong>\n      </div>\n      <ul>\n        <li><strong>After 1 Minute:</strong> Once the 1-minute window ends, the order is locked and forwarded to Admin/Restaurant Partner for confirmation and cooking. Cancellation after 1 minute is not permitted and carries a 100% cancellation fee (no refund).</li>\n        <li><strong>UPI Refund for 1-Minute Cancellation:</strong> If a UPI order is cancelled within the 1-minute window after payment was debited, any verified amount received by Mana Voori Vantalu will be refunded to the original UPI/bank account within <strong>2 to 5 business days</strong>.</li>\n        <li>If an order is cancelled by the Restaurant Partner or Platform due to item unavailability or inability to assign a Delivery Partner, a full refund of any prepaid amount will be processed.</li>\n        <li>Repeated refusal to accept confirmed COD orders may result in immediate account suspension or permanent ban.</li>\n      </ul>\n\n      <h2>6. Refund &amp; Replacement Policy</h2>\n      <p>Refunds or replacements are provided only in genuine cases where:</p>\n      <ul>\n        <li>Wrong or missing items were delivered;</li>\n        <li>The food delivered is spoiled, stale, or contaminated; or</li>\n        <li>The food packaging was severely damaged or spilled during transit.</li>\n      </ul>\n      <ul>\n        <li><strong>Reporting Window:</strong> Any issue must be reported to our customer support within <strong>30 minutes of delivery</strong> along with clear photographic proof of the items and bill/packaging.</li>\n        <li><strong>Processing Time:</strong> Approved refunds will be credited back to your original UPI/bank account within <strong>5 to 7 business days</strong>.</li>\n        <li>Subjective preferences (such as personal spice level or taste preference) are not eligible for refunds.</li>\n      </ul>\n\n      <h2>7. Delivery Timelines &amp; Force Majeure</h2>\n      <p>\n        Estimated delivery times shown in the app are approximate and not guaranteed. Delays caused by heavy rain, traffic congestion, local strikes/bandhs, festivals, or high restaurant rush do not qualify for order cancellations or refunds.\n      </p>\n\n      <h2>8. Customer Conduct &amp; Zero-Tolerance Policy</h2>\n      <p>We maintain a strict zero-tolerance policy toward abuse or harassment of our Delivery Partners, Restaurant Staff, and Support Team:</p>\n      <ul>\n        <li>Customers must treat Delivery Partners respectfully and be available at the provided delivery location and phone number.</li>\n        <li>Intoxicated misbehavior, verbal abuse, threats, physical intimidation, non-payment of COD dues, or placing fake/prank orders will result in <strong>immediate permanent account termination</strong> and, where necessary, reporting to local police authorities.</li>\n      </ul>\n\n      <h2>9. Limitation of Liability</h2>\n      <p>\n        To the maximum extent permitted by law, Mana Voori Vantalu shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Platform. Our maximum aggregate liability for any claim shall not exceed the total value of the specific order in dispute.\n      </p>\n\n      <h2>10. Grievance Redressal Officer</h2>\n      <p>\n        In accordance with the Consumer Protection (E-Commerce) Rules, 2020 and the Information Technology Act, 2000, if you have any complaints or grievances regarding orders, refunds, or privacy, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>11. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms &amp; Conditions are governed by the laws of India. Any dispute arising out of or in connection with the use of the Platform shall be subject to the exclusive jurisdiction of the competent courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <h2>12. Modifications</h2>\n      <p>\n        Mana Voori Vantalu reserves the right to modify or update these Terms &amp; Conditions at any time. Continued use of the Platform after updates constitutes your acceptance of the revised terms.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కేవలం కస్టమర్లు, లోకల్ హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే యాప్ మాత్రమే. ఆహారం నాణ్యత మరియు రుచికి సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>\n          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ <strong>రాత్రి 8:00 గంటల నుండి ఉదయం 6:00 గంటల వరకు Cash on Delivery (COD) అందుబాటులో ఉండదు</strong>. ఆ సమయంలో కేవలం ఆన్‌లైన్ / UPI పేమెంట్ ఆర్డర్లు మాత్రమే అంగీకరించబడతాయి.</li>\n          <li><strong>క్యాన్సిలేషన్ (1 నిమిషం నియమం — COD &amp; UPI):</strong> పొరపాటున ఆర్డర్ పెడితే <strong>1 నిమిషం (60 సెకన్లు) లోపు మాత్రమే</strong> క్యాన్సిల్ చేసుకోవచ్చు. <strong>1 నిమిషం తర్వాత ఎట్టి పరిస్థితుల్లోనూ క్యాన్సిలేషన్ అనుమతించబడదు</strong> (రీఫండ్ ఉండదు). UPI డబ్బు కట్ అయి 1 నిమిషం లోపు క్యాన్సిల్ చేస్తే వెరిఫికేషన్ తర్వాత 2–5 పని దినాల్లో రీఫండ్ చేయబడుతుంది. COD ఆర్డర్లు నిరాకరిస్తే COD ఆప్షన్ బ్లాక్ చేయబడుతుంది.</li>\n          <li><strong>రీఫండ్:</strong> తప్పు ఐటమ్, మిస్సింగ్ ఐటమ్, లేదా పాడైన ఫుడ్ వస్తే డెలివరీ అయిన <strong>30 నిమిషాల్లోపు</strong> ఫోటో ప్రూఫ్‌తో సపోర్ట్‌కు తెలియజేయాలి. ఆమోదించిన రీఫండ్ 5–7 పని దినాల్లో జమ అవుతుంది.</li>\n          <li><strong>ప్రవర్తన:</strong> డెలివరీ పార్ట్‌నర్లతో అసభ్యంగా ప్రవర్తించడం, మద్యం మత్తులో గొడవ చేయడం, లేదా ఫేక్ ఆర్డర్లు పెట్టడం చేస్తే అకౌంట్ పర్మనెంట్‌గా బ్యాన్ చేసి అవసరమైతే చట్టపరమైన చర్యలు తీసుకుంటాము.</li>\n          <li><strong>కోర్టు పరిధి:</strong> ఏదైనా వివాదం వస్తే బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి మాత్రమే వస్తుంది.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం కస్టమర్ల అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n",
+    'customer_terms.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Customer Terms &amp; Conditions - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 {\n      font-size: 1.5rem;\n      margin-bottom: 6px;\n    }\n    header p {\n      font-size: 0.92rem;\n      opacity: 0.95;\n    }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main {\n      padding: 22px 20px;\n    }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child {\n      margin-top: 0;\n    }\n    p {\n      margin-bottom: 10px;\n      font-size: 0.95rem;\n    }\n    ul {\n      margin: 6px 0 12px 20px;\n      font-size: 0.95rem;\n    }\n    li {\n      margin-bottom: 6px;\n    }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong {\n      color: #991b1b;\n    }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Customer Terms &amp; Conditions of Use</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        Welcome to <strong>Mana Voori Vantalu</strong>. By downloading, registering on, or placing an order through the Mana Voori Vantalu Customer Application or Website (\"Platform\"), you (\"Customer\" or \"User\") agree to be bound by these Terms &amp; Conditions. Please read them carefully before using our services.\n      </p>\n\n      <h2>1. Role of the Platform (Intermediary)</h2>\n      <p>\n        Mana Voori Vantalu operates strictly as an online technology and food-ordering aggregator platform that connects Customers with independent local Restaurant Partners and independent Delivery Partners in and around Bobbili, Andhra Pradesh.\n      </p>\n      <ul>\n        <li>Mana Voori Vantalu does not cook, prepare, or manufacture any food items.</li>\n        <li>The respective Restaurant Partner is solely responsible for food quality, taste, freshness, hygiene, packaging, allergen disclosures, and compliance with the Food Safety and Standards Act, 2006 (FSSAI).</li>\n      </ul>\n\n      <h2>2. Eligibility, Account &amp; Security</h2>\n      <ul>\n        <li>You must be at least 18 years of age to create an account and place orders on the Platform.</li>\n        <li>You agree to provide accurate and complete information, including your active mobile number and precise delivery address/landmarks.</li>\n        <li>You are solely responsible for maintaining the confidentiality of your login credentials and MPIN. Any order placed through your account will be deemed authorized by you.</li>\n      </ul>\n\n      <h2>3. Menu Prices, Taxes &amp; Additional Charges</h2>\n      <ul>\n        <li>Food prices displayed on the Platform are set by the respective Restaurant Partners.</li>\n        <li>Applicable <strong>5% GST</strong> on restaurant services (collected and remitted under Section 9(5) of the CGST Act, 2017), delivery fees, packaging charges, and platform fees (if any) will be transparently displayed on the checkout screen before you confirm your order.</li>\n      </ul>\n\n      <h2>4. Payment Policy &amp; Night-Time No-COD Rule</h2>\n      <p>\n        We support online payments (UPI and other digital payment methods) as well as Cash on Delivery (COD), subject to the following rules:\n      </p>\n      <div class=\"highlight-box\">\n        <strong>Night-Time No-COD Policy (8:00 PM to 6:00 AM):</strong><br />\n        For the safety of our Delivery Partners and to prevent fraudulent or uncollected orders, <strong>Cash on Delivery (COD) is strictly unavailable every day between 8:00 PM and 6:00 AM</strong>. During these hours, only prepaid online/UPI orders will be accepted.\n      </div>\n      <ul>\n        <li>For UPI/Online orders, order confirmation is subject to successful payment verification.</li>\n        <li>Mana Voori Vantalu reserves the right to restrict or permanently disable the COD option for any customer account that has a history of refusing COD orders, providing fake addresses, or misbehaving with Delivery Partners.</li>\n      </ul>\n\n      <h2>5. Order Cancellation Policy (1-Minute Window)</h2>\n      <div class=\"highlight-box\">\n        <strong>Strict 1-Minute Cancellation Rule (COD &amp; UPI):</strong><br />\n        Customers are given a <strong>1-minute (60-second) cancellation window</strong> immediately after confirming a COD or UPI order in case of accidental or wrong orders. <strong>Strictly no cancellation is allowed after 1 minute.</strong>\n      </div>\n      <ul>\n        <li><strong>After 1 Minute:</strong> Once the 1-minute window ends (or immediately if you tap &quot;Confirm &amp; Send Now&quot; to skip waiting), the order is locked and forwarded to Admin/Restaurant Partner for confirmation and cooking. Cancellation after 1 minute is not permitted and carries a 100% cancellation fee (no refund).</li>\n        <li><strong>UPI Refund for 1-Minute Cancellation:</strong> If a UPI order is cancelled within the 1-minute window after payment was debited, any verified amount received by Mana Voori Vantalu will be refunded to the original UPI/bank account within <strong>2 to 5 business days</strong>.</li>\n        <li>If an order is cancelled by the Restaurant Partner or Platform due to item unavailability or inability to assign a Delivery Partner, a full refund of any prepaid amount will be processed.</li>\n        <li>Repeated refusal to accept confirmed COD orders may result in immediate account suspension or permanent ban.</li>\n      </ul>\n\n      <h2>6. Refund &amp; Replacement Policy</h2>\n      <p>Refunds or replacements are provided only in genuine cases where:</p>\n      <ul>\n        <li>Wrong or missing items were delivered;</li>\n        <li>The food delivered is spoiled, stale, or contaminated; or</li>\n        <li>The food packaging was severely damaged or spilled during transit.</li>\n      </ul>\n      <ul>\n        <li><strong>Reporting Window:</strong> Any issue must be reported to our customer support within <strong>30 minutes of delivery</strong> along with clear photographic proof of the items and bill/packaging.</li>\n        <li><strong>Processing Time:</strong> Approved refunds will be credited back to your original UPI/bank account within <strong>5 to 7 business days</strong>.</li>\n        <li>Subjective preferences (such as personal spice level or taste preference) are not eligible for refunds.</li>\n      </ul>\n\n      <h2>7. Delivery Timelines &amp; Force Majeure</h2>\n      <p>\n        Estimated delivery times shown in the app are approximate and not guaranteed. Delays caused by heavy rain, traffic congestion, local strikes/bandhs, festivals, or high restaurant rush do not qualify for order cancellations or refunds.\n      </p>\n\n      <h2>8. Customer Conduct &amp; Zero-Tolerance Policy</h2>\n      <p>We maintain a strict zero-tolerance policy toward abuse or harassment of our Delivery Partners, Restaurant Staff, and Support Team:</p>\n      <ul>\n        <li>Customers must treat Delivery Partners respectfully and be available at the provided delivery location and phone number.</li>\n        <li>Intoxicated misbehavior, verbal abuse, threats, physical intimidation, non-payment of COD dues, or placing fake/prank orders will result in <strong>immediate permanent account termination</strong> and, where necessary, reporting to local police authorities.</li>\n      </ul>\n\n      <h2>9. Limitation of Liability</h2>\n      <p>\n        To the maximum extent permitted by law, Mana Voori Vantalu shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Platform. Our maximum aggregate liability for any claim shall not exceed the total value of the specific order in dispute.\n      </p>\n\n      <h2>10. Grievance Redressal Officer</h2>\n      <p>\n        In accordance with the Consumer Protection (E-Commerce) Rules, 2020 and the Information Technology Act, 2000, if you have any complaints or grievances regarding orders, refunds, or privacy, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>11. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms &amp; Conditions are governed by the laws of India. Any dispute arising out of or in connection with the use of the Platform shall be subject to the exclusive jurisdiction of the competent courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <h2>12. Modifications</h2>\n      <p>\n        Mana Voori Vantalu reserves the right to modify or update these Terms &amp; Conditions at any time. Continued use of the Platform after updates constitutes your acceptance of the revised terms.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కేవలం కస్టమర్లు, లోకల్ హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే యాప్ మాత్రమే. ఆహారం నాణ్యత మరియు రుచికి సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>\n          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ <strong>రాత్రి 8:00 గంటల నుండి ఉదయం 6:00 గంటల వరకు Cash on Delivery (COD) అందుబాటులో ఉండదు</strong>. ఆ సమయంలో కేవలం ఆన్‌లైన్ / UPI పేమెంట్ ఆర్డర్లు మాత్రమే అంగీకరించబడతాయి.</li>\n          <li><strong>క్యాన్సిలేషన్ (1 నిమిషం నియమం — COD &amp; UPI):</strong> పొరపాటున ఆర్డర్ పెడితే <strong>1 నిమిషం (60 సెకన్లు) లోపు మాత్రమే</strong> క్యాన్సిల్ చేసుకోవచ్చు. <strong>Confirm &amp; Send Now నొక్కాక లేదా 1 నిమిషం తర్వాత ఎట్టి పరిస్థితుల్లోనూ క్యాన్సిలేషన్ అనుమతించబడదు</strong> (రీఫండ్ ఉండదు). UPI డబ్బు కట్ అయి 1 నిమిషం లోపు క్యాన్సిల్ చేస్తే వెరిఫికేషన్ తర్వాత 2–5 పని దినాల్లో రీఫండ్ చేయబడుతుంది. COD ఆర్డర్లు నిరాకరిస్తే COD ఆప్షన్ బ్లాక్ చేయబడుతుంది.</li>\n          <li><strong>రీఫండ్:</strong> తప్పు ఐటమ్, మిస్సింగ్ ఐటమ్, లేదా పాడైన ఫుడ్ వస్తే డెలివరీ అయిన <strong>30 నిమిషాల్లోపు</strong> ఫోటో ప్రూఫ్‌తో సపోర్ట్‌కు తెలియజేయాలి. ఆమోదించిన రీఫండ్ 5–7 పని దినాల్లో జమ అవుతుంది.</li>\n          <li><strong>ప్రవర్తన:</strong> డెలివరీ పార్ట్‌నర్లతో అసభ్యంగా ప్రవర్తించడం, మద్యం మత్తులో గొడవ చేయడం, లేదా ఫేక్ ఆర్డర్లు పెట్టడం చేస్తే అకౌంట్ పర్మనెంట్‌గా బ్యాన్ చేసి అవసరమైతే చట్టపరమైన చర్యలు తీసుకుంటాము.</li>\n          <li><strong>కోర్టు పరిధి:</strong> ఏదైనా వివాదం వస్తే బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి మాత్రమే వస్తుంది.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం కస్టమర్ల అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n",
     'privacy.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Privacy Policy - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 { font-size: 1.5rem; margin-bottom: 6px; }\n    header p { font-size: 0.92rem; opacity: 0.95; }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main { padding: 22px 20px; }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child { margin-top: 0; }\n    p { margin-bottom: 10px; font-size: 0.95rem; }\n    ul { margin: 6px 0 12px 20px; font-size: 0.95rem; }\n    li { margin-bottom: 6px; }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong { color: #991b1b; }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ప్రైవసీ ముఖ్య నిబంధనలు)</h2>\n        <ul>\n          <li><strong>సేకరించే వివరాలు:</strong> మీ పేరు, ఫోన్ నంబర్, డెలివరీ అడ్రస్, లొకేషన్, ఆర్డర్ వివరాలు, పేమెంట్ స్టేటస్, మరియు పార్ట్‌నర్/హోటల్ అయితే KYC/FSSAI/బ్యాంక్ వివరాలు సేకరిస్తాము.</li>\n          <li><strong>వివరాల వినియోగం:</strong> ఆర్డర్లు డెలివరీ చేయడం, పేమెంట్/రీఫండ్/పేఅవుట్ ప్రక్రియలు, రైడర్ల సేఫ్టీ (8:00 PM – 6:00 AM No-COD), మరియు కస్టమర్ సపోర్ట్ కోసం మాత్రమే మీ వివరాలను వాడతాము.</li>\n          <li><strong>వివరాల భద్రత &amp; షేరింగ్:</strong> ఆర్డర్ పూర్తి చేయడానికి అవసరమైన మేరకే హోటల్/డెలివరీ పార్ట్‌నర్‌కు వివరాలు కనిపిస్తాయి. మోసం లేదా చట్టపరమైన అవసరం ఉంటే పోలీసులకు/అధికారులకు అందించవచ్చు.</li>\n          <li><strong>గ్రీవెన్స్ ఆఫీసర్ &amp; కోర్టు పరిధి:</strong> ప్రైవసీ సమస్యలకు బొబ్బిలి ఆఫీస్ గ్రీవెన్స్ ఆఫీసర్‌ను సంప్రదించవచ్చు. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n",
     'terms.html': "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Terms &amp; Conditions - Mana Voori Vantalu</title>\n  <style>\n    :root {\n      --primary: #d94f04;\n      --primary-light: #fff4ee;\n      --text: #1f2937;\n      --muted: #6b7280;\n      --border: #e5e7eb;\n      --bg: #f9fafb;\n      --card: #ffffff;\n    }\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans Telugu\", Arial, sans-serif;\n      background-color: var(--bg);\n      color: var(--text);\n      line-height: 1.65;\n      padding: 16px;\n    }\n    .container {\n      max-width: 820px;\n      margin: 0 auto;\n      background: var(--card);\n      border-radius: 12px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);\n      overflow: hidden;\n      border: 1px solid var(--border);\n    }\n    header {\n      background: var(--primary);\n      color: #ffffff;\n      padding: 24px 20px;\n      text-align: center;\n    }\n    header h1 { font-size: 1.5rem; margin-bottom: 6px; }\n    header p { font-size: 0.92rem; opacity: 0.95; }\n    .meta {\n      background: var(--primary-light);\n      padding: 12px 20px;\n      font-size: 0.88rem;\n      color: #7c2d12;\n      border-bottom: 1px solid #fed7aa;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n    main { padding: 22px 20px; }\n    h2 {\n      font-size: 1.12rem;\n      color: var(--primary);\n      margin-top: 22px;\n      margin-bottom: 8px;\n      border-bottom: 1px solid var(--border);\n      padding-bottom: 4px;\n    }\n    h2:first-child { margin-top: 0; }\n    p { margin-bottom: 10px; font-size: 0.95rem; }\n    ul { margin: 6px 0 12px 20px; font-size: 0.95rem; }\n    li { margin-bottom: 6px; }\n    .highlight-box {\n      background: #fef2f2;\n      border-left: 4px solid #dc2626;\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.94rem;\n    }\n    .highlight-box strong { color: #991b1b; }\n    .info-box {\n      background: #f3f4f6;\n      border-left: 4px solid var(--primary);\n      padding: 12px 14px;\n      border-radius: 6px;\n      margin: 12px 0;\n      font-size: 0.93rem;\n    }\n    .telugu-section {\n      margin-top: 28px;\n      background: #fffbeb;\n      border: 1px solid #fde68a;\n      border-radius: 10px;\n      padding: 18px 16px;\n    }\n    .telugu-section h2 {\n      color: #b45309;\n      border-bottom-color: #fde68a;\n      margin-top: 0;\n    }\n    .note {\n      font-size: 0.85rem;\n      color: var(--muted);\n      margin-top: 12px;\n      font-style: italic;\n    }\n    footer {\n      text-align: center;\n      padding: 16px;\n      font-size: 0.84rem;\n      color: var(--muted);\n      border-top: 1px solid var(--border);\n      background: #fafafa;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>General Terms &amp; Conditions</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        Welcome to <strong>Mana Voori Vantalu</strong>, operating in and around Bobbili, Vizianagaram District, Andhra Pradesh. These General Terms &amp; Conditions apply across our platform ecosystem for Customers, Restaurant Partners, and independent Delivery Partners.\n      </p>\n\n      <h2>1. Platform Role &amp; Ecosystem</h2>\n      <ul>\n        <li>Mana Voori Vantalu acts as an aggregator and technology facilitator connecting Customers with local Restaurant Partners and independent Delivery Partners.</li>\n        <li>Role-specific rules are provided in dedicated documents: <code>customer_terms.html</code> for Customers, <code>partner_terms.html</code> and <code>kyc.html</code> for Delivery Partners, and <code>restaurant_terms.html</code> for Restaurant Partners.</li>\n        <li>Food preparation, taste, hygiene, and FSSAI compliance rest with the respective Restaurant Partner.</li>\n      </ul>\n\n      <h2>2. Safety, COD &amp; Anti-Fraud Rules</h2>\n      <div class=\"highlight-box\">\n        <strong>Night-Time No-COD (8:00 PM to 6:00 AM):</strong><br />\n        For the safety of Delivery Partners and to prevent fraudulent orders, Cash on Delivery (COD) is unavailable daily between 8:00 PM and 6:00 AM; only prepaid online/UPI orders apply during these hours.\n      </div>\n      <ul>\n        <li><strong>Customer 1-Minute Cancellation Rule:</strong> Both COD and UPI orders may only be cancelled within <strong>1 minute (60 seconds)</strong> of confirmation. Strictly no cancellation is allowed after 1 minute.</li>\n        <li>Delivery Partners operate as independent gig workers (not employees) and must settle collected COD cash within 24 hours.</li>\n        <li>Abuse, intoxicated misbehavior, fake orders, food tampering, or fraud may lead to immediate account termination and law enforcement reporting.</li>\n      </ul>\n\n      <h2>3. Grievance Officer &amp; Contact (Email Only)</h2>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>4. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms are governed by the laws of India, with exclusive court jurisdiction in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కస్టమర్లు, హోటళ్లు, మరియు స్వతంత్ర డెలివరీ పార్ట్‌నర్లను కలిపే ప్లాట్‌ఫామ్. ఆహారం నాణ్యతకు సంబంధిత హోటల్ బాధ్యత వహిస్తుంది.</li>\n          <li><strong>1 నిమిషం క్యాన్సిలేషన్ నియమం:</strong> కస్టమర్లు COD మరియు UPI ఆర్డర్లను <strong>1 నిమిషం లోపు మాత్రమే</strong> క్యాన్సిల్ చేసుకోవచ్చు. 1 నిమిషం తర్వాత క్యాన్సిలేషన్ అనుమతించబడదు.</li>\n          <li><strong>రాత్రిపూట COD లేదు (8:00 PM – 6:00 AM):</strong> డెలివరీ పార్ట్‌నర్ల భద్రత కోసం ప్రతిరోజూ రాత్రి 8:00 నుండి ఉదయం 6:00 వరకు COD అందుబాటులో ఉండదు.</li>\n          <li><strong>గ్రీవెన్స్ &amp; కోర్టు పరిధి:</strong> ఫిర్యాదులకు <code>manavoorivantalu.official@gmail.com</code> ద్వారా మాత్రమే సంప్రదించాలి. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div>\n</body>\n</html>\n"
   };
@@ -2981,6 +3072,12 @@
           : `⏳ Sending Order to Hotel in ${remSec}s...`;
       }
     }
+    const confirmNowBtn = document.getElementById('cwConfirmNowBtn');
+    if (confirmNowBtn && !cancelWinState.finalizing) {
+      confirmNowBtn.textContent = appLang === 'te'
+        ? '✓ కన్ఫర్మ్ చేసి ఇప్పుడే పంపండి'
+        : '✓ Confirm & Send Now';
+    }
     const cancelBtn = document.getElementById('cwCancelBtn');
     if (cancelBtn && !cancelWinState.finalizing) {
       cancelBtn.textContent = appLang === 'te'
@@ -2990,8 +3087,8 @@
     const stayEl = document.getElementById('cwStayNote');
     if (stayEl) {
       stayEl.textContent = appLang === 'te'
-        ? 'కౌంట్‌డౌన్ పూర్తయ్యే వరకు ఈ స్క్రీన్‌లోనే ఉండండి.'
-        : 'Please stay on this screen until countdown finishes.';
+        ? 'వెయిట్ చేయకుండా ఇప్పుడే పంపడానికి పైన గ్రీన్ బటన్ నొక్కండి.'
+        : 'Tap Confirm & Send Now to skip waiting, or wait until countdown finishes.';
     }
 
     if (remMs <= 0 && !cancelWinState.finalizing) {
@@ -3025,6 +3122,8 @@
 
     const sumEl = document.getElementById('cwSummary');
     if (sumEl) sumEl.textContent = opts.summary || '';
+    const confirmNowBtn = document.getElementById('cwConfirmNowBtn');
+    if (confirmNowBtn) confirmNowBtn.disabled = false;
     const cancelBtn = document.getElementById('cwCancelBtn');
     if (cancelBtn) cancelBtn.disabled = false;
     syncPopupLanguageBlocks();
@@ -3033,10 +3132,17 @@
     cancelWinState.timerId = setInterval(update1MinCancelUI, 500);
   }
 
+  function confirmNowDuring1MinWindow() {
+    if (!cancelWinState || cancelWinState.finalizing) return;
+    finalize1MinWindow();
+  }
+
   async function cancelDuring1MinWindow() {
     if (!cancelWinState || cancelWinState.finalizing) return;
     const st = cancelWinState;
     st.finalizing = true;
+    const confirmNowBtn = document.getElementById('cwConfirmNowBtn');
+    if (confirmNowBtn) confirmNowBtn.disabled = true;
     const cancelBtn = document.getElementById('cwCancelBtn');
     if (cancelBtn) {
       cancelBtn.disabled = true;
@@ -3081,11 +3187,13 @@
     const st = cancelWinState;
     st.finalizing = true;
     if (st.timerId) clearInterval(st.timerId);
-    const cancelBtn = document.getElementById('cwCancelBtn');
-    if (cancelBtn) {
-      cancelBtn.disabled = true;
-      cancelBtn.textContent = appLang === 'te' ? 'ఆర్డర్ కన్ఫర్మ్ అవుతోంది...' : 'Confirming Order...';
+    const confirmNowBtn = document.getElementById('cwConfirmNowBtn');
+    if (confirmNowBtn) {
+      confirmNowBtn.disabled = true;
+      confirmNowBtn.textContent = appLang === 'te' ? 'ఆర్డర్ కన్ఫర్మ్ అవుతోంది...' : 'Confirming Order...';
     }
+    const cancelBtn = document.getElementById('cwCancelBtn');
+    if (cancelBtn) cancelBtn.disabled = true;
 
     if (st.mode === 'COD') {
       stop1MinCancelTimer();
@@ -3268,10 +3376,12 @@
   }
 
   function sanitizeSafeUrl(rawUrl) {
-    const u = String(rawUrl || '').trim();
-    if (!u) return '';
-    if (!/^https?:\/\//i.test(u)) return '';
-    return u;
+    const raw = String(rawUrl || '').trim();
+    if (!raw) return '';
+    // Extract https:// URL even if user pasted share text like "Bobbili https://maps.app.goo.gl/..."
+    const m = raw.match(/https?:\/\/[^\s"'<>]+/i);
+    if (!m) return '';
+    return m[0].slice(0, 350);
   }
 
   function sanitizeCartState() {
@@ -3686,7 +3796,19 @@
     if (!rawAddr) return toast('Address enter cheyandi');
     if (!/^\d{6}$/.test(pin)) return toast('Enter 6-digit delivery pincode');
     if (!ALLOWED_PINCODES.includes(pin)) {
-      return toast(T('We are now available in 535558 pin'));
+      closeAddressPickerModal();
+      openOutOfAreaModal(null, rawAddr, pin);
+      return;
+    }
+    const qaCoords = extractCoordsFromUrl(locUrl);
+    if (qaCoords) {
+      const dKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, qaCoords.lat, qaCoords.lng);
+      if (dKm > SERVICE_RADIUS_KM) {
+        lastDetectedCoords = { lat: qaCoords.lat, lng: qaCoords.lng };
+        closeAddressPickerModal();
+        openOutOfAreaModal(dKm, rawAddr, '');
+        return;
+      }
     }
 
     const fullAddr = rawAddr.includes(pin) ? rawAddr : `${rawAddr} - ${pin}`;
@@ -4028,7 +4150,19 @@
     if (!rawAddr) return toast('Address enter cheyandi');
     if (!/^\d{6}$/.test(pin)) return toast('Enter 6-digit delivery pincode');
     if (!ALLOWED_PINCODES.includes(pin)) {
-      return toast(T('We are now available in 535558 pin'));
+      closeSettingsModal();
+      openOutOfAreaModal(null, rawAddr, pin);
+      return;
+    }
+    const setCoords = extractCoordsFromUrl(location_url);
+    if (setCoords) {
+      const dKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, setCoords.lat, setCoords.lng);
+      if (dKm > SERVICE_RADIUS_KM) {
+        lastDetectedCoords = { lat: setCoords.lat, lng: setCoords.lng };
+        closeSettingsModal();
+        openOutOfAreaModal(dKm, rawAddr, '');
+        return;
+      }
     }
 
     const address = rawAddr.includes(pin) ? rawAddr : `${rawAddr} - ${pin}`;
@@ -4126,6 +4260,167 @@
     }, 'btn-red');
   }
 
+  // =====================================================================
+  // IN-APP FREE MAP PIN PICKER (LEAFLET + OSM — 2 KM RADIUS FROM RAJA VARI VINDHU)
+  // =====================================================================
+  let pinMap = null;
+  let pinZoneCircle = null;
+  let pinCenterMarker = null;
+  let pinTargetInputId = 'chkLocUrl';
+  let pinCurrentLat = SERVICE_CENTER_LAT;
+  let pinCurrentLng = SERVICE_CENTER_LNG;
+  let pinCurrentDistKm = 0;
+
+  function openMapFromSharePrompt() {
+    markShareLocPromptShown();
+    document.getElementById('shareLocModal')?.classList.add('hidden');
+    openMapPinPicker(shareLocTargetInputId || 'chkLocUrl');
+  }
+
+  function updateMapPinZoneStatus() {
+    const distKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, pinCurrentLat, pinCurrentLng);
+    pinCurrentDistKm = distKm;
+    const isInside = distKm <= SERVICE_RADIUS_KM;
+    const statusEl = document.getElementById('mpZoneStatus');
+    const btnEl = document.getElementById('mpActionBtn');
+    const isTe = appLang === 'te';
+    const distLabel = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(2)} km`;
+
+    if (statusEl) {
+      statusEl.className = 'map-zone-status ' + (isInside ? 'in-zone' : 'out-zone');
+      if (isInside) {
+        statusEl.innerHTML = isTe
+          ? `✅ 2 కి.మీ సర్వీస్ పరిధిలో ఉంది • <strong>${esc(displayEntityName(SERVICE_CENTER_NAME))}</strong> నుండి ${esc(distLabel)}`
+          : `✅ Inside ${SERVICE_RADIUS_KM} km Service Zone • ${esc(distLabel)} from <strong>${esc(SERVICE_CENTER_NAME)}</strong>`;
+      } else {
+        statusEl.innerHTML = isTe
+          ? `🚫 ఇక్కడ సర్వీస్ అందుబాటులో లేదు (${esc(distLabel)} దూరం — ${SERVICE_RADIUS_KM} కి.మీ పరిధి దాటింది)`
+          : `🚫 Service Not Available Here (${esc(distLabel)} from ${esc(SERVICE_CENTER_NAME)} — outside ${SERVICE_RADIUS_KM} km zone)`;
+      }
+    }
+    if (btnEl) {
+      if (isInside) {
+        btnEl.className = 'btn btn-green btn-block';
+        btnEl.textContent = isTe ? '✓ ఈ లొకేషన్ కన్ఫర్మ్ చేయండి' : '✓ Confirm Exact Location';
+      } else {
+        btnEl.className = 'btn btn-primary btn-block';
+        btnEl.textContent = isTe ? '🙋 ఈ లొకేషన్‌కు సర్వీస్ రిక్వెస్ట్ చేయండి' : '🙋 Request Service for This Location';
+      }
+    }
+  }
+
+  function openMapPinPicker(targetInputId) {
+    pinTargetInputId = targetInputId || 'chkLocUrl';
+    const modal = document.getElementById('mapPinModal');
+    if (!modal) return;
+    const isTe = appLang === 'te';
+    const tEl = document.getElementById('mpTitle');
+    const sEl = document.getElementById('mpSub');
+    if (tEl) tEl.textContent = isTe ? '📍 మీ ఇంటి ఖచ్చితమైన లొకేషన్ పిన్ చేయండి' : '📍 Pin Your Exact Delivery Location';
+    if (sEl) sEl.textContent = isTe
+      ? `ఆకుపచ్చ 2 కి.మీ సర్కిల్ (${displayEntityName(SERVICE_CENTER_NAME)}) లోపల మీ ఇంటిపై మ్యాప్ జరపండి`
+      : `Drag map or tap on your house inside the green ${SERVICE_RADIUS_KM} km circle (${SERVICE_CENTER_NAME})`;
+
+    const existingVal = (document.getElementById(pinTargetInputId)?.value || '').trim();
+    const existingCoords = extractCoordsFromUrl(existingVal);
+    pinCurrentLat = existingCoords ? existingCoords.lat : SERVICE_CENTER_LAT;
+    pinCurrentLng = existingCoords ? existingCoords.lng : SERVICE_CENTER_LNG;
+
+    modal.classList.remove('hidden');
+
+    setTimeout(() => {
+      if (typeof L === 'undefined') {
+        toast(isTe ? 'మ్యాప్ లోడ్ కాలేదు — నెట్ చెక్ చేయండి' : 'Map failed to load — check internet connection');
+        return;
+      }
+      if (!pinMap) {
+        pinMap = L.map('custPinMapCanvas', { zoomControl: true }).setView([pinCurrentLat, pinCurrentLng], 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '© OpenStreetMap'
+        }).addTo(pinMap);
+
+        pinZoneCircle = L.circle([SERVICE_CENTER_LAT, SERVICE_CENTER_LNG], {
+          radius: SERVICE_RADIUS_KM * 1000,
+          color: '#16a34a',
+          weight: 2,
+          fillColor: '#22c55e',
+          fillOpacity: 0.12
+        }).addTo(pinMap);
+
+        pinCenterMarker = L.circleMarker([SERVICE_CENTER_LAT, SERVICE_CENTER_LNG], {
+          radius: 7,
+          color: '#c2410c',
+          weight: 2,
+          fillColor: '#ea580c',
+          fillOpacity: 1
+        }).addTo(pinMap).bindTooltip(`🍽️ ${SERVICE_CENTER_NAME} (${SERVICE_RADIUS_KM} km center)`, { direction: 'top' });
+
+        pinMap.on('move', () => {
+          const ctr = pinMap.getCenter();
+          pinCurrentLat = ctr.lat;
+          pinCurrentLng = ctr.lng;
+          updateMapPinZoneStatus();
+        });
+        pinMap.on('click', (ev) => {
+          if (ev?.latlng) pinMap.panTo(ev.latlng);
+        });
+      } else {
+        pinZoneCircle?.setLatLng([SERVICE_CENTER_LAT, SERVICE_CENTER_LNG]);
+        pinZoneCircle?.setRadius(SERVICE_RADIUS_KM * 1000);
+        pinCenterMarker?.setLatLng([SERVICE_CENTER_LAT, SERVICE_CENTER_LNG]);
+        pinMap.setView([pinCurrentLat, pinCurrentLng], 16);
+        pinMap.invalidateSize();
+      }
+      updateMapPinZoneStatus();
+    }, 120);
+  }
+
+  function closeMapPinPicker() {
+    document.getElementById('mapPinModal')?.classList.add('hidden');
+  }
+
+  function centerMapOnMyGps() {
+    if (!navigator.geolocation) return toast('GPS supported ledu');
+    const btn = document.getElementById('mpMyGpsBtn');
+    if (btn) btn.textContent = '⏳ GPS...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (btn) btn.textContent = '🎯 My GPS';
+        pinCurrentLat = pos.coords.latitude;
+        pinCurrentLng = pos.coords.longitude;
+        if (pinMap) pinMap.setView([pinCurrentLat, pinCurrentLng], 17);
+        updateMapPinZoneStatus();
+      },
+      () => {
+        if (btn) btn.textContent = '🎯 My GPS';
+        toast('Location permission deny ayyindi — map drag chesi pin pettandi');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function handleMapPinAction() {
+    const distKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, pinCurrentLat, pinCurrentLng);
+    if (distKm > SERVICE_RADIUS_KM) {
+      lastDetectedCoords = { lat: Number(pinCurrentLat.toFixed(6)), lng: Number(pinCurrentLng.toFixed(6)) };
+      closeMapPinPicker();
+      openOutOfAreaModal(distKm, '', '');
+      return;
+    }
+    const latStr = pinCurrentLat.toFixed(6);
+    const lngStr = pinCurrentLng.toFixed(6);
+    const exactUrl = `https://maps.google.com/?q=${latStr},${lngStr}`;
+    const targetEl = document.getElementById(pinTargetInputId);
+    if (targetEl) targetEl.value = exactUrl;
+    if (pinTargetInputId === 'chkLocUrl') {
+      const gpsBadge = document.getElementById('activeAddrGpsBadge');
+      if (gpsBadge) gpsBadge.textContent = '✓ Exact Map Pin Attached';
+    }
+    closeMapPinPicker();
+    toast(appLang === 'te' ? '✓ ఖచ్చితమైన లొకేషన్ పిన్ సేవ్ అయింది!' : '✓ Exact house pin attached!');
+  }
+
   // GPS & PLACE ORDER
   function grabGpsLocation(targetInputId) {
     if (!navigator.geolocation) return toast('GPS supported ledu');
@@ -4138,7 +4433,8 @@
         const targetEl = document.getElementById(targetInputId);
         if (distKm > SERVICE_RADIUS_KM) {
           if (targetEl) targetEl.value = '';
-          toast(T('Meeru Bobbili bayata unnaru — GPS attach cheyaledhu. Address tho order place cheyachu!'), 4200);
+          lastDetectedCoords = { lat: Number(latNum.toFixed(6)), lng: Number(lngNum.toFixed(6)) };
+          openOutOfAreaModal(distKm, '', '');
           return;
         }
         const lat = latNum.toFixed(6);
@@ -4150,7 +4446,7 @@
         }
         toast('GPS Location attached ✓');
       },
-      () => toast('Location permission deny ayyindi — address type cheyandi'),
+      () => toast('Location permission deny ayyindi — Pin on Map button use cheyandi'),
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }
@@ -4260,13 +4556,40 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
+  async function loadServiceZoneCenter() {
+    try {
+      const { data, error } = await db.rpc('get_service_zone_center');
+      if (error || !data) return;
+      if (data.lat != null && data.lng != null && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))) {
+        SERVICE_CENTER_LAT = Number(data.lat);
+        SERVICE_CENTER_LNG = Number(data.lng);
+      } else if (data.location_url) {
+        const parsed = extractCoordsFromUrl(data.location_url);
+        if (parsed) {
+          SERVICE_CENTER_LAT = parsed.lat;
+          SERVICE_CENTER_LNG = parsed.lng;
+        }
+      }
+      if (data.name) SERVICE_CENTER_NAME = String(data.name);
+      if (data.radius_km && Number(data.radius_km) > 0) SERVICE_RADIUS_KM = Number(data.radius_km);
+    } catch (_) {}
+  }
+
   function extractCoordsFromUrl(urlStr) {
     if (!urlStr) return null;
-    const m = String(urlStr).match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    const s = String(urlStr);
+    // 1. Google Maps !3dLAT!4dLNG format
+    const bang = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+    if (bang) {
+      const lat = parseFloat(bang[1]), lng = parseFloat(bang[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+    }
+    // 2. ?q=LAT,LNG or @LAT,LNG or plain LAT,LNG
+    const m = s.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
     if (!m) return null;
     const lat = parseFloat(m[1]);
     const lng = parseFloat(m[2]);
-    if (isNaN(lat) || isNaN(lng)) return null;
+    if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
     return { lat, lng };
   }
 
@@ -4292,12 +4615,17 @@
     document.getElementById('ooaAreaLbl').textContent = isTe
       ? 'మీ ఏరియా / గ్రామం / పట్టణం పేరు *'
       : 'Your Area / Village / Town Name *';
+    const kmStr = (distKm != null && Number.isFinite(Number(distKm))) ? `${Number(distKm).toFixed(2)} km` : '';
     const distTxtEn = enteredPin
-      ? `Currently service is only available in Bobbili (Pincode: 535558). Pincode "${enteredPin}" is outside our service zone.`
-      : `Currently service is only available in Bobbili (Pincode: 535558).`;
+      ? `Currently service is available within ${SERVICE_RADIUS_KM} km of ${SERVICE_CENTER_NAME} (Bobbili - 535558). Pincode "${enteredPin}" is outside our service zone.`
+      : kmStr
+        ? `Your selected location is ${kmStr} away from ${SERVICE_CENTER_NAME} (outside our ${SERVICE_RADIUS_KM} km delivery radius).`
+        : `Currently service is available within ${SERVICE_RADIUS_KM} km of ${SERVICE_CENTER_NAME} (Bobbili - 535558).`;
     const distTxtTe = enteredPin
-      ? `ప్రస్తుతం బొబ్బిలి (పిన్‌కోడ్: 535558) లో మాత్రమే సర్వీస్ అందుబాటులో ఉంది. "${enteredPin}" పిన్‌కోడ్ మా సర్వీస్ పరిధిలో లేదు.`
-      : `ప్రస్తుతం బొబ్బిలి (పిన్‌కోడ్: 535558) లో మాత్రమే సర్వీస్ అందుబాటులో ఉంది.`;
+      ? `ప్రస్తుతం ${displayEntityName(SERVICE_CENTER_NAME)} నుండి ${SERVICE_RADIUS_KM} కి.మీ పరిధిలో (బొబ్బిలి - 535558) మాత్రమే సర్వీస్ ఉంది. "${enteredPin}" మా పరిధిలో లేదు.`
+      : kmStr
+        ? `మీరు ఎంచుకున్న లొకేషన్ ${displayEntityName(SERVICE_CENTER_NAME)} నుండి ${kmStr} దూరంలో ఉంది (${SERVICE_RADIUS_KM} కి.మీ పరిధి దాటింది).`
+        : `ప్రస్తుతం ${displayEntityName(SERVICE_CENTER_NAME)} నుండి ${SERVICE_RADIUS_KM} కి.మీ పరిధిలో మాత్రమే సర్వీస్ ఉంది.`;
     document.getElementById('ooaDistEn').textContent = distTxtEn;
     document.getElementById('ooaDistTe').textContent = distTxtTe;
     document.getElementById('ooaAreaInput').value = prefillArea || '';
@@ -4366,7 +4694,7 @@
   async function verifyWithinBobbiliServiceArea(pincode, addressText) {
     const cleanPin = String(pincode || '').replace(/\D/g, '');
     if (!ALLOWED_PINCODES.includes(cleanPin)) {
-      toast(T('We are now available in 535558 pin'));
+      openOutOfAreaModal(null, addressText || '', cleanPin);
       return false;
     }
     return true;
@@ -4382,10 +4710,13 @@
     const pincode = (document.getElementById('chkPincode')?.value || '').replace(/\D/g, '').trim();
     let locUrl = sanitizeSafeUrl((document.getElementById('chkLocUrl').value || '').trim());
     const parsedCoords = extractCoordsFromUrl(locUrl);
-    if (parsedCoords && haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, parsedCoords.lat, parsedCoords.lng) > SERVICE_RADIUS_KM) {
-      locUrl = '';
-      const locEl = document.getElementById('chkLocUrl');
-      if (locEl) locEl.value = '';
+    if (parsedCoords) {
+      const pinDistKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, parsedCoords.lat, parsedCoords.lng);
+      if (pinDistKm > SERVICE_RADIUS_KM) {
+        lastDetectedCoords = { lat: parsedCoords.lat, lng: parsedCoords.lng };
+        openOutOfAreaModal(pinDistKm, rawAddress, '');
+        return;
+      }
     }
     if (!rawAddress) return toast('Delivery address / landmark enter cheyandi');
     if (!/^\d{6}$/.test(pincode)) return toast('Enter 6-digit delivery pincode');
