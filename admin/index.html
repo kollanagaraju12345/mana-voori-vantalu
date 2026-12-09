@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mana Voori Vantalu — Admin Master Panel</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -299,6 +301,17 @@
       background: #fff; border-radius: 16px; padding: 18px;
     }
 
+    .adm-map-stage {
+      position: relative; width: 100%; height: 340px; border-radius: 12px; overflow: hidden;
+      border: 1.5px solid var(--border); background: #e5e7eb; margin: 10px 0;
+    }
+    #admPinMapCanvas { width: 100%; height: 100%; z-index: 1; }
+    .adm-center-pin {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -100%);
+      z-index: 400; pointer-events: none; font-size: 36px; line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.38));
+    }
+
     #toast {
       position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 120;
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -528,6 +541,13 @@
           <div class="field"><label>Commission %</label><input id="hComm" type="number" step="0.5" value="5" /></div>
           <div class="field"><label>GST Number (Optional)</label><input id="hGstNo" placeholder="37ABCDE1234F1Z5" /></div>
           <div class="field"><label>Telegram Chat ID (Optional)</label><input id="hTg" placeholder="For instant alerts" /></div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Hotel Exact GPS Pin / Map Link (For Live Distance &amp; 2 km Zone)</label>
+            <div style="display:flex; gap:6px;">
+              <input id="hLocUrl" placeholder="https://maps.google.com/?q=18.574213,83.358016" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAdminMapPicker('hLocUrl', 'New Hotel')">🗺️ Pick on Map</button>
+            </div>
+          </div>
           <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-green btn-block">Save Hotel</button></div>
         </form>
       </div>
@@ -804,11 +824,11 @@
       <!-- Service Area Expansion Requests (Area Name + Count) -->
       <div class="card">
         <div class="card-hdr">
-          <h4>📍 Service Area Requests (Outside 3 km)</h4>
+          <h4>📍 Service Area Requests (Outside 2 km — Raja vari vindhu)</h4>
           <button class="btn btn-outline btn-sm" onclick="loadAreaRequests()">↻ Refresh</button>
         </div>
         <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          Customers outside Bobbili 3 km who tapped "We Want Your Service" — grouped by area.
+          Customers outside 2 km radius of Raja vari vindhu who requested service — grouped by area.
         </p>
         <div id="areaRequestsList"></div>
       </div>
@@ -862,10 +882,39 @@
       <div class="field hs-gst-field"><label>Delivery Fee GST %</label><input type="number" id="hsDelGst" step="0.5" min="0" placeholder="5" /></div>
       <div class="field hs-gst-field"><label>Commission GST % (Hotel)</label><input type="number" id="hsCommGst" step="0.5" min="0" placeholder="18" /></div>
       <div class="field hs-gst-field"><label>Hotel GSTIN (Optional)</label><input type="text" id="hsGstNo" placeholder="37ABCDE1234F1Z5" /></div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Hotel Exact GPS Pin / Map Link (Used for Live Distance &amp; 2 km Center)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="hsLocUrl" placeholder="https://maps.google.com/?q=18.574213,83.358016" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAdminMapPicker('hsLocUrl', document.getElementById('hsModalTitle').textContent)">🗺️ Pick on Map</button>
+        </div>
+      </div>
       <div style="grid-column: 1 / -1; margin-top:4px;">
         <button type="submit" class="btn btn-green btn-block" id="hsSaveBtn">✓ Save &amp; Activate Hotel</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ADMIN HOTEL MAP PIN PICKER MODAL (WITH 2 KM ZONE PREVIEW) -->
+<div id="adminMapPinModal" class="modal-bg hidden" style="z-index:130;" onclick="if(event.target===this) closeAdminMapPicker()">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-hdr">
+      <h4 id="admMapTitle">🗺️ Pick Hotel Exact Pin</h4>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminMapPicker()">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted);">
+      Drag map or tap on the exact hotel building. Green circle shows the <strong>2 km</strong> delivery zone around this point.
+    </p>
+    <div class="adm-map-stage">
+      <div id="admPinMapCanvas"></div>
+      <div class="adm-center-pin">📍</div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; font-size:12px;">
+      <code id="admPinCoordsText" style="background:#f3f4f6; padding:5px 8px; border-radius:6px; font-weight:700;">18.574213, 83.358016</code>
+      <button type="button" class="btn btn-outline btn-sm" onclick="admCenterOnGps()">🎯 My GPS</button>
+    </div>
+    <button type="button" class="btn btn-green btn-block" onclick="confirmAdminMapPin()">✓ Use This Exact Hotel Location</button>
   </div>
 </div>
 
@@ -2552,6 +2601,7 @@
   }
 
   async function resetCustomerMpin(custId) {
+    if (!(await requireAdminSession())) return;
     const cust = cachedCustomers.find(c => c.id === custId);
     if (!cust) return;
     const input = document.getElementById('pin-' + custId);
@@ -2644,6 +2694,7 @@
     document.getElementById('hsDelGst').value = h.delivery_gst_pct ?? 5;
     document.getElementById('hsCommGst').value = h.commission_gst_pct ?? 18;
     document.getElementById('hsGstNo').value = h.gst_number || gstNos[h.id] || '';
+    document.getElementById('hsLocUrl').value = h.location_url || '';
     toggleHsGstFields();
     document.getElementById('hotelSettingsModal').classList.remove('hidden');
   }
@@ -2654,6 +2705,7 @@
 
   document.getElementById('hotelSettingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!(await requireAdminSession())) return;
     const hotelId = document.getElementById('hsHotelId').value;
     const hotel = cachedHotels.find(x => x.id === hotelId);
     const gstEnabled = document.getElementById('hsGstEnabled').value === 'true';
@@ -2675,7 +2727,8 @@
       food_gst_pct: gstEnabled ? Number(document.getElementById('hsFoodGst').value || 0) : 0,
       delivery_gst_pct: gstEnabled ? Number(document.getElementById('hsDelGst').value || 0) : 0,
       commission_gst_pct: gstEnabled ? Number(document.getElementById('hsCommGst').value || 0) : 0,
-      gst_number: gstNo || null
+      gst_number: gstNo || null,
+      location_url: (document.getElementById('hsLocUrl')?.value || '').trim() || null
     };
 
     const { error } = await db.from('hotels').update(payload).eq('id', hotelId);
@@ -2798,6 +2851,7 @@
   }
 
   async function decideHotelApproval(hotelId, status) {
+    if (!(await requireAdminSession())) return;
     const hotel = cachedHotels.find(h => h.id === hotelId);
     const { error } = await db.from('hotels').update({
       approval_status: status,
@@ -2820,6 +2874,7 @@
   }
 
   async function resetHotelPin(hotelId) {
+    if (!(await requireAdminSession())) return;
     const hotel = cachedHotels.find(h => h.id === hotelId);
     if (!hotel) return;
     const input = document.getElementById('hpin-' + hotelId);
@@ -2866,7 +2921,8 @@
       settings_configured: false,
       commission_pct: Number(document.getElementById('hComm').value || 5),
       gst_number: gstNo || null,
-      telegram_chat_id: document.getElementById('hTg').value.trim() || null
+      telegram_chat_id: document.getElementById('hTg').value.trim() || null,
+      location_url: (document.getElementById('hLocUrl')?.value || '').trim() || null
     }]).select('id').single();
     if (error) return toast(error.message);
     if (gstNo && data?.id) {
@@ -2896,6 +2952,7 @@
 
   function toggleHotelBlock(id, block) {
     showAdminConfirm(block ? 'Block this Hotel?' : 'Unblock this Hotel?', async () => {
+      if (!(await requireAdminSession())) return;
       const patch = { is_blocked: block };
       if (block) patch.is_open = false;
       const { error } = await db.from('hotels').update(patch).eq('id', id);
@@ -2907,6 +2964,7 @@
   }
 
   async function performDeleteHotel(id) {
+    if (!(await requireAdminSession())) return;
     const { data: items } = await db.from('menu_items').select('id').eq('hotel_id', id);
     const itemIds = (items || []).map(x => x.id);
     if (itemIds.length > 0) await db.from('order_items').update({ menu_item_id: null }).in('menu_item_id', itemIds);
@@ -3036,6 +3094,7 @@
     const itemObj = cachedMenuItems.find(m => m.id === id);
     const hotelName = cachedHotels.find(h => h.id === hotelId)?.name || 'Hotel';
     showAdminConfirm('Delete this menu item?', async () => {
+      if (!(await requireAdminSession())) return;
       await db.from('order_items').update({ menu_item_id: null }).eq('menu_item_id', id);
       await db.from('menu_items').delete().eq('id', id);
       logAdminAction('MENU_ITEM_DELETED', 'MENU_ITEM', id, {
@@ -3185,6 +3244,7 @@
   }
 
   async function decideRiderKyc(riderId, status) {
+    if (!(await requireAdminSession())) return;
     const rider = cachedRiders.find(r => r.id === riderId);
     const { error } = await db.from('delivery_boys').update({
       kyc_status: status,
@@ -3201,6 +3261,7 @@
   }
 
   async function resetRiderPin(riderId) {
+    if (!(await requireAdminSession())) return;
     const rider = cachedRiders.find(r => r.id === riderId);
     if (!rider) return;
     const input = document.getElementById('rpin-' + riderId);
@@ -3263,6 +3324,7 @@
 
   function toggleRiderBlock(id, block) {
     showAdminConfirm(block ? 'Block this Rider?' : 'Unblock this Rider?', async () => {
+      if (!(await requireAdminSession())) return;
       const patch = { is_blocked: block };
       if (block) patch.is_online = false;
       const { error } = await db.from('delivery_boys').update(patch).eq('id', id);
@@ -3274,6 +3336,7 @@
   }
 
   async function performDeleteRider(id) {
+    if (!(await requireAdminSession())) return;
     await db.from('orders').update({ rider_id: null }).eq('rider_id', id);
     const { error } = await db.from('delivery_boys').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
@@ -3384,6 +3447,7 @@
     const req = cachedDeleteReqs.find(r => r.id === reqId);
     if (!req) return;
     showAdminConfirm(`Permanently DELETE "${req.name || req.phone}" (${req.role}) account?`, async () => {
+      if (!(await requireAdminSession())) return;
       if (req.role === 'CUSTOMER') {
         await db.from('orders').update({ customer_id: null }).eq('customer_id', req.entity_id);
         await db.from('customers').delete().eq('id', req.entity_id);
@@ -3459,7 +3523,7 @@
     box.innerHTML = sorted.map(item => {
       const hasCoords = item.lat != null && item.lng != null;
       const mapUrl = hasCoords ? `https://maps.google.com/?q=${item.lat},${item.lng}` : '';
-      const distTxt = item.distKm != null ? `${Number(item.distKm).toFixed(1)} km from Bobbili` : '';
+      const distTxt = item.distKm != null ? `${Number(item.distKm).toFixed(1)} km from Raja vari vindhu` : '';
       return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 11px; border:1px solid var(--border); border-radius:9px; margin-bottom:7px; background:#f9fafb;">
         <div>
@@ -3798,6 +3862,99 @@
       populateAuditAdminFilter();
       renderAuditLogsUI();
     } catch (_) {}
+  }
+
+
+  // =====================================================================
+  // ADMIN HOTEL MAP PIN PICKER (LEAFLET + OSM WITH 2 KM RADIUS PREVIEW)
+  // =====================================================================
+  let admMap = null;
+  let admCircle = null;
+  let admMapTargetId = 'hsLocUrl';
+  let admLat = 18.574213;
+  let admLng = 83.358016;
+
+  function parseAdmLatLng(str) {
+    const s = String(str || '');
+    const b = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+    if (b) return { lat: parseFloat(b[1]), lng: parseFloat(b[2]) };
+    const m = s.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    return null;
+  }
+
+  function updateAdmMapPreview() {
+    const lbl = document.getElementById('admPinCoordsText');
+    if (lbl) lbl.textContent = `${admLat.toFixed(6)}, ${admLng.toFixed(6)}`;
+    if (admCircle) admCircle.setLatLng([admLat, admLng]);
+  }
+
+  function openAdminMapPicker(targetId, labelText) {
+    admMapTargetId = targetId || 'hsLocUrl';
+    const tEl = document.getElementById('admMapTitle');
+    if (tEl) tEl.textContent = '🗺️ Pick Pin — ' + String(labelText || 'Hotel').replace(/^⚙️\s*/, '');
+    const curVal = (document.getElementById(admMapTargetId)?.value || '').trim();
+    const parsed = parseAdmLatLng(curVal);
+    admLat = parsed ? parsed.lat : 18.574213;
+    admLng = parsed ? parsed.lng : 83.358016;
+
+    document.getElementById('adminMapPinModal').classList.remove('hidden');
+    setTimeout(() => {
+      if (typeof L === 'undefined') return toast('Map failed to load — check internet');
+      if (!admMap) {
+        admMap = L.map('admPinMapCanvas', { zoomControl: true }).setView([admLat, admLng], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '© OpenStreetMap'
+        }).addTo(admMap);
+        admCircle = L.circle([admLat, admLng], {
+          radius: 2000,
+          color: '#16a34a',
+          weight: 2,
+          fillColor: '#22c55e',
+          fillOpacity: 0.12
+        }).addTo(admMap);
+        admMap.on('move', () => {
+          const c = admMap.getCenter();
+          admLat = c.lat;
+          admLng = c.lng;
+          updateAdmMapPreview();
+        });
+        admMap.on('click', (ev) => {
+          if (ev?.latlng) admMap.panTo(ev.latlng);
+        });
+      } else {
+        admMap.setView([admLat, admLng], 15);
+        admMap.invalidateSize();
+      }
+      updateAdmMapPreview();
+    }, 120);
+  }
+
+  function closeAdminMapPicker() {
+    document.getElementById('adminMapPinModal')?.classList.add('hidden');
+  }
+
+  function admCenterOnGps() {
+    if (!navigator.geolocation) return toast('GPS not supported');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        admLat = pos.coords.latitude;
+        admLng = pos.coords.longitude;
+        if (admMap) admMap.setView([admLat, admLng], 17);
+        updateAdmMapPreview();
+      },
+      () => toast('GPS permission denied'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function confirmAdminMapPin() {
+    const exactUrl = `https://maps.google.com/?q=${admLat.toFixed(6)},${admLng.toFixed(6)}`;
+    const inp = document.getElementById(admMapTargetId);
+    if (inp) inp.value = exactUrl;
+    closeAdminMapPicker();
+    toast('✓ Exact Hotel GPS Pin set! Tap Save to update.');
   }
 
 initAuth();
