@@ -86,7 +86,7 @@
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
     }
 
-    /* Header (Matches Customer App White + Orange Logo + Pill Chips) */
+    /* Header */
     header {
       position: sticky; top: 0; z-index: 50;
       background: #fff; color: var(--dark);
@@ -409,7 +409,7 @@
       color: var(--primary); font-weight: 800; text-decoration: underline; cursor: pointer;
     }
 
-    /* In-App Legal Doc Viewer (Strictly Scoped — Zero CSS Leak) */
+    /* In-App Legal Doc Viewer */
     .doc-modal-sheet {
       background: #fff; width: 100%; max-width: 640px; height: 86vh;
       border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
@@ -422,40 +422,6 @@
     .doc-modal-body {
       flex: 1; overflow-y: auto; padding: 14px; background: #f9fafb;
     }
-    .mvv-doc-wrap {
-      background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; color: #1f2937; line-height: 1.6;
-    }
-    .mvv-doc-hdr {
-      background: #d94f04; color: #fff; padding: 18px 16px; text-align: center;
-    }
-    .mvv-doc-hdr h2 { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
-    .mvv-doc-hdr p { font-size: 12px; opacity: 0.92; }
-    .mvv-doc-meta {
-      background: #fff4ee; padding: 9px 14px; font-size: 11.5px; color: #7c2d12;
-      border-bottom: 1px solid #fed7aa; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-    }
-    .mvv-doc-inner { padding: 16px; font-size: 13px; }
-    .mvv-doc-inner h3 {
-      font-size: 14px; color: #d94f04; margin: 16px 0 6px;
-      border-bottom: 1px solid #e5e7eb; padding-bottom: 3px;
-    }
-    .mvv-doc-inner h3:first-child { margin-top: 0; }
-    .mvv-doc-inner ul { margin: 5px 0 10px 18px; }
-    .mvv-doc-inner li { margin-bottom: 5px; }
-    .mvv-doc-alert {
-      background: #fef2f2; border-left: 4px solid #dc2626; padding: 10px 12px;
-      border-radius: 6px; margin: 10px 0; font-size: 12.5px;
-    }
-    .mvv-doc-info {
-      background: #f3f4f6; border-left: 4px solid #d94f04; padding: 10px 12px;
-      border-radius: 6px; margin: 10px 0; font-size: 12.5px;
-    }
-    .mvv-doc-te {
-      margin-top: 18px; background: #fffbeb; border: 1px solid #fde68a;
-      border-radius: 10px; padding: 14px;
-    }
-    .mvv-doc-te h3 { color: #b45309; border-bottom-color: #fde68a; margin-top: 0; }
     .mvv-doc-wrap {
       background: #f9fafb; color: #1f2937; line-height: 1.62;
     }
@@ -501,7 +467,6 @@
       text-align: center; padding: 13px; font-size: 12px; color: #6b7280;
       border-top: 1px solid #e5e7eb; background: #fafafa;
     }
-
   </style>
 </head>
 <body>
@@ -516,7 +481,7 @@
   <div class="splash-loader-dots"><span></span><span></span><span></span></div>
 </div>
 
-<!-- IN-APP LEGAL DOCUMENT VIEWER (ZERO CSS LEAK) -->
+<!-- IN-APP LEGAL DOCUMENT VIEWER -->
 <div id="inAppDocModal" class="modal-bg hidden" style="z-index:130;" onclick="if(event.target===this) closeInAppDoc()">
   <div class="doc-modal-sheet">
     <div class="doc-modal-hdr">
@@ -577,7 +542,7 @@
   </div>
 </section>
 
-<!-- 2. REGISTER AS HOTEL — PAGE 1 (HOTEL DETAILS + FSSAI + LIVE LOCATION) -->
+<!-- 2. REGISTER AS HOTEL — PAGE 1 -->
 <section id="regStep1View" class="auth-screen hidden">
   <div class="login-box" style="max-width:440px;">
     <div class="brand-pill" data-i18n="reg1_badge">🍽️ Step 1 of 2 • Register as Hotel</div>
@@ -594,11 +559,11 @@
       </div>
       <div class="field">
         <label data-i18n="lbl_hotel_name">Hotel / Restaurant Name *</label>
-        <input type="text" id="regHName" placeholder="Sri Sai Family Restaurant" required />
+        <input type="text" id="regHName" maxlength="80" placeholder="Sri Sai Family Restaurant" required />
       </div>
       <div class="field">
         <label data-i18n="lbl_owner_name">Owner Full Name *</label>
-        <input type="text" id="regHOwner" placeholder="Srinivas Rao" required />
+        <input type="text" id="regHOwner" maxlength="60" placeholder="Srinivas Rao" required />
       </div>
       <div class="field">
         <label data-i18n="lbl_fssai">Hotel FSSAI License Number (14 Digits) *</label>
@@ -606,12 +571,12 @@
       </div>
       <div class="field">
         <label data-i18n="lbl_area">Area / Landmark *</label>
-        <input type="text" id="regHArea" placeholder="Main Road, Bobbili" required />
+        <input type="text" id="regHArea" maxlength="100" placeholder="Main Road, Bobbili" required />
       </div>
       <div class="field">
         <label data-i18n="lbl_location">Location Live (Map Link or GPS) *</label>
         <div class="loc-row">
-          <input type="text" id="regHLoc" placeholder="Paste Google Map link or tap Map →" data-i18n-ph="ph_loc" required />
+          <input type="text" id="regHLoc" maxlength="300" placeholder="Paste Google Map link or tap Map →" data-i18n-ph="ph_loc" required />
           <button type="button" class="btn-map" id="gpsBtn" onclick="captureHotelGPS()" data-i18n="btn_map">📍 Map</button>
         </div>
       </div>
@@ -626,7 +591,7 @@
   </div>
 </section>
 
-<!-- 3. REGISTER AS HOTEL — PAGE 2 (SET 4-DIGIT MPIN) -->
+<!-- 3. REGISTER AS HOTEL — PAGE 2 -->
 <section id="regStep2View" class="auth-screen hidden">
   <div class="login-box">
     <div class="brand-pill" data-i18n="reg2_badge">🔑 Step 2 of 2 • Set Kitchen MPIN</div>
@@ -691,12 +656,12 @@
   </div>
 </section>
 
-<!-- 4B. IN-APP MPIN RESET MODAL (NO BROWSER PROMPT) -->
+<!-- 4B. IN-APP MPIN RESET MODAL -->
 <div id="mpinResetModal" class="modal-bg hidden" style="z-index:125;" onclick="if(event.target===this) closeMpinResetModal()">
   <div class="modal-card">
     <div class="brand-pill" data-i18n="mr_badge">🔑 MPIN Reset Request</div>
     <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" data-i18n="mr_title">Reset Hotel Kitchen MPIN</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" data-i18n="mr_sub">Enter your registered 10-digit mobile number to send a WhatsApp reset request with your hotel name.</p>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" data-i18n="mr_sub">Enter your registered 10-digit mobile number to send a WhatsApp reset request.</p>
     <form id="mpinResetForm">
       <div class="field">
         <label data-i18n="lbl_reg_mobile">Registered Mobile Number *</label>
@@ -712,7 +677,7 @@
   </div>
 </div>
 
-<!-- 5. CHANGE MPIN MODAL (TEMP-TO-PRIVATE OR SELF-SERVICE) -->
+<!-- 5. CHANGE MPIN MODAL -->
 <div id="changePinModal" class="modal-bg hidden">
   <div class="modal-card">
     <div class="brand-pill" data-i18n="cp_badge">🔑 Private MPIN Security</div>
@@ -750,7 +715,7 @@
       <input type="hidden" id="editItemId" />
       <div class="field">
         <label data-i18n="lbl_item_name">Item Name *</label>
-        <input type="text" id="editItemName" required />
+        <input type="text" id="editItemName" maxlength="80" required />
       </div>
       <div class="field">
         <label data-i18n="lbl_item_desc">Description / Serves (Optional)</label>
@@ -758,7 +723,7 @@
       </div>
       <div class="field">
         <label data-i18n="lbl_rate">Hotel Rate (₹) *</label>
-        <input type="number" id="editItemPrice" step="1" min="1" required />
+        <input type="number" id="editItemPrice" step="1" min="1" max="25000" required />
       </div>
       <div class="field">
         <label data-i18n="lbl_category">Category *</label>
@@ -777,7 +742,7 @@
   </div>
 </div>
 
-<!-- 6A-1. CUSTOM IN-APP REJECT ORDER MODAL (NO BROWSER PROMPT URL) -->
+<!-- 6A-1. CUSTOM IN-APP REJECT ORDER MODAL -->
 <div id="rejectOrderModal" class="modal-bg hidden" style="z-index:135;" onclick="if(event.target===this) closeRejectOrderModal()">
   <div class="modal-card">
     <div class="brand-pill" data-i18n="rej_modal_badge">❌ Reject Order</div>
@@ -786,7 +751,7 @@
     <form id="rejectOrderForm">
       <input type="hidden" id="rejectOrderIdInput" />
       <div class="field">
-        <input type="text" id="rejectReasonInput" required />
+        <input type="text" id="rejectReasonInput" maxlength="200" required />
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
         <button type="button" class="btn btn-outline" onclick="closeRejectOrderModal()" data-i18n="btn_cancel">Cancel</button>
@@ -796,7 +761,7 @@
   </div>
 </div>
 
-<!-- 6A-2. CUSTOM IN-APP CONFIRM MODAL (NO BROWSER CONFIRM URL) -->
+<!-- 6A-2. CUSTOM IN-APP CONFIRM MODAL -->
 <div id="hotelConfirmModal" class="modal-bg hidden" style="z-index:136;" onclick="if(event.target===this) closeHotelConfirm(false)">
   <div class="modal-card" style="text-align:center;">
     <div style="font-size:34px; margin-bottom:6px;">🗑️</div>
@@ -864,7 +829,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: MENU & STOCK ON/OFF REBUILD -->
+    <!-- TAB 2: MENU & STOCK ON/OFF -->
     <section id="tab-menu" class="tab-view">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <h3 style="font-size:16px; font-weight:800;" id="menuHotelHeading">Menu &amp; Stock</h3>
@@ -880,7 +845,7 @@
         <form id="addMenuForm">
           <div class="field">
             <label data-i18n="lbl_item_name">Item Name *</label>
-            <input type="text" id="newItemName" placeholder="Chicken Dum Biryani" required />
+            <input type="text" id="newItemName" maxlength="80" placeholder="Chicken Dum Biryani" required />
           </div>
           <div class="field">
             <label data-i18n="lbl_item_desc">Description / Serves (Optional)</label>
@@ -888,7 +853,7 @@
           </div>
           <div class="field">
             <label data-i18n="lbl_rate">Hotel Rate (₹) *</label>
-            <input type="number" id="newItemPrice" step="1" min="1" placeholder="180" required />
+            <input type="number" id="newItemPrice" step="1" min="1" max="25000" placeholder="180" required />
           </div>
           <div class="field">
             <label data-i18n="lbl_cat_main">Category (Main Items First) *</label>
@@ -912,7 +877,7 @@
       <div id="menuStockList"></div>
     </section>
 
-    <!-- TAB 3: PAYOUTS & HISTORY (WITH DATE CALENDAR) -->
+    <!-- TAB 3: PAYOUTS & HISTORY -->
     <section id="tab-earnings" class="tab-view">
       <div class="card" style="padding:12px;">
         <div style="display:flex; gap:8px; align-items:flex-end;">
@@ -943,11 +908,10 @@
       <div id="historyOrdersList"></div>
     </section>
 
-    <!-- TAB 4: SETTINGS (HOTEL SLIDER, RATINGS, MPIN, LANGUAGE) -->
+    <!-- TAB 4: SETTINGS -->
     <section id="tab-settings" class="tab-view">
       <h3 style="font-size:16px; font-weight:800; margin-bottom:12px;" data-i18n="set_heading">⚙️ Hotel Settings</h3>
 
-      <!-- 1. Collapsible Hotel Slider Photos (Tap to open photos + Add/Delete) -->
       <div class="photo-accordion-card">
         <div class="photo-accordion-hdr" onclick="toggleHotelPhotosPanel()">
           <div class="settings-item-left">
@@ -968,7 +932,6 @@
         </div>
       </div>
 
-      <!-- 2. Customer Ratings & Feedback -->
       <div class="settings-item" onclick="openRatingsModal()">
         <div class="settings-item-left">
           <div class="settings-ico">⭐</div>
@@ -982,7 +945,6 @@
         </div>
       </div>
 
-      <!-- 3. Change Kitchen MPIN -->
       <div class="settings-item" onclick="openChangePinModal(false)">
         <div class="settings-item-left">
           <div class="settings-ico">🔑</div>
@@ -996,7 +958,6 @@
         </div>
       </div>
 
-      <!-- 4. Change Language -->
       <div class="settings-item" onclick="toggleLang()">
         <div class="settings-item-left">
           <div class="settings-ico">🌐</div>
@@ -1030,7 +991,6 @@
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
   const ADMIN_WHATSAPP = "919346930149";
 
-  // Important main meal categories first, drinks & desserts last
   const MENU_CATEGORIES = [
     "Biryani",
     "Main Course",
@@ -1058,6 +1018,50 @@
       }
     }
   });
+
+  // LEVEL 4 SECURITY HELPERS
+  const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB
+  const ALLOWED_IMG_MIME = /^image\/(jpeg|jpg|png|webp|heic|heif)$/i;
+  let loginCooldownUntil = 0;
+  let loginInFlight = false;
+  const orderActionInFlight = new Set();
+  let hotelPollTimer = null;
+  let hotelPollTicks = 0;
+  let realtimeSubscribed = false;
+
+  function sanitizeSafeUrl(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u || !/^https?:\/\//i.test(u)) return '';
+    return u.slice(0, 300);
+  }
+
+  function sanitizeHotelSession(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const clean = { ...obj };
+    delete clean.login_pin;
+    delete clean.pin_hash;
+    delete clean.mpin;
+    delete clean.mpin_hash;
+    return clean;
+  }
+
+  function persistHotelSession(obj) {
+    currentHotel = sanitizeHotelSession(obj);
+    if (currentHotel) localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    else localStorage.removeItem('mvv_hotel_session');
+  }
+
+  function forceLogoutBlockedHotel(msg) {
+    if (hotelPollTimer) { clearInterval(hotelPollTimer); hotelPollTimer = null; }
+    try { db.rpc('mvv_logout'); } catch (_) {}
+    setHotelToken('');
+    persistHotelSession(null);
+    ['changePinModal', 'editMenuModal', 'rejectOrderModal', 'hotelConfirmModal', 'ratingsModal', 'mpinResetModal'].forEach(id => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+    showScreen('loginView');
+    toast(msg || t('toast_blocked'));
+  }
 
   // ===================== LANGUAGE (English / తెలుగు) =====================
   const I18N = {
@@ -1122,7 +1126,7 @@
       lbl_cp_conf: 'Re-enter New 4-Digit MPIN *',
       btn_cp_save: 'Confirm New MPIN ✓',
       cp_support_reset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
-      mr_badge: '🔑 MPIN Reset Request', mr_title: 'Reset Hotel Kitchen MPIN', mr_sub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request with your hotel name.', mr_send: '📲 Send Reset Request (WhatsApp)',
+      mr_badge: '🔑 MPIN Reset Request', mr_title: 'Reset Hotel Kitchen MPIN', mr_sub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request.', mr_send: '📲 Send Reset Request (WhatsApp)',
       btn_cancel: 'Cancel',
       edit_badge: '✏️ Edit Menu Item',
       edit_title: 'Update Item Details',
@@ -1137,6 +1141,10 @@
       toast_photo_added: 'Photo(s) uploaded ✓',
       toast_photo_removed: 'Photo removed',
       toast_photo_fail: 'Photo upload failed: ',
+      toast_invalid_img: 'Please select a valid image (JPG/PNG/WEBP, max 8 MB).',
+      err_invalid_loc: 'Please enter a valid Google Maps link (starting with https://) or tap Map.',
+      err_rate_range: 'Enter valid item name and rate between ₹1 and ₹25,000.',
+      toast_wait_login: 'Please wait a moment before trying again.',
       lbl_rate: 'Hotel Rate (₹) *',
       lbl_category: 'Category *',
       lbl_food_type: 'Food Type *',
@@ -1309,7 +1317,7 @@
       lbl_cp_conf: 'కొత్త 4 అంకెల ఎంపిన్ మళ్లీ నమోదు చేయండి *',
       btn_cp_save: 'కొత్త ఎంపిన్ నిర్ధారించండి ✓',
       cp_support_reset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
-      mr_badge: '🔑 ఎంపిన్ రీసెట్ అభ్యర్థన', mr_title: 'హోటల్ కిచెన్ ఎంపిన్ రీసెట్', mr_sub: 'మీ హోటల్ పేరుతో వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.', mr_send: '📲 రీసెట్ అభ్యర్థన పంపండి (వాట్సాప్)',
+      mr_badge: '🔑 ఎంపిన్ రీసెట్ అభ్యర్థన', mr_title: 'హోటల్ కిచెన్ ఎంపిన్ రీసెట్', mr_sub: 'వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.', mr_send: '📲 రీసెట్ అభ్యర్థన పంపండి (వాట్సాప్)',
       btn_cancel: 'రద్దు చేయండి',
       edit_badge: '✏️ మెనూ ఐటమ్ సవరించండి',
       edit_title: 'ఐటమ్ వివరాలు అప్‌డేట్ చేయండి',
@@ -1324,6 +1332,10 @@
       toast_photo_added: 'ఫోటో(లు) అప్‌లోడ్ అయ్యాయి ✓',
       toast_photo_removed: 'ఫోటో తీసివేయబడింది',
       toast_photo_fail: 'ఫోటో అప్‌లోడ్ విఫలమైంది: ',
+      toast_invalid_img: 'సరైన ఫోటో ఎంచుకోండి (JPG/PNG/WEBP, గరిష్టంగా 8 MB).',
+      err_invalid_loc: 'సరైన గూగుల్ మ్యాప్ లింక్ (https://) ఇవ్వండి లేదా మ్యాప్ నొక్కండి.',
+      err_rate_range: 'సరైన ఐటమ్ పేరు మరియు ₹1 నుండి ₹25,000 లోపు రేటు ఇవ్వండి.',
+      toast_wait_login: 'కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి.',
       lbl_rate: 'హోటల్ రేటు (₹) *',
       lbl_category: 'కేటగిరీ *',
       lbl_food_type: 'ఫుడ్ రకం *',
@@ -1434,7 +1446,8 @@
       cat_Biryani: 'బిర్యానీ', 'cat_Main Course': 'మెయిన్ కోర్స్', cat_Starters: 'స్టార్టర్స్', cat_Rice: 'రైస్',
       cat_Tiffins: 'టిఫిన్స్', cat_Snacks: 'స్నాక్స్', cat_Sandwiches: 'శాండ్‌విచ్‌లు', cat_Pasta: 'పాస్తా',
       'cat_Drinks & Beverages': 'డ్రింక్స్ & పానీయాలు', 'cat_Ice Creams & Desserts': 'ఐస్ క్రీమ్స్ & డెజర్ట్స్'
-    }  };
+    }
+  };
 
   let LANG = 'en';
   try { LANG = localStorage.getItem('mvv_lang') === 'te' ? 'te' : 'en'; } catch (e) {}
@@ -1452,61 +1465,21 @@
 
   const HOTEL_TE_GLOSSARY = {
     'mana voori vantalu': 'మన ఊరి వంటలు',
-    'restaurant': 'రెస్టారెంట్',
-    'restaurants': 'రెస్టారెంట్లు',
-    'hotel': 'హోటల్',
-    'hotels': 'హోటళ్లు',
-    'tiffin': 'టిఫిన్',
-    'tiffins': 'టిఫిన్లు',
-    'center': 'సెంటర్',
-    'centre': 'సెంటర్',
-    'mess': 'మెస్',
-    'biryani': 'బిర్యానీ',
-    'dum biryani': 'దమ్ బిర్యానీ',
-    'chicken': 'చికెన్',
-    'mutton': 'మటన్',
-    'fish': 'చేపల',
-    'prawns': 'రొయ్యల',
-    'egg': 'ఎగ్',
-    'veg': 'వెజ్',
-    'non veg': 'నాన్ వెజ్',
-    'non-veg': 'నాన్-వెజ్',
-    'meals': 'భోజనం',
-    'dosa': 'దోశ',
-    'idli': 'ఇడ్లీ',
-    'vada': 'వడ',
-    'poori': 'పూరీ',
-    'puri': 'పూరీ',
-    'chapati': 'చపాతీ',
-    'parotta': 'పరోటా',
-    'fried rice': 'ఫ్రైడ్ రైస్',
-    'dim rice': 'డిమ్ రైస్',
-    'noodles': 'నూడుల్స్',
-    'curry': 'కూర',
-    'fry': 'ఫ్రై',
-    'roast': 'రోస్ట్',
-    'special': 'స్పెషల్',
-    'bobbili': 'బొబ్బిలి',
-    'nandigama': 'నందిగామ',
-    'vizianagaram': 'విజయనగరం',
-    'main road': 'మెయిన్ రోడ్',
-    'chandhu': 'చందు',
-    'chandu': 'చందు',
-    'kolla': 'కొల్లా',
-    'nagaraju': 'నాగరాజు',
-    'karthik': 'కార్తీక్',
-    'ravi': 'రవి',
-    'kumar': 'కుమార్',
-    'suresh': 'సురేష్',
-    'naga': 'నాగ',
-    'sri': 'శ్రీ',
-    'sai': 'సాయి',
-    'balaji': 'బాలాజీ',
-    'venkateswara': 'వెంకటేశ్వర',
-    'lakshmi': 'లక్ష్మీ',
-    'durga': 'దుర్గ',
-    'krishna': 'కృష్ణ',
-    'rama': 'రామ'
+    'restaurant': 'రెస్టారెంట్', 'restaurants': 'రెస్టారెంట్లు',
+    'hotel': 'హోటల్', 'hotels': 'హోటళ్లు',
+    'tiffin': 'టిఫిన్', 'tiffins': 'టిఫిన్లు',
+    'center': 'సెంటర్', 'centre': 'సెంటర్', 'mess': 'మెస్',
+    'biryani': 'బిర్యానీ', 'dum biryani': 'దమ్ బిర్యానీ',
+    'chicken': 'చికెన్', 'mutton': 'మటన్', 'fish': 'చేపల', 'prawns': 'రొయ్యల', 'egg': 'ఎగ్',
+    'veg': 'వెజ్', 'non veg': 'నాన్ వెజ్', 'non-veg': 'నాన్-వెజ్',
+    'meals': 'భోజనం', 'dosa': 'దోశ', 'idli': 'ఇడ్లీ', 'vada': 'వడ', 'poori': 'పూరీ', 'puri': 'పూరీ',
+    'chapati': 'చపాతీ', 'parotta': 'పరోటా', 'fried rice': 'ఫ్రైడ్ రైస్', 'dim rice': 'డిమ్ రైస్',
+    'noodles': 'నూడుల్స్', 'curry': 'కూర', 'fry': 'ఫ్రై', 'roast': 'రోస్ట్', 'special': 'స్పెషల్',
+    'bobbili': 'బొబ్బిలి', 'nandigama': 'నందిగామ', 'vizianagaram': 'విజయనగరం', 'main road': 'మెయిన్ రోడ్',
+    'chandhu': 'చందు', 'chandu': 'చందు', 'kolla': 'కొల్లా', 'nagaraju': 'నాగరాజు',
+    'karthik': 'కార్తీక్', 'ravi': 'రవి', 'kumar': 'కుమార్', 'suresh': 'సురేష్',
+    'naga': 'నాగ', 'sri': 'శ్రీ', 'sai': 'సాయి', 'balaji': 'బాలాజీ',
+    'venkateswara': 'వెంకటేశ్వర', 'lakshmi': 'లక్ష్మీ', 'durga': 'దుర్గ', 'krishna': 'కృష్ణ', 'rama': 'రామ'
   };
 
   function enWordToTeluguScript(word) {
@@ -1587,7 +1560,6 @@
     return LANG === 'te' ? toTeluguDisplay(rawText) : String(rawText);
   }
 
-
   function toggleLang() {
     LANG = LANG === 'en' ? 'te' : 'en';
     try { localStorage.setItem('mvv_lang', LANG); } catch (e) {}
@@ -1604,7 +1576,6 @@
     populateCategorySelects();
     updateSoundUI();
 
-    // Re-render whatever screen is currently showing
     if (!document.getElementById('pendingView').classList.contains('hidden') && currentHotel) renderPendingScreen(currentHotel);
     if (!document.getElementById('changePinModal').classList.contains('hidden')) setCpTitle();
     if (!document.getElementById('appView').classList.contains('hidden') && currentHotel) {
@@ -1619,10 +1590,8 @@
       if (!document.getElementById('ratingsModal').classList.contains('hidden')) renderRatingsView();
     }
   }
-  // =======================================================================
 
-
-  let currentHotel = JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null');
+  let currentHotel = sanitizeHotelSession(JSON.parse(localStorage.getItem('mvv_hotel_session') || 'null'));
   let pendingRegData = null;
   let todayOrders = [];
   let earningsOrders = [];
@@ -1659,7 +1628,8 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 2800);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.style.display = 'none', 2800);
   }
   function showScreen(screenId) {
     ['loginView', 'regStep1View', 'regStep2View', 'pendingView', 'appView'].forEach(id => {
@@ -1669,7 +1639,6 @@
     document.getElementById('langBtnAuth').classList.toggle('hidden', screenId === 'appView');
   }
 
-  // Populate category dropdowns in priority order
   function populateCategorySelects() {
     const opts = MENU_CATEGORIES.map(c => `<option value="${esc(c)}">${esc(catName(c))}</option>`).join('');
     ['newItemCat', 'editItemCat'].forEach(id => {
@@ -1680,7 +1649,6 @@
     });
   }
 
-  // Audio Bell (Default ON when Shop is OPEN, Auto OFF when CLOSED)
   function unlockAudioContext() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1735,7 +1703,6 @@
     } catch (e) {}
   }
 
-  // Wire up 4-box PIN inputs
   function wirePinBoxes(boxes) {
     boxes.forEach((box, idx) => {
       box.addEventListener('input', () => {
@@ -1760,14 +1727,9 @@
     if (e.target.value.length === 10) loginPinBoxes[0].focus();
   });
 
-  async function sendHotelResetWhatsApp(ph) {
-    let hotelName = (currentHotel?.phone && String(currentHotel.phone).replace(/\D/g, '').slice(-10) === ph) ? (currentHotel.name || '') : '';
-    if (!hotelName) {
-      try {
-        const { data: row } = await db.from('hotels').select('name').eq('phone', ph).maybeSingle();
-        if (row?.name) hotelName = row.name;
-      } catch (err) {}
-    }
+  // LEVEL 4: No unauthenticated table lookup — prevents phone enumeration
+  function sendHotelResetWhatsApp(ph) {
+    const hotelName = (currentHotel?.phone && String(currentHotel.phone).replace(/\D/g, '').slice(-10) === ph) ? (currentHotel.name || '') : '';
     const namePart = hotelName ? ` (${hotelName})` : '';
     const msg = encodeURIComponent(`Hi Admin, na Hotel Partner number ${ph}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
@@ -1781,7 +1743,7 @@
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
   });
 
-  document.getElementById('mpinResetForm')?.addEventListener('submit', async (e) => {
+  document.getElementById('mpinResetForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const ph = (document.getElementById('mrPhoneInput').value || '').replace(/\D/g, '').slice(0, 10);
     const errEl = document.getElementById('mrErr');
@@ -1794,16 +1756,16 @@
     const phInput = document.getElementById('hotelPhoneInput');
     if (phInput) phInput.value = ph;
     closeMpinResetModal();
-    await sendHotelResetWhatsApp(ph);
+    sendHotelResetWhatsApp(ph);
   });
 
-  async function forgotHotelPin(e) {
+  function forgotHotelPin(e) {
     e.preventDefault();
     const phInput = document.getElementById('hotelPhoneInput');
     const inputPh = (phInput?.value || '').replace(/\D/g, '').slice(0, 10);
     const ph = currentHotel?.phone ? String(currentHotel.phone).replace(/\D/g, '').slice(-10) : inputPh;
     if (/^\d{10}$/.test(ph)) {
-      await sendHotelResetWhatsApp(ph);
+      sendHotelResetWhatsApp(ph);
       return;
     }
     const mrInput = document.getElementById('mrPhoneInput');
@@ -1815,16 +1777,14 @@
   }
 
   function routeHotelState(hotel) {
-    currentHotel = hotel;
-    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
-
     if (hotel.is_blocked) {
-      toast(t('toast_blocked'));
-      logoutHotel();
+      forceLogoutBlockedHotel(t('toast_blocked'));
       return;
     }
+    persistHotelSession(hotel);
+
     if (hotel.approval_status === 'PENDING_APPROVAL' || hotel.approval_status === 'REJECTED') {
-      renderPendingScreen(hotel);
+      renderPendingScreen(currentHotel);
       showScreen('pendingView');
       return;
     }
@@ -1841,14 +1801,20 @@
       if (data) {
         routeHotelState(data);
         return;
+      } else {
+        setHotelToken('');
+        persistHotelSession(null);
       }
     }
     showScreen('loginView');
   }
 
-  // LOGIN
+  // LOGIN (with Level 4 cooldown & double-tap guard)
   document.getElementById('hotelLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (loginInFlight) return;
+    if (Date.now() < loginCooldownUntil) return toast(t('toast_wait_login'));
+
     const phone = document.getElementById('hotelPhoneInput').value.trim();
     const pin = loginPinBoxes.map(b => b.value).join('');
     const errEl = document.getElementById('pinErr');
@@ -1866,6 +1832,8 @@
     }
 
     errEl.style.display = 'none';
+    loginInFlight = true;
+    btn.disabled = true;
     btn.textContent = t('verifying');
 
     const { data: rpcRes, error } = await db.rpc('login_hotel_phone_v2', {
@@ -1873,8 +1841,12 @@
       p_pin: pin
     });
 
+    loginInFlight = false;
+    btn.disabled = false;
     btn.textContent = t('btn_open_dash');
+
     if (error || !rpcRes || !rpcRes.success) {
+      loginCooldownUntil = Date.now() + 2000;
       errEl.textContent = rpcRes?.error || t('err_login');
       errEl.style.display = 'block';
       loginPinBoxes.forEach(b => b.value = '');
@@ -1911,11 +1883,11 @@
   document.getElementById('hotelRegStep1Form').addEventListener('submit', (e) => {
     e.preventDefault();
     const phone = document.getElementById('regHPhone').value.replace(/\D/g, '');
-    const name = document.getElementById('regHName').value.trim();
-    const owner = document.getElementById('regHOwner').value.trim();
+    const name = document.getElementById('regHName').value.trim().slice(0, 80);
+    const owner = document.getElementById('regHOwner').value.trim().slice(0, 60);
     const fssai = document.getElementById('regHFssai').value.replace(/\D/g, '');
-    const area = document.getElementById('regHArea').value.trim();
-    const loc = document.getElementById('regHLoc').value.trim();
+    const area = document.getElementById('regHArea').value.trim().slice(0, 100);
+    const loc = sanitizeSafeUrl(document.getElementById('regHLoc').value.trim());
     const errEl = document.getElementById('reg1Err');
 
     errEl.style.display = 'none';
@@ -1929,6 +1901,11 @@
       errEl.style.display = 'block';
       return;
     }
+    if (!loc) {
+      errEl.textContent = t('err_invalid_loc');
+      errEl.style.display = 'block';
+      return;
+    }
 
     pendingRegData = { phone, name, owner, fssai, area, loc };
     regPin1Boxes.forEach(b => b.value = '');
@@ -1936,7 +1913,6 @@
     showScreen('regStep2View');
     regPin1Boxes[0].focus();
   });
-
 
   /* ===================== HOTEL SPLASH SCREEN (2.5s) ===================== */
   let hotelSplashDismissed = false;
@@ -1950,14 +1926,14 @@
   }
   setTimeout(dismissHotelSplash, 2500);
 
-  /* ===================== IN-APP LEGAL DOC VIEWER (ZERO CSS LEAK) ===================== */
+  /* ===================== IN-APP LEGAL DOC VIEWER ===================== */
   const HOTEL_DOC_PATHS = {
     hotel_terms: '../restaurant_terms.html',
     privacy: '../privacy.html'
   };
   const HOTEL_EMBEDDED_DOCS = {
-    hotel_terms: "<div class=\"mvv-doc-wrap\">  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Restaurant Partner Terms &amp; Conditions</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        These Terms &amp; Conditions (\"Terms\") govern the onboarding and use of the <strong>Mana Voori Vantalu Merchant / Hotel Partner Application</strong> (\"Platform\") by local restaurants, hotels, and food outlets (\"Restaurant Partner\"). By listing your menu or accepting orders on the Platform, you agree to these Terms.\n      </p>\n\n      <h2>1. Role of the Platform (Pure Aggregator)</h2>\n      <p>\n        Mana Voori Vantalu operates strictly as an online technology aggregator and logistics facilitator connecting Customers with independent Restaurant Partners in and around Bobbili, Andhra Pradesh. Mana Voori Vantalu does not cook, prepare, or inspect food quality, and acts solely as an intermediary.\n      </p>\n\n      <h2>2. Restaurant Partner Obligations</h2>\n      <ul>\n        <li><strong>Valid FSSAI License:</strong> You must hold and maintain an active 14-digit FSSAI Registration/License and comply with all provisions of the Food Safety and Standards Act, 2006.</li>\n        <li><strong>Menu Parity (No Price Markup):</strong> Prices listed on the Platform must match your regular hotel/counter dining or takeaway prices. No hidden charges or prices above MRP (for packaged beverages/items) are permitted.</li>\n        <li><strong>Packaging &amp; Hygiene:</strong> All orders must be packed in clean, leak-proof, and tamper-proof (sealed) containers. Vegetarian and Non-Vegetarian items must be clearly labeled and separated.</li>\n        <li><strong>Order &amp; Stock Discipline:</strong> Immediately toggle out-of-stock items OFF in the Hotel App. Accept or reject incoming orders within <strong>2 to 5 minutes</strong>. Frequent unexcused cancellations or delays may lead to temporary listing suspension.</li>\n        <li><strong>No Platform Bypassing:</strong> You shall not contact Customers acquired through the Platform to accept direct orders outside the app in order to bypass commission fees.</li>\n      </ul>\n\n      <h2>3. License &amp; Promotional Rights</h2>\n      <p>\n        The Restaurant Partner grants Mana Voori Vantalu a non-exclusive, royalty-free right to display the restaurant's name, logo, menu, and food photographs on the Platform and in local digital/print marketing campaigns.\n      </p>\n\n      <h2>4. Commission, Taxes &amp; Payment Settlement</h2>\n      <ul>\n        <li><strong>Service Fee (Commission):</strong> Mana Voori Vantalu will deduct the agreed commission percentage (e.g., 5% or as agreed in the signed Partner Form) plus applicable GST on the commission from each completed order.</li>\n        <li><strong>GST under Section 9(5):</strong> In accordance with Section 9(5) of the CGST Act, 2017, Mana Voori Vantalu collects and remits the applicable 5% GST on restaurant food services directly to the Government on behalf of the Restaurant Partner.</li>\n        <li><strong>TDS / TCS:</strong> Where applicable under Indian tax laws, statutory TDS/TCS deductions will be made and deposited against the Restaurant Partner's PAN/GSTIN.</li>\n        <li><strong>Settlement Cycle:</strong> Net payable amounts (after deducting commission, applicable taxes, discounts, and valid refund adjustments) will be settled daily at night or the following morning to the Restaurant Partner's registered Bank Account or UPI ID.</li>\n      </ul>\n\n      <h2>5. Cancellations &amp; Refund Adjustments</h2>\n      <div class=\"highlight-box\">\n        <strong>Restaurant-Fault Refunds:</strong><br />\n        If Mana Voori Vantalu is required to refund a Customer due to errors attributable to the Restaurant Partner\u2014such as stale/spoiled food, wrong items, missing items, or poor/leaking packaging\u2014the Company reserves the right to deduct/adjust such refund amount from the Restaurant Partner's next payout settlement.\n      </div>\n\n      <h2>6. Customer Data Privacy</h2>\n      <p>\n        Customer details (name, phone number, address) shared via the Platform must be used strictly for preparing and fulfilling that specific order. You shall not store, sell, share, or use customer phone numbers for external promotions or unsolicited WhatsApp/SMS marketing.\n      </p>\n\n      <h2>7. Warranty &amp; Indemnity (100% Food Liability)</h2>\n      <p>\n        The Restaurant Partner warrants that all food items supplied are fresh, hygienic, and fit for human consumption. You agree to fully indemnify and hold Mana Voori Vantalu harmless against any customer claims, food poisoning complaints, FSSAI penalties, consumer court cases, or damages arising out of food quality, hygiene, or regulatory non-compliance.\n      </p>\n\n      <h2>8. Confidentiality</h2>\n      <p>\n        Both parties agree to keep commercial terms, commission structures, business strategies, and platform data confidential and not disclose them to third parties except as required by law.\n      </p>\n\n      <h2>9. Term &amp; Termination</h2>\n      <ul>\n        <li>Either party may terminate this partnership at any time by giving <strong>7 days' prior written notice</strong>.</li>\n        <li>Mana Voori Vantalu may immediately suspend or terminate your account (and withhold disputed payouts) without notice in case of:\n          <ul>\n            <li>FSSAI non-compliance or severe hygiene complaints;</li>\n            <li>Fraudulent activity, fake orders, or platform bypassing;</li>\n            <li>Continuous failure to fulfill orders for 14 days; or</li>\n            <li>Repeated poor customer ratings or refusal to honor confirmed orders.</li>\n          </ul>\n        </li>\n      </ul>\n\n      <h2>10. Limitation of Liability &amp; Disclaimers</h2>\n      <p>\n        The Platform is provided on an \"as-is\" basis without warranty of uninterrupted service or guaranteed sales volume. Mana Voori Vantalu's aggregate liability for any claim shall not exceed the total value of the specific order in dispute.\n      </p>\n\n      <h2>11. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms are governed by the laws of India. Parties shall endeavor to resolve any dispute amicably within 15 days. Failing resolution, all disputes shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <h2>12. Modifications</h2>\n      <p>\n        Mana Voori Vantalu reserves the right to revise these Terms or fee structures with prior notice (at least 14 days for commercial fee changes) reflected on the Platform. Continued use of the Platform constitutes acceptance of the updated Terms.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41 \u0c38\u0c3e\u0c30\u0c3e\u0c02\u0c36\u0c02 (\u0c2e\u0c41\u0c16\u0c4d\u0c2f\u0c2e\u0c48\u0c28 \u0c28\u0c3f\u0c2c\u0c02\u0c27\u0c28\u0c32\u0c41)</h2>\n        <ul>\n          <li><strong>\u0c2a\u0c4d\u0c32\u0c3e\u0c1f\u0c4d\u200c\u0c2b\u0c3e\u0c2e\u0c4d \u0c2a\u0c3e\u0c24\u0c4d\u0c30:</strong> Mana Voori Vantalu \u0c15\u0c47\u0c35\u0c32\u0c02 \u0c1f\u0c46\u0c15\u0c4d\u0c28\u0c3e\u0c32\u0c1c\u0c40 \u0c2e\u0c30\u0c3f\u0c2f\u0c41 \u0c21\u0c46\u0c32\u0c3f\u0c35\u0c30\u0c40 \u0c2a\u0c4d\u0c32\u0c3e\u0c1f\u0c4d\u200c\u0c2b\u0c3e\u0c2e\u0c4d \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47. \u0c06\u0c39\u0c3e\u0c30\u0c02 \u0c30\u0c41\u0c1a\u0c3f, \u0c24\u0c3e\u0c1c\u0c3e\u0c26\u0c28\u0c02, \u0c2a\u0c30\u0c3f\u0c36\u0c41\u0c2d\u0c4d\u0c30\u0c24, \u0c2e\u0c30\u0c3f\u0c2f\u0c41 \u0c28\u0c3e\u0c23\u0c4d\u0c2f\u0c24\u0c15\u0c41 100% \u0c2c\u0c3e\u0c27\u0c4d\u0c2f\u0c24 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c2f\u0c1c\u0c2e\u0c3e\u0c28\u0c3f\u0c26\u0c47.</li>\n          <li><strong>FSSAI &amp; \u0c27\u0c30\u0c32\u0c41:</strong> \u0c1a\u0c46\u0c32\u0c4d\u0c32\u0c41\u0c2c\u0c3e\u0c1f\u0c41 \u0c05\u0c2f\u0c4d\u0c2f\u0c47 14-\u0c05\u0c02\u0c15\u0c46\u0c32 FSSAI \u0c32\u0c48\u0c38\u0c46\u0c28\u0c4d\u0c38\u0c4d \u0c24\u0c2a\u0c4d\u0c2a\u0c28\u0c3f\u0c38\u0c30\u0c3f. \u0c2f\u0c3e\u0c2a\u0c4d\u200c\u0c32\u0c4b \u0c27\u0c30\u0c32\u0c41 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c15\u0c4c\u0c02\u0c1f\u0c30\u0c4d \u0c27\u0c30\u0c32\u0c24\u0c4b \u0c38\u0c2e\u0c3e\u0c28\u0c02\u0c17\u0c3e \u0c09\u0c02\u0c21\u0c3e\u0c32\u0c3f (\u0c05\u0c26\u0c28\u0c2a\u0c41 \u0c27\u0c30\u0c32\u0c41 \u0c32\u0c47\u0c26\u0c3e MRP \u0c15\u0c02\u0c1f\u0c47 \u0c0e\u0c15\u0c4d\u0c15\u0c41\u0c35 \u0c35\u0c47\u0c2f\u0c15\u0c42\u0c21\u0c26\u0c41).</li>\n          <li><strong>\u0c2a\u0c4d\u0c2f\u0c3e\u0c15\u0c47\u0c1c\u0c3f\u0c02\u0c17\u0c4d &amp; \u0c06\u0c30\u0c4d\u0c21\u0c30\u0c4d\u0c32\u0c41:</strong> \u0c06\u0c39\u0c3e\u0c30\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c32\u0c40\u0c15\u0c4d \u0c05\u0c35\u0c4d\u0c35\u0c15\u0c41\u0c02\u0c21\u0c3e \u0c38\u0c40\u0c32\u0c4d \u0c1a\u0c47\u0c38\u0c3f\u0c28 \u0c2a\u0c4d\u0c2f\u0c3e\u0c15\u0c46\u0c1f\u0c4d\u0c32\u0c32\u0c4b \u0c07\u0c35\u0c4d\u0c35\u0c3e\u0c32\u0c3f, \u0c35\u0c46\u0c1c\u0c4d/\u0c28\u0c3e\u0c28\u0c4d-\u0c35\u0c46\u0c1c\u0c4d \u0c38\u0c4d\u0c2a\u0c37\u0c4d\u0c1f\u0c02\u0c17\u0c3e \u0c17\u0c41\u0c30\u0c4d\u0c24\u0c3f\u0c02\u0c1a\u0c3e\u0c32\u0c3f. \u0c38\u0c4d\u0c1f\u0c3e\u0c15\u0c4d \u0c32\u0c47\u0c28\u0c3f \u0c10\u0c1f\u0c2e\u0c4d\u0c38\u0c4d \u0c35\u0c46\u0c02\u0c1f\u0c28\u0c47 \u0c06\u0c2b\u0c4d \u0c1a\u0c47\u0c2f\u0c3e\u0c32\u0c3f \u0c2e\u0c30\u0c3f\u0c2f\u0c41 2\u20135 \u0c28\u0c3f\u0c2e\u0c3f\u0c37\u0c3e\u0c32\u0c4d\u0c32\u0c4b \u0c06\u0c30\u0c4d\u0c21\u0c30\u0c4d \u0c2f\u0c3e\u0c15\u0c4d\u0c38\u0c46\u0c2a\u0c4d\u0c1f\u0c4d \u0c1a\u0c47\u0c2f\u0c3e\u0c32\u0c3f.</li>\n          <li><strong>\u0c2c\u0c48\u0c2a\u0c3e\u0c38\u0c4d \u0c28\u0c3f\u0c37\u0c47\u0c27\u0c02:</strong> \u0c2f\u0c3e\u0c2a\u0c4d \u0c26\u0c4d\u0c35\u0c3e\u0c30\u0c3e \u0c35\u0c1a\u0c4d\u0c1a\u0c3f\u0c28 \u0c15\u0c38\u0c4d\u0c1f\u0c2e\u0c30\u0c4d\u200c\u0c15\u0c41 \u0c28\u0c47\u0c30\u0c41\u0c17\u0c3e \u0c2b\u0c4b\u0c28\u0c4d \u0c1a\u0c47\u0c38\u0c3f \u0c2f\u0c3e\u0c2a\u0c4d \u0c2c\u0c2f\u0c1f \u0c06\u0c30\u0c4d\u0c21\u0c30\u0c4d\u0c32\u0c41 \u0c24\u0c40\u0c38\u0c41\u0c15\u0c4b\u0c15\u0c42\u0c21\u0c26\u0c41.</li>\n          <li><strong>\u0c15\u0c2e\u0c3f\u0c37\u0c28\u0c4d, GST &amp; \u0c38\u0c46\u0c1f\u0c3f\u0c32\u0c4d\u0c2e\u0c46\u0c02\u0c1f\u0c4d:</strong> \u0c05\u0c02\u0c17\u0c40\u0c15\u0c30\u0c3f\u0c02\u0c1a\u0c3f\u0c28 \u0c15\u0c2e\u0c3f\u0c37\u0c28\u0c4d + \u0c35\u0c30\u0c4d\u0c24\u0c3f\u0c02\u0c1a\u0c47 GST \u0c15\u0c1f\u0c4d \u0c1a\u0c47\u0c38\u0c3f, \u0c2e\u0c3f\u0c17\u0c3f\u0c32\u0c3f\u0c28 \u0c2e\u0c4a\u0c24\u0c4d\u0c24\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c30\u0c4b\u0c1c\u0c41 \u0c30\u0c3e\u0c24\u0c4d\u0c30\u0c3f \u0c32\u0c47\u0c26\u0c3e \u0c2e\u0c30\u0c41\u0c38\u0c1f\u0c3f \u0c30\u0c4b\u0c1c\u0c41 \u0c09\u0c26\u0c2f\u0c02 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c2c\u0c4d\u0c2f\u0c3e\u0c02\u0c15\u0c4d/UPI \u0c15\u0c3f \u0c1c\u0c2e \u0c1a\u0c47\u0c38\u0c4d\u0c24\u0c3e\u0c2e\u0c41. 5% \u0c2b\u0c41\u0c21\u0c4d GST (Section 9(5)) \u0c15\u0c02\u0c2a\u0c46\u0c28\u0c40\u0c2f\u0c47 \u0c2a\u0c4d\u0c30\u0c2d\u0c41\u0c24\u0c4d\u0c35\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c15\u0c21\u0c41\u0c24\u0c41\u0c02\u0c26\u0c3f.</li>\n          <li><strong>\u0c30\u0c40\u0c2b\u0c02\u0c21\u0c4d \u0c38\u0c30\u0c4d\u0c26\u0c41\u0c2c\u0c3e\u0c1f\u0c41:</strong> \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c24\u0c2a\u0c4d\u0c2a\u0c41 \u0c35\u0c32\u0c4d\u0c32 (\u0c2a\u0c3e\u0c21\u0c48\u0c28 \u0c2b\u0c41\u0c21\u0c4d, \u0c24\u0c2a\u0c4d\u0c2a\u0c41/\u0c2e\u0c3f\u0c38\u0c4d\u0c38\u0c3f\u0c02\u0c17\u0c4d \u0c10\u0c1f\u0c2e\u0c4d) \u0c15\u0c38\u0c4d\u0c1f\u0c2e\u0c30\u0c4d\u200c\u0c15\u0c41 \u0c30\u0c40\u0c2b\u0c02\u0c21\u0c4d \u0c07\u0c35\u0c4d\u0c35\u0c3e\u0c32\u0c4d\u0c38\u0c3f \u0c35\u0c38\u0c4d\u0c24\u0c47, \u0c06 \u0c2e\u0c4a\u0c24\u0c4d\u0c24\u0c3e\u0c28\u0c4d\u0c28\u0c3f \u0c24\u0c30\u0c4d\u0c35\u0c3e\u0c24\u0c3f \u0c2a\u0c47\u0c05\u0c35\u0c41\u0c1f\u0c4d \u0c28\u0c41\u0c02\u0c21\u0c3f \u0c05\u0c21\u0c4d\u0c1c\u0c38\u0c4d\u0c1f\u0c4d \u0c1a\u0c47\u0c38\u0c4d\u0c24\u0c3e\u0c2e\u0c41.</li>\n          <li><strong>\u0c05\u0c17\u0c4d\u0c30\u0c3f\u0c2e\u0c46\u0c02\u0c1f\u0c4d \u0c30\u0c26\u0c4d\u0c26\u0c41 &amp; \u0c15\u0c4b\u0c30\u0c4d\u0c1f\u0c41 \u0c2a\u0c30\u0c3f\u0c27\u0c3f:</strong> \u0c0e\u0c35\u0c30\u0c48\u0c28\u0c3e 7 \u0c30\u0c4b\u0c1c\u0c41\u0c32 \u0c2e\u0c41\u0c02\u0c26\u0c41 \u0c1a\u0c46\u0c2a\u0c4d\u0c2a\u0c3f \u0c15\u0c4d\u0c32\u0c4b\u0c1c\u0c4d \u0c1a\u0c47\u0c38\u0c41\u0c15\u0c4b\u0c35\u0c1a\u0c4d\u0c1a\u0c41. \u0c2e\u0c4b\u0c38\u0c02 \u0c32\u0c47\u0c26\u0c3e \u0c2a\u0c30\u0c3f\u0c36\u0c41\u0c2d\u0c4d\u0c30\u0c24 \u0c32\u0c4b\u0c2a\u0c02 \u0c09\u0c02\u0c1f\u0c47 \u0c35\u0c46\u0c02\u0c1f\u0c28\u0c47 \u0c24\u0c4a\u0c32\u0c17\u0c3f\u0c38\u0c4d\u0c24\u0c3e\u0c2e\u0c41. \u0c35\u0c3f\u0c35\u0c3e\u0c26\u0c3e\u0c32\u0c41 \u0c2c\u0c4a\u0c2c\u0c4d\u0c2c\u0c3f\u0c32\u0c3f / \u0c35\u0c3f\u0c1c\u0c2f\u0c28\u0c17\u0c30\u0c02 (\u0c06\u0c02\u0c27\u0c4d\u0c30\u0c2a\u0c4d\u0c30\u0c26\u0c47\u0c36\u0c4d) \u0c15\u0c4b\u0c30\u0c4d\u0c1f\u0c41\u0c32 \u0c2a\u0c30\u0c3f\u0c27\u0c3f\u0c32\u0c4b\u0c15\u0c3f \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47 \u0c35\u0c38\u0c4d\u0c24\u0c3e\u0c2f\u0c3f.</li>\n        </ul>\n        <p class=\"note\">\n          * \u0c17\u0c2e\u0c28\u0c3f\u0c15: \u0c08 \u0c24\u0c46\u0c32\u0c41\u0c17\u0c41 \u0c38\u0c3e\u0c30\u0c3e\u0c02\u0c36\u0c02 \u0c39\u0c4b\u0c1f\u0c32\u0c4d \u0c2a\u0c3e\u0c30\u0c4d\u0c1f\u0c4d\u200c\u0c28\u0c30\u0c4d\u0c32 \u0c05\u0c35\u0c17\u0c3e\u0c39\u0c28 \u0c15\u0c4b\u0c38\u0c02 \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47. \u0c0f\u0c26\u0c48\u0c28\u0c3e \u0c1a\u0c1f\u0c4d\u0c1f\u0c2a\u0c30\u0c2e\u0c48\u0c28 \u0c35\u0c3f\u0c35\u0c3e\u0c26\u0c02 \u0c24\u0c32\u0c46\u0c24\u0c4d\u0c24\u0c3f\u0c24\u0c47 \u0c2a\u0c48 \u0c07\u0c02\u0c17\u0c4d\u0c32\u0c40\u0c37\u0c4d \u0c35\u0c46\u0c30\u0c4d\u0c37\u0c28\u0c4d \u0c2e\u0c3e\u0c24\u0c4d\u0c30\u0c2e\u0c47 \u0c24\u0c41\u0c26\u0c3f \u0c2a\u0c4d\u0c30\u0c2e\u0c3e\u0c23\u0c02\u0c17\u0c3e \u0c2a\u0c30\u0c3f\u0c17\u0c23\u0c3f\u0c02\u0c1a\u0c2c\u0c21\u0c41\u0c24\u0c41\u0c02\u0c26\u0c3f.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>",
-    privacy: "<div class=\"mvv-doc-wrap\"><div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>\u00e0\u00b0\u00a4\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b1\u0081\u00e0\u00b0\u0097\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u00b6\u00e0\u00b0\u0082 (\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u0080 \u00e0\u00b0\u00ae\u00e0\u00b1\u0081\u00e0\u00b0\u0096\u00e0\u00b1\u008d\u00e0\u00b0\u00af \u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00ac\u00e0\u00b0\u0082\u00e0\u00b0\u00a7\u00e0\u00b0\u00a8\u00e0\u00b0\u00b2\u00e0\u00b1\u0081)</h2>\n        <ul>\n          <li><strong>\u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u0095\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b1\u0087 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081:</strong> \u00e0\u00b0\u00ae\u00e0\u00b1\u0080 \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b1\u0081, \u00e0\u00b0\u00ab\u00e0\u00b1\u008b\u00e0\u00b0\u00a8\u00e0\u00b1\u008d \u00e0\u00b0\u00a8\u00e0\u00b0\u0082\u00e0\u00b0\u00ac\u00e0\u00b0\u00b0\u00e0\u00b1\u008d, \u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u0085\u00e0\u00b0\u00a1\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00b8\u00e0\u00b1\u008d, \u00e0\u00b0\u00b2\u00e0\u00b1\u008a\u00e0\u00b0\u0095\u00e0\u00b1\u0087\u00e0\u00b0\u00b7\u00e0\u00b0\u00a8\u00e0\u00b1\u008d, \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081, \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00ae\u00e0\u00b1\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0087\u00e0\u00b0\u009f\u00e0\u00b0\u00b8\u00e0\u00b1\u008d, \u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u0081 \u00e0\u00b0\u00aa\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d/\u00e0\u00b0\u00b9\u00e0\u00b1\u008b\u00e0\u00b0\u009f\u00e0\u00b0\u00b2\u00e0\u00b1\u008d \u00e0\u00b0\u0085\u00e0\u00b0\u00af\u00e0\u00b0\u00bf\u00e0\u00b0\u00a4\u00e0\u00b1\u0087 KYC/FSSAI/\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00af\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u0095\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u0095\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00ae\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u008b\u00e0\u00b0\u0097\u00e0\u00b0\u0082:</strong> \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u009a\u00e0\u00b1\u0087\u00e0\u00b0\u00af\u00e0\u00b0\u00a1\u00e0\u00b0\u0082, \u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u00ae\u00e0\u00b1\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u008d/\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00ab\u00e0\u00b0\u0082\u00e0\u00b0\u00a1\u00e0\u00b1\u008d/\u00e0\u00b0\u00aa\u00e0\u00b1\u0087\u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b1\u0081\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u0095\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b0\u00b2\u00e0\u00b1\u0081, \u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b2 \u00e0\u00b0\u00b8\u00e0\u00b1\u0087\u00e0\u00b0\u00ab\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0080 (8:00 PM \u00e2\u0080\u0093 6:00 AM No-COD), \u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00af\u00e0\u00b1\u0081 \u00e0\u00b0\u0095\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00ae\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00b8\u00e0\u00b0\u00aa\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087 \u00e0\u00b0\u00ae\u00e0\u00b1\u0080 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b0\u00a8\u00e0\u00b1\u0081 \u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a1\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00ae\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2 \u00e0\u00b0\u00ad\u00e0\u00b0\u00a6\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a4 &amp; \u00e0\u00b0\u00b7\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b1\u008d:</strong> \u00e0\u00b0\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a1\u00e0\u00b0\u00b0\u00e0\u00b1\u008d \u00e0\u00b0\u00aa\u00e0\u00b1\u0082\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00bf \u00e0\u00b0\u009a\u00e0\u00b1\u0087\u00e0\u00b0\u00af\u00e0\u00b0\u00a1\u00e0\u00b0\u00be\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u0095\u00e0\u00b0\u00bf \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u00ae\u00e0\u00b1\u0087\u00e0\u00b0\u00b0\u00e0\u00b0\u0095\u00e0\u00b1\u0087 \u00e0\u00b0\u00b9\u00e0\u00b1\u008b\u00e0\u00b0\u009f\u00e0\u00b0\u00b2\u00e0\u00b1\u008d/\u00e0\u00b0\u00a1\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b1\u0080 \u00e0\u00b0\u00aa\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u0095\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u00aa\u00e0\u00b0\u00bf\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00af\u00e0\u00b0\u00bf. \u00e0\u00b0\u00ae\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00b2\u00e0\u00b1\u0087\u00e0\u00b0\u00a6\u00e0\u00b0\u00be \u00e0\u00b0\u009a\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b0\u0082 \u00e0\u00b0\u0089\u00e0\u00b0\u0082\u00e0\u00b0\u009f\u00e0\u00b1\u0087 \u00e0\u00b0\u00aa\u00e0\u00b1\u008b\u00e0\u00b0\u00b2\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b1\u0081\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081/\u00e0\u00b0\u0085\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf\u00e0\u00b0\u0095\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b1\u0081\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u0085\u00e0\u00b0\u0082\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00b5\u00e0\u00b0\u009a\u00e0\u00b1\u008d\u00e0\u00b0\u009a\u00e0\u00b1\u0081.</li>\n          <li><strong>\u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00a8\u00e0\u00b1\u008d\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d &amp; \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0081 \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf:</strong> \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0088\u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u0080 \u00e0\u00b0\u00b8\u00e0\u00b0\u00ae\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00af\u00e0\u00b0\u00b2\u00e0\u00b0\u0095\u00e0\u00b1\u0081 \u00e0\u00b0\u00ac\u00e0\u00b1\u008a\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00ac\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b1\u0080\u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00a8\u00e0\u00b1\u008d\u00e0\u00b0\u00b8\u00e0\u00b1\u008d \u00e0\u00b0\u0086\u00e0\u00b0\u00ab\u00e0\u00b1\u0080\u00e0\u00b0\u00b8\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e2\u0080\u008c\u00e0\u00b0\u00a8\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u0082\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00b5\u00e0\u00b0\u009a\u00e0\u00b1\u008d\u00e0\u00b0\u009a\u00e0\u00b1\u0081. \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a6\u00e0\u00b0\u00be\u00e0\u00b0\u00b2\u00e0\u00b1\u0081 \u00e0\u00b0\u00ac\u00e0\u00b1\u008a\u00e0\u00b0\u00ac\u00e0\u00b1\u008d\u00e0\u00b0\u00ac\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b0\u00bf / \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u009c\u00e0\u00b0\u00af\u00e0\u00b0\u00a8\u00e0\u00b0\u0097\u00e0\u00b0\u00b0\u00e0\u00b0\u0082 (\u00e0\u00b0\u0086\u00e0\u00b0\u0082\u00e0\u00b0\u00a7\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00a6\u00e0\u00b1\u0087\u00e0\u00b0\u00b6\u00e0\u00b1\u008d) \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b1\u0081\u00e0\u00b0\u00b2 \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u00a7\u00e0\u00b0\u00bf\u00e0\u00b0\u00b2\u00e0\u00b1\u008b\u00e0\u00b0\u0095\u00e0\u00b0\u00bf \u00e0\u00b0\u00b5\u00e0\u00b0\u00b8\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00be\u00e0\u00b0\u00af\u00e0\u00b0\u00bf.</li>\n        </ul>\n        <p class=\"note\">\n          * \u00e0\u00b0\u0097\u00e0\u00b0\u00ae\u00e0\u00b0\u00a8\u00e0\u00b0\u00bf\u00e0\u00b0\u0095: \u00e0\u00b0\u0088 \u00e0\u00b0\u00a4\u00e0\u00b1\u0086\u00e0\u00b0\u00b2\u00e0\u00b1\u0081\u00e0\u00b0\u0097\u00e0\u00b1\u0081 \u00e0\u00b0\u00b8\u00e0\u00b0\u00be\u00e0\u00b0\u00b0\u00e0\u00b0\u00be\u00e0\u00b0\u0082\u00e0\u00b0\u00b6\u00e0\u00b0\u0082 \u00e0\u00b0\u0085\u00e0\u00b0\u00b5\u00e0\u00b0\u0097\u00e0\u00b0\u00be\u00e0\u00b0\u00b9\u00e0\u00b0\u00a8 \u00e0\u00b0\u0095\u00e0\u00b1\u008b\u00e0\u00b0\u00b8\u00e0\u00b0\u0082 \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087. \u00e0\u00b0\u008f\u00e0\u00b0\u00a6\u00e0\u00b1\u0088\u00e0\u00b0\u00a8\u00e0\u00b0\u00be \u00e0\u00b0\u009a\u00e0\u00b0\u009f\u00e0\u00b1\u008d\u00e0\u00b0\u009f\u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0088\u00e0\u00b0\u00a8 \u00e0\u00b0\u00b5\u00e0\u00b0\u00bf\u00e0\u00b0\u00b5\u00e0\u00b0\u00be\u00e0\u00b0\u00a6\u00e0\u00b0\u0082 \u00e0\u00b0\u00a4\u00e0\u00b0\u00b2\u00e0\u00b1\u0086\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00a4\u00e0\u00b0\u00bf\u00e0\u00b0\u00a4\u00e0\u00b1\u0087 \u00e0\u00b0\u00aa\u00e0\u00b1\u0088 \u00e0\u00b0\u0087\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b1\u008d\u00e0\u00b0\u00b2\u00e0\u00b1\u0080\u00e0\u00b0\u00b7\u00e0\u00b1\u008d \u00e0\u00b0\u00b5\u00e0\u00b1\u0086\u00e0\u00b0\u00b0\u00e0\u00b1\u008d\u00e0\u00b0\u00b7\u00e0\u00b0\u00a8\u00e0\u00b1\u008d \u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a4\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b1\u0087 \u00e0\u00b0\u00a4\u00e0\u00b1\u0081\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf \u00e0\u00b0\u00aa\u00e0\u00b1\u008d\u00e0\u00b0\u00b0\u00e0\u00b0\u00ae\u00e0\u00b0\u00be\u00e0\u00b0\u00a3\u00e0\u00b0\u0082\u00e0\u00b0\u0097\u00e0\u00b0\u00be \u00e0\u00b0\u00aa\u00e0\u00b0\u00b0\u00e0\u00b0\u00bf\u00e0\u00b0\u0097\u00e0\u00b0\u00a3\u00e0\u00b0\u00bf\u00e0\u00b0\u0082\u00e0\u00b0\u009a\u00e0\u00b0\u00ac\u00e0\u00b0\u00a1\u00e0\u00b1\u0081\u00e0\u00b0\u00a4\u00e0\u00b1\u0081\u00e0\u00b0\u0082\u00e0\u00b0\u00a6\u00e0\u00b0\u00bf.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>"
+    hotel_terms: "<div class=\"mvv-doc-wrap\">  <div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Restaurant Partner Terms &amp; Conditions</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        These Terms &amp; Conditions (\"Terms\") govern the onboarding and use of the <strong>Mana Voori Vantalu Merchant / Hotel Partner Application</strong> (\"Platform\") by local restaurants, hotels, and food outlets (\"Restaurant Partner\"). By listing your menu or accepting orders on the Platform, you agree to these Terms.\n      </p>\n\n      <h2>1. Role of the Platform (Pure Aggregator)</h2>\n      <p>\n        Mana Voori Vantalu operates strictly as an online technology aggregator and logistics facilitator connecting Customers with independent Restaurant Partners in and around Bobbili, Andhra Pradesh. Mana Voori Vantalu does not cook, prepare, or inspect food quality, and acts solely as an intermediary.\n      </p>\n\n      <h2>2. Restaurant Partner Obligations</h2>\n      <ul>\n        <li><strong>Valid FSSAI License:</strong> You must hold and maintain an active 14-digit FSSAI Registration/License and comply with all provisions of the Food Safety and Standards Act, 2006.</li>\n        <li><strong>Menu Parity (No Price Markup):</strong> Prices listed on the Platform must match your regular hotel/counter dining or takeaway prices. No hidden charges or prices above MRP (for packaged beverages/items) are permitted.</li>\n        <li><strong>Packaging &amp; Hygiene:</strong> All orders must be packed in clean, leak-proof, and tamper-proof (sealed) containers. Vegetarian and Non-Vegetarian items must be clearly labeled and separated.</li>\n        <li><strong>Order &amp; Stock Discipline:</strong> Immediately toggle out-of-stock items OFF in the Hotel App. Accept or reject incoming orders within <strong>2 to 5 minutes</strong>. Frequent unexcused cancellations or delays may lead to temporary listing suspension.</li>\n        <li><strong>No Platform Bypassing:</strong> You shall not contact Customers acquired through the Platform to accept direct orders outside the app in order to bypass commission fees.</li>\n      </ul>\n\n      <h2>3. License &amp; Promotional Rights</h2>\n      <p>\n        The Restaurant Partner grants Mana Voori Vantalu a non-exclusive, royalty-free right to display the restaurant's name, logo, menu, and food photographs on the Platform and in local digital/print marketing campaigns.\n      </p>\n\n      <h2>4. Commission, Taxes &amp; Payment Settlement</h2>\n      <ul>\n        <li><strong>Service Fee (Commission):</strong> Mana Voori Vantalu will deduct the agreed commission percentage (e.g., 5% or as agreed in the signed Partner Form) plus applicable GST on the commission from each completed order.</li>\n        <li><strong>GST under Section 9(5):</strong> In accordance with Section 9(5) of the CGST Act, 2017, Mana Voori Vantalu collects and remits the applicable 5% GST on restaurant food services directly to the Government on behalf of the Restaurant Partner.</li>\n        <li><strong>TDS / TCS:</strong> Where applicable under Indian tax laws, statutory TDS/TCS deductions will be made and deposited against the Restaurant Partner's PAN/GSTIN.</li>\n        <li><strong>Settlement Cycle:</strong> Net payable amounts (after deducting commission, applicable taxes, discounts, and valid refund adjustments) will be settled daily at night or the following morning to the Restaurant Partner's registered Bank Account or UPI ID.</li>\n      </ul>\n\n      <h2>5. Cancellations &amp; Refund Adjustments</h2>\n      <div class=\"highlight-box\">\n        <strong>Restaurant-Fault Refunds:</strong><br />\n        If Mana Voori Vantalu is required to refund a Customer due to errors attributable to the Restaurant Partner—such as stale/spoiled food, wrong items, missing items, or poor/leaking packaging—the Company reserves the right to deduct/adjust such refund amount from the Restaurant Partner's next payout settlement.\n      </div>\n\n      <h2>6. Customer Data Privacy</h2>\n      <p>\n        Customer details (name, phone number, address) shared via the Platform must be used strictly for preparing and fulfilling that specific order. You shall not store, sell, share, or use customer phone numbers for external promotions or unsolicited WhatsApp/SMS marketing.\n      </p>\n\n      <h2>7. Warranty &amp; Indemnity (100% Food Liability)</h2>\n      <p>\n        The Restaurant Partner warrants that all food items supplied are fresh, hygienic, and fit for human consumption. You agree to fully indemnify and hold Mana Voori Vantalu harmless against any customer claims, food poisoning complaints, FSSAI penalties, consumer court cases, or damages arising out of food quality, hygiene, or regulatory non-compliance.\n      </p>\n\n      <h2>8. Confidentiality</h2>\n      <p>\n        Both parties agree to keep commercial terms, commission structures, business strategies, and platform data confidential and not disclose them to third parties except as required by law.\n      </p>\n\n      <h2>9. Term &amp; Termination</h2>\n      <ul>\n        <li>Either party may terminate this partnership at any time by giving <strong>7 days' prior written notice</strong>.</li>\n        <li>Mana Voori Vantalu may immediately suspend or terminate your account (and withhold disputed payouts) without notice in case of:\n          <ul>\n            <li>FSSAI non-compliance or severe hygiene complaints;</li>\n            <li>Fraudulent activity, fake orders, or platform bypassing;</li>\n            <li>Continuous failure to fulfill orders for 14 days; or</li>\n            <li>Repeated poor customer ratings or refusal to honor confirmed orders.</li>\n          </ul>\n        </li>\n      </ul>\n\n      <h2>10. Limitation of Liability &amp; Disclaimers</h2>\n      <p>\n        The Platform is provided on an \"as-is\" basis without warranty of uninterrupted service or guaranteed sales volume. Mana Voori Vantalu's aggregate liability for any claim shall not exceed the total value of the specific order in dispute.\n      </p>\n\n      <h2>11. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        These Terms are governed by the laws of India. Parties shall endeavor to resolve any dispute amicably within 15 days. Failing resolution, all disputes shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <h2>12. Modifications</h2>\n      <p>\n        Mana Voori Vantalu reserves the right to revise these Terms or fee structures with prior notice (at least 14 days for commercial fee changes) reflected on the Platform. Continued use of the Platform constitutes acceptance of the updated Terms.\n      </p>\n\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ముఖ్యమైన నిబంధనలు)</h2>\n        <ul>\n          <li><strong>ప్లాట్‌ఫామ్ పాత్ర:</strong> Mana Voori Vantalu కేవలం టెక్నాలజీ మరియు డెలివరీ ప్లాట్‌ఫామ్ మాత్రమే. ఆహారం రుచి, తాజాదనం, పరిశుభ్రత, మరియు నాణ్యతకు 100% బాధ్యత హోటల్ యజమానిదే.</li>\n          <li><strong>FSSAI &amp; ధరలు:</strong> చెల్లుబాటు అయ్యే 14-అంకెల FSSAI లైసెన్స్ తప్పనిసరి. యాప్‌లో ధరలు హోటల్ కౌంటర్ ధరలతో సమానంగా ఉండాలి (అదనపు ధరలు లేదా MRP కంటే ఎక్కువ వేయకూడదు).</li>\n          <li><strong>ప్యాకేజింగ్ &amp; ఆర్డర్లు:</strong> ఆహారాన్ని లీక్ అవ్వకుండా సీల్ చేసిన ప్యాకెట్లలో ఇవ్వాలి, వెజ్/నాన్-వెజ్ స్పష్టంగా గుర్తించాలి. స్టాక్ లేని ఐటమ్స్ వెంటనే ఆఫ్ చేయాలి మరియు 2–5 నిమిషాల్లో ఆర్డర్ యాక్సెప్ట్ చేయాలి.</li>\n          <li><strong>బైపాస్ నిషేధం:</strong> యాప్ ద్వారా వచ్చిన కస్టమర్‌కు నేరుగా ఫోన్ చేసి యాప్ బయట ఆర్డర్లు తీసుకోకూడదు.</li>\n          <li><strong>కమిషన్, GST &amp; సెటిల్మెంట్:</strong> అంగీకరించిన కమిషన్ + వర్తించే GST కట్ చేసి, మిగిలిన మొత్తాన్ని రోజు రాత్రి లేదా మరుసటి రోజు ఉదయం హోటల్ బ్యాంక్/UPI కి జమ చేస్తాము. 5% ఫుడ్ GST (Section 9(5)) కంపెనీయే ప్రభుత్వానికి కడుతుంది.</li>\n          <li><strong>రీఫండ్ సర్దుబాటు:</strong> హోటల్ తప్పు వల్ల (పాడైన ఫుడ్, తప్పు/మిస్సింగ్ ఐటమ్) కస్టమర్‌కు రీఫండ్ ఇవ్వాల్సి వస్తే, ఆ మొత్తాన్ని తర్వాతి పేఅవుట్ నుండి అడ్జస్ట్ చేస్తాము.</li>\n          <li><strong>అగ్రిమెంట్ రద్దు &amp; కోర్టు పరిధి:</strong> ఎవరైనా 7 రోజుల ముందు చెప్పి క్లోజ్ చేసుకోవచ్చు. మోసం లేదా పరిశుభ్రత లోపం ఉంటే వెంటనే తొలగిస్తాము. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి మాత్రమే వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం హోటల్ పార్ట్‌నర్ల అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>",
+    privacy: "<div class=\"mvv-doc-wrap\"><div class=\"container\">\n    <header>\n      <h1>Mana Voori Vantalu</h1>\n      <p>Privacy Policy</p>\n    </header>\n\n    <div class=\"meta\">\n      <span><strong>Location:</strong> Bobbili, Vizianagaram Dist., Andhra Pradesh</span>\n      <span><strong>Effective Date:</strong> December 2026</span>\n    </div>\n\n    <main>\n      <p>\n        <strong>Mana Voori Vantalu</strong> (\"we,\" \"our,\" or \"us\"), operating from Bobbili, Vizianagaram District, Andhra Pradesh, respects your privacy and is committed to protecting the personal data of our Customers, Delivery Partners, and Restaurant Partners in accordance with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.\n      </p>\n\n      <h2>1. Information We Collect</h2>\n      <ul>\n        <li><strong>Account &amp; Profile Details:</strong> Name, mobile phone number, email address, login MPIN/credentials, and language preference (English or Telugu).</li>\n        <li><strong>Location &amp; Delivery Details:</strong> Delivery address, landmarks, and real-time GPS location (while placing orders or actively delivering orders as a Delivery Partner).</li>\n        <li><strong>Order &amp; Payment Information:</strong> Order history, selected items, delivery instructions, and payment/transaction status (UPI/online payment references or Cash on Delivery records). We do not store sensitive card PINs or UPI MPINs.</li>\n        <li><strong>Partner &amp; Restaurant KYC/Compliance Details (Where Applicable):</strong> Aadhaar/PAN/Driving Licence/vehicle details, live selfie verification for Delivery Partners, 14-digit FSSAI details, and bank/UPI settlement details for Restaurant Partners.</li>\n        <li><strong>Device &amp; Technical Information:</strong> Device model, operating system version, app crash logs, and notification tokens to deliver order updates and alerts.</li>\n      </ul>\n\n      <h2>2. How We Use Your Information</h2>\n      <ul>\n        <li>To process food/parcel orders, connect Customers with local Restaurant Partners and independent Delivery Partners in Bobbili, and complete deliveries.</li>\n        <li>To verify payments, process refunds, and settle payouts with Restaurant Partners and Delivery Partners.</li>\n        <li>To enforce safety rules (such as disabling Cash on Delivery between 8:00 PM and 6:00 AM and preventing COD fraud or abuse).</li>\n        <li>To provide customer support, resolve complaints, prevent fraud, and comply with legal or statutory obligations.</li>\n      </ul>\n\n      <h2>3. Information Sharing &amp; Disclosure</h2>\n      <ul>\n        <li><strong>With Restaurant &amp; Delivery Partners:</strong> Necessary order and delivery details (such as customer name, delivery address, phone number for active delivery coordination, and ordered items) are shared with the relevant Restaurant Partner and assigned Delivery Partner to fulfill the order.</li>\n        <li><strong>With Service Providers:</strong> Payment gateways, cloud/database infrastructure, and communication tools may process limited technical or transaction data strictly to operate the Platform.</li>\n        <li><strong>Law Enforcement &amp; Legal Authorities:</strong> We may disclose account, KYC, or transaction records when required by law, court order, or government/police authorities in connection with fraud, COD cash default, food safety violations, or public safety.</li>\n      </ul>\n\n      <h2>4. Data Security &amp; Retention</h2>\n      <p>\n        We implement reasonable technical and organizational safeguards to protect your personal information against unauthorized access, alteration, or loss. We retain data only for as long as necessary to provide services, resolve disputes, and meet tax, accounting, or legal retention requirements.\n      </p>\n\n      <h2>5. Your Rights &amp; Choices</h2>\n      <ul>\n        <li>You may review or update your profile details and address information within the app or by contacting support.</li>\n        <li>You can manage app permissions (such as location, camera, or notifications) in your mobile device settings, though disabling essential permissions may limit certain app features.</li>\n        <li>You may request account deletion or data inquiries by contacting our Grievance Officer below, subject to legal and financial record-retention rules.</li>\n      </ul>\n\n      <h2>6. Grievance Officer &amp; Contact (Bobbili, AP)</h2>\n      <p>\n        In accordance with applicable Indian laws and E-Commerce rules, if you have any questions, concerns, or privacy grievances, please contact our Grievance Officer:\n      </p>\n      <div class=\"info-box\">\n        <strong>Grievance Officer:</strong> Kolla Nagaraju<br />\n        <strong>Business Name:</strong> Mana Voori Vantalu<br />\n        <strong>Address:</strong> Siripurapu Veedhi, Bobbili, Vizianagaram District, Andhra Pradesh - 535558<br />\n        <strong>Grievance Contact Channel:</strong> Email Only (No phone calls / WhatsApp support for grievances)<br />\n        <strong>Email:</strong> manavoorivantalu.official@gmail.com<br />\n        <strong>Response Timeline:</strong> Complaints are acknowledged within 48 hours and resolved within 30 days.\n      </div>\n\n      <h2>7. Governing Law &amp; Jurisdiction</h2>\n      <p>\n        This Privacy Policy is governed by the laws of India. Any dispute arising out of or relating to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts in <strong>Bobbili / Vizianagaram District, Andhra Pradesh</strong>.\n      </p>\n\n      <!-- Telugu Summary Box -->\n      <div class=\"telugu-section\">\n        <h2>తెలుగు సారాంశం (ప్రైవసీ ముఖ్య నిబంధనలు)</h2>\n        <ul>\n          <li><strong>సేకరించే వివరాలు:</strong> మీ పేరు, ఫోన్ నంబర్, డెలివరీ అడ్రస్, లొకేషన్, ఆర్డర్ వివరాలు, పేమెంట్ స్టేటస్, మరియు పార్ట్‌నర్/హోటల్ అయితే KYC/FSSAI/బ్యాంక్ వివరాలు సేకరిస్తాము.</li>\n          <li><strong>వివరాల వినియోగం:</strong> ఆర్డర్లు డెలివరీ చేయడం, పేమెంట్/రీఫండ్/పేఅవుట్ ప్రక్రియలు, రైడర్ల సేఫ్టీ (8:00 PM – 6:00 AM No-COD), మరియు కస్టమర్ సపోర్ట్ కోసం మాత్రమే మీ వివరాలను వాడతాము.</li>\n          <li><strong>వివరాల భద్రత &amp; షేరింగ్:</strong> ఆర్డర్ పూర్తి చేయడానికి అవసరమైన మేరకే హోటల్/డెలివరీ పార్ట్‌నర్‌కు వివరాలు కనిపిస్తాయి. మోసం లేదా చట్టపరమైన అవసరం ఉంటే పోలీసులకు/అధికారులకు అందించవచ్చు.</li>\n          <li><strong>గ్రీవెన్స్ ఆఫీసర్ &amp; కోర్టు పరిధి:</strong> ప్రైవసీ సమస్యలకు బొబ్బిలి ఆఫీస్ గ్రీవెన్స్ ఆఫీసర్‌ను సంప్రదించవచ్చు. వివాదాలు బొబ్బిలి / విజయనగరం (ఆంధ్రప్రదేశ్) కోర్టుల పరిధిలోకి వస్తాయి.</li>\n        </ul>\n        <p class=\"note\">\n          * గమనిక: ఈ తెలుగు సారాంశం అవగాహన కోసం మాత్రమే. ఏదైనా చట్టపరమైన వివాదం తలెత్తితే పై ఇంగ్లీష్ వెర్షన్ మాత్రమే తుది ప్రమాణంగా పరిగణించబడుతుంది.\n        </p>\n      </div>\n    </main>\n\n    <footer>\n      &copy; 2026 Mana Voori Vantalu, Bobbili, Andhra Pradesh. All rights reserved.\n    </footer>\n  </div></div>"
   };
 
   function extractDocInnerHtml(rawHtml) {
@@ -1991,7 +1967,7 @@
     document.getElementById('inAppDocContent').innerHTML = '';
   }
 
-    // REGISTER AS HOTEL — STEP 2 (SUBMIT)
+  // REGISTER AS HOTEL — STEP 2 (SUBMIT)
   document.getElementById('hotelRegStep2Form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!pendingRegData) return showScreen('regStep1View');
@@ -2037,7 +2013,7 @@
     }
 
     setHotelToken(res.token);
-    currentHotel = {
+    persistHotelSession({
       id: res.hotel_id,
       name: pendingRegData.name,
       owner_name: pendingRegData.owner,
@@ -2047,8 +2023,7 @@
       area: pendingRegData.area,
       approval_status: 'PENDING_APPROVAL',
       is_open: false
-    };
-    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    });
     renderPendingScreen(currentHotel);
     showScreen('pendingView');
     toast(t('toast_submitted'));
@@ -2069,7 +2044,14 @@
   async function checkHotelApproval() {
     if (!currentHotel?.id) return;
     const { data } = await db.rpc('hotel_me');
-    if (!data) return;
+    if (!data) {
+      forceLogoutBlockedHotel();
+      return;
+    }
+    if (data.is_blocked) {
+      forceLogoutBlockedHotel(t('toast_blocked'));
+      return;
+    }
     if (data.approval_status === 'APPROVED') {
       toast(t('toast_approved'));
       routeHotelState(data);
@@ -2131,11 +2113,13 @@
       return;
     }
 
+    btn.disabled = true;
     btn.textContent = t('updating_pin');
     const { data: ok, error } = await db.rpc('hotel_change_pin_v2', {
       p_old_pin: oldPin,
       p_new_pin: newPin
     });
+    btn.disabled = false;
     btn.textContent = t('btn_cp_save');
 
     if (error || !ok) {
@@ -2145,15 +2129,16 @@
     }
 
     currentHotel.force_pin_change = false;
-    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    persistHotelSession(currentHotel);
     closeChangePinModal();
     toast(t('toast_pin_updated'));
   });
 
   async function logoutHotel() {
+    if (hotelPollTimer) { clearInterval(hotelPollTimer); hotelPollTimer = null; }
     try { await db.rpc('mvv_logout'); } catch (e) {}
     setHotelToken('');
-    localStorage.removeItem('mvv_hotel_session');
+    persistHotelSession(null);
     location.reload();
   }
 
@@ -2168,7 +2153,6 @@
 
     await refreshAll();
     subscribeRealtime();
-    setInterval(loadHotelOrders, 15000);
   }
 
   function syncShopStatusUI(isOpen) {
@@ -2186,19 +2170,38 @@
     const { data: ok, error } = await db.rpc('hotel_set_open', { p_open: !!isOpen });
     if (error || !ok) { syncShopStatusUI(currentHotel.is_open); return toast(t('err_prefix') + (error ? error.message : 'failed')); }
     currentHotel.is_open = isOpen;
-    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    persistHotelSession(currentHotel);
     syncShopStatusUI(isOpen);
     toast(isOpen ? t('toast_shop_open') : t('toast_shop_closed'));
   }
 
+  // LEVEL 4: Single clean 8s polling timer + ~60s live blocked/session kill-switch
   function subscribeRealtime() {
-    // orders are protected by the session token -> poll every 8s instead of realtime
-    setInterval(() => { if (!document.hidden && currentHotel) loadHotelOrders(); }, 8000);
-    db.channel('hotel-' + currentHotel.id)
-      .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'menu_items', filter: `hotel_id=eq.${currentHotel.id}`
-      }, () => loadHotelMenu())
-      .subscribe();
+    if (!hotelPollTimer) {
+      hotelPollTimer = setInterval(async () => {
+        if (document.hidden || !currentHotel) return;
+        hotelPollTicks += 1;
+        if (hotelPollTicks % 8 === 0) {
+          try {
+            const { data: me } = await db.rpc('hotel_me');
+            if (!me || me.is_blocked || me.approval_status !== 'APPROVED') {
+              forceLogoutBlockedHotel(me?.is_blocked ? t('toast_blocked') : undefined);
+              return;
+            }
+          } catch (_) {}
+        }
+        loadHotelOrders();
+      }, 8000);
+    }
+
+    if (!realtimeSubscribed && currentHotel?.id) {
+      realtimeSubscribed = true;
+      db.channel('hotel-' + currentHotel.id)
+        .on('postgres_changes', {
+          event: '*', schema: 'public', table: 'menu_items', filter: `hotel_id=eq.${currentHotel.id}`
+        }, () => loadHotelMenu())
+        .subscribe();
+    }
   }
 
   async function refreshAll() {
@@ -2225,6 +2228,7 @@
 
   // LIVE ORDERS
   async function loadHotelOrders() {
+    if (!currentHotel?.id) return;
     const { start, end } = istRange(getTodayIST());
     const { data, error } = await db
       .from('orders')
@@ -2346,11 +2350,23 @@
     </div>`;
   }
 
+  // LEVEL 4: Double-tap guards on Accept / Reject / Ready
   async function acceptOrder(orderId) {
-    const { data: ok, error } = await db.rpc('hotel_accept_order', { p_order_id: String(orderId) });
-    if (error || !ok) { loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'Order cannot be accepted')); }
-    toast(t('toast_accepted'));
-    loadHotelOrders();
+    const key = 'accept_' + orderId;
+    if (orderActionInFlight.has(key)) return;
+    orderActionInFlight.add(key);
+    try {
+      const { data: ok, error } = await db.rpc('hotel_accept_order', { p_order_id: String(orderId) });
+      if (error || !ok) {
+        if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel();
+        loadHotelOrders();
+        return toast(t('err_prefix') + (error ? error.message : 'Order cannot be accepted'));
+      }
+      toast(t('toast_accepted'));
+      loadHotelOrders();
+    } finally {
+      orderActionInFlight.delete(key);
+    }
   }
 
   function rejectOrder(orderId) {
@@ -2368,22 +2384,44 @@
   document.getElementById('rejectOrderForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const orderId = document.getElementById('rejectOrderIdInput').value;
-    const reason = (document.getElementById('rejectReasonInput').value || '').trim() || 'Rejected by Hotel';
+    const key = 'reject_' + orderId;
+    if (orderActionInFlight.has(key)) return;
+    orderActionInFlight.add(key);
+    const reason = ((document.getElementById('rejectReasonInput').value || '').trim() || 'Rejected by Hotel').slice(0, 200);
     closeRejectOrderModal();
-    const { data: ok, error } = await db.rpc('hotel_reject_order', { p_order_id: String(orderId), p_reason: reason });
-    if (error || !ok) { loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'Order cannot be rejected')); }
-    toast(t('toast_rejected'));
-    loadHotelOrders();
+    try {
+      const { data: ok, error } = await db.rpc('hotel_reject_order', { p_order_id: String(orderId), p_reason: reason });
+      if (error || !ok) {
+        if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel();
+        loadHotelOrders();
+        return toast(t('err_prefix') + (error ? error.message : 'Order cannot be rejected'));
+      }
+      toast(t('toast_rejected'));
+      loadHotelOrders();
+    } finally {
+      orderActionInFlight.delete(key);
+    }
   });
 
   async function markReady(orderId) {
-    const { data: ok, error } = await db.rpc('hotel_mark_ready', { p_order_id: String(orderId) });
-    if (error || !ok) { loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'Order cannot be marked ready')); }
-    toast(t('toast_marked_ready'));
-    loadHotelOrders();
+    const key = 'ready_' + orderId;
+    if (orderActionInFlight.has(key)) return;
+    orderActionInFlight.add(key);
+    try {
+      const { data: ok, error } = await db.rpc('hotel_mark_ready', { p_order_id: String(orderId) });
+      if (error || !ok) {
+        if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel();
+        loadHotelOrders();
+        return toast(t('err_prefix') + (error ? error.message : 'Order cannot be marked ready'));
+      }
+      toast(t('toast_marked_ready'));
+      loadHotelOrders();
+    } finally {
+      orderActionInFlight.delete(key);
+    }
   }
 
-  // HOTEL SLIDER PHOTOS (3-5 PHOTOS UPLOAD & REMOVE)
+  // HOTEL SLIDER PHOTOS (with MIME & 8 MB validation)
   async function loadHotelPhotos() {
     if (!currentHotel?.id) return;
     const { data, error } = await db
@@ -2394,7 +2432,7 @@
     if (!error && data) {
       hotelPhotos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : [];
       currentHotel.photos = hotelPhotos;
-      localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+      persistHotelSession(currentHotel);
     }
     renderHotelPhotos();
   }
@@ -2463,9 +2501,12 @@
     const files = Array.from(e.target.files || []);
     if (!files.length || !currentHotel?.id) return;
 
+    const validFiles = files.filter(f => ALLOWED_IMG_MIME.test(f.type || '') && f.size <= MAX_IMAGE_BYTES);
+    if (!validFiles.length) return toast(t('toast_invalid_img'));
+
     const remaining = 5 - hotelPhotos.length;
     if (remaining <= 0) return toast(t('toast_max_photos'));
-    const toUpload = files.slice(0, remaining);
+    const toUpload = validFiles.slice(0, remaining);
 
     photoUploading = true;
     renderHotelPhotos();
@@ -2490,7 +2531,7 @@
 
       hotelPhotos = updatedPhotos;
       currentHotel.photos = hotelPhotos;
-      localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+      persistHotelSession(currentHotel);
       toast(t('toast_photo_added'));
     } catch (err) {
       toast(t('toast_photo_fail') + (err.message || err));
@@ -2508,7 +2549,6 @@
     const { data: pOk, error } = await db.rpc('hotel_set_photos', { p_photos: updatedPhotos });
     if (error || !pOk) return toast(t('update_failed') + (error ? error.message : ''));
 
-    // Best-effort cleanup in storage bucket
     if (urlToRemove && urlToRemove.includes('/hotel-photos/')) {
       const storagePath = decodeURIComponent(urlToRemove.split('/hotel-photos/')[1].split('?')[0]);
       if (storagePath) {
@@ -2518,7 +2558,7 @@
 
     hotelPhotos = updatedPhotos;
     currentHotel.photos = hotelPhotos;
-    localStorage.setItem('mvv_hotel_session', JSON.stringify(currentHotel));
+    persistHotelSession(currentHotel);
     renderHotelPhotos();
     toast(t('toast_photo_removed'));
   }
@@ -2542,13 +2582,13 @@
 
   document.getElementById('addMenuForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('newItemName').value.trim();
-    const description = (document.getElementById('newItemDesc')?.value || '').trim();
+    const name = document.getElementById('newItemName').value.trim().slice(0, 80);
+    const description = (document.getElementById('newItemDesc')?.value || '').trim().slice(0, 140);
     const price = Number(document.getElementById('newItemPrice').value);
     const category = document.getElementById('newItemCat').value;
     const btn = document.getElementById('addItemSaveBtn');
 
-    if (!name || price <= 0) return toast(t('err_item_rate'));
+    if (!name || !Number.isFinite(price) || price < 1 || price > 25000) return toast(t('err_rate_range'));
     btn.disabled = true;
     btn.textContent = t('saving');
 
@@ -2560,7 +2600,10 @@
     btn.disabled = false;
     btn.textContent = t('btn_save_item');
 
-    if (error) return toast(t('save_failed') + error.message);
+    if (error) {
+      if (/block/i.test(error.message || '')) return forceLogoutBlockedHotel();
+      return toast(t('save_failed') + error.message);
+    }
     document.getElementById('newItemName').value = '';
     if (document.getElementById('newItemDesc')) document.getElementById('newItemDesc').value = '';
     document.getElementById('newItemPrice').value = '';
@@ -2569,6 +2612,7 @@
   });
 
   async function loadHotelMenu() {
+    if (!currentHotel?.id) return;
     const { data, error } = await db
       .from('menu_items')
       .select('*')
@@ -2635,7 +2679,10 @@
 
   async function toggleItemStock(itemId, isAvail) {
     const { data: ok, error } = await db.rpc('hotel_set_item_available', { p_item_id: String(itemId), p_avail: !!isAvail });
-    if (error || !ok) return toast(t('update_failed') + (error ? error.message : ''));
+    if (error || !ok) {
+      if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel();
+      return toast(t('update_failed') + (error ? error.message : ''));
+    }
     const item = hotelMenu.find(i => i.id === itemId);
     if (item) item.is_available = isAvail;
     renderMenuStock();
@@ -2665,19 +2712,22 @@
   document.getElementById('editMenuForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('editItemId').value;
-    const name = document.getElementById('editItemName').value.trim();
-    const description = (document.getElementById('editItemDesc')?.value || '').trim();
+    const name = document.getElementById('editItemName').value.trim().slice(0, 80);
+    const description = (document.getElementById('editItemDesc')?.value || '').trim().slice(0, 140);
     const price = Number(document.getElementById('editItemPrice').value);
     const category = document.getElementById('editItemCat').value;
 
-    if (!name || price <= 0) return toast(t('err_valid'));
+    if (!name || !Number.isFinite(price) || price < 1 || price > 25000) return toast(t('err_rate_range'));
     const { data: updOk, error: updErr } = await db.rpc('hotel_update_menu_item', {
       p_item_id: String(id), p_name: name, p_description: description || null,
       p_price: price, p_category: category, p_is_veg: editIsVeg
     });
     const error = updErr || (updOk ? null : { message: 'Not saved' });
 
-    if (error) return toast(t('edit_failed') + error.message);
+    if (error) {
+      if (/block/i.test(error.message || '')) return forceLogoutBlockedHotel();
+      return toast(t('edit_failed') + error.message);
+    }
     closeEditMenuModal();
     toast(t('toast_item_updated'));
     loadHotelMenu();
@@ -2708,7 +2758,7 @@
   }
 
   // CUSTOMER RATINGS & COMPLAINTS
-  let reviewRows = null;   // null = loading, string = error, array = data
+  let reviewRows = null;
   async function openRatingsModal() {
     document.getElementById('ratingsModal').classList.remove('hidden');
     reviewRows = null;
