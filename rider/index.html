@@ -1684,23 +1684,14 @@
     toast._t = setTimeout(() => el.style.display = 'none', 2800);
   }
   function mapsLink(url, fallbackQuery) {
-    const rawAll = String(url || '').trim();
-    const urlMatch = rawAll.match(/https?:\/\/[^\s"'<>]+/i);
-    const raw = urlMatch ? urlMatch[0] : '';
-    if (raw) {
-      // 1. Exact !3dLAT!4dLNG coordinates inside full Google Maps place URL
-      const bang = raw.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
-      if (bang) return `https://maps.google.com/?q=${bang[1]},${bang[2]}`;
-      // 2. Exact ?q=LAT,LNG or ?query=LAT,LNG
+    const raw = String(url || '').trim();
+    if (raw && /^https?:\/\//i.test(raw)) {
       const qMatch = raw.match(/[?&](?:q|query)=([^&]+)/i);
-      if (qMatch && qMatch[1]) return `https://maps.google.com/?q=${qMatch[1]}`;
-      // 3. Exact @LAT,LNG
-      const atMatch = raw.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
-      if (atMatch) return `https://maps.google.com/?q=${atMatch[1]},${atMatch[2]}`;
-      // 4. Preserve Google Maps short links (maps.app.goo.gl / goo.gl/maps) & full maps URLs directly!
-      if (/(maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|google\.com\/maps)/i.test(raw)) {
-        return raw;
+      if (qMatch && qMatch[1]) {
+        return `https://maps.google.com/?q=${qMatch[1]}`;
       }
+      if (raw.includes('maps.google.com')) return raw;
+      if (fallbackQuery) return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery)}`;
       return raw;
     }
     return `https://maps.google.com/?q=${encodeURIComponent(fallbackQuery || '')}`;
@@ -1710,7 +1701,7 @@
     window.location.href = url;
   }
   function openFullAddressModal(orderId) {
-    const o = activeOrders.find(x => x.id === orderId);
+    const o = activeOrders.find(x => x.id === orderId) || availableOrders.find(x => x.id === orderId);
     if (!o) return;
     document.getElementById('faCustName').textContent = '👤 ' + displayEntityName(o.customer_name || t('customerWord'));
     document.getElementById('faFullAddress').textContent = '📍 ' + displayEntityName(o.delivery_address || '');
@@ -2528,13 +2519,17 @@
         .not('status', 'in', '("DELIVERED","CANCELLED")')
         .order('created_at', { ascending: true }),
       currentRider.is_online
-        ? db.rpc('get_available_pool_orders')
+        ? db.from('orders')
+            .select('*, hotels(name, phone, area, location_url), order_items(item_name, qty)')
+            .is('rider_id', null)
+            .in('status', ['ACCEPTED', 'PREPARING', 'READY'])
+            .order('created_at', { ascending: true })
         : Promise.resolve({ data: [] })
     ]);
 
     if (myRes.error) return;
     activeOrders = myRes.data || [];
-    availableOrders = Array.isArray(poolRes?.data) ? poolRes.data : [];
+    availableOrders = poolRes.data || [];
     syncRiderLiveGpsState();
 
     const totalRelevant = activeOrders.length + availableOrders.length;
@@ -2588,12 +2583,8 @@
     if (availableOrders.length > 0) {
       availBox.innerHTML = `<h3 style="font-size:15px; color:var(--primary); margin-bottom:8px;">${esc(t('availHeader', { n: availableOrders.length }))}</h3>` +
         availableOrders.map(o => {
-          const rawHotelName = o.hotel_name || o.hotels?.name || '';
-          const rawHotelArea = o.hotel_area || o.hotels?.area || '';
-          const rawDropArea = o.drop_area || o.delivery_address || t('local');
-          const rawItems = Array.isArray(o.items) ? o.items : (o.order_items || []);
-          const hotelName = rawHotelName ? displayEntityName(rawHotelName) : t('hotel');
-          const itemsSummary = rawItems.map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ');
+          const hotelName = o.hotels?.name ? displayEntityName(o.hotels.name) : t('hotel');
+          const itemsSummary = (o.order_items || []).map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ');
           return `
           <div class="card new-pool-card">
             <div class="card-hdr">
@@ -2603,8 +2594,8 @@
               </div>
               <span class="badge b-orange">${esc(t('newRequest'))}</span>
             </div>
-            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">${esc(t('pickupLine', { hotel: hotelName, area: rawHotelArea ? displayEntityName(rawHotelArea) : t('local') }))}</div>
-            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: displayEntityName(rawDropArea) }))}</div>
+            <div style="font-size:14px; font-weight:800; margin-bottom:3px;">${esc(t('pickupLine', { hotel: hotelName, area: o.hotels?.area ? displayEntityName(o.hotels.area) : t('local') }))}</div>
+            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${esc(t('dropLine', { addr: displayEntityName(o.delivery_address) }))}</div>
             <div class="items-strip">🛍️ ${itemsSummary || esc(t('parcelItems'))}</div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:10px;">
               <span>${esc(t('billLbl'))} <strong>${inr(o.customer_total)}</strong> (${esc(payLabel(o.payment_mode))})</span>
