@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mana Voori Vantalu — Hotel Partner Panel</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -489,6 +490,13 @@
       text-align: center; padding: 13px; font-size: 12px; color: #6b7280;
       border-top: 1px solid #e5e7eb; background: #fafafa;
     }
+    @media print {
+      body > *:not(#hotelInvoicePreviewModal) { display: none !important; }
+      #hotelInvoicePreviewModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      #hotelInvoicePreviewModal .modal-card { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border: none !important; }
+      #hotelInvoicePreviewModal .h-inv-toolbar { display: none !important; }
+      #hInvPrevScroll { overflow: visible !important; background: #fff !important; padding: 0 !important; }
+    }
   </style>
 </head>
 <body>
@@ -849,6 +857,24 @@
   </div>
 </div>
 
+<!-- 6D. IN-APP TAX INVOICE PREVIEW & MOBILE PDF EXPORT MODAL (ANDROID WEBVIEW + BROWSER SAFE) -->
+<div id="hotelInvoicePreviewModal" class="modal-bg hidden" style="z-index:140; padding:8px;" onclick="if(event.target===this) closeHotelInvoicePreviewModal()">
+  <div class="modal-card" style="max-width:780px; width:100%; max-height:94vh; padding:0; display:flex; flex-direction:column; overflow:hidden;">
+    <div class="h-inv-toolbar" style="padding:11px 13px; border-bottom:1px solid var(--border); background:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <strong id="hInvPrevTitle" style="font-size:14px; color:var(--dark);">🧾 Tax Invoice</strong>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" id="hInvPdfSaveBtn" onclick="saveHotelInvoicePdf()">⬇️ Save PDF</button>
+        <button type="button" class="btn btn-green btn-sm" id="hInvPdfShareBtn" onclick="shareHotelInvoicePdf()">📤 Share PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printHotelInvoiceFallback()">🖨️ Print</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelInvoicePreviewModal()">✕</button>
+      </div>
+    </div>
+    <div id="hInvPrevScroll" style="flex:1; overflow:auto; background:#f3f4f6; padding:10px;">
+      <div id="hInvPrevContainer" style="background:#fff; border-radius:8px; overflow:hidden;"></div>
+    </div>
+  </div>
+</div>
+
 <!-- 7. MAIN HOTEL PANEL -->
 <div id="appView" class="hidden">
   <header>
@@ -1127,7 +1153,7 @@
     try { db.rpc('mvv_logout'); } catch (_) {}
     setHotelToken('');
     persistHotelSession(null);
-    ['changePinModal', 'editMenuModal', 'rejectOrderModal', 'hotelConfirmModal', 'ratingsModal', 'mpinResetModal'].forEach(id => {
+    ['changePinModal', 'editMenuModal', 'rejectOrderModal', 'hotelConfirmModal', 'ratingsModal', 'mpinResetModal', 'taxBillsModal', 'hotelInvoicePreviewModal'].forEach(id => {
       document.getElementById(id)?.classList.add('hidden');
     });
     showScreen('loginView');
@@ -3358,28 +3384,167 @@
     </div></body></html>`;
   }
 
+  let activeHotelInvoiceHtml = '';
+  let activeHotelInvoiceBaseName = 'MVV_Hotel_Invoice';
+
+  function extractHotelInvBodyAndStyle(fullHtml) {
+    const styleMatch = fullHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+    const bodyMatch = fullHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    let css = styleMatch ? styleMatch[1] : '';
+    css = css.replace(/\bbody\s*\{/g, '#hInvPrevContainer .h-inv-scoped-root{');
+    let inner = bodyMatch ? bodyMatch[1] : fullHtml;
+    inner = inner.replace(/<div class="no-print">[\s\S]*?<\/div>/i, '');
+    return `<style>${css}</style><div class="h-inv-scoped-root" id="hInvPdfTarget">${inner}</div>`;
+  }
+
   function openBillPrintWindow(bill) {
     if (!bill) return;
     const htmlStr = buildHotelTaxInvoiceHtml(bill);
-    const fname = `${bill.invNo.replace(/[^A-Za-z0-9_-]/g, '_')}.html`;
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.open();
-      win.document.write(htmlStr);
-      win.document.close();
-      setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 350);
-    } else {
-      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+    activeHotelInvoiceHtml = htmlStr;
+    activeHotelInvoiceBaseName = bill.invNo.replace(/[^A-Za-z0-9_-]/g, '_');
+    const titleEl = document.getElementById('hInvPrevTitle');
+    if (titleEl) titleEl.textContent = '🧾 ' + activeHotelInvoiceBaseName;
+    const container = document.getElementById('hInvPrevContainer');
+    if (container) container.innerHTML = extractHotelInvBodyAndStyle(htmlStr);
+    const scrollBox = document.getElementById('hInvPrevScroll');
+    if (scrollBox) scrollBox.scrollTop = 0;
+    document.getElementById('hotelInvoicePreviewModal')?.classList.remove('hidden');
+  }
+
+  function closeHotelInvoicePreviewModal() {
+    document.getElementById('hotelInvoicePreviewModal')?.classList.add('hidden');
+  }
+
+  function hotelBlobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onloadend = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  async function buildHotelInvoicePdfBlob() {
+    const target = document.querySelector('#hInvPrevContainer .sheet') || document.getElementById('hInvPdfTarget');
+    if (!target) throw new Error('Invoice preview not ready');
+    if (typeof html2pdf === 'undefined') throw new Error('PDF library still loading — check internet');
+    const opt = {
+      margin: [6, 6, 6, 6],
+      filename: `${activeHotelInvoiceBaseName}.pdf`,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    return await html2pdf().set(opt).from(target).outputPdf('blob');
+  }
+
+  async function saveHotelViaAndroidBridge(blob, filename, mimeType) {
+    try {
+      const bridge = window.AndroidDownloader || window.Android || window.AndroidInterface;
+      if (bridge && typeof bridge.saveBase64File === 'function') {
+        const dataUrl = await hotelBlobToDataUrl(blob);
+        const b64 = String(dataUrl).split(',')[1] || '';
+        if (b64) {
+          bridge.saveBase64File(b64, filename, mimeType || 'application/pdf');
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function triggerHotelDataDownload(blob, filename) {
+    try {
+      const dataUrl = await hotelBlobToDataUrl(blob);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 400);
+    } catch (_) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = fname;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      toast('Tax Invoice downloaded ✓');
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
+  }
+
+  async function saveHotelInvoicePdf() {
+    const btn = document.getElementById('hInvPdfSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ PDF...'; }
+    try {
+      const pdfBlob = await buildHotelInvoicePdfBlob();
+      const pdfName = `${activeHotelInvoiceBaseName}.pdf`;
+      // 1. Native Android APK Bridge (Direct Save to Phone Downloads)
+      if (await saveHotelViaAndroidBridge(pdfBlob, pdfName, 'application/pdf')) {
+        toast(LANG === 'te' ? `✓ PDF సేవ్ అయింది: ${pdfName}` : `PDF saved to Downloads: ${pdfName} ✓`);
+        return;
+      }
+      // 2. Mobile Browser Web Share API
+      const pdfFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (isMobile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({ files: [pdfFile], title: pdfName });
+          toast('PDF ready to Save / Share ✓');
+          return;
+        } catch (shErr) {
+          if (shErr?.name === 'AbortError') return;
+        }
+      }
+      // 3. Standard Browser Download
+      await triggerHotelDataDownload(pdfBlob, pdfName);
+      toast('PDF Download triggered ✓');
+    } catch (err) {
+      toast('PDF error: ' + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⬇️ Save PDF'; }
+    }
+  }
+
+  async function shareHotelInvoicePdf() {
+    const btn = document.getElementById('hInvPdfShareBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+    try {
+      const pdfBlob = await buildHotelInvoicePdfBlob();
+      const pdfName = `${activeHotelInvoiceBaseName}.pdf`;
+      const pdfFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({
+          files: [pdfFile],
+          title: pdfName,
+          text: `${APP_NAME} Tax Invoice (${activeHotelInvoiceBaseName})`
+        });
+        toast('Invoice PDF shared ✓');
+      } else if (await saveHotelViaAndroidBridge(pdfBlob, pdfName, 'application/pdf')) {
+        toast(`PDF saved to Downloads: ${pdfName} ✓`);
+      } else {
+        await triggerHotelDataDownload(pdfBlob, pdfName);
+        toast('PDF Download triggered ✓');
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast('Share error: ' + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📤 Share PDF'; }
+    }
+  }
+
+  function printHotelInvoiceFallback() {
+    if (!activeHotelInvoiceHtml) return;
+    try {
+      const bridge = window.AndroidDownloader || window.Android || window.AndroidInterface;
+      if (bridge && typeof bridge.printPage === 'function') {
+        bridge.printPage(activeHotelInvoiceBaseName);
+        return;
+      }
+    } catch (_) {}
+    window.print();
   }
 
   function openTaxBillsModal() {
