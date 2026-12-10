@@ -817,6 +817,154 @@
       0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
       40% { transform: scale(1.15); opacity: 1; }
     }
+
+    /* ===== V2 UPGRADES: HOME CATEGORY STRIP, ETA, NON-VEG, UPSELL, STICKY CHECKOUT, MAP TOOLTIP ===== */
+    .home-cat-strip {
+      display: flex; gap: 11px; overflow-x: auto; padding: 2px 2px 10px;
+      margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .home-cat-strip::-webkit-scrollbar { display: none; }
+    .home-cat-card {
+      flex: 0 0 auto; display: flex; flex-direction: column; align-items: center;
+      min-width: 64px; cursor: pointer; background: none; border: none; padding: 0;
+    }
+    .home-cat-ico {
+      width: 52px; height: 52px; border-radius: 50%; background: #fff;
+      border: 1.5px solid #eceef3; display: flex; align-items: center; justify-content: center;
+      font-size: 24px; box-shadow: 0 3px 8px rgba(17,24,39,0.05); transition: all 0.15s;
+    }
+    .home-cat-card.active .home-cat-ico {
+      border: 2px solid var(--primary); background: var(--primary-soft);
+      transform: scale(1.05); box-shadow: 0 4px 12px rgba(234,88,12,0.18);
+    }
+    .home-cat-lbl {
+      font-size: 11px; font-weight: 700; color: #374151; margin-top: 5px;
+      white-space: nowrap; text-align: center;
+    }
+    .home-cat-card.active .home-cat-lbl { color: var(--primary-dark); font-weight: 800; }
+
+    .hotel-eta-row {
+      display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+      color: #15803d; margin-top: 4px;
+    }
+    .hotel-card.closed .hotel-eta-row { color: var(--muted); }
+
+    .menu-diet-pills {
+      display: flex; gap: 7px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .nonveg-toggle.active {
+      border-color: var(--red); background: #fee2e2; color: #991b1b;
+    }
+
+    /* Floating Cart Wrapper with Delivery Fee Nudge Strip */
+    .floating-cart-wrap {
+      position: fixed; bottom: 66px; left: 12px; right: 12px; max-width: 656px;
+      margin: 0 auto; z-index: 45; border-radius: 15px; overflow: hidden;
+      box-shadow: 0 8px 24px rgba(17,24,39,0.22);
+    }
+    .floating-cart-nudge {
+      background: #eff6ff; color: #1d4ed8; font-size: 11.5px; font-weight: 800;
+      padding: 6px 12px; text-align: center; border-bottom: 1px solid #dbeafe;
+    }
+    .floating-cart-nudge.unlocked {
+      background: #dcfce7; color: #166534; border-bottom-color: #bbf7d0;
+    }
+    .floating-cart-nudge.warn {
+      background: #fff7ed; color: #9a3412; border-bottom-color: #fed7aa;
+    }
+    .floating-cart-wrap .floating-cart {
+      position: static; border-radius: 0; box-shadow: none; margin: 0; max-width: none;
+    }
+    .floating-menu-btn.above-cart { bottom: 162px; }
+
+    /* Cart Action Pills, Upsell Strip, Receiver Row, Cancellation Note, Sticky Checkout Bar */
+    .cart-action-pills {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+    }
+    .upsell-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .upsell-strip::-webkit-scrollbar { display: none; }
+    .upsell-card {
+      flex: 0 0 142px; background: #f9fafb; border: 1px solid #eceef3;
+      border-radius: 13px; padding: 10px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 8px;
+    }
+    .upsell-name {
+      font-size: 12.5px; font-weight: 700; line-height: 1.28; color: var(--dark);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .upsell-ftr {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .upsell-add-btn {
+      background: #fff7ed; color: var(--primary-dark); border: 1.5px solid var(--primary);
+      border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .receiver-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #f9fafb; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; margin-bottom: 10px; font-size: 12.5px;
+    }
+    .policy-note-box {
+      background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 12px;
+      padding: 11px 13px; font-size: 11.5px; color: #4b5563; line-height: 1.5;
+      margin-bottom: 84px;
+    }
+    .sticky-checkout-bar {
+      position: fixed; bottom: 58px; left: 0; right: 0; z-index: 48;
+      background: #fff; border-top: 1px solid #e5e7eb;
+      box-shadow: 0 -4px 18px rgba(17,24,39,0.1); padding: 9px 12px;
+    }
+    .sticky-checkout-inner {
+      max-width: 680px; margin: 0 auto; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .sticky-pay-switcher {
+      display: flex; flex-direction: column; align-items: flex-start;
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 11px;
+      padding: 6px 11px; cursor: pointer; min-width: 112px; text-align: left;
+    }
+    .sticky-pay-lbl {
+      font-size: 9.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .sticky-pay-val {
+      font-size: 12.5px; font-weight: 800; color: var(--dark); margin-top: 1px;
+      white-space: nowrap;
+    }
+    .sticky-place-btn {
+      flex: 1; background: var(--green); color: #fff; border: none; border-radius: 12px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; font-weight: 800; box-shadow: 0 4px 12px rgba(22,163,74,0.28);
+    }
+    .sticky-place-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+    /* Map Pin Tooltip + Label Chips + Saved Address Distance */
+    .map-pin-tooltip {
+      position: absolute; top: calc(50% - 44px); left: 50%; transform: translate(-50%, -100%);
+      z-index: 405; background: #111827; color: #fff; padding: 6px 11px; border-radius: 9px;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.32); pointer-events: none;
+    }
+    .map-pin-tooltip::after {
+      content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+      border: 6px solid transparent; border-top-color: #111827;
+    }
+    .label-chip-row { display: flex; gap: 7px; margin-bottom: 7px; flex-wrap: wrap; }
+    .label-chip {
+      background: #fff; border: 1.5px solid #d1d5db; border-radius: 999px;
+      padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; color: #374151;
+    }
+    .label-chip.active {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark);
+    }
+    .addr-dist-pill {
+      display: inline-block; font-size: 10.5px; font-weight: 800; color: #15803d;
+      background: #dcfce7; padding: 1px 6px; border-radius: 6px; margin-left: 5px;
+    }
+
   </style>
 </head>
 <body>
@@ -1054,8 +1202,13 @@
     <div id="quickAddAddrForm" class="hidden" style="background:var(--bg); padding:12px; border-radius:12px; border:1px solid var(--border);">
       <input type="hidden" id="qaEditIdx" value="-1" />
       <div class="field">
-        <label>Label (e.g. Home, Office, Shop) *</label>
-        <input type="text" id="qaLabel" placeholder="Home / Office / Shop" />
+        <label>Save Address As *</label>
+        <div class="label-chip-row" id="qaLabelChips">
+          <button type="button" class="label-chip" onclick="pickAddrLabel('qaLabel', 'Home', this)">🏠 Home</button>
+          <button type="button" class="label-chip" onclick="pickAddrLabel('qaLabel', 'Work', this)">💼 Work</button>
+          <button type="button" class="label-chip" onclick="pickAddrLabel('qaLabel', 'Other', this)">📍 Other</button>
+        </div>
+        <input type="text" id="qaLabel" placeholder="Home / Work / Other" />
       </div>
       <div class="field">
         <label>Complete Address / House No / Landmark *</label>
@@ -1091,8 +1244,9 @@
     <div class="map-stage">
       <div id="custPinMapCanvas"></div>
       <div class="map-center-dot"></div>
+      <div class="map-pin-tooltip" id="mpPinTooltip">Move pin to your exact delivery location</div>
       <div class="map-center-pin">📍</div>
-      <button type="button" class="map-gps-float" id="mpMyGpsBtn" onclick="centerMapOnMyGps()">🎯 My GPS</button>
+      <button type="button" class="map-gps-float" id="mpMyGpsBtn" onclick="centerMapOnMyGps()">🎯 Use current location</button>
     </div>
     <div class="map-picker-ftr">
       <div id="mpZoneStatus" class="map-zone-status in-zone">Checking distance...</div>
@@ -1202,6 +1356,9 @@
         </button>
       </div>
 
+      <!-- Zomato-Style Horizontal Food Category Strip -->
+      <div class="home-cat-strip" id="homeCategoryStrip"></div>
+
       <div class="diet-filter-row">
         <button type="button" class="veg-toggle pure-veg-toggle" id="pureVegFilterBtn" onclick="togglePureVegFilter()">🌿 Pure Veg</button>
         <span style="font-size:11.5px; color:var(--green); font-weight:700; background:#f0fdf4; border:1px solid #bbf7d0; padding:5px 10px; border-radius:999px;">✓ Zero Menu Markup</span>
@@ -1234,13 +1391,18 @@
             <h3 id="selectedHotelName" style="font-size:16.5px; font-weight:800; line-height:1.2;"></h3>
             <p id="selectedHotelMeta" style="font-size:11.5px; color:var(--muted); margin-top:2px;"></p>
           </div>
-          <button class="veg-toggle" id="menuVegBtn" onclick="toggleVegFilter()">🟢 Veg</button>
         </div>
 
         <!-- Sticky In-Menu Search Bar -->
         <div class="in-menu-search">
           <span class="s-ico">🔍</span>
           <input type="text" id="menuSearchInput" placeholder="Search dishes in this hotel..." oninput="renderHotelMenu()" />
+        </div>
+
+        <!-- Separate Veg & Non-Veg Filter Pills -->
+        <div class="menu-diet-pills">
+          <button type="button" class="veg-toggle" id="menuVegBtn" onclick="toggleMenuVegFilter()">🟢 Veg</button>
+          <button type="button" class="veg-toggle nonveg-toggle" id="menuNonVegBtn" onclick="toggleMenuNonVegFilter()">🔺 Non-Veg</button>
         </div>
 
         <div class="cat-pills" id="categoryPills"></div>
@@ -1269,13 +1431,20 @@
           <button class="btn btn-outline btn-sm" onclick="clearCartConfirm()">Clear</button>
         </div>
         <div id="cartItemsList"></div>
-        <div style="margin-top:10px;">
-          <button class="btn btn-outline btn-sm" onclick="addMoreFromHotel()">+ Add More Items</button>
+        <div class="cart-action-pills">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addMoreFromHotel()">+ Add More Items</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleCookingNoteInput()">📝 Add a note for restaurant</button>
         </div>
         <!-- Zomato-Style Cooking Instructions Input -->
-        <div class="cooking-note-wrap">
+        <div class="cooking-note-wrap hidden" id="cookingNoteWrap">
           <input type="text" id="chkCookingNote" maxlength="120" placeholder="📝 Add cooking instructions (e.g. Less spicy, no onions)..." />
         </div>
+      </div>
+
+      <!-- Zomato-Style "Complete your meal with" Upsell Strip -->
+      <div id="cartUpsellBox" class="card hidden" style="padding:12px 13px;">
+        <div style="font-size:13.5px; font-weight:800; color:var(--dark); margin-bottom:8px;">✨ Complete your meal with</div>
+        <div class="upsell-strip" id="cartUpsellStrip"></div>
       </div>
 
       <div id="cartNudgeBox" class="nudge-banner hidden"></div>
@@ -1381,7 +1550,32 @@
             </div>
           </div>
 
-          <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:6px;">Payment Mode</label>
+          <!-- Delivery Partner Instructions -->
+          <div class="field">
+            <label>🛵 Delivery Instructions (Optional)</label>
+            <input type="text" id="chkDeliveryNote" maxlength="120" placeholder="e.g. Call on arrival, leave near gate..." />
+          </div>
+
+          <!-- Receiver Details (Order for Self or Family/Friend) -->
+          <div class="receiver-row">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:11px; color:var(--muted); font-weight:700;">RECEIVER DETAILS</div>
+              <div id="receiverSummaryText" style="font-weight:800; color:var(--dark); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Self</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleReceiverEditBox()">Edit</button>
+          </div>
+          <div id="receiverEditBox" class="hidden" style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+            <div class="field">
+              <label>Receiver Name (Optional)</label>
+              <input type="text" id="chkReceiverName" maxlength="50" placeholder="Enter receiver name" oninput="updateReceiverSummary()" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Receiver Phone (Optional)</label>
+              <input type="tel" inputmode="numeric" id="chkReceiverPhone" maxlength="10" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10); updateReceiverSummary();" />
+            </div>
+          </div>
+
+          <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:6px;" id="paymentModeSection">Payment Mode</label>
           <div id="nightCodNotice" class="night-cod-banner hidden">
             🌙 8:00 PM – 6:00 AM: Delivery partner safety kosam Cash on Delivery (COD) available ledu. Online / UPI payment matrame select cheyandi.
           </div>
@@ -1397,6 +1591,12 @@
             Confirm &amp; Place Order
           </button>
         </div>
+      </div>
+
+      <!-- Subtle Cancellation Policy Note -->
+      <div class="policy-note-box">
+        <strong style="color:var(--dark); display:block; margin-bottom:3px;">CANCELLATION POLICY</strong>
+        1-minute (60s) cancellation window is available after confirming your order. Strictly no cancellation or refund after 1 minute as the restaurant starts preparing fresh food.
       </div>
     </div>
   </section>
@@ -1436,13 +1636,33 @@
   🍴 Menu
 </button>
 
-<!-- FLOATING CART BAR -->
-<div id="floatingCartBar" class="floating-cart hidden" onclick="switchTab('cart')">
-  <div>
-    <strong id="floatCartCount">0 Items</strong> • <strong id="floatCartTotal">₹0</strong>
-    <div style="font-size:11px;" id="floatCartHotel"></div>
+<!-- FLOATING CART BAR WITH LIVE DELIVERY-FEE NUDGE STRIP -->
+<div id="floatingCartBar" class="floating-cart-wrap hidden">
+  <div id="floatCartNudge" class="floating-cart-nudge hidden"></div>
+  <div class="floating-cart" onclick="switchTab('cart')">
+    <div>
+      <strong id="floatCartCount">0 Items</strong> • <strong id="floatCartTotal">₹0</strong>
+      <div style="font-size:11px;" id="floatCartHotel"></div>
+    </div>
+    <strong>View Cart →</strong>
   </div>
-  <strong>View Cart →</strong>
+</div>
+
+<!-- STICKY BOTTOM CHECKOUT BAR (ZOMATO STYLE — ONLY ON CART TAB) -->
+<div id="stickyCheckoutBar" class="sticky-checkout-bar hidden">
+  <div class="sticky-checkout-inner">
+    <button type="button" class="sticky-pay-switcher" onclick="toggleStickyPaymentMode()">
+      <span class="sticky-pay-lbl">PAY USING ▴</span>
+      <span class="sticky-pay-val" id="stickyPayModeVal">💵 COD</span>
+    </button>
+    <button type="button" class="sticky-place-btn" id="stickyPlaceOrderBtn" onclick="placeOrder()">
+      <div style="text-align:left; line-height:1.15;">
+        <div id="stickyGrandTotal" style="font-size:15px; font-weight:900;">₹0</div>
+        <div style="font-size:9.5px; opacity:0.9; letter-spacing:0.4px;">TOTAL</div>
+      </div>
+      <span id="stickyPlaceLabel" style="font-size:14.5px; font-weight:800;">Place Order ▸</span>
+    </button>
+  </div>
 </div>
 
 <!-- BOTTOM NAVIGATION -->
@@ -1719,8 +1939,13 @@
         <div id="newAddrFormBox" class="hidden" style="background:var(--bg); padding:10px; border-radius:10px; margin-bottom:10px;">
           <input type="hidden" id="setAddrEditIdx" value="-1" />
           <div class="field">
-            <label>Label (e.g. Home, Office, Amma House) *</label>
-            <input type="text" id="newAddrLabel" placeholder="Home / Office / Friend" />
+            <label>Save Address As *</label>
+            <div class="label-chip-row" id="setLabelChips">
+              <button type="button" class="label-chip" onclick="pickAddrLabel('newAddrLabel', 'Home', this)">🏠 Home</button>
+              <button type="button" class="label-chip" onclick="pickAddrLabel('newAddrLabel', 'Work', this)">💼 Work</button>
+              <button type="button" class="label-chip" onclick="pickAddrLabel('newAddrLabel', 'Other', this)">📍 Other</button>
+            </div>
+            <input type="text" id="newAddrLabel" placeholder="Home / Work / Other" />
           </div>
           <div class="field">
             <label>Full Address &amp; Landmark *</label>
@@ -1934,8 +2159,10 @@
   let myReviewsMap = {};
   let selectedHotel = null;
   let selectedCategory = 'ALL';
+  let homeCategory = 'ALL';
   let vegOnly = false;
   let pureVegOnly = false;
+  let nonVegOnly = false;
   let paymentMode = 'COD';
   let riderTip = 0;
   let checkoutPhoneState = null;
@@ -1960,6 +2187,99 @@
   const LABEL_TE = { Primary:'ప్రాథమిక', Saved:'సేవ్ చేసినది', Address:'చిరునామా', Other:'ఇతర', Home:'ఇల్లు', Office:'ఆఫీస్' };
 
   const DICT = [
+    // ---- 100% Complete Coverage & V2 Zomato Strings ----
+    ['VEG', null, 'వెజ్'],
+    ['MODE', null, 'మోడ్'],
+    ['Bobbili', null, 'బొబ్బిలి'],
+    ['Customer', null, 'కస్టమర్'],
+    ['LEFT', null, 'మిగిలింది'],
+    ['now', null, 'ఇప్పుడు'],
+    ['Edit', null, 'మార్చు'],
+    ['Self', null, 'నేనే'],
+    ['All', null, 'అన్నీ'],
+    ['Drinks', null, 'డ్రింక్స్'],
+    ['Home', null, 'ఇల్లు'],
+    ['Work', null, 'ఆఫీస్'],
+    ['Other', null, 'ఇతర'],
+    ['🏠 Home', null, '🏠 ఇల్లు'],
+    ['💼 Work', null, '💼 ఆఫీస్'],
+    ['📍 Other', null, '📍 ఇతర'],
+    ['Save Address As *', null, 'చిరునామా పేరు *'],
+    ['Home / Work / Other', null, 'ఇల్లు / ఆఫీస్ / ఇతర'],
+    ['Home / Office / Shop', null, 'ఇల్లు / ఆఫీస్ / షాప్'],
+    ['Pin on map or paste link', null, 'మ్యాప్‌లో పిన్ చేయండి లేదా లింక్ పేస్ట్ చేయండి'],
+    ['e.g. Parvathipuram, Salur, Ramabhadrapuram...', null, 'ఉదా. పార్వతీపురం, సాలూరు, రామభద్రపురం...'],
+    ['Move pin to your exact delivery location', null, 'మీ ఖచ్చితమైన డెలివరీ లొకేషన్‌పై పిన్ జరపండి'],
+    ['🎯 Use current location', null, '🎯 ప్రస్తుత లొకేషన్ వాడు'],
+    ['🎯 My GPS', null, '🎯 నా జీపీఎస్'],
+    ['Checking distance...', null, 'దూరం తనిఖీ చేస్తున్నాం...'],
+    ['✓ Confirm Exact Location', null, '✓ ఖచ్చితమైన లొకేషన్ నిర్ధారించు'],
+    ['📍 Pin Your Exact Delivery Location', null, '📍 మీ ఖచ్చితమైన డెలివరీ లొకేషన్ పిన్ చేయండి'],
+    ['Drag map or tap on your house inside the green 2 km circle', null, 'ఆకుపచ్చ 2 కి.మీ సర్కిల్ లోపల మీ ఇంటిపై మ్యాప్ జరపండి'],
+    ['🗺️ Pin on Map', null, '🗺️ మ్యాప్‌లో పిన్'],
+    ['🗺️ Pin', null, '🗺️ పిన్'],
+    ['🗺️ Pin Exact House on Map', null, '🗺️ మ్యాప్‌లో ఇల్లు పిన్ చేయండి'],
+    ['📍 Yes, Share Live GPS', null, '📍 అవును, లైవ్ జీపీఎస్ షేర్ చేయి'],
+    ['🗺️ Pin Another Location (Inside 2 km)', null, '🗺️ వేరే లొకేషన్ పిన్ చేయండి (2 కి.మీ లోపల)'],
+    ['🙋 We Want Your Service', null, '🙋 మా ఏరియాకు సర్వీస్ కావాలి'],
+    ['Service Not Available in Your Area', null, 'మీ ఏరియాలో సర్వీస్ అందుబాటులో లేదు'],
+    ['Currently our service is not available at your location.', null, 'ప్రస్తుతం మీ లొకేషన్‌లో మా సర్వీస్ అందుబాటులో లేదు.'],
+    ['Your Area / Village / Town Name *', null, 'మీ ఏరియా / గ్రామం / పట్టణం పేరు *'],
+    ['I agree to the', null, 'నేను మన ఊరి వంటలు యొక్క'],
+    ['and', null, 'మరియు'],
+    ['of Mana Voori Vantalu.', null, 'అంగీకరిస్తున్నాను.'],
+    ['TAX INVOICE • ORDER RECEIPT', null, 'ట్యాక్స్ ఇన్వాయిస్ • ఆర్డర్ రసీదు'],
+    ['Place of Supply:', null, 'సరఫరా ప్రాంతం:'],
+    ['Andhra Pradesh (37)', null, 'ఆంధ్రప్రదేశ్ (37)'],
+    ['• SAC:', null, '• SAC:'],
+    ['(Restaurant Service u/s 9(5) CGST Act). Computer-generated tax invoice — no signature required.', null, '(రెస్టారెంట్ సర్వీస్ u/s 9(5) CGST యాక్ట్). కంప్యూటర్ జనరేటెడ్ ఇన్వాయిస్ — సంతకం అవసరం లేదు.'],
+    ['⬇️ Download PDF', null, '⬇️ PDF డౌన్‌లోడ్'],
+    ['Taxable Food Value', null, 'పన్ను విధించదగిన ఆహార విలువ'],
+    ['CGST @ 2.5%', null, 'CGST @ 2.5%'],
+    ['SGST @ 2.5%', null, 'SGST @ 2.5%'],
+    ['GST on Delivery', null, 'డెలివరీపై జీఎస్టీ'],
+    ['UPI ID:', null, 'యూపీఐ ఐడీ:'],
+    ['0 Items', null, '0 వంటకాలు'],
+    ['Tap to add delivery address', null, 'డెలివరీ చిరునామా చేర్చడానికి నొక్కండి'],
+    ['✓ GPS Location Attached', null, '✓ జీపీఎస్ లొకేషన్ జతచేయబడింది'],
+    ['✓ Exact Map Pin Attached', null, '✓ ఖచ్చితమైన మ్యాప్ పిన్ జతచేయబడింది'],
+    ['✓ Active', null, '✓ యాక్టివ్'],
+    ['📝 Add a note for restaurant', null, '📝 రెస్టారెంట్‌కు నోట్ చేర్చండి'],
+    ['✨ Complete your meal with', null, '✨ మీ భోజనాన్ని పూర్తి చేయండి'],
+    ['🛵 Delivery Instructions (Optional)', null, '🛵 డెలివరీ సూచనలు (ఐచ్ఛికం)'],
+    ['e.g. Call on arrival, leave near gate...', null, 'ఉదా. రాగానే కాల్ చేయండి, గేట్ దగ్గర ఇవ్వండి...'],
+    ['RECEIVER DETAILS', null, 'తీసుకునే వారి వివరాలు'],
+    ['Receiver Name (Optional)', null, 'తీసుకునే వారి పేరు (ఐచ్ఛికం)'],
+    ['Enter receiver name', null, 'తీసుకునే వారి పేరు ఇవ్వండి'],
+    ['Receiver Phone (Optional)', null, 'తీసుకునే వారి ఫోన్ (ఐచ్ఛికం)'],
+    ['CANCELLATION POLICY', null, 'క్యాన్సిలేషన్ నియమం'],
+    ['1-minute (60s) cancellation window is available after confirming your order. Strictly no cancellation or refund after 1 minute as the restaurant starts preparing fresh food.', null, 'ఆర్డర్ నిర్ధారించిన తర్వాత 1 నిమిషం (60 సెకన్లు) లోపు మాత్రమే క్యాన్సిల్ చేసుకోవచ్చు. 1 నిమిషం తర్వాత హోటల్‌లో తాజా వంట మొదలవుతుంది కాబట్టి క్యాన్సిలేషన్ లేదా రీఫండ్ ఉండదు.'],
+    ['PAY USING ▴', null, 'చెల్లింపు విధానం ▴'],
+    ['💵 COD', null, '💵 నగదు'],
+    ['📲 UPI', null, '📲 యూపీఐ'],
+    ['TOTAL', null, 'మొత్తం'],
+    ['Place Order ▸', null, 'ఆర్డర్ చేయి ▸'],
+    ['Pay via UPI ▸', null, 'యూపీఐ చెల్లించు ▸'],
+    ['✓ Lower delivery fee unlocked!', null, '✓ తక్కువ డెలివరీ ఛార్జ్ అన్‌లాక్ అయింది!'],
+    ['✓ Confirm & Send Now', null, '✓ కన్ఫర్మ్ చేసి ఇప్పుడే పంపండి'],
+    ['✕ Cancel Order (60s)', null, '✕ ఆర్డర్ క్యాన్సిల్ చేయండి (60s)'],
+    ['⏳ Placing Order in 60s...', null, '⏳ 60 సెకన్లలో ఆర్డర్ అవుతుంది...'],
+    ['Tap Confirm & Send Now to skip waiting, or stay until countdown finishes.', null, 'వెయిట్ చేయకుండా ఇప్పుడే పంపడానికి పైన గ్రీన్ బటన్ నొక్కండి.'],
+    ['Rider behavior & on-time delivery gurinchi cheppandi...', 'Tell us about the rider’s behaviour & on-time delivery...', 'రైడర్ ప్రవర్తన & సమయానికి డెలివరీ గురించి చెప్పండి...'],
+    ['Session expired — please login again', null, 'సెషన్ ముగిసింది — దయచేసి మళ్లీ లాగిన్ అవ్వండి'],
+    ['Please wait a moment before trying again', null, 'కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి'],
+    ['Reviews are only allowed for delivered orders', null, 'డెలివరీ అయిన ఆర్డర్లకు మాత్రమే రివ్యూ ఇవ్వవచ్చు'],
+    ['Order reference missing — please try again', null, 'ఆర్డర్ రిఫరెన్స్ లేదు — దయచేసి మళ్లీ ప్రయత్నించండి'],
+    ['PDF download failed — please try again', null, 'PDF డౌన్‌లోడ్ విఫలమైంది — మళ్లీ ప్రయత్నించండి'],
+    ['PDF Invoice downloaded ✓', null, 'PDF బిల్ డౌన్‌లోడ్ అయింది ✓'],
+    ['PDF ready to Save / Share ✓', null, 'PDF సేవ్ / షేర్ చేయడానికి సిద్ధంగా ఉంది ✓'],
+    ['Location permission deny ayyindi — Pin on Map button use cheyandi', 'Location permission denied — please use the Pin on Map button', 'లొకేషన్ అనుమతి నిరాకరించబడింది — మ్యాప్‌లో పిన్ బటన్ వాడండి'],
+    ['Location permission deny ayyindi — map drag chesi pin pettandi', 'Location permission denied — drag the map to place the pin', 'లొకేషన్ అనుమతి నిరాకరించబడింది — మ్యాప్ జరిపి పిన్ పెట్టండి'],
+    ['Inka saved addresses levu. Kindha "+ Add New Address" click cheyandi.', 'No saved addresses yet. Tap "+ Add New Address" below.', 'ఇంకా సేవ్ చేసిన చిరునామాలు లేవు. కింద "+ కొత్త చిరునామా చేర్చండి" నొక్కండి.'],
+    ['Customer:', null, 'కస్టమర్:'],
+    ['Delivery Address:', null, 'డెలివరీ చిరునామా:'],
+    ['MANA VOORI VANTALU', null, 'మన ఊరి వంటలు'],
+
     ['Hotel Rate Menu • Fast Delivery', null, 'హోటల్ ధరలు • ఫాస్ట్ డెలివరీ'],
     ['Mana Voori Vantalu • Hotel Rates', null, 'మన ఊరి వంటలు • హోటల్ ధరలు'],
     ['NEW CUSTOMER REGISTRATION', null, 'కొత్త కస్టమర్ నమోదు'],
@@ -2245,6 +2565,15 @@
 
   const R = '₹[\\d.,]+';
   const PATTERNS = [
+    [new RegExp('^Confirm & Place Order • (' + R + ')$'), null, 'నిర్ధారించి ఆర్డర్ చేయండి • $1'],
+    [new RegExp('^⚠️ Add (' + R + ') more for min order \\((' + R + ')\\)$'), null, '⚠️ కనీస ఆర్డర్ ($2) కోసం ఇంకా $1 చేర్చండి'],
+    [new RegExp('^🎉 Add (' + R + ') more to drop delivery fee to (' + R + ')$'), null, '🎉 ఇంకా $1 చేర్చితే డెలివరీ ఛార్జ్ $2 కి తగ్గుతుంది'],
+    [/^⚡ (\d+–\d+) mins • ([\d.]+ km|\d+ m)$/, null, (m) => '⚡ ' + m[1] + ' నిమి • ' + m[2].replace('km', 'కి.మీ').replace('m', 'మీ')],
+    [/^⚡ (\d+–\d+) mins$/, null, '⚡ $1 నిమి'],
+    [/^📍 (.*?) \((\d{6})\)$/, null, (m) => '📍 ' + (LABEL_TE[m[1]] || m[1]) + ' (' + m[2] + ')'],
+    [/^(\d+) m away$/, null, '$1 మీ దూరం'],
+    [/^([\d.]+) km away$/, null, '$1 కి.మీ దూరం'],
+
     [/^Flat (₹[\d.,]+) delivery fee$/, null, 'ఫ్లాట్ $1 డెలివరీ ఛార్జ్'],
     [new RegExp('^Delivery (' + R + ') \\((' + R + ')\\+ orders\\) • Min order (' + R + ')$'), null, 'డెలివరీ $1 ($2+ ఆర్డర్లకు) • కనీస ఆర్డర్ $3'],
     [/^(\d+) Hotels?$/, null, '$1 హోటళ్లు'],
@@ -2382,6 +2711,8 @@
     document.getElementById('langOptTe')?.classList.toggle('selected', appLang === 'te');
     document.getElementById('langOptEn')?.classList.toggle('selected', appLang === 'en');
     syncPopupLanguageBlocks();
+    if (typeof renderHomeCategoryStrip === 'function') renderHomeCategoryStrip();
+    if (typeof startRotatingSearchPlaceholder === 'function') startRotatingSearchPlaceholder();
     if (typeof hotels !== 'undefined' && hotels.length) {
       renderHotels();
       handleSearch();
@@ -2552,8 +2883,248 @@
     toast(msg || '🚫 Account blocked. Please contact Mana Voori Vantalu support.', 4500);
   }
 
+
+  // ===== V2: HOME CATEGORY STRIP, ROTATING SEARCH PLACEHOLDER & DISTANCE/ETA =====
+  const HOME_CATS = [
+    { key: 'ALL', label: 'All', icon: '🍽️' },
+    { key: 'Biryani', label: 'Biryani', icon: '🍛' },
+    { key: 'Tiffins', label: 'Tiffins', icon: '🥞' },
+    { key: 'Starters', label: 'Starters', icon: '🍗' },
+    { key: 'Meals', label: 'Meals', icon: '🍱' },
+    { key: 'Fast Food', label: 'Fast Food', icon: '🍜' },
+    { key: 'Drinks', label: 'Drinks', icon: '🥤' }
+  ];
+
+  const SEARCH_PH_EN = [
+    "Search 'Biryani'...",
+    "Search 'Dosa'...",
+    "Search 'Fried Rice'...",
+    "Search 'Chicken Curry'...",
+    "Search hotels in Bobbili..."
+  ];
+  const SEARCH_PH_TE = [
+    "'బిర్యానీ' వెతకండి...",
+    "'దోశ' వెతకండి...",
+    "'ఫ్రైడ్ రైస్' వెతకండి...",
+    "'చికెన్ కర్రీ' వెతకండి...",
+    "బొబ్బిలి హోటళ్లు వెతకండి..."
+  ];
+  let searchPhIdx = 0;
+  let searchPhTimer = null;
+
+  function startRotatingSearchPlaceholder() {
+    if (searchPhTimer) clearInterval(searchPhTimer);
+    const applyPh = () => {
+      const inp = document.getElementById('globalSearch');
+      if (!inp || document.activeElement === inp || inp.value.trim()) return;
+      const arr = appLang === 'te' ? SEARCH_PH_TE : SEARCH_PH_EN;
+      inp.placeholder = arr[searchPhIdx % arr.length];
+    };
+    applyPh();
+    searchPhTimer = setInterval(() => {
+      searchPhIdx = (searchPhIdx + 1) % SEARCH_PH_EN.length;
+      applyPh();
+    }, 2800);
+  }
+
+  function renderHomeCategoryStrip() {
+    const el = document.getElementById('homeCategoryStrip');
+    if (!el) return;
+    el.innerHTML = HOME_CATS.map(c => `
+      <button type="button" class="home-cat-card ${homeCategory === c.key ? 'active' : ''}" onclick="selectHomeCategory('${esc(c.key)}')">
+        <div class="home-cat-ico">${c.icon}</div>
+        <span class="home-cat-lbl">${esc(T(c.label))}</span>
+      </button>
+    `).join('');
+  }
+
+  function selectHomeCategory(catKey) {
+    homeCategory = (homeCategory === catKey && catKey !== 'ALL') ? 'ALL' : catKey;
+    renderHomeCategoryStrip();
+    renderHotels();
+    handleSearch();
+  }
+
+  function hotelMatchesHomeCategory(hotel) {
+    if (!homeCategory || homeCategory === 'ALL') return true;
+    const keyLow = homeCategory.toLowerCase();
+    const items = allMenuItems.filter(m => m.hotel_id === hotel.id && m.is_available && (!vegOnly || m.is_veg));
+    return items.some(m => {
+      const cat = String(m.category || '').toLowerCase();
+      const nm = String(m.name || '').toLowerCase();
+      if (keyLow === 'drinks') return /drink|beverage|juice|shake|tea|coffee|soda|water|lassi|cool/i.test(cat + ' ' + nm);
+      if (keyLow === 'fast food') return /fast|noodle|fried rice|manchuri|chinese|roll|burger|pizza|pasta|sandwich|snack/i.test(cat + ' ' + nm);
+      if (keyLow === 'meals') return /meal|thali|curry|main course|rice/i.test(cat + ' ' + nm);
+      if (keyLow === 'tiffins') return /tiffin|dosa|idli|vada|poori|puri|upma|uttapam|parotta|chapati/i.test(cat + ' ' + nm);
+      return cat.includes(keyLow) || nm.includes(keyLow);
+    });
+  }
+
+  function getActiveUserReferenceCoords() {
+    const list = getCustomerAddressList();
+    if (list.length) {
+      const idx = Math.min(Math.max(0, selectedAddrIndex), list.length - 1);
+      const c = extractCoordsFromUrl(list[idx]?.location_url || '');
+      if (c) return c;
+    }
+    if (lastDetectedCoords && lastDetectedCoords.lat && lastDetectedCoords.lng) return lastDetectedCoords;
+    return { lat: SERVICE_CENTER_LAT, lng: SERVICE_CENTER_LNG };
+  }
+
+  function getHotelEtaDistanceText(hotel) {
+    const hCoords = extractCoordsFromUrl(hotel?.location_url || '');
+    if (!hCoords) return '⚡ 20–30 mins';
+    const ref = getActiveUserReferenceCoords();
+    const straightKm = haversineKm(ref.lat, ref.lng, hCoords.lat, hCoords.lng);
+    const roadKm = straightKm * 1.25;
+    if (!Number.isFinite(roadKm) || roadKm > 25) return '⚡ 20–30 mins';
+    const minMins = Math.max(15, Math.round(14 + roadKm * 4));
+    const maxMins = minMins + 8;
+    const distStr = roadKm < 1 ? `${Math.max(100, Math.round((roadKm * 1000) / 50) * 50)} m` : `${roadKm.toFixed(1)} km`;
+    return `⚡ ${minMins}–${maxMins} mins • ${distStr}`;
+  }
+
+  function pickAddrLabel(inputId, val, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (inp) inp.value = val;
+    const row = btnEl?.parentElement;
+    if (row) row.querySelectorAll('.label-chip').forEach(c => c.classList.toggle('active', c === btnEl));
+  }
+
+  function toggleCookingNoteInput() {
+    const wrap = document.getElementById('cookingNoteWrap');
+    if (!wrap) return;
+    const isHidden = wrap.classList.toggle('hidden');
+    if (!isHidden) setTimeout(() => document.getElementById('chkCookingNote')?.focus(), 50);
+  }
+
+  function toggleReceiverEditBox() {
+    document.getElementById('receiverEditBox')?.classList.toggle('hidden');
+  }
+
+  function updateReceiverSummary() {
+    const el = document.getElementById('receiverSummaryText');
+    if (!el) return;
+    const rName = (document.getElementById('chkReceiverName')?.value || '').trim();
+    const rPhone = (document.getElementById('chkReceiverPhone')?.value || '').trim();
+    if (rName || rPhone) {
+      el.textContent = [rName || customer?.name || '', rPhone ? `+91 ${rPhone}` : (customer?.phone ? `+91 ${customer.phone}` : '')].filter(Boolean).join(', ');
+    } else if (customer) {
+      el.textContent = `${customer.name}, +91 ${customer.phone}`;
+    } else {
+      el.textContent = T('Self');
+    }
+  }
+
+  function renderCartUpsellStrip() {
+    const box = document.getElementById('cartUpsellBox');
+    const strip = document.getElementById('cartUpsellStrip');
+    if (!box || !strip || !cart.hotel_id) { box?.classList.add('hidden'); return; }
+
+    const inCartIds = new Set(cart.items.map(i => i.menu_item_id));
+    let candidates = allMenuItems.filter(m =>
+      m.hotel_id === cart.hotel_id &&
+      m.is_available &&
+      !inCartIds.has(m.id) &&
+      (!vegOnly || m.is_veg)
+    );
+    // Prioritize Drinks, Desserts, Starters, Snacks first
+    const score = (m) => {
+      const s = String(m.category || '') + ' ' + String(m.name || '');
+      if (/drink|beverage|dessert|ice cream|juice|shake|lassi|cool|water|soda/i.test(s)) return 1;
+      if (/starter|snack|soup|roti|naan|parotta|papad|raita/i.test(s)) return 2;
+      return 3;
+    };
+    candidates.sort((a, b) => score(a) - score(b) || Number(a.price) - Number(b.price));
+    candidates = candidates.slice(0, 8);
+
+    if (!candidates.length) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    strip.innerHTML = candidates.map(m => `
+      <div class="upsell-card">
+        <div>
+          <span class="veg-icon ${m.is_veg ? '' : 'nonveg'}" style="margin-bottom:4px;">${m.is_veg ? '🟢' : '🔺'}</span>
+          <div class="upsell-name">${esc(displayEntityName(m.name))}</div>
+        </div>
+        <div class="upsell-ftr">
+          <strong style="font-size:13px;">${inr(m.price)}</strong>
+          <button type="button" class="upsell-add-btn" onclick="addUpsellItem('${m.id}')">+ ADD</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addUpsellItem(menuItemId) {
+    addToCart(menuItemId);
+    renderCartPage();
+  }
+
+  function updateStickyCheckoutBar() {
+    const bar = document.getElementById('stickyCheckoutBar');
+    if (!bar) return;
+    const isCartTab = document.getElementById('tab-cart')?.classList.contains('active');
+    const hasItems = cart.items.length > 0;
+    const show = isCartTab && hasItems && Boolean(customer);
+    bar.classList.toggle('hidden', !show);
+    if (!show) return;
+
+    const bill = getBillBreakdown();
+    const payVal = document.getElementById('stickyPayModeVal');
+    if (payVal) payVal.textContent = paymentMode === 'UPI' ? T('📲 UPI') : T('💵 COD');
+    const totEl = document.getElementById('stickyGrandTotal');
+    if (totEl) totEl.textContent = inr(bill.grandTotal);
+    const lblEl = document.getElementById('stickyPlaceLabel');
+    if (lblEl) lblEl.textContent = paymentMode === 'UPI' ? T('Pay via UPI ▸') : T('Place Order ▸');
+    const sBtn = document.getElementById('stickyPlaceOrderBtn');
+    const mainBtn = document.getElementById('placeOrderBtn');
+    if (sBtn && mainBtn) sBtn.disabled = mainBtn.disabled;
+  }
+
+  function toggleStickyPaymentMode() {
+    if (paymentMode === 'COD') {
+      selectPaymentMode('UPI');
+    } else {
+      if (isNightNoCodActive()) {
+        applyNightCodRule();
+        toast(T('8:00 PM – 6:00 AM COD available ledu — Online/UPI matrame select cheyandi'));
+        return;
+      }
+      selectPaymentMode('COD');
+    }
+    updateStickyCheckoutBar();
+  }
+
+  function toggleMenuVegFilter() {
+    if (!vegOnly) {
+      vegOnly = true;
+      nonVegOnly = false;
+    } else {
+      vegOnly = false;
+      pureVegOnly = false;
+    }
+    syncDietFilterButtons();
+    renderHotels();
+    handleSearch();
+    if (selectedHotel) renderHotelMenu();
+  }
+
+  function toggleMenuNonVegFilter() {
+    nonVegOnly = !nonVegOnly;
+    if (nonVegOnly) {
+      vegOnly = false;
+      pureVegOnly = false;
+    }
+    syncDietFilterButtons();
+    if (selectedHotel) renderHotelMenu();
+  }
+
   async function init() {
     startLangObserver();
+    renderHomeCategoryStrip();
+    startRotatingSearchPlaceholder();
     applyLanguage();
     updateAuthUI();
     await Promise.all([loadSettings(), loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()]);
@@ -2758,6 +3329,7 @@
     }
     if (tab === 'orders') renderOrdersTab();
     updateFloatingMenuBtn();
+    updateStickyCheckoutBar();
   }
 
   function goHome() {
@@ -2768,12 +3340,14 @@
   function syncDietFilterButtons() {
     document.getElementById('vegFilterBtn')?.classList.toggle('active', vegOnly);
     document.getElementById('menuVegBtn')?.classList.toggle('active', vegOnly);
+    document.getElementById('menuNonVegBtn')?.classList.toggle('active', nonVegOnly);
     document.getElementById('acctVegSwitch')?.classList.toggle('active', vegOnly);
     document.getElementById('pureVegFilterBtn')?.classList.toggle('active', pureVegOnly);
   }
 
   function toggleVegFilter() {
     vegOnly = !vegOnly;
+    if (vegOnly) nonVegOnly = false;
     if (!vegOnly) pureVegOnly = false;
     syncDietFilterButtons();
     renderHotels();
@@ -2909,6 +3483,7 @@
           <h4>${esc(hNameDisp)}</h4>
           ${rBadge}
         </div>
+        <div class="hotel-eta-row">${esc(getHotelEtaDistanceText(h))}</div>
         <div class="hotel-card-sub">${esc(hAreaDisp)} • ${count} items available</div>
         <div class="hotel-card-ftr">
           <div class="hotel-meta-badges">
@@ -2923,10 +3498,10 @@
 
   function renderHotels() {
     const box = document.getElementById('hotelsContainer');
-    const filteredHotels = hotels.filter(h => hotelMatchesDietFilters(h));
+    const filteredHotels = hotels.filter(h => hotelMatchesDietFilters(h) && hotelMatchesHomeCategory(h));
     document.getElementById('hotelCountLbl').textContent = `${filteredHotels.length} Hotels`;
     if (!filteredHotels.length) {
-      box.innerHTML = `<div class="card empty-box">${vegOnly || pureVegOnly ? 'Ee filter lo items levu.' : 'Hotels list loading or empty.'}</div>`;
+      box.innerHTML = `<div class="card empty-box">${vegOnly || pureVegOnly || homeCategory !== 'ALL' ? 'Ee filter lo items levu.' : 'Hotels list loading or empty.'}</div>`;
       return;
     }
     box.innerHTML = filteredHotels.map(h => buildHotelCardHtml(h)).join('');
@@ -2990,6 +3565,7 @@
     if (!selectedHotel) return;
     let items = allMenuItems.filter(m => m.hotel_id === selectedHotel.id);
     if (vegOnly) items = items.filter(m => m.is_veg);
+    else if (nonVegOnly) items = items.filter(m => !m.is_veg);
     const counts = {};
     items.forEach(i => {
       const c = i.category || 'Main Course';
@@ -3054,6 +3630,7 @@
     if (!selectedHotel) return;
     let items = allMenuItems.filter(m => m.hotel_id === selectedHotel.id);
     if (vegOnly) items = items.filter(m => m.is_veg);
+    else if (nonVegOnly) items = items.filter(m => !m.is_veg);
 
     const categories = ['ALL', ...new Set(items.map(i => i.category || 'Main Course'))];
     document.getElementById('categoryPills').innerHTML = categories.map(cat => `
@@ -3406,8 +3983,9 @@
 
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
-      const cnEl = document.getElementById('chkCookingNote');
-      if (cnEl) cnEl.value = '';
+      ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('cookingNoteWrap')?.classList.add('hidden');
+      document.getElementById('receiverEditBox')?.classList.add('hidden');
       [0, 10, 20, 30, 50].forEach(v => { document.getElementById('tipBtn' + v)?.classList.toggle('selected', v === 0); });
       saveCart();
       refreshVisibleMenus();
@@ -3510,8 +4088,9 @@
         clearPendingUpiOrderState();
       }
       cart = { hotel_id: null, hotel_name: '', items: [] };
-      const cnEl = document.getElementById('chkCookingNote');
-      if (cnEl) cnEl.value = '';
+      ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('cookingNoteWrap')?.classList.add('hidden');
+      document.getElementById('receiverEditBox')?.classList.add('hidden');
       saveCart();
       refreshVisibleMenus();
       renderCartPage();
@@ -3611,10 +4190,23 @@
     const isCartTab = document.getElementById('tab-cart').classList.contains('active');
     const totalQty = cart.items.reduce((s, i) => s + i.qty, 0);
     if (totalQty > 0 && !isCartTab) {
-      const subtotal = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
+      const bill = getBillBreakdown();
       document.getElementById('floatCartCount').textContent = `${totalQty} Item${totalQty > 1 ? 's' : ''}`;
-      document.getElementById('floatCartTotal').textContent = inr(subtotal);
+      document.getElementById('floatCartTotal').textContent = inr(bill.subtotal);
       document.getElementById('floatCartHotel').textContent = displayEntityName(cart.hotel_name);
+      const nudgeEl = document.getElementById('floatCartNudge');
+      if (nudgeEl) {
+        nudgeEl.classList.remove('hidden', 'unlocked', 'warn');
+        if (bill.subtotal < bill.minOrder) {
+          nudgeEl.classList.add('warn');
+          nudgeEl.textContent = `⚠️ Add ${inr(bill.minOrder - bill.subtotal)} more for min order (${inr(bill.minOrder)})`;
+        } else if (bill.subtotal < bill.slab && bill.feeBelow > bill.feeAbove) {
+          nudgeEl.textContent = `🎉 Add ${inr(bill.slab - bill.subtotal)} more to drop delivery fee to ${inr(bill.feeAbove)}`;
+        } else {
+          nudgeEl.classList.add('unlocked');
+          nudgeEl.textContent = '✓ Lower delivery fee unlocked!';
+        }
+      }
       bar.classList.remove('hidden');
     } else {
       bar.classList.add('hidden');
@@ -3690,8 +4282,11 @@
         : `Confirm & Place Order • ${inr(bill.grandTotal)}`;
     }
 
+    renderCartUpsellStrip();
+    updateReceiverSummary();
     syncCheckoutAuthSection();
     applyNightCodRule();
+    updateStickyCheckoutBar();
   }
 
   // CUSTOMER AUTH & HEADER AVATAR
@@ -3885,10 +4480,19 @@
     box.innerHTML = list.map((a, idx) => {
       const isSel = idx === selectedAddrIndex;
       const pin = a.pincode || extractPincodeFromAddress(a.address);
+      const aCoords = extractCoordsFromUrl(a.location_url || '');
+      let distBadge = '';
+      if (aCoords) {
+        const dKm = haversineKm(SERVICE_CENTER_LAT, SERVICE_CENTER_LNG, aCoords.lat, aCoords.lng) * 1.25;
+        if (Number.isFinite(dKm) && dKm < 25) {
+          const dTxt = dKm < 1 ? `${Math.max(50, Math.round((dKm * 1000) / 50) * 50)} m away` : `${dKm.toFixed(1)} km away`;
+          distBadge = `<span class="addr-dist-pill">${esc(dTxt)}</span>`;
+        }
+      }
       return `
       <div class="addr-chip ${isSel ? 'selected' : ''}" onclick="selectAddressFromModal(${idx})">
         <div style="flex:1; min-width:0;">
-          <strong style="font-size:12px; color:var(--primary);">📍 ${esc(a.label || 'Saved')}${pin ? ` (${esc(pin)})` : ''}</strong>
+          <strong style="font-size:12px; color:var(--primary);">📍 ${esc(a.label || 'Saved')}${pin ? ` (${esc(pin)})` : ''}</strong>${distBadge}
           <div style="font-size:12px; color:#374151; margin-top:2px;">${esc(a.address)}</div>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
@@ -4348,12 +4952,12 @@
     if (btn) btn.textContent = '⏳ GPS...';
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        if (btn) btn.textContent = '🎯 My GPS';
+        if (btn) btn.textContent = T('🎯 Use current location');
         pinCurrentLat = pos.coords.latitude; pinCurrentLng = pos.coords.longitude;
         if (pinMap) pinMap.setView([pinCurrentLat, pinCurrentLng], 17);
         updateMapPinZoneStatus();
       },
-      () => { if (btn) btn.textContent = '🎯 My GPS'; toast('Location permission deny ayyindi — map drag chesi pin pettandi'); },
+      () => { if (btn) btn.textContent = T('🎯 Use current location'); toast('Location permission deny ayyindi — map drag chesi pin pettandi'); },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }
@@ -4420,6 +5024,7 @@
       const bill = getBillBreakdown();
       btn.textContent = mode === 'UPI' ? `📲 Pay ${inr(bill.grandTotal)} via UPI` : `Confirm & Place Order • ${inr(bill.grandTotal)}`;
     }
+    updateStickyCheckoutBar();
   }
 
   let pendingUpiUrl = '', upiBypassModal = false, upiPreConfirmedBypass = false, activePendingUpiOrder = null;
@@ -4551,6 +5156,9 @@
     const rawAddress = (document.getElementById('chkAddress').value || '').trim().slice(0, 250);
     const pincode = (document.getElementById('chkPincode')?.value || '').replace(/\D/g, '').trim();
     const cookingNote = (document.getElementById('chkCookingNote')?.value || '').trim().slice(0, 120);
+    const deliveryNote = (document.getElementById('chkDeliveryNote')?.value || '').trim().slice(0, 120);
+    const recvName = (document.getElementById('chkReceiverName')?.value || '').trim().slice(0, 50);
+    const recvPhone = (document.getElementById('chkReceiverPhone')?.value || '').replace(/\D/g, '').slice(0, 10);
     let locUrl = sanitizeSafeUrl((document.getElementById('chkLocUrl').value || '').trim());
     const parsedCoords = extractCoordsFromUrl(locUrl);
     if (parsedCoords) {
@@ -4571,7 +5179,11 @@
       }
     }
     const baseAddress = rawAddress.includes(pincode) ? rawAddress : `${rawAddress} - ${pincode}`;
-    const orderAddressWithNote = cookingNote ? `${baseAddress} [Cooking Note: ${cookingNote}]` : baseAddress;
+    const extraNotes = [];
+    if (cookingNote) extraNotes.push(`Cooking: ${cookingNote}`);
+    if (deliveryNote) extraNotes.push(`Delivery: ${deliveryNote}`);
+    if (recvName || recvPhone) extraNotes.push(`Receiver: ${[recvName, recvPhone].filter(Boolean).join(' ')}`);
+    const orderAddressWithNote = extraNotes.length ? `${baseAddress} [${extraNotes.join(' | ')}]` : baseAddress;
 
     if (paymentMode === 'COD' && !codConfirmedBypass) {
       const bill = getBillBreakdown();
@@ -4681,8 +5293,9 @@
 
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
-      const cnEl = document.getElementById('chkCookingNote');
-      if (cnEl) cnEl.value = '';
+      ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('cookingNoteWrap')?.classList.add('hidden');
+      document.getElementById('receiverEditBox')?.classList.add('hidden');
       [0, 10, 20, 30, 50].forEach(v => { document.getElementById('tipBtn' + v)?.classList.toggle('selected', v === 0); });
       saveCart();
       refreshVisibleMenus();
