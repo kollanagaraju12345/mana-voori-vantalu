@@ -5611,6 +5611,20 @@
         }).from(sheetEl).outputPdf('blob');
         holder.remove();
 
+        // 1. Priority: Native Android APK Bridge (Direct Save to Phone Downloads)
+        try {
+          const bridge = window.AndroidDownloader || window.Android || window.AndroidInterface;
+          if (bridge && typeof bridge.saveBase64File === 'function') {
+            const dataUrlNative = await custBlobToDataUrl(pdfBlob);
+            const b64 = String(dataUrlNative).split(',')[1] || '';
+            if (b64) {
+              bridge.saveBase64File(b64, pdfName, 'application/pdf');
+              toast(appLang === 'te' ? `✓ PDF సేవ్ అయింది: ${pdfName}` : `PDF saved to Downloads: ${pdfName} ✓`);
+              return;
+            }
+          }
+        } catch (_) {}
+
         const pdfFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
         if (isMobile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
