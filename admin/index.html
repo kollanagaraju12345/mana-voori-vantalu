@@ -7,6 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -966,6 +967,44 @@
       <button class="btn btn-outline btn-sm" onclick="closeEntityReviewsModal()">✕</button>
     </div>
     <div id="erBody"></div>
+  </div>
+</div>
+
+<!-- IN-APP TAX INVOICE PREVIEW & MOBILE PDF EXPORT MODAL -->
+<div id="invoicePreviewModal" class="modal-bg hidden" style="z-index:140; padding:8px;" onclick="if(event.target===this) closeInvoicePreviewModal()">
+  <div class="modal-card" style="max-width:780px; width:100%; max-height:94vh; padding:0; display:flex; flex-direction:column; overflow:hidden;">
+    <div style="padding:11px 13px; border-bottom:1px solid var(--border); background:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <strong id="invPrevTitle" style="font-size:14px; color:var(--dark);">🧾 Tax Invoice</strong>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" id="invPdfSaveBtn" onclick="saveActiveInvoicePdf()">⬇️ Save PDF</button>
+        <button type="button" class="btn btn-green btn-sm" id="invPdfShareBtn" onclick="shareActiveInvoicePdf()">📤 Share PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printActiveInvoiceFallback()">🖨️ Print</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeInvoicePreviewModal()">✕</button>
+      </div>
+    </div>
+    <div id="invPrevScroll" style="flex:1; overflow:auto; background:#f3f4f6; padding:10px;">
+      <div id="invPrevContainer" style="background:#fff; border-radius:8px; overflow:hidden;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP MOBILE CSV EXPORT & SHARE MODAL -->
+<div id="csvExportModal" class="modal-bg hidden" style="z-index:142;" onclick="if(event.target===this) closeCsvExportModal()">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="card-hdr">
+      <h4>📊 Monthly GST CSV Ready</h4>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeCsvExportModal()">✕</button>
+    </div>
+    <p id="csvExportMeta" style="font-size:12.5px; color:#374151; margin-bottom:12px; line-height:1.45;"></p>
+    <div style="display:grid; gap:8px;">
+      <button type="button" class="btn btn-green btn-block" id="csvShareBtn" onclick="shareMonthlyGstCsv()">📤 Share CSV File (WhatsApp / Drive / Files)</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="downloadMonthlyGstCsvDirect()">⬇️ Download CSV to Phone</button>
+      <button type="button" class="btn btn-outline btn-block" onclick="copyMonthlyGstCsv()">📋 Copy Full CSV Data</button>
+      <button type="button" class="btn btn-dark btn-block" onclick="whatsappMonthlyGstSummary()">📲 Send Month Summary on WhatsApp</button>
+    </div>
+    <p style="font-size:11px; color:var(--muted); margin-top:10px; line-height:1.4;">
+      Tip: If your mobile app blocks direct File Manager downloads, tap <strong>Share CSV File</strong> to save directly to <em>Google Drive / Files</em> or send to your CA on WhatsApp.
+    </p>
   </div>
 </div>
 
@@ -4055,24 +4094,144 @@
     toast('Business GSTIN & FSSAI saved ✓');
   }
 
+  let activeInvoiceHtml = '';
+  let activeInvoiceBaseName = 'MVV_Invoice';
+
+  function extractInvoiceBodyAndStyle(fullHtml) {
+    const styleMatch = fullHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+    const bodyMatch = fullHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    let css = styleMatch ? styleMatch[1] : '';
+    // Scope body/print styles safely inside #invPrevContainer
+    css = css.replace(/\bbody\s*\{/g, '#invPrevContainer .inv-scoped-root{');
+    let inner = bodyMatch ? bodyMatch[1] : fullHtml;
+    inner = inner.replace(/<div class="no-print">[\s\S]*?<\/div>/i, '');
+    return `<style>${css}</style><div class="inv-scoped-root" id="invPdfTarget">${inner}</div>`;
+  }
+
   function openPrintableHtml(htmlStr, filename) {
+    activeInvoiceHtml = htmlStr;
+    activeInvoiceBaseName = String(filename || 'MVV_Invoice').replace(/\.(html|pdf)$/i, '');
+    const titleEl = document.getElementById('invPrevTitle');
+    if (titleEl) titleEl.textContent = '🧾 ' + activeInvoiceBaseName;
+    const container = document.getElementById('invPrevContainer');
+    if (container) container.innerHTML = extractInvoiceBodyAndStyle(htmlStr);
+    const scrollBox = document.getElementById('invPrevScroll');
+    if (scrollBox) scrollBox.scrollTop = 0;
+    document.getElementById('invoicePreviewModal')?.classList.remove('hidden');
+  }
+
+  function closeInvoicePreviewModal() {
+    document.getElementById('invoicePreviewModal')?.classList.add('hidden');
+  }
+
+  function blobToBase64DataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function buildActiveInvoicePdfBlob() {
+    const target = document.querySelector('#invPrevContainer .sheet') || document.getElementById('invPdfTarget');
+    if (!target) throw new Error('Invoice preview not ready');
+    if (typeof html2pdf === 'undefined') throw new Error('PDF library still loading — check internet');
+    const opt = {
+      margin: [6, 6, 6, 6],
+      filename: `${activeInvoiceBaseName}.pdf`,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    return await html2pdf().set(opt).from(target).outputPdf('blob');
+  }
+
+  function triggerDataOrBlobDownload(blob, filename, mimeType) {
+    // 1. Try Data URI first (works better in Android WebViews that ignore blob: URLs)
+    blobToBase64DataUrl(blob).then((dataUrl) => {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => link.remove(), 400);
+    }).catch(() => {
+      // 2. Fallback to blob URL
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+  }
+
+  async function saveActiveInvoicePdf() {
+    const btn = document.getElementById('invPdfSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Creating PDF...'; }
+    try {
+      const pdfBlob = await buildActiveInvoicePdfBlob();
+      const pdfName = `${activeInvoiceBaseName}.pdf`;
+      // On mobile Android WebViews, direct download is often blocked -> try native Android Bridge or Share if available, else Data URI download
+      const pdfFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (isMobile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({ files: [pdfFile], title: pdfName });
+          toast('PDF ready to Save / Share ✓');
+          return;
+        } catch (shErr) {
+          if (shErr?.name === 'AbortError') return;
+        }
+      }
+      triggerDataOrBlobDownload(pdfBlob, pdfName, 'application/pdf');
+      toast('PDF Download triggered ✓ (Check Downloads or use Share PDF)');
+    } catch (err) {
+      toast('PDF error: ' + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⬇️ Save PDF'; }
+    }
+  }
+
+  async function shareActiveInvoicePdf() {
+    const btn = document.getElementById('invPdfShareBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Preparing...'; }
+    try {
+      const pdfBlob = await buildActiveInvoicePdfBlob();
+      const pdfName = `${activeInvoiceBaseName}.pdf`;
+      const pdfFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({
+          files: [pdfFile],
+          title: pdfName,
+          text: `${APP_NAME} Tax Invoice (${activeInvoiceBaseName})`
+        });
+        toast('Invoice PDF shared ✓');
+      } else {
+        triggerDataOrBlobDownload(pdfBlob, pdfName, 'application/pdf');
+        toast('Direct Share not supported here — PDF download triggered ✓');
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast('Share error: ' + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📤 Share PDF'; }
+    }
+  }
+
+  function printActiveInvoiceFallback() {
+    if (!activeInvoiceHtml) return;
     const win = window.open('', '_blank');
     if (win) {
       win.document.open();
-      win.document.write(htmlStr);
+      win.document.write(activeInvoiceHtml);
       win.document.close();
       setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 350);
     } else {
-      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      toast('Invoice downloaded ✓ (Open & Save as PDF)');
+      window.print();
     }
   }
 
@@ -4390,8 +4549,10 @@
     openPrintableHtml(htmlStr, `${commInvNo.replace(/[^A-Za-z0-9_-]/g, '_')}.html`);
   }
 
-  function exportMonthlyGstCsv() {
-    if (!cachedMonthlyGstOrders.length) return toast('No delivered orders loaded for this month');
+  let cachedCsvText = '';
+  let cachedCsvFileName = 'MVV_GST_Report.csv';
+
+  function buildMonthlyGstCsvString() {
     const headers = [
       'Invoice_No', 'Order_Code', 'Date_IST', 'Hotel_Name', 'Hotel_GSTIN', 'Payment_Mode',
       'Food_Taxable', 'Food_CGST_2.5', 'Food_SGST_2.5', 'Delivery_Fee', 'Delivery_GST',
@@ -4422,18 +4583,98 @@
         calcAdminOrderNetProfit(o).toFixed(2)
       ].map(escCsv).join(',');
     });
+    return headers.join(',') + '\n' + rows.join('\n');
+  }
 
-    const csv = headers.join(',') + '\n' + rows.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `MVV_GST_Report_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast('Monthly GST CSV downloaded for CA ✓');
+  function exportMonthlyGstCsv() {
+    if (!cachedMonthlyGstOrders.length) return toast('No delivered orders loaded for this month');
+    const monthStr = cachedMonthlyGstMonth || getMonthIST();
+    cachedCsvText = buildMonthlyGstCsvString();
+    cachedCsvFileName = `MVV_GST_Report_${monthStr}.csv`;
+    const metaEl = document.getElementById('csvExportMeta');
+    if (metaEl) {
+      metaEl.innerHTML = `File: <strong>${esc(cachedCsvFileName)}</strong><br/>Total Delivered Orders: <strong>${cachedMonthlyGstOrders.length}</strong>`;
+    }
+    document.getElementById('csvExportModal')?.classList.remove('hidden');
+  }
+
+  function closeCsvExportModal() {
+    document.getElementById('csvExportModal')?.classList.add('hidden');
+  }
+
+  function downloadMonthlyGstCsvDirect() {
+    if (!cachedCsvText) return toast('Load month first');
+    const blob = new Blob(['\uFEFF' + cachedCsvText], { type: 'text/csv;charset=utf-8' });
+    triggerDataOrBlobDownload(blob, cachedCsvFileName, 'text/csv');
+    toast('CSV Download triggered ✓ (Check Downloads or use Share CSV)');
+  }
+
+  async function shareMonthlyGstCsv() {
+    if (!cachedCsvText) return toast('Load month first');
+    const btn = document.getElementById('csvShareBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Opening Share...'; }
+    try {
+      const csvFile = new File(['\uFEFF' + cachedCsvText], cachedCsvFileName, { type: 'text/csv' });
+      if (navigator.canShare && navigator.canShare({ files: [csvFile] })) {
+        await navigator.share({
+          files: [csvFile],
+          title: cachedCsvFileName,
+          text: `${APP_NAME} Monthly GST Report (${cachedMonthlyGstMonth || getMonthIST()})`
+        });
+        toast('CSV shared ✓');
+      } else if (navigator.share) {
+        await navigator.share({
+          title: cachedCsvFileName,
+          text: cachedCsvText
+        });
+        toast('CSV text shared ✓');
+      } else {
+        downloadMonthlyGstCsvDirect();
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast('Share failed — try Copy CSV Data');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📤 Share CSV File (WhatsApp / Drive / Files)'; }
+    }
+  }
+
+  function copyMonthlyGstCsv() {
+    if (!cachedCsvText) return toast('Load month first');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cachedCsvText).then(() => toast('Full CSV copied to clipboard ✓')).catch(() => fallbackCopyText(cachedCsvText));
+    } else {
+      fallbackCopyText(cachedCsvText);
+    }
+  }
+
+  function fallbackCopyText(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Full CSV copied ✓'); } catch (_) { toast('Copy failed'); }
+    ta.remove();
+  }
+
+  function whatsappMonthlyGstSummary() {
+    if (!cachedMonthlyGstOrders.length) return toast('Load month first');
+    const monthStr = cachedMonthlyGstMonth || getMonthIST();
+    const shops = Object.values(cachedMonthlyShopMap || {});
+    const totalSales = cachedMonthlyGstOrders.reduce((s, o) => s + Number(o.food_subtotal || 0), 0);
+    const totalGst = cachedMonthlyGstOrders.reduce((s, o) => s + (Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0))), 0);
+    const totalProfit = cachedMonthlyGstOrders.reduce((s, o) => s + calcAdminOrderNetProfit(o), 0);
+    const shopLines = shops.map(s => `• ${s.name}: ${s.orders} orders | Sales ${inr(s.foodSales)} | Comm+GST ${inr(s.commBase + s.commGst)} | Total GST ${inr(s.gstCollected)}`).join('\n');
+    const msg = [
+      `📊 *${APP_NAME} — Monthly GST Summary (${monthStr})*`,
+      `Orders: ${cachedMonthlyGstOrders.length} | Food Sales: ${inr(totalSales)}`,
+      `Total GST Reserve: ${inr(totalGst)} | Net Profit: ${inr(totalProfit)}`,
+      ``,
+      `*Shop-Wise Breakdown:*`,
+      shopLines
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
 initAuth();
