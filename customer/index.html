@@ -1083,6 +1083,16 @@
     }
     .sup-history-card.unread { border: 1.5px solid var(--primary); background: #fffaf5; }
 
+
+    .sup-order-pick-item {
+      background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 11px;
+      padding: 9px 11px; margin-bottom: 7px; cursor: pointer; transition: all 0.12s;
+    }
+    .sup-order-pick-item.selected {
+      border-color: var(--primary); background: #fff7ed;
+    }
+    .sup-order-pick-item:active { transform: scale(0.99); }
+
   </style>
 </head>
 <body>
@@ -1849,9 +1859,19 @@
     </div>
   </div>
 
-  <!-- VIEW 2: AFTER DELIVERY / GENERAL HELP (ISSUE OPTIONS + PAST CHATS) -->
+  <!-- VIEW 2: AFTER DELIVERY / GENERAL HELP (ORDER PICKER + ISSUE OPTIONS + PAST CHATS) -->
   <div id="supView-MENU" class="support-body hidden">
     <div id="supMenuOrderBanner" class="card hidden" style="padding:10px 12px; margin-bottom:10px; background:#f0fdf4; border-color:#86efac;"></div>
+
+    <!-- Step 1: Select Order Picker (Shown when opened from Account or when tapping Change) -->
+    <div id="supOrderPickerCard" class="card hidden" style="padding:12px 13px; margin-bottom:10px; border:1.5px solid #fed7aa;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+        <strong style="font-size:13.5px; color:var(--primary-dark);">📦 Select Order for Support</strong>
+        <span style="font-size:11px; color:var(--muted);" id="supOrderPickerCount"></span>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">Choose which order you need help with so our team sees full order details.</div>
+      <div id="supOrderPickerList" style="max-height:220px; overflow-y:auto;"></div>
+    </div>
 
     <div class="card" style="padding:13px;">
       <div style="font-size:14px; font-weight:800; margin-bottom:4px;">How can we help you?</div>
@@ -2412,6 +2432,10 @@
   const DICT = [
     // ---- 100% Complete Coverage & V2 Zomato Strings ----
     // ---- V5 Support Center Bilingual Strings ----
+    ['📦 Select Order for Support', null, '📦 సపోర్ట్ కోసం ఆర్డర్ ఎంచుకోండి'],
+    ['Choose which order you need help with so our team sees full order details.', null, 'మీకు ఏ ఆర్డర్ గురించి సహాయం కావాలో ఎంచుకోండి — మా టీమ్‌కు పూర్తి ఆర్డర్ వివరాలు కనిపిస్తాయి.'],
+    ['💬 General Query (Not about an order)', null, '💬 సాధారణ ప్రశ్న (ఆర్డర్ గురించి కాదు)'],
+    ['Change Order', null, 'ఆర్డర్ మార్చు'],
     ['Instant order help & live support chat', null, 'తక్షణ ఆర్డర్ సహాయం & లైవ్ సపోర్ట్ చాట్'],
     ['💬 Help & Support', null, '💬 సహాయం & సపోర్ట్'],
     ['💬 Help', null, '💬 సహాయం'],
@@ -6310,10 +6334,101 @@
     document.getElementById('supportCenterModal')?.classList.add('hidden');
   }
 
-  function openSupportCenter(orderId = null) {
+  function renderSupportOrderPicker() {
+    const card = document.getElementById('supOrderPickerCard');
+    const listEl = document.getElementById('supOrderPickerList');
+    const cntEl = document.getElementById('supOrderPickerCount');
+    if (!card || !listEl) return;
+
+    const recent = (cachedMyOrders || []).slice(0, 10);
+    if (cntEl) cntEl.textContent = recent.length ? `${recent.length} recent` : '';
+
+    const generalRow = `
+      <div class="sup-order-pick-item ${supContextOrder === null ? 'selected' : ''}" onclick="chooseSupportOrder(null)">
+        <div style="font-size:12.5px; font-weight:800; color:var(--dark);">💬 ${esc(T('💬 General Query (Not about an order)').replace(/^💬\s*/, ''))}</div>
+      </div>`;
+
+    if (!recent.length) {
+      listEl.innerHTML = generalRow;
+      return;
+    }
+
+    listEl.innerHTML = recent.map(o => {
+      const isLive = !['DELIVERED', 'CANCELLED'].includes(o.status);
+      const isSel = supContextOrder && supContextOrder.id === o.id;
+      const hName = displayEntityName(o.hotels?.name || 'Hotel');
+      const itemsShort = (o.order_items || []).map(i => `${i.qty}× ${displayEntityName(i.item_name)}`).join(', ');
+      return `
+      <div class="sup-order-pick-item ${isSel ? 'selected' : ''}" onclick="chooseSupportOrder('${o.id}')">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:12.5px;">${esc(o.order_code)} • ${esc(hName)}</strong>
+          <span class="badge ${o.status === 'DELIVERED' ? 'b-green' : o.status === 'CANCELLED' ? 'b-red' : 'b-orange'}">${isLive ? (appLang === 'te' ? 'లైవ్' : 'LIVE') : esc(o.status)}</span>
+        </div>
+        ${itemsShort ? `<div style="font-size:11.5px; color:#374151; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(itemsShort)}</div>` : ''}
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;">${inr(o.customer_total)} • ${fmtDateTime(o.created_at)}</div>
+      </div>`;
+    }).join('') + generalRow;
+  }
+
+  function renderSelectedSupportOrderBanner() {
+    const banner = document.getElementById('supMenuOrderBanner');
+    const picker = document.getElementById('supOrderPickerCard');
+    if (!banner) return;
+    if (supContextOrder) {
+      const o = supContextOrder;
+      const hName = displayEntityName(o.hotels?.name || 'Hotel');
+      const itemsShort = (o.order_items || []).map(i => `${i.qty}× ${displayEntityName(i.item_name)}`).join(', ');
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div style="min-width:0; flex:1;">
+            <strong style="font-size:13px;">🧾 ${esc(o.order_code)} • ${esc(hName)}</strong>
+            ${itemsShort ? `<div style="font-size:11.5px; color:#166534; margin-top:2px;">${esc(itemsShort)}</div>` : ''}
+            <div style="font-size:11px; color:#15803d; margin-top:2px;">${inr(o.customer_total)} • ${esc(o.status)} • ${fmtDateTime(o.created_at)}</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px; flex-shrink:0;" onclick="showSupportOrderPickerAgain()">${esc(T('Change Order'))}</button>
+        </div>`;
+      picker?.classList.add('hidden');
+    } else {
+      banner.classList.add('hidden');
+      picker?.classList.remove('hidden');
+      renderSupportOrderPicker();
+    }
+  }
+
+  function showSupportOrderPickerAgain() {
+    const picker = document.getElementById('supOrderPickerCard');
+    if (picker) {
+      picker.classList.remove('hidden');
+      renderSupportOrderPicker();
+    }
+  }
+
+  function chooseSupportOrder(orderId) {
+    if (!orderId) {
+      supContextOrder = null;
+      document.getElementById('supMenuOrderBanner')?.classList.add('hidden');
+      renderSupportOrderPicker();
+      return;
+    }
+    const found = cachedMyOrders.find(x => x.id === orderId) || null;
+    if (!found) return;
+    const isLive = !['DELIVERED', 'CANCELLED'].includes(found.status);
+    if (isLive) {
+      openSupportCenter(found.id);
+      return;
+    }
+    supContextOrder = found;
+    renderSelectedSupportOrderBanner();
+  }
+
+  async function openSupportCenter(orderId = null) {
     if (!customer) { openAuthModal(); return; }
-    supContextOrder = orderId ? (cachedMyOrders.find(x => x.id === orderId) || null) : null;
     document.getElementById('supportCenterModal')?.classList.remove('hidden');
+    if (!cachedMyOrders.length) {
+      try { await loadMyOrders(); } catch (_) {}
+    }
+    supContextOrder = orderId ? (cachedMyOrders.find(x => x.id === orderId) || null) : null;
 
     const isLiveOrder = supContextOrder && !['DELIVERED', 'CANCELLED'].includes(supContextOrder.status);
     if (isLiveOrder) {
@@ -6338,21 +6453,10 @@
       return;
     }
 
-    // MODE B: AFTER DELIVERY / CANCELLED / GENERAL HELP — ISSUE OPTIONS + LIVE ADMIN CHAT
+    // MODE B: AFTER DELIVERY / CANCELLED / GENERAL HELP — ORDER PICKER + ISSUE OPTIONS + LIVE ADMIN CHAT
     showSupportView('MENU');
     document.getElementById('supNewQueryCard')?.classList.add('hidden');
-    const banner = document.getElementById('supMenuOrderBanner');
-    if (supContextOrder && banner) {
-      const hName = displayEntityName(supContextOrder.hotels?.name || 'Hotel');
-      banner.classList.remove('hidden');
-      banner.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <strong style="font-size:13px;">🧾 ${esc(supContextOrder.order_code)} • ${esc(hName)}</strong>
-          <span class="badge ${supContextOrder.status === 'DELIVERED' ? 'b-green' : 'b-red'}">${esc(supContextOrder.status)}</span>
-        </div>`;
-    } else if (banner) {
-      banner.classList.add('hidden');
-    }
+    renderSelectedSupportOrderBanner();
     loadCustomerSupportChats();
   }
 
@@ -6439,9 +6543,17 @@
   }
 
   function selectSupportIssue(categoryName) {
+    const needsOrder = categoryName !== 'Others' && cachedMyOrders.length > 0;
+    if (needsOrder && !supContextOrder) {
+      showSupportOrderPickerAgain();
+      document.getElementById('supOrderPickerCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast(appLang === 'te' ? 'ముందుగా పైన ఏ ఆర్డర్ గురించి సమస్య ఉందో ఎంచుకోండి' : 'Please select which order this issue is about first');
+      return;
+    }
     supSelectedCategory = categoryName;
     const lbl = document.getElementById('supSelectedIssueLbl');
-    if (lbl) lbl.textContent = `💬 ${categoryName}`;
+    const ordTag = supContextOrder ? ` (${supContextOrder.order_code})` : '';
+    if (lbl) lbl.textContent = `💬 ${categoryName}${ordTag}`;
     const inp = document.getElementById('supFirstMsgInput');
     if (inp) inp.value = '';
     document.getElementById('supNewQueryCard')?.classList.remove('hidden');
@@ -6512,12 +6624,15 @@
     const msgs = Array.isArray(data.messages) ? data.messages : [];
     const metaEl = document.getElementById('supChatMetaCard');
     if (metaEl) {
+      const linkedOrd = chat.order_id ? cachedMyOrders.find(x => x.id === chat.order_id) : null;
+      const itemsLine = linkedOrd ? (linkedOrd.order_items || []).map(i => `${i.qty}× ${displayEntityName(i.item_name)}`).join(', ') : '';
       metaEl.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <strong>${esc(chat.issue_category || 'Support')}${chat.order_code ? ` • ${esc(chat.order_code)}` : ''}</strong>
           <span class="badge ${chat.status === 'OPEN' ? 'b-green' : 'b-gray'}">${esc(chat.status || 'OPEN')}</span>
         </div>
-        ${chat.hotel_name ? `<div style="font-size:11.5px; color:var(--muted); margin-top:2px;">🍽️ ${esc(displayEntityName(chat.hotel_name))}</div>` : ''}
+        ${chat.hotel_name ? `<div style="font-size:11.5px; color:var(--muted); margin-top:2px;">🍽️ ${esc(displayEntityName(chat.hotel_name))}${linkedOrd ? ` • ${inr(linkedOrd.customer_total)}` : ''}</div>` : ''}
+        ${itemsLine ? `<div style="font-size:11.5px; color:#374151; margin-top:2px;">${esc(itemsLine)}</div>` : ''}
       `;
     }
     const isClosed = chat.status === 'CLOSED';
