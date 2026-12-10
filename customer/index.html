@@ -1029,6 +1029,60 @@
       flex: 1; overflow-y: auto; padding: 14px; max-width: 640px; width: 100%; margin: 0 auto;
     }
 
+
+    /* ===== V5: IN-APP SUPPORT CENTER (AUTO-BOT BEFORE DELIVERY + LIVE CHAT AFTER DELIVERY) ===== */
+    .support-fullscreen {
+      position: fixed; inset: 0; z-index: 96; background: var(--bg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .support-body {
+      flex: 1; overflow-y: auto; padding: 14px; max-width: 640px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column;
+    }
+    .sup-chat-scroll {
+      flex: 1; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+      padding: 10px 4px 14px;
+    }
+    .sup-bubble {
+      max-width: 84%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.45;
+      word-wrap: break-word; box-shadow: 0 1px 3px rgba(17,24,39,0.06);
+    }
+    .sup-bubble.bot {
+      align-self: flex-start; background: #fff; color: var(--dark);
+      border: 1px solid #e5e7eb; border-bottom-left-radius: 4px;
+    }
+    .sup-bubble.me {
+      align-self: flex-end; background: var(--primary); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .sup-bubble-time { font-size: 10px; opacity: 0.72; margin-top: 4px; text-align: right; }
+    .sup-opt-grid {
+      display: flex; flex-direction: column; gap: 7px; margin-top: 8px;
+    }
+    .sup-opt-btn {
+      background: #fff; border: 1.5px solid #fed7aa; color: var(--dark);
+      padding: 11px 13px; border-radius: 12px; font-size: 13px; font-weight: 800;
+      text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      transition: background 0.12s;
+    }
+    .sup-opt-btn:active { background: var(--primary-soft); }
+    .sup-composer-bar {
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      flex-shrink: 0;
+    }
+    .sup-composer-inner {
+      max-width: 640px; margin: 0 auto; display: flex; gap: 8px; align-items: center;
+    }
+    .sup-composer-inner input {
+      flex: 1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 11px; font-size: 13.5px;
+    }
+    .sup-history-card {
+      background: #fff; border: 1px solid #eceef3; border-radius: 13px;
+      padding: 11px 13px; margin-bottom: 8px; cursor: pointer;
+    }
+    .sup-history-card.unread { border: 1.5px solid var(--primary); background: #fffaf5; }
+
   </style>
 </head>
 <body>
@@ -1770,6 +1824,80 @@
   <div class="order-detail-body" id="liveOrderDetailBody"></div>
 </div>
 
+<!-- IN-APP SUPPORT CENTER (AUTO-BOT FOR LIVE ORDERS + LIVE ADMIN CHAT AFTER DELIVERY) -->
+<div id="supportCenterModal" class="support-fullscreen hidden">
+  <div class="account-top-bar">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <button type="button" class="btn btn-outline btn-sm" id="supTopBackBtn" onclick="handleSupportBack()">← Back</button>
+      <h3 style="font-size:16px; font-weight:800;" id="supTopTitle">💬 Help &amp; Support</h3>
+    </div>
+    <span class="badge b-orange" id="supModeBadge">SUPPORT</span>
+  </div>
+
+  <!-- VIEW 1: BEFORE DELIVERY (LIVE ORDER INSTANT AUTO-BOT) -->
+  <div id="supView-BOT" class="support-body hidden">
+    <div id="supBotOrderBanner" class="card" style="padding:10px 12px; margin-bottom:10px; background:#fff7ed; border-color:#fed7aa;"></div>
+    <div class="sup-chat-scroll" id="supBotMessages"></div>
+    <div style="padding-top:8px; border-top:1px dashed var(--border);">
+      <div style="font-size:11.5px; font-weight:800; color:var(--muted); margin-bottom:6px;">Tap an option for instant help:</div>
+      <div class="sup-opt-grid">
+        <button type="button" class="sup-opt-btn" onclick="askLiveBot('WHERE')"><span>📍 Where is my order?</span><span>›</span></button>
+        <button type="button" class="sup-opt-btn" onclick="askLiveBot('CANCEL')"><span>❌ Cancel my order</span><span>›</span></button>
+        <button type="button" class="sup-opt-btn" onclick="askLiveBot('UPI')"><span>💳 UPI Payment Pending?</span><span>›</span></button>
+        <button type="button" class="sup-opt-btn" onclick="askLiveBot('RIDER')"><span>📞 Contact Delivery Rider</span><span>›</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: AFTER DELIVERY / GENERAL HELP (ISSUE OPTIONS + PAST CHATS) -->
+  <div id="supView-MENU" class="support-body hidden">
+    <div id="supMenuOrderBanner" class="card hidden" style="padding:10px 12px; margin-bottom:10px; background:#f0fdf4; border-color:#86efac;"></div>
+
+    <div class="card" style="padding:13px;">
+      <div style="font-size:14px; font-weight:800; margin-bottom:4px;">How can we help you?</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Select an issue below to chat directly with our support team.</div>
+      <div class="sup-opt-grid">
+        <button type="button" class="sup-opt-btn" onclick="selectSupportIssue('Missing / Wrong Item')"><span>🍲 Missing / Wrong Item</span><span>›</span></button>
+        <button type="button" class="sup-opt-btn" onclick="selectSupportIssue('Food Quality / Packaging Issue')"><span>📦 Food Quality / Packaging Issue</span><span>›</span></button>
+        <button type="button" class="sup-opt-btn" onclick="selectSupportIssue('Payment / Refund Query')"><span>💰 Payment / Refund Query</span><span>›</span></button>
+        <button type="button" class="sup-opt-btn" onclick="selectSupportIssue('Delivery Partner Issue')"><span>🛵 Delivery Partner Issue</span><span>›</span></button>
+        <button type="button" class="sup-opt-btn" onclick="selectSupportIssue('Others')"><span>✍️ Others (Type your query)</span><span>›</span></button>
+      </div>
+    </div>
+
+    <!-- Query Composer (appears after selecting an issue) -->
+    <div id="supNewQueryCard" class="card hidden" style="border:1.5px solid var(--primary);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:13.5px; color:var(--primary-dark);" id="supSelectedIssueLbl">Issue</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('supNewQueryCard').classList.add('hidden')">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Describe your issue *</label>
+        <textarea id="supFirstMsgInput" rows="3" maxlength="600" placeholder="Type your query here..."></textarea>
+      </div>
+      <button type="button" class="btn btn-green btn-block" id="supStartChatBtn" onclick="submitNewSupportChat()">Start Live Support Chat ➤</button>
+    </div>
+
+    <div id="supPastChatsSection" class="hidden" style="margin-top:6px;">
+      <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; margin:0 0 8px 4px;">Your Support Chats</div>
+      <div id="supPastChatsList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: LIVE ADMIN CHAT THREAD -->
+  <div id="supView-CHAT" class="support-body hidden" style="padding-bottom:0;">
+    <div id="supChatMetaCard" class="card" style="padding:9px 12px; margin-bottom:8px; font-size:12px;"></div>
+    <div class="sup-chat-scroll" id="supLiveMessages"></div>
+  </div>
+  <div id="supChatComposerBar" class="sup-composer-bar hidden">
+    <form class="sup-composer-inner" onsubmit="sendCustomerSupportReply(event)">
+      <input type="text" id="supReplyInput" maxlength="600" placeholder="Type your message..." required />
+      <button type="submit" class="btn btn-primary btn-sm" id="supReplySendBtn" style="padding:10px 14px;">Send ➤</button>
+    </form>
+  </div>
+</div>
+
+
 <!-- AUTH MODAL -->
 <div id="authModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuthModal()">
   <div class="modal-sheet">
@@ -1936,12 +2064,12 @@
       <!-- Group 3: Support & Security -->
       <div class="account-group-lbl">Support &amp; Security</div>
       <div class="account-group-card">
-        <div class="acct-row" onclick="openSupportWhatsApp()">
+        <div class="acct-row" onclick="closeSettingsModal(); openSupportCenter(null);">
           <div class="acct-left">
             <div class="acct-ico" style="background:#eff6ff;">💬</div>
             <div>
               <div class="acct-title">Help &amp; Support</div>
-              <div class="acct-sub">Chat with Mana Voori Vantalu support</div>
+              <div class="acct-sub">Instant order help &amp; live support chat</div>
             </div>
           </div>
           <span class="acct-chev">›</span>
@@ -2283,6 +2411,31 @@
 
   const DICT = [
     // ---- 100% Complete Coverage & V2 Zomato Strings ----
+    // ---- V5 Support Center Bilingual Strings ----
+    ['Instant order help & live support chat', null, 'తక్షణ ఆర్డర్ సహాయం & లైవ్ సపోర్ట్ చాట్'],
+    ['💬 Help & Support', null, '💬 సహాయం & సపోర్ట్'],
+    ['💬 Help', null, '💬 సహాయం'],
+    ['SUPPORT', null, 'సపోర్ట్'],
+    ['AUTO HELP', null, 'ఆటో సహాయం'],
+    ['LIVE CHAT', null, 'లైవ్ చాట్'],
+    ['Tap an option for instant help:', null, 'తక్షణ సహాయం కోసం కింది ఆప్షన్ నొక్కండి:'],
+    ['📍 Where is my order?', null, '📍 నా ఆర్డర్ ఎక్కడ ఉంది?'],
+    ['❌ Cancel my order', null, '❌ నా ఆర్డర్ క్యాన్సిల్ చేయండి'],
+    ['💳 UPI Payment Pending?', null, '💳 యూపీఐ చెల్లింపు పెండింగ్‌లో ఉందా?'],
+    ['📞 Contact Delivery Rider', null, '📞 డెలివరీ రైడర్‌ను సంప్రదించండి'],
+    ['How can we help you?', null, 'మేము మీకు ఎలా సహాయం చేయగలము?'],
+    ['Select an issue below to chat directly with our support team.', null, 'మా సపోర్ట్ టీమ్‌తో నేరుగా చాట్ చేయడానికి కింది సమస్యను ఎంచుకోండి.'],
+    ['🍲 Missing / Wrong Item', null, '🍲 మిస్సింగ్ / తప్పు ఐటమ్'],
+    ['📦 Food Quality / Packaging Issue', null, '📦 ఫుడ్ క్వాలిటీ / ప్యాకింగ్ సమస్య'],
+    ['💰 Payment / Refund Query', null, '💰 చెల్లింపు / రీఫండ్ సమస్య'],
+    ['🛵 Delivery Partner Issue', null, '🛵 డెలివరీ పార్ట్‌నర్ సమస్య'],
+    ['✍️ Others (Type your query)', null, '✍️ ఇతర సమస్య (టైప్ చేయండి)'],
+    ['Describe your issue *', null, 'మీ సమస్యను రాయండి *'],
+    ['Type your query here...', null, 'మీ ప్రశ్నను ఇక్కడ టైప్ చేయండి...'],
+    ['Start Live Support Chat ➤', null, 'లైవ్ సపోర్ట్ చాట్ ప్రారంభించండి ➤'],
+    ['Your Support Chats', null, 'మీ సపోర్ట్ చాట్‌లు'],
+    ['Type your message...', null, 'మీ సందేశం టైప్ చేయండి...'],
+    ['Send ➤', null, 'పంపండి ➤'],
     ['Your Cart', null, 'మీ కార్ట్'],
     ['Track ▸', null, 'ట్రాక్ ▸'],
     ['Select Payment Mode', null, 'చెల్లింపు విధానం ఎంచుకోండి'],
@@ -5686,9 +5839,10 @@
         <div style="margin-top:4px;"><strong>Payment Mode:</strong> ${esc(o.payment_mode)} (${esc(o.payment_status || 'PENDING')})</div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px;">
-        <button type="button" class="btn btn-outline" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
-        <button type="button" class="btn btn-primary" onclick="closeLiveOrderDetailModal(); switchTab('orders');">View All Orders</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:18px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
+        <button type="button" class="btn btn-dark btn-sm" onclick="openSupportCenter('${o.id}')">💬 Help</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeLiveOrderDetailModal(); switchTab('orders');">View All Orders</button>
       </div>
     `;
   }
@@ -5776,6 +5930,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             ${isLive ? `<button class="btn btn-outline btn-sm" onclick="loadMyOrders()">↻ Refresh</button>` : ''}
             ${reviewActionHtml}
+            <button class="btn btn-outline btn-sm" onclick="openSupportCenter('${o.id}')">💬 Help</button>
             <button class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
             <button class="btn btn-primary btn-sm" onclick="reorderPastOrder('${o.id}')">🔄 Reorder</button>
           </div>
@@ -6109,6 +6264,294 @@
     setTimeout(() => { sp.remove(); }, 500);
   }
   setTimeout(dismissBrandSplash, BRAND_SPLASH_DURATION_MS);
+  // =====================================================================
+  // V5: IN-APP SUPPORT CENTER (BEFORE-DELIVERY AUTO-BOT + AFTER-DELIVERY LIVE CHAT)
+  // =====================================================================
+  let supActiveView = 'MENU'; // 'BOT' | 'MENU' | 'CHAT'
+  let supContextOrder = null;
+  let supSelectedCategory = 'Others';
+  let supActiveChatId = null;
+  let supChatPollTimer = null;
+  let supCachedChats = [];
+
+  function stopSupportChatPoll() {
+    if (supChatPollTimer) { clearInterval(supChatPollTimer); supChatPollTimer = null; }
+  }
+
+  function showSupportView(view) {
+    supActiveView = view;
+    ['BOT', 'MENU', 'CHAT'].forEach(v => {
+      document.getElementById('supView-' + v)?.classList.toggle('hidden', v !== view);
+    });
+    document.getElementById('supChatComposerBar')?.classList.toggle('hidden', view !== 'CHAT');
+    const badge = document.getElementById('supModeBadge');
+    if (badge) {
+      if (view === 'BOT') { badge.className = 'badge b-blue'; badge.textContent = T('AUTO HELP'); }
+      else if (view === 'CHAT') { badge.className = 'badge b-green'; badge.textContent = T('LIVE CHAT'); }
+      else { badge.className = 'badge b-orange'; badge.textContent = T('SUPPORT'); }
+    }
+    if (view !== 'CHAT') stopSupportChatPoll();
+  }
+
+  function handleSupportBack() {
+    if (supActiveView === 'CHAT') {
+      stopSupportChatPoll();
+      supActiveChatId = null;
+      showSupportView('MENU');
+      loadCustomerSupportChats();
+    } else {
+      closeSupportCenter();
+    }
+  }
+
+  function closeSupportCenter() {
+    stopSupportChatPoll();
+    supActiveChatId = null;
+    document.getElementById('supportCenterModal')?.classList.add('hidden');
+  }
+
+  function openSupportCenter(orderId = null) {
+    if (!customer) { openAuthModal(); return; }
+    supContextOrder = orderId ? (cachedMyOrders.find(x => x.id === orderId) || null) : null;
+    document.getElementById('supportCenterModal')?.classList.remove('hidden');
+
+    const isLiveOrder = supContextOrder && !['DELIVERED', 'CANCELLED'].includes(supContextOrder.status);
+    if (isLiveOrder) {
+      // MODE A: BEFORE DELIVERY — 100% INSTANT AUTO-REPLY BOT (ZERO ADMIN DISTURBANCE)
+      showSupportView('BOT');
+      const o = supContextOrder;
+      const hName = displayEntityName(o.hotels?.name || 'Hotel');
+      const st = getLiveStatusFriendly(o);
+      document.getElementById('supBotOrderBanner').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:13.5px;">${esc(o.order_code)} • ${esc(hName)}</strong>
+          <span class="badge b-orange">${esc(T(st.title))}</span>
+        </div>
+        <div style="font-size:11.5px; color:#7c2d12; margin-top:3px;">${appLang === 'te' ? 'ఆర్డర్ డెలివరీ అయ్యేలోపు తక్షణ సమాధానాలు ఇక్కడ లభిస్తాయి.' : 'Instant automated help for your live order.'}</div>
+      `;
+      const greet = appLang === 'te'
+        ? `నమస్కారం ${esc(customer.name)}! మీ లైవ్ ఆర్డర్ (${esc(o.order_code)}) గురించి ఏ సహాయం కావాలి? కింది ఆప్షన్‌ను ఎంచుకోండి.`
+        : `Hi ${esc(customer.name)}! How can I help with your live order (${esc(o.order_code)})? Tap an option below for an instant update.`;
+      document.getElementById('supBotMessages').innerHTML = `
+        <div class="sup-bubble bot">${greet}<div class="sup-bubble-time">MVV Bot</div></div>
+      `;
+      return;
+    }
+
+    // MODE B: AFTER DELIVERY / CANCELLED / GENERAL HELP — ISSUE OPTIONS + LIVE ADMIN CHAT
+    showSupportView('MENU');
+    document.getElementById('supNewQueryCard')?.classList.add('hidden');
+    const banner = document.getElementById('supMenuOrderBanner');
+    if (supContextOrder && banner) {
+      const hName = displayEntityName(supContextOrder.hotels?.name || 'Hotel');
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:13px;">🧾 ${esc(supContextOrder.order_code)} • ${esc(hName)}</strong>
+          <span class="badge ${supContextOrder.status === 'DELIVERED' ? 'b-green' : 'b-red'}">${esc(supContextOrder.status)}</span>
+        </div>`;
+    } else if (banner) {
+      banner.classList.add('hidden');
+    }
+    loadCustomerSupportChats();
+  }
+
+  function appendBotBubbles(userText, botHtml) {
+    const box = document.getElementById('supBotMessages');
+    if (!box) return;
+    box.insertAdjacentHTML('beforeend', `
+      <div class="sup-bubble me">${esc(userText)}</div>
+      <div class="sup-bubble bot">${botHtml}<div class="sup-bubble-time">MVV Bot</div></div>
+    `);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function askLiveBot(code) {
+    const o = supContextOrder;
+    if (!o) return;
+    const isTe = appLang === 'te';
+    const hName = displayEntityName(o.hotels?.name || 'Hotel');
+
+    if (code === 'WHERE') {
+      const q = isTe ? '📍 నా ఆర్డర్ ఎక్కడ ఉంది?' : '📍 Where is my order?';
+      let ans = '';
+      if (o.status === 'PAYMENT_PENDING') {
+        ans = isTe
+          ? `మీ ఆర్డర్ <strong>${esc(o.order_code)}</strong> యూపీఐ చెల్లింపు ధృవీకరణ కోసం వేచి ఉంది. అడ్మిన్ 1–2 నిమిషాల్లో కన్ఫర్మ్ చేస్తారు.`
+          : `Your order <strong>${esc(o.order_code)}</strong> is waiting for UPI payment verification. Admin usually confirms within 1–2 minutes.`;
+      } else if (o.status === 'PLACED') {
+        ans = isTe
+          ? `మీ ఆర్డర్ <strong>${esc(hName)}</strong> కు చేరింది. హోటల్ త్వరలోనే అంగీకరిస్తుంది.`
+          : `Your order has been sent to <strong>${esc(hName)}</strong> and is waiting for hotel acceptance.`;
+      } else if (o.status === 'ACCEPTED' || o.status === 'PREPARING') {
+        ans = isTe
+          ? `<strong>${esc(hName)}</strong> లో మీ ఫుడ్ తాజాగా తయారవుతోంది 🍳.`
+          : `<strong>${esc(hName)}</strong> is freshly preparing your food right now 🍳.`;
+      } else if (o.status === 'READY') {
+        ans = isTe
+          ? `మీ ఫుడ్ సిద్ధంగా ఉంది 📦! డెలివరీ రైడర్ త్వరలోనే హోటల్ నుండి పికప్ చేసుకుంటారు.`
+          : `Your food is packed & ready 📦! Our delivery rider will pick it up shortly.`;
+      } else if (o.status === 'PICKED_UP') {
+        const riderPart = o.delivery_boys
+          ? (isTe
+              ? `<br/><br/>🛵 రైడర్: <strong>${esc(o.delivery_boys.name)}</strong> — <a href="tel:${esc(o.delivery_boys.phone)}" style="color:var(--blue); font-weight:800;">కాల్ చేయండి 📞</a>`
+              : `<br/><br/>🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong> — <a href="tel:${esc(o.delivery_boys.phone)}" style="color:var(--blue); font-weight:800;">Call Rider 📞</a>`)
+          : '';
+        ans = o.arrived_at
+          ? (isTe ? `📍 రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు! దయచేసి బయటకు వచ్చి ఆర్డర్ తీసుకోండి.${riderPart}` : `📍 Your rider has arrived at your location! Please step out to collect your order.${riderPart}`)
+          : (isTe ? `🛵 రైడర్ మీ ఫుడ్ తీసుకుని మీ ఇంటికి దారిలో ఉన్నారు!${riderPart}` : `🛵 Your rider has picked up your order and is on the way to you!${riderPart}`);
+      }
+      appendBotBubbles(q, ans);
+      return;
+    }
+
+    if (code === 'CANCEL') {
+      const q = isTe ? '❌ నా ఆర్డర్ క్యాన్సిల్ చేయండి' : '❌ Cancel my order';
+      const ans = isTe
+        ? `1 నిమిషం క్యాన్సిలేషన్ సమయం పూర్తయింది మరియు <strong>${esc(hName)}</strong> లో తాజా వంట మొదలైంది కాబట్టి, ఇప్పుడు క్యాన్సిలేషన్ అందుబాటులో లేదు.`
+        : `The 1-minute cancellation window has ended and <strong>${esc(hName)}</strong> has already received/started preparing your fresh food, so cancellation is not available now.`;
+      appendBotBubbles(q, ans);
+      return;
+    }
+
+    if (code === 'UPI') {
+      const q = isTe ? '💳 యూపీఐ చెల్లింపు పెండింగ్‌లో ఉందా?' : '💳 UPI Payment Pending?';
+      const ans = o.payment_status === 'PAID'
+        ? (isTe ? `✅ మీ యూపీఐ చెల్లింపు (${inr(o.customer_total)}) ఇప్పటికే కన్ఫర్మ్ అయింది!` : `✅ Your UPI payment (${inr(o.customer_total)}) is already confirmed!`)
+        : (isTe
+            ? `మీ యూపీఐ చెల్లింపు అడ్మిన్ వెరిఫికేషన్‌లో ఉంది (1–2 నిమిషాలు పడుతుంది). ఒకవేళ డబ్బు కట్ అయి ఆర్డర్ రద్దయితే 2–5 పని దినాల్లో రీఫండ్ వస్తుంది.`
+            : `Admin is verifying your UPI payment (usually takes 1–2 mins). If debited and cancelled, any verified amount is refunded in 2–5 business days.`);
+      appendBotBubbles(q, ans);
+      return;
+    }
+
+    if (code === 'RIDER') {
+      const q = isTe ? '📞 డెలివరీ రైడర్‌ను సంప్రదించండి' : '📞 Contact Delivery Rider';
+      const ans = o.delivery_boys
+        ? (isTe
+            ? `🛵 రైడర్: <strong>${esc(o.delivery_boys.name)}</strong><br/>📞 <a href="tel:${esc(o.delivery_boys.phone)}" style="color:var(--blue); font-weight:800;">${esc(o.delivery_boys.phone)} (కాల్ చేయండి)</a>`
+            : `🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong><br/>📞 <a href="tel:${esc(o.delivery_boys.phone)}" style="color:var(--blue); font-weight:800;">${esc(o.delivery_boys.phone)} (Tap to Call)</a>`)
+        : (isTe
+            ? `⏳ రైడర్ ఇంకా అసైన్ కాలేదు. రైడర్ అసైన్ అవ్వగానే కాల్ నంబర్ ఇక్కడ కనిపిస్తుంది.`
+            : `⏳ A delivery rider is being assigned to your order. Once assigned, their phone number will appear here.`);
+      appendBotBubbles(q, ans);
+    }
+  }
+
+  function selectSupportIssue(categoryName) {
+    supSelectedCategory = categoryName;
+    const lbl = document.getElementById('supSelectedIssueLbl');
+    if (lbl) lbl.textContent = `💬 ${categoryName}`;
+    const inp = document.getElementById('supFirstMsgInput');
+    if (inp) inp.value = '';
+    document.getElementById('supNewQueryCard')?.classList.remove('hidden');
+    setTimeout(() => inp?.focus(), 60);
+  }
+
+  async function loadCustomerSupportChats() {
+    const sec = document.getElementById('supPastChatsSection');
+    const box = document.getElementById('supPastChatsList');
+    if (!sec || !box) return;
+    const { data, error } = await db.rpc('customer_get_support_chats');
+    if (error || !data?.success) { sec.classList.add('hidden'); return; }
+    supCachedChats = Array.isArray(data.chats) ? data.chats : [];
+    if (!supCachedChats.length) { sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+    box.innerHTML = supCachedChats.map(c => {
+      const unread = Number(c.unread_customer || 0);
+      return `
+      <div class="sup-history-card ${unread > 0 ? 'unread' : ''}" onclick="openCustomerSupportThread('${c.id}')">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <strong style="font-size:13px;">${esc(c.issue_category || 'Support')}${c.order_code ? ` • ${esc(c.order_code)}` : ''}</strong>
+          <div style="display:flex; gap:5px; align-items:center;">
+            ${unread > 0 ? `<span class="badge b-orange">${unread} NEW</span>` : ''}
+            <span class="badge ${c.status === 'OPEN' ? 'b-green' : 'b-gray'}">${esc(c.status)}</span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:#4b5563; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(c.last_message || '')}</div>
+        <div style="font-size:10.5px; color:var(--muted); margin-top:3px;">${fmtDateTime(c.updated_at)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  async function submitNewSupportChat() {
+    const msg = (document.getElementById('supFirstMsgInput')?.value || '').trim().slice(0, 600);
+    if (!msg) return toast(appLang === 'te' ? 'దయచేసి మీ సమస్యను టైప్ చేయండి' : 'Please describe your issue');
+    const btn = document.getElementById('supStartChatBtn');
+    if (btn) { btn.disabled = true; btn.textContent = appLang === 'te' ? 'పంపుతున్నాం...' : 'Sending...'; }
+
+    const { data, error } = await db.rpc('customer_open_support_chat', {
+      p_order_id: supContextOrder?.id || null,
+      p_order_code: supContextOrder?.order_code || null,
+      p_hotel_name: supContextOrder?.hotels?.name || null,
+      p_issue_category: supSelectedCategory || 'Others',
+      p_first_message: msg
+    });
+    if (btn) { btn.disabled = false; btn.textContent = T('Start Live Support Chat ➤'); }
+    if (error || !data?.success) {
+      return toast(data?.error || error?.message || 'Support chat unavailable right now');
+    }
+    document.getElementById('supNewQueryCard')?.classList.add('hidden');
+    await openCustomerSupportThread(data.chat_id);
+  }
+
+  async function openCustomerSupportThread(chatId) {
+    supActiveChatId = chatId;
+    showSupportView('CHAT');
+    await fetchCustomerSupportMessages(chatId);
+    stopSupportChatPoll();
+    supChatPollTimer = setInterval(() => {
+      if (supActiveChatId && !document.hidden) fetchCustomerSupportMessages(supActiveChatId);
+    }, 5000);
+  }
+
+  async function fetchCustomerSupportMessages(chatId) {
+    const { data, error } = await db.rpc('customer_get_support_messages', { p_chat_id: chatId });
+    if (error || !data?.success) return;
+    const chat = data.chat || {};
+    const msgs = Array.isArray(data.messages) ? data.messages : [];
+    const metaEl = document.getElementById('supChatMetaCard');
+    if (metaEl) {
+      metaEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong>${esc(chat.issue_category || 'Support')}${chat.order_code ? ` • ${esc(chat.order_code)}` : ''}</strong>
+          <span class="badge ${chat.status === 'OPEN' ? 'b-green' : 'b-gray'}">${esc(chat.status || 'OPEN')}</span>
+        </div>
+        ${chat.hotel_name ? `<div style="font-size:11.5px; color:var(--muted); margin-top:2px;">🍽️ ${esc(displayEntityName(chat.hotel_name))}</div>` : ''}
+      `;
+    }
+    const isClosed = chat.status === 'CLOSED';
+    document.getElementById('supChatComposerBar')?.classList.toggle('hidden', isClosed);
+
+    const box = document.getElementById('supLiveMessages');
+    if (!box) return;
+    box.innerHTML = msgs.map(m => `
+      <div class="sup-bubble ${m.sender_role === 'CUSTOMER' ? 'me' : 'bot'}">
+        <div>${esc(m.message)}</div>
+        <div class="sup-bubble-time">${m.sender_role === 'ADMIN' ? 'Support • ' : ''}${fmtDateTime(m.created_at)}</div>
+      </div>
+    `).join('') + (isClosed ? `<div style="text-align:center; font-size:11.5px; color:var(--muted); padding:8px;">${appLang === 'te' ? 'ఈ సపోర్ట్ చాట్ ముగిసింది.' : 'This support chat has been closed.'}</div>` : '');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendCustomerSupportReply(e) {
+    if (e) e.preventDefault();
+    if (!supActiveChatId) return;
+    const inp = document.getElementById('supReplyInput');
+    const msg = (inp?.value || '').trim().slice(0, 600);
+    if (!msg) return;
+    const btn = document.getElementById('supReplySendBtn');
+    if (btn) btn.disabled = true;
+    const { data, error } = await db.rpc('customer_send_support_message', {
+      p_chat_id: supActiveChatId,
+      p_message: msg
+    });
+    if (btn) btn.disabled = false;
+    if (error || !data?.success) return toast(data?.error || error?.message || 'Send failed');
+    inp.value = '';
+    await fetchCustomerSupportMessages(supActiveChatId);
+  }
+
   init();
 </script>
 </body>
