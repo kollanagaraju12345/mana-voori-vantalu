@@ -497,6 +497,7 @@
               <input type="month" id="gstMonth" onchange="loadMonthlyGstReport()" />
             </div>
             <button type="button" class="btn btn-primary" style="margin-top:18px;" onclick="loadMonthlyGstReport()">Load Month</button>
+            <button type="button" class="btn btn-green" style="margin-top:18px;" onclick="exportMonthlyGstCsv()">📊 Export CSV (CA)</button>
           </div>
         </div>
 
@@ -674,6 +675,32 @@
         </div>
       </div>
 
+
+      <!-- BUSINESS GSTIN, FSSAI & INVOICE PROFILE (USED ON ALL TAX INVOICES) -->
+      <div class="card" style="border:1.5px solid #86efac; background:#f0fdf4;">
+        <div class="card-hdr">
+          <h4 style="color:#166534;">🧾 Business GSTIN, FSSAI &amp; Invoice Details</h4>
+          <span class="badge b-green">TAX INVOICE</span>
+        </div>
+        <p style="font-size:12px; color:#14532d; margin-bottom:10px;">
+          These details automatically appear on Customer Tax Invoices and Monthly Hotel Commission Invoices.
+        </p>
+        <div class="form-grid two">
+          <div class="field">
+            <label>Mana Voori Vantalu GSTIN</label>
+            <input type="text" id="bizGstinInput" placeholder="e.g. 37ABCDE1234F1Z5" style="text-transform:uppercase;" />
+          </div>
+          <div class="field">
+            <label>Mana Voori Vantalu FSSAI No.</label>
+            <input type="text" id="bizFssaiInput" placeholder="14-digit FSSAI number" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Business Registered Address</label>
+            <input type="text" id="bizAddrInput" placeholder="Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" id="bizSaveBtn" onclick="saveBusinessTaxProfile()">💾 Save Invoice Details ✓</button>
+      </div>
 
       <!-- LEVEL 4: PERMANENT ADMIN AUDIT LOGS (LATEST 1 + HISTORY WITH FILTER MODE) -->
       <div class="card" style="border:1.5px solid #c7d2fe; background:#eef2ff;">
@@ -1401,7 +1428,8 @@
       loadAreaRequests(),
       loadPushHistory(),
       loadMfaSettingsUI(),
-      loadAuditLogs()
+      loadAuditLogs(),
+      loadBusinessTaxProfile()
     ]);
     subscribeRealtime();
   }
@@ -1704,6 +1732,9 @@
           </div>
         ` : ''}
 
+        <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="printAdminCustomerInvoice('${o.id}')">🧾 Tax Invoice (PDF)</button>
+        </div>
         <div class="wa-strip">
           <button type="button" class="btn-wa" onclick="sendOrderWhatsApp('${o.id}', 'HOTEL')">📲 Hotel Alert</button>
           <button type="button" class="btn-wa ${o.rider_id ? '' : 'muted'}" onclick="sendOrderWhatsApp('${o.id}', 'RIDER')">📲 Rider Alert</button>
@@ -2408,13 +2439,21 @@
           shopMap[o.hotel_id] = {
             id: o.hotel_id,
             name: o.hotels?.name || 'Hotel',
+            phone: o.hotels?.phone || '',
+            fssai: o.hotels?.fssai_number || '',
             orders: 0,
             foodSales: 0,
+            foodGst: 0,
+            commBase: 0,
+            commGst: 0,
             gstCollected: 0
           };
         }
         shopMap[o.hotel_id].orders += 1;
         shopMap[o.hotel_id].foodSales += food;
+        shopMap[o.hotel_id].foodGst += Number(o.food_gst || 0);
+        shopMap[o.hotel_id].commBase += Number(o.shop_commission_amt || 0);
+        shopMap[o.hotel_id].commGst += Number(o.commission_gst || 0);
         shopMap[o.hotel_id].gstCollected += gst;
       }
     });
@@ -2447,6 +2486,9 @@
       }
     } catch (_) {}
 
+    cachedMonthlyGstMonth = monthStr;
+    cachedMonthlyGstOrders = orders;
+    cachedMonthlyShopMap = shopMap;
     const shopArr = Object.values(shopMap);
     const box = document.getElementById('shopGstList');
     if (!shopArr.length) {
@@ -2464,6 +2506,7 @@
           <div>
             <strong>🍽️ ${esc(s.name)}</strong>
             <div style="font-size:12px; color:var(--muted);">${s.orders} orders • Food Sales: ${inr(s.foodSales)}</div>
+            <div style="font-size:11.5px; color:#1e40af; margin-top:2px;">Commission: <strong>${inr(s.commBase)}</strong> + 18% GST: <strong>${inr(s.commGst)}</strong> = <strong>${inr(s.commBase + s.commGst)}</strong></div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:10px; color:var(--muted); font-weight:700;">GST AMOUNT</div>
@@ -2473,6 +2516,7 @@
         <div class="row-actions" style="margin-bottom:8px;">
           <input type="text" id="gstno-${s.id}" value="${esc(savedGstNo)}" placeholder="Enter Shop GST Number (GSTIN)" style="flex:1; padding:7px 10px; font-size:12px;" />
           <button type="button" class="btn btn-outline btn-sm" onclick="saveHotelGstNo('${s.id}')">Save GSTIN</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="printHotelCommissionInvoice('${s.id}')">🧾 Comm. Bill</button>
         </div>
         <div class="card-hdr" style="margin-bottom:0;">
           ${settledInfo
@@ -3955,6 +3999,441 @@
     if (inp) inp.value = exactUrl;
     closeAdminMapPicker();
     toast('✓ Exact Hotel GPS Pin set! Tap Save to update.');
+  }
+
+
+  // =====================================================================
+  // BUSINESS TAX PROFILE, CA MONTHLY CSV & TAX INVOICE GENERATORS
+  // =====================================================================
+  let bizTaxProfile = {
+    business_gstin: '',
+    business_fssai: '',
+    business_address: 'Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558'
+  };
+  let cachedMonthlyGstMonth = '';
+  let cachedMonthlyGstOrders = [];
+  let cachedMonthlyShopMap = {};
+
+  async function loadBusinessTaxProfile() {
+    try {
+      const { data, error } = await db.from('app_settings').select('business_gstin, business_fssai, business_address').eq('id', 1).single();
+      if (!error && data) {
+        bizTaxProfile = {
+          business_gstin: data.business_gstin || '',
+          business_fssai: data.business_fssai || '',
+          business_address: data.business_address || 'Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558'
+        };
+      }
+    } catch (_) {}
+    const gEl = document.getElementById('bizGstinInput');
+    const fEl = document.getElementById('bizFssaiInput');
+    const aEl = document.getElementById('bizAddrInput');
+    if (gEl) gEl.value = bizTaxProfile.business_gstin;
+    if (fEl) fEl.value = bizTaxProfile.business_fssai;
+    if (aEl) aEl.value = bizTaxProfile.business_address;
+  }
+
+  async function saveBusinessTaxProfile() {
+    if (!(await requireAdminSession())) return;
+    const gstin = (document.getElementById('bizGstinInput')?.value || '').trim().toUpperCase();
+    const fssai = (document.getElementById('bizFssaiInput')?.value || '').trim();
+    const addr = (document.getElementById('bizAddrInput')?.value || '').trim();
+    const btn = document.getElementById('bizSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+    const { error } = await db.from('app_settings').update({
+      business_gstin: gstin || null,
+      business_fssai: fssai || null,
+      business_address: addr || null
+    }).eq('id', 1);
+
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Invoice Details ✓'; }
+    if (error) return toast('Save error: ' + error.message);
+
+    bizTaxProfile = { business_gstin: gstin, business_fssai: fssai, business_address: addr };
+    logAdminAction('BIZ_TAX_PROFILE_UPDATED', 'SETTINGS', '1', { gstin: gstin || '-', fssai: fssai || '-' });
+    toast('Business GSTIN & FSSAI saved ✓');
+  }
+
+  function openPrintableHtml(htmlStr, filename) {
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.open();
+      win.document.write(htmlStr);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 350);
+    } else {
+      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast('Invoice downloaded ✓ (Open & Save as PDF)');
+    }
+  }
+
+  function adminAmountInWords(amountNum) {
+    const n = Math.max(0, Number(amountNum || 0));
+    const rupees = Math.floor(n);
+    const paise = Math.round((n - rupees) * 100);
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const twoD = (num) => num < 20 ? ones[num] : tens[Math.floor(num / 10)] + (num % 10 ? ' ' + ones[num % 10] : '');
+    const threeD = (num) => {
+      let s = '';
+      if (num >= 100) { s += ones[Math.floor(num / 100)] + ' Hundred'; num %= 100; if (num > 0) s += ' '; }
+      if (num > 0) s += twoD(num);
+      return s;
+    };
+    const toW = (num) => {
+      if (num === 0) return 'Zero';
+      const p = [];
+      const cr = Math.floor(num / 10000000); num %= 10000000;
+      const lk = Math.floor(num / 100000); num %= 100000;
+      const th = Math.floor(num / 1000); num %= 1000;
+      if (cr) p.push(twoD(cr) + ' Crore');
+      if (lk) p.push(twoD(lk) + ' Lakh');
+      if (th) p.push(twoD(th) + ' Thousand');
+      if (num) p.push(threeD(num));
+      return p.join(' ');
+    };
+    let out = 'Rupees ' + toW(rupees);
+    if (paise > 0) out += ' and ' + toW(paise) + ' Paise';
+    return out + ' only.';
+  }
+
+  function adminFmtDDMMYYYY(dateStr) {
+    const [y, m, d] = String(dateStr || '').split('-');
+    return (y && m && d) ? `${d}-${m}-${y}` : (dateStr || '');
+  }
+
+  function adminFmtShortMon(dateStr) {
+    const [y, m, d] = String(dateStr || '').split('-').map(Number);
+    const mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${String(d).padStart(2, '0')} ${mos[(m || 1) - 1] || ''}`;
+  }
+
+  function adminMonthLongName(monthStr) {
+    const [y, m] = String(monthStr || '').split('-').map(Number);
+    const mos = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return `${mos[(m || 1) - 1] || ''} ${y || ''}`;
+  }
+
+  function printAdminCustomerInvoice(orderId) {
+    const o = cachedOrders.find(x => x.id === orderId) || cachedMonthlyGstOrders.find(x => x.id === orderId);
+    if (!o) return toast('Order not found');
+    const invNo = o.invoice_no || o.order_code || '-';
+    const bizAddr = bizTaxProfile.business_address || 'Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558';
+    const bizGstin = bizTaxProfile.business_gstin || 'Applied / Pending';
+    const bizFssai = bizTaxProfile.business_fssai || 'Applied / Pending';
+    const hObj = cachedHotels.find(h => h.id === o.hotel_id) || o.hotels || {};
+    const hotelName = hObj.name || o.hotels?.name || 'Partner Restaurant';
+    const hotelArea = hObj.area ? `${hObj.area}, Bobbili` : 'Bobbili, AP';
+    const hotelFssai = hObj.fssai_number || 'N/A';
+    const foodSub = Number(o.food_subtotal || 0);
+    const foodGst = Number(o.food_gst || 0);
+    const cgstFood = Number((foodGst / 2).toFixed(2));
+    const sgstFood = Number((foodGst - cgstFood).toFixed(2));
+    const delFee = Number(o.delivery_fee || 0);
+    const delGst = Number(o.delivery_gst || 0);
+    const tipAmt = extractOrderTip(o);
+    const totalGst = Number((foodGst + delGst).toFixed(2));
+    const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
+      ? Number(o.round_off)
+      : Number((Number(o.customer_total || 0) - (foodSub + delFee + tipAmt + totalGst)).toFixed(2));
+    const itemsRows = (o.order_items || []).map(i => `
+      <tr>
+        <td>${esc(i.item_name)}</td><td style="text-align:center;">996331</td>
+        <td style="text-align:center;">${i.qty}</td><td style="text-align:right;">${inr(i.unit_price)}</td>
+        <td style="text-align:right;"><strong>${inr(i.line_total || (i.unit_price * i.qty))}</strong></td>
+      </tr>`).join('');
+
+    const htmlStr = `<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Tax Invoice ${esc(invNo)}</title>
+      <style>
+        *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;box-sizing:border-box;}
+        body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#111827;margin:0;padding:18px;background:#f9fafb;line-height:1.45;}
+        .sheet{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:24px;}
+        .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #ea580c;padding-bottom:12px;margin-bottom:14px;gap:12px;flex-wrap:wrap;}
+        .inv-tag{font-size:11px;font-weight:800;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;display:inline-block;padding:2px 8px;border-radius:999px;margin-bottom:4px;letter-spacing:0.4px;}
+        .brand{font-size:20px;font-weight:900;color:#ea580c;}
+        .meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;background:#fff7ed;padding:12px;border-radius:8px;border:1px solid #fed7aa;margin-bottom:14px;}
+        table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;}
+        th{background:#fff7ed;color:#9a3412;text-align:left;padding:8px;border:1px solid #fed7aa;font-size:11px;text-transform:uppercase;}
+        td{padding:8px;border:1px solid #e5e7eb;}
+        .totals{max-width:340px;margin-left:auto;font-size:12.5px;}
+        .trow{display:flex;justify-content:space-between;padding:4px 0;}
+        .trow.grand{border-top:2px solid #ea580c;background:#fff7ed;margin-top:6px;padding:8px 9px;border-radius:6px;font-size:15.5px;font-weight:900;color:#111827;}
+        .ftr{margin-top:18px;padding-top:12px;border-top:1px dashed #d1d5db;font-size:10.5px;color:#4b5563;line-height:1.55;}
+        .ftr ol{margin:4px 0 0 16px;padding:0;}
+        .ftr li{margin-bottom:3px;}
+        .fssai-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:16px;padding-top:12px;border-top:1.5px solid #fed7aa;font-size:11px;color:#374151;flex-wrap:wrap;}
+        .fssai-box strong{color:#ea580c;font-size:12.5px;display:block;}
+        .no-print{text-align:center;margin-bottom:14px;}
+        .pbtn{background:#ea580c;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px;}
+        @media print{body{background:#fff;padding:0;}.sheet{border:none;padding:0;}.no-print{display:none;}}
+      </style></head><body>
+      <div class="no-print"><button class="pbtn" onclick="window.print()">🖨️ Save / Print Tax Invoice (PDF)</button></div>
+      <div class="sheet">
+        <div class="top">
+          <div>
+            <div class="inv-tag">TAX INVOICE &amp; ORDER RECEIPT</div>
+            <div class="brand">Mana Voori Vantalu</div>
+            <div style="font-size:11.5px;color:#374151;margin-top:2px;">${esc(bizAddr)}</div>
+            <div style="font-size:11.5px;color:#374151;">GSTIN: <strong>${esc(bizGstin)}</strong> | FSSAI: <strong>${esc(bizFssai)}</strong></div>
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div>Invoice No: <strong>${esc(invNo)}</strong></div>
+            <div>Order ID: <strong>${esc(o.order_code)}</strong></div>
+            <div>Date: <strong>${esc(fmtDateTime(o.created_at))}</strong></div>
+            <div>Place of Supply: <strong>Andhra Pradesh (37)</strong></div>
+          </div>
+        </div>
+        <div class="meta">
+          <div>
+            <div style="font-weight:800;color:#ea580c;margin-bottom:3px;">CUSTOMER DETAILS</div>
+            <div><strong>${esc(o.customer_name || '')}</strong></div>
+            <div>Ph: ${esc(o.customer_phone || '')}</div>
+            <div>Address: ${esc(o.delivery_address || '')}</div>
+          </div>
+          <div>
+            <div style="font-weight:800;color:#ea580c;margin-bottom:3px;">RESTAURANT &amp; DELIVERY</div>
+            <div>Restaurant: <strong>${esc(hotelName)}</strong></div>
+            <div>Location: ${esc(hotelArea)} | FSSAI: ${esc(hotelFssai)}</div>
+            <div>Delivery Partner: <strong>${esc(o.delivery_boys?.name || '-')}</strong></div>
+            <div>Payment: <strong>${esc(o.payment_mode)} (${esc(o.payment_status || 'PENDING')})</strong></div>
+          </div>
+        </div>
+        <table><thead><tr><th>Item Description</th><th style="text-align:center;">SAC</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${itemsRows || '<tr><td colspan="5">No items</td></tr>'}</tbody></table>
+        <div class="totals">
+          <div class="trow"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
+          ${foodGst > 0 ? `<div class="trow"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="trow"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
+          <div class="trow"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+          ${delGst > 0 ? `<div class="trow"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
+          ${tipAmt > 0 ? `<div class="trow"><span>Rider Tip (100% to Rider)</span><strong>${inr(tipAmt)}</strong></div>` : ''}
+          ${Math.abs(roundOffVal) >= 0.01 ? `<div class="trow"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>` : ''}
+          <div class="trow grand"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>
+        </div>
+        <div class="ftr">
+          <strong>Terms &amp; Conditions:</strong>
+          <ol>
+            <li>Tax invoice for restaurant food services (SAC 996331) is issued by Mana Voori Vantalu under Section 9(5) of the CGST Act, 2017.</li>
+            <li>Delivery charges and rider tips are collected for delivery fulfillment; food quality, hygiene, and packing are the responsibility of the respective Restaurant Partner.</li>
+            <li>To verify restaurant FSSAI license status, visit <strong>foscos.fssai.gov.in</strong> and use the FBO Search option.</li>
+            <li><strong>Safety Warning:</strong> Mana Voori Vantalu never asks for your bank details, CVV, OTP, or UPI PIN. Never share confidential payment details with anyone.</li>
+            <li>For order queries or grievances, email our Grievance Officer (Kolla Nagaraju) at <strong>manavoorivantalu.official@gmail.com</strong> (Jurisdiction: Bobbili / Vizianagaram, AP).</li>
+            <li>For food safety complaints, you may also use the FSSAI Food Safety Connect App. <em>This is a computer-generated invoice — no signature required.</em></li>
+          </ol>
+        </div>
+        <div class="fssai-bar">
+          <div class="fssai-box"><strong>${esc(hotelName)}</strong><div>FSSAI Lic. No.: <b>${esc(hotelFssai)}</b></div></div>
+          <div class="fssai-box" style="text-align:right;"><strong>Mana Voori Vantalu</strong><div>FSSAI Lic. No.: <b>${esc(bizFssai)}</b></div></div>
+        </div>
+      </div></body></html>`;
+    openPrintableHtml(htmlStr, `${invNo.replace(/[^A-Za-z0-9_-]/g, '_')}.html`);
+  }
+
+  function printHotelCommissionInvoice(hotelId) {
+    const s = cachedMonthlyShopMap[hotelId];
+    if (!s) return toast('Load month report first');
+    const monthStr = cachedMonthlyGstMonth || getMonthIST();
+    const [yr, mo] = monthStr.split('-').map(Number);
+    const lastDay = new Date(yr, mo, 0).getDate();
+    const startStr = `${monthStr}-01`;
+    const endStr = `${monthStr}-${String(lastDay).padStart(2, '0')}`;
+    const nextDt = new Date(Date.UTC(yr, mo - 1, lastDay + 1)).toISOString().slice(0, 10);
+    const fy = mo >= 4 ? (String(yr).slice(-2) + String(yr + 1).slice(-2)) : (String(yr - 1).slice(-2) + String(yr).slice(-2));
+
+    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    const hotelGstin = (document.getElementById('gstno-' + hotelId)?.value || gstNos[hotelId] || 'Unregistered').trim().toUpperCase();
+    const hObj = cachedHotels.find(h => h.id === hotelId) || {};
+    const shortId = String(hotelId).replace(/-/g, '').slice(0, 4).toUpperCase();
+    const commInvNo = `MVV/C/${fy}/${monthStr.replace('-', '')}-${shortId}`;
+
+    const foodTotal = Number(s.foodSales || 0);
+    const commBase = Number(s.commBase || 0);
+    const commGst = Number(s.commGst || 0);
+    const cgst9 = Number((commGst / 2).toFixed(2));
+    const sgst9 = Number((commGst - cgst9).toFixed(2));
+    const commInvoiceTotal = Number((commBase + commGst).toFixed(2));
+    const effCommPct = foodTotal > 0 ? Number(((commBase / foodTotal) * 100).toFixed(2)) : Number(hObj.commission_pct || 5);
+    const netPayout = Number((foodTotal - commBase - commGst).toFixed(2));
+    const tdsIfApplied = Number((foodTotal * 0.001).toFixed(2));
+    const netIfTds = Number((netPayout - tdsIfApplied).toFixed(2));
+    const fmtRs = (v) => Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const bizAddr = bizTaxProfile.business_address || 'Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558';
+    const bizGstin = bizTaxProfile.business_gstin || 'Applied / Pending';
+    const bizFssai = bizTaxProfile.business_fssai || 'Applied / Pending';
+
+    const hotelOrders = cachedMonthlyGstOrders.filter(o => o.hotel_id === hotelId && o.status === 'DELIVERED');
+    const buckets = [[1, 7], [8, 14], [15, 21], [22, 28], [29, lastDay]].filter(([d1]) => d1 <= lastDay);
+    const weekRowsHtml = buckets.map(([d1, d2], idx) => {
+      const sD = `${monthStr}-${String(d1).padStart(2, '0')}`;
+      const eD = `${monthStr}-${String(Math.min(d2, lastDay)).padStart(2, '0')}`;
+      const sub = hotelOrders.filter(o => {
+        const d = isoToISTDate(o.created_at);
+        return d >= sD && d <= eD;
+      });
+      const subFood = Number(sub.reduce((acc, o) => acc + Number(o.food_subtotal || 0), 0).toFixed(2));
+      return `<tr><td style="text-align:center;">${idx + 1}</td><td>${esc(adminFmtShortMon(sD))} - ${esc(adminFmtShortMon(eD))}</td><td style="text-align:center;">${sub.length}</td><td style="text-align:right;">${fmtRs(subFood)}</td></tr>`;
+    }).join('');
+
+    const htmlStr = `<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Tax Invoice ${esc(commInvNo)}</title>
+      <style>
+        *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;box-sizing:border-box;}
+        body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#111827;margin:0;padding:18px;background:#f9fafb;line-height:1.45;}
+        .sheet{max-width:780px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:24px;}
+        .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #ea580c;padding-bottom:12px;margin-bottom:14px;gap:12px;flex-wrap:wrap;}
+        .inv-tag{font-size:11px;font-weight:800;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;display:inline-block;padding:2px 8px;border-radius:999px;margin-bottom:4px;letter-spacing:0.4px;}
+        .brand{font-size:20px;font-weight:900;color:#ea580c;}
+        .meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;background:#fff7ed;padding:12px;border-radius:8px;border:1px solid #fed7aa;margin-bottom:14px;}
+        table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;}
+        th{background:#fff7ed;color:#9a3412;text-align:left;padding:7px 8px;border:1px solid #fed7aa;font-size:11px;text-transform:uppercase;}
+        td{padding:7px 8px;border:1px solid #e5e7eb;}
+        .words-box{font-size:11.5px;background:#f9fafb;border-left:3.5px solid #ea580c;padding:8px 10px;border-radius:4px;margin-bottom:16px;}
+        .sec-hdr{font-size:13px;font-weight:900;color:#ea580c;text-transform:uppercase;letter-spacing:0.4px;margin:14px 0 8px;border-bottom:1.5px solid #fed7aa;padding-bottom:4px;}
+        .sum-tbl td{padding:6px 9px;font-size:12.5px;}
+        .sum-tbl tr.net-row td{background:#fff7ed;border-top:2px solid #ea580c;font-size:14px;font-weight:900;color:#111827;}
+        .notes{margin-top:14px;font-size:11px;color:#4b5563;line-height:1.55;border-top:1px dashed #d1d5db;padding-top:10px;}
+        .notes ul{margin:4px 0 0 16px;padding:0;}
+        .notes li{margin-bottom:3px;}
+        .sig-row{display:flex;justify-content:space-between;margin-top:26px;font-size:12px;font-weight:700;color:#374151;}
+        .no-print{text-align:center;margin-bottom:14px;}
+        .pbtn{background:#ea580c;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px;}
+        @media print{body{background:#fff;padding:0;}.sheet{border:none;padding:0;}.no-print{display:none;}}
+      </style></head><body>
+      <div class="no-print"><button class="pbtn" onclick="window.print()">🖨️ Save / Print Tax Invoice (PDF)</button></div>
+      <div class="sheet">
+        <div class="top">
+          <div>
+            <div class="inv-tag">TAX INVOICE — PLATFORM COMMISSION (MONTHLY)</div>
+            <div class="brand">Mana Voori Vantalu</div>
+            <div style="font-size:11.5px;color:#374151;margin-top:2px;">${esc(bizAddr)}</div>
+            <div style="font-size:11.5px;color:#374151;">GSTIN: <strong>${esc(bizGstin)}</strong> | FSSAI: <strong>${esc(bizFssai)}</strong></div>
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div>Invoice No: <strong>${esc(commInvNo)}</strong></div>
+            <div>Billing Period: <strong>${esc(adminFmtDDMMYYYY(startStr))} to ${esc(adminFmtDDMMYYYY(endStr))}</strong></div>
+            <div>Invoice Date: <strong>${esc(adminFmtDDMMYYYY(nextDt))}</strong></div>
+            <div>Place of Supply: <strong>Andhra Pradesh (37)</strong></div>
+          </div>
+        </div>
+        <div class="meta">
+          <div>
+            <div style="font-weight:800;color:#ea580c;margin-bottom:3px;">BILLED TO (RESTAURANT PARTNER)</div>
+            <div><strong>${esc(s.name)}</strong></div>
+            <div>${esc(hObj.area ? hObj.area + ', Bobbili' : 'Bobbili, AP')}</div>
+            <div>Phone: ${esc(s.phone || hObj.phone || '-')}</div>
+          </div>
+          <div>
+            <div style="font-weight:800;color:#ea580c;margin-bottom:3px;">PARTNER TAX &amp; LICENSE DETAILS</div>
+            <div>Hotel FSSAI: <strong>${esc(s.fssai || hObj.fssai_number || 'N/A')}</strong></div>
+            <div>Hotel GSTIN: <strong>${esc(hotelGstin)}</strong></div>
+            <div>Hotel PAN: <strong>${esc(hObj.pan_number || 'On Record')}</strong></div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Description</th><th style="text-align:center;">SAC</th><th style="text-align:right;">Taxable Value (₹)</th><th style="text-align:right;">CGST 9% (₹)</th><th style="text-align:right;">SGST 9% (₹)</th><th style="text-align:right;">Total (₹)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Platform commission @ ${effCommPct}% on food value ₹${fmtRs(foodTotal)} (${s.orders} orders)</td>
+              <td style="text-align:center;">998599</td>
+              <td style="text-align:right;">${fmtRs(commBase)}</td>
+              <td style="text-align:right;">${fmtRs(cgst9)}</td>
+              <td style="text-align:right;">${fmtRs(sgst9)}</td>
+              <td style="text-align:right;"><strong>${fmtRs(commInvoiceTotal)}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="words-box">
+          <strong>Amount in words:</strong> ${esc(adminAmountInWords(commInvoiceTotal))} GST payable by the supplier (Mana Voori Vantalu) under forward charge.
+        </div>
+        <div class="sec-hdr">SETTLEMENT STATEMENT — ${esc(adminMonthLongName(monthStr))}</div>
+        <table>
+          <thead><tr><th style="text-align:center;width:65px;">Week</th><th>Dates</th><th style="text-align:center;width:85px;">Orders</th><th style="text-align:right;width:150px;">Food Value (Hotel Rate) ₹</th></tr></thead>
+          <tbody>
+            ${weekRowsHtml}
+            <tr style="background:#f9fafb;font-weight:800;"><td colspan="2" style="text-align:right;">TOTAL</td><td style="text-align:center;">${s.orders}</td><td style="text-align:right;">${fmtRs(foodTotal)}</td></tr>
+          </tbody>
+        </table>
+        <table class="sum-tbl">
+          <tbody>
+            <tr><td><strong>A.</strong> Food value of orders delivered (total of the month)</td><td style="text-align:right;width:150px;"><strong>${fmtRs(foodTotal)}</strong></td></tr>
+            <tr><td><strong>B.</strong> Less: Platform commission (${effCommPct}% of A)</td><td style="text-align:right;color:#dc2626;">- ${fmtRs(commBase)}</td></tr>
+            <tr><td><strong>C.</strong> Less: GST 18% on commission (as per invoice above)</td><td style="text-align:right;color:#dc2626;">- ${fmtRs(commGst)}</td></tr>
+            <tr><td><strong>D.</strong> Less: TDS (0.1% of A) — Nil if individual / yearly sales up to ₹5 lakh &amp; PAN given</td><td style="text-align:right;">- 0.00</td></tr>
+            <tr class="net-row"><td>NET PAYOUT TO HOTEL (A − B − C − D)</td><td style="text-align:right;color:#16a34a;">₹${fmtRs(netPayout)}</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:11px;color:#4b5563;margin-top:6px;">
+          If TDS applied (above ₹5 lakh yearly limit or firm/company): 0.1% × ${fmtRs(foodTotal)} = ₹${fmtRs(tdsIfApplied)}, Net Payout would be ₹${fmtRs(netIfTds)} (Form 16A issued). Cash (COD) collected by riders is settled through the platform and is already included above.
+        </div>
+        <div class="notes">
+          <strong>Notes:</strong>
+          <ul>
+            <li>GST (5%) on the food value of these orders is collected from the customer and paid by Mana Voori Vantalu under Section 9(5) of the CGST Act, 2017. The hotel does not raise a separate GST bill for these orders.</li>
+            <li>Delivery fee and rider tips are collected from customers for the rider and are not part of the hotel payout.</li>
+            <li>The hotel pays 18% GST on the platform commission. If the hotel is not GST registered, this GST is a cost to the hotel (no input tax credit).</li>
+            <li>Order-wise details (order no., date, items, amount) can be exported from the Admin panel on request. Confirm SAC code, GST rates &amp; TDS applicability with your CA.</li>
+          </ul>
+        </div>
+        <div class="sig-row">
+          <div>For Mana Voori Vantalu: ____________________</div>
+          <div>Hotel Acknowledgement: ____________________</div>
+        </div>
+      </div></body></html>`;
+    openPrintableHtml(htmlStr, `${commInvNo.replace(/[^A-Za-z0-9_-]/g, '_')}.html`);
+  }
+
+  function exportMonthlyGstCsv() {
+    if (!cachedMonthlyGstOrders.length) return toast('No delivered orders loaded for this month');
+    const headers = [
+      'Invoice_No', 'Order_Code', 'Date_IST', 'Hotel_Name', 'Hotel_GSTIN', 'Payment_Mode',
+      'Food_Taxable', 'Food_CGST_2.5', 'Food_SGST_2.5', 'Delivery_Fee', 'Delivery_GST',
+      'Commission_Base', 'Commission_GST_18', 'Total_Govt_GST', 'Customer_Total', 'Net_Profit'
+    ];
+    const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const rows = cachedMonthlyGstOrders.map(o => {
+      const fGst = Number(o.food_gst || 0);
+      const cgst = Number((fGst / 2).toFixed(2));
+      const sgst = Number((fGst - cgst).toFixed(2));
+      const totGst = Number(o.govt_gst_payable || 0) || Number((fGst + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0)).toFixed(2));
+      return [
+        o.invoice_no || o.order_code,
+        o.order_code,
+        isoToISTDate(o.created_at),
+        o.hotels?.name || '',
+        o.hotels?.gst_number || '',
+        o.payment_mode || '',
+        Number(o.food_subtotal || 0).toFixed(2),
+        cgst.toFixed(2),
+        sgst.toFixed(2),
+        Number(o.delivery_fee || 0).toFixed(2),
+        Number(o.delivery_gst || 0).toFixed(2),
+        Number(o.shop_commission_amt || 0).toFixed(2),
+        Number(o.commission_gst || 0).toFixed(2),
+        totGst.toFixed(2),
+        Number(o.customer_total || 0).toFixed(2),
+        calcAdminOrderNetProfit(o).toFixed(2)
+      ].map(escCsv).join(',');
+    });
+
+    const csv = headers.join(',') + '\n' + rows.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `MVV_GST_Report_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('Monthly GST CSV downloaded for CA ✓');
   }
 
 initAuth();
