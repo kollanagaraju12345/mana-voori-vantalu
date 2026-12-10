@@ -1687,17 +1687,6 @@
     </div>
 
     <div id="ordersLoggedInView" class="hidden">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div>
-          <strong id="profName" style="font-size:15px;"></strong>
-          <div style="font-size:12px; color:var(--muted);" id="profPhone"></div>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="openSettingsModal()">👤 Account</button>
-          <button class="btn btn-outline btn-sm" onclick="loadMyOrders()">↻ Refresh</button>
-        </div>
-      </div>
-
       <div id="myOrdersList"></div>
     </div>
   </section>
@@ -1776,7 +1765,7 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="closeLiveOrderDetailModal()">← Back</button>
       <h3 style="font-size:16.5px; font-weight:800;" id="loDetailHeader">Live Order Details</h3>
     </div>
-    <button type="button" class="btn btn-outline btn-sm" onclick="refreshLiveOrderDetail()">↻ Refresh</button>
+    <button type="button" class="btn btn-outline btn-sm" id="loDetailRefreshBtn" onclick="refreshLiveOrderDetail()">↻ Refresh</button>
   </div>
   <div class="order-detail-body" id="liveOrderDetailBody"></div>
 </div>
@@ -4977,8 +4966,7 @@
     });
     if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
     saveCustomer(data.customer);
-    const pn = document.getElementById('profName');
-    if (pn) pn.textContent = data.customer.name;
+
     toast('Profile updated ✓');
   }
 
@@ -5442,8 +5430,6 @@
     }
     document.getElementById('ordersGuestPrompt').classList.add('hidden');
     document.getElementById('ordersLoggedInView').classList.remove('hidden');
-    document.getElementById('profName').textContent = customer.name;
-    document.getElementById('profPhone').textContent = `+91 ${customer.phone}`;
     loadMyOrders();
   }
 
@@ -5624,6 +5610,7 @@
     const stepLabels = ['Placed', 'Accepted', 'Cooking', 'On Way', 'Delivered'];
     const isLive = !['DELIVERED', 'CANCELLED'].includes(o.status);
     const isDelivered = o.status === 'DELIVERED';
+    document.getElementById('loDetailRefreshBtn')?.classList.toggle('hidden', !isLive);
     const effectiveStatus = o.status === 'READY' ? 'PREPARING' : o.status;
     const currentIdx = steps.indexOf(effectiveStatus);
     const st = getLiveStatusFriendly(o);
@@ -5787,6 +5774,7 @@
             Total: <strong>${inr(o.customer_total)}</strong> <span class="badge b-gray">${o.payment_mode}</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${isLive ? `<button class="btn btn-outline btn-sm" onclick="loadMyOrders()">↻ Refresh</button>` : ''}
             ${reviewActionHtml}
             <button class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
             <button class="btn btn-primary btn-sm" onclick="reorderPastOrder('${o.id}')">🔄 Reorder</button>
