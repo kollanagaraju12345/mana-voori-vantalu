@@ -900,6 +900,9 @@
               </div>
             </div>
 
+            <!-- Linked Order Full Details Card (Loaded automatically for Admin) -->
+            <div id="admSupportOrderCard" class="card hidden" style="padding:10px 12px; margin-bottom:10px; background:#fffaf5; border:1.5px solid #fed7aa;"></div>
+
             <div class="sup-thread-box" id="admSupportMsgsBox"></div>
 
             <div id="admSupportReplyArea">
@@ -5131,7 +5134,64 @@
       updateSettingsNavDot();
       renderAdminSupportChatsList();
     }
-    await loadAdminSupportMessages(chatId);
+    await Promise.all([
+      loadAdminSupportOrderDetails(chat),
+      loadAdminSupportMessages(chatId)
+    ]);
+  }
+
+  async function loadAdminSupportOrderDetails(chat) {
+    const card = document.getElementById('admSupportOrderCard');
+    if (!card) return;
+    if (!chat || !chat.order_id) {
+      card.classList.remove('hidden');
+      card.innerHTML = `<div style="font-size:12px; color:var(--muted);">ℹ️ General Query — No specific order linked to this chat.</div>`;
+      return;
+    }
+    card.classList.remove('hidden');
+    card.innerHTML = `<div style="font-size:12px; color:var(--muted);">⏳ Loading order details (${esc(chat.order_code || '')})...</div>`;
+
+    const { data: o, error } = await db
+      .from('orders')
+      .select('*, hotels(name, phone, area, fssai_number), delivery_boys(name, phone), order_items(item_name, qty, unit_price, line_total)')
+      .eq('id', chat.order_id)
+      .single();
+
+    if (error || !o) {
+      card.innerHTML = `<div style="font-size:12px; color:var(--red);">Order ${esc(chat.order_code || '')} details could not be loaded.</div>`;
+      return;
+    }
+
+    // Cache into cachedOrders if not present so Tax Invoice PDF works from here too
+    if (!cachedOrders.some(x => x.id === o.id)) cachedOrders.push(o);
+
+    const itemsHtml = (o.order_items || []).map(i => `${i.qty} × ${esc(i.item_name)} (${inr(i.line_total || (i.unit_price * i.qty))})`).join(' • ');
+    const hotelPhone = o.hotels?.phone ? `<a href="tel:${esc(o.hotels.phone)}" style="color:var(--blue); font-weight:700; text-decoration:none;">📞 ${esc(o.hotels.phone)}</a>` : '';
+    const riderLine = o.delivery_boys
+      ? `<div>🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong> (<a href="tel:${esc(o.delivery_boys.phone)}" style="color:var(--blue); font-weight:700; text-decoration:none;">📞 ${esc(o.delivery_boys.phone)}</a>)</div>`
+      : '';
+
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+        <div>
+          <strong style="font-size:13.5px; color:var(--primary-dark);">🧾 ${esc(o.order_code)}</strong>
+          <span style="font-size:11px; color:var(--muted); margin-left:5px;">${fmtDateTime(o.created_at)}</span>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <span class="badge ${o.status === 'DELIVERED' ? 'b-green' : o.status === 'CANCELLED' ? 'b-red' : 'b-orange'}">${esc(o.status)}</span>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11px;" onclick="printAdminCustomerInvoice('${o.id}')">🧾 Bill</button>
+        </div>
+      </div>
+      <div style="font-size:12px; color:#1f2937; line-height:1.5;">
+        <div>🍽️ <strong>${esc(o.hotels?.name || chat.hotel_name || 'Hotel')}</strong> ${hotelPhone}</div>
+        ${riderLine}
+        <div style="margin-top:3px; background:#fff; border:1px solid #fed7aa; border-radius:7px; padding:5px 8px; font-weight:600;">${itemsHtml || 'No items'}</div>
+        <div style="margin-top:4px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <span>Total: <strong>${inr(o.customer_total)}</strong> (${esc(o.payment_mode)} / ${esc(o.payment_status || 'PENDING')})</span>
+          <span style="color:var(--muted);">📍 ${esc((o.delivery_address || '').slice(0, 65))}</span>
+        </div>
+      </div>
+    `;
   }
 
   function closeAdminSupportThread() {
