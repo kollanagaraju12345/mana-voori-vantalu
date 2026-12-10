@@ -138,7 +138,7 @@
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(6, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
       box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
     }
     .nav-btn {
@@ -333,6 +333,74 @@
       #invoicePreviewModal .inv-modal-toolbar { display: none !important; }
       #invPrevScroll { overflow: visible !important; background: #fff !important; padding: 0 !important; }
     }
+
+    /* ===== V14: SETTINGS 2-PAGE DRILL-DOWN MENU + LIVE SUPPORT CHAT ===== */
+    .settings-menu-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 2px 8px rgba(17,24,39,0.04);
+    }
+    .settings-menu-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 14px; border-bottom: 1px solid #f3f4f6; cursor: pointer;
+      transition: background 0.12s;
+    }
+    .settings-menu-row:last-child { border-bottom: none; }
+    .settings-menu-row:active { background: #f9fafb; }
+    .settings-menu-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .settings-menu-ico {
+      width: 36px; height: 36px; border-radius: 10px; background: #fff7ed;
+      border: 1px solid #fed7aa; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .settings-menu-title { font-size: 14px; font-weight: 800; color: var(--dark); line-height: 1.25; }
+    .settings-menu-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .settings-menu-chev { font-size: 18px; font-weight: 800; color: #9ca3af; }
+    .settings-detail-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .settings-detail-hdr h3 { font-size: 15.5px; font-weight: 800; color: var(--dark); flex: 1; }
+
+    /* Support Chat Bubbles & Composer */
+    .sup-chat-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 9px; cursor: pointer; transition: background 0.12s;
+    }
+    .sup-chat-card.unread { border: 1.5px solid var(--primary); background: #fffaf5; }
+    .sup-thread-box {
+      background: #f3f4f6; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sup-msg {
+      max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .sup-msg.cust {
+      align-self: flex-start; background: #fff; color: var(--dark);
+      border: 1px solid #e5e7eb; border-bottom-left-radius: 4px;
+    }
+    .sup-msg.admin {
+      align-self: flex-end; background: var(--primary); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .sup-msg-time {
+      font-size: 10px; opacity: 0.72; margin-top: 3px; text-align: right;
+    }
+    .sup-quick-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .sup-quick-row::-webkit-scrollbar { display: none; }
+    .sup-quick-chip {
+      white-space: nowrap; background: #fff7ed; color: var(--primary-dark);
+      border: 1px solid #fed7aa; padding: 5px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .sup-composer { display: flex; gap: 8px; align-items: center; }
+    .sup-composer input { flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; }
+
   </style>
 </head>
 <body>
@@ -521,18 +589,6 @@
       </div>
     </section>
 
-    <!-- 3. CUSTOMERS TAB (PRIVACY MASKED LAST 5 DIGITS + TODAY ONLY BY DEFAULT + SEARCH FOR MPIN RESET) -->
-    <section id="tab-customers" class="tab-view">
-      <div class="section-title"><span>👤 Customers Management</span></div>
-      <div class="card">
-        <input type="text" id="custSearch" placeholder="Search by 10-digit phone or name (for MPIN reset)..." oninput="renderCustomers()" />
-      </div>
-      <div id="custPrivacyNote" class="info-note">
-        🔒 Privacy Mode: Showing today's new signups only (last 5 digits masked as XXXXX). Older customer list stays hidden — search by phone or name to reset MPIN.
-      </div>
-      <div id="customersList"></div>
-    </section>
-
     <!-- 4. HOTELS TAB (APPROVALS + ACTIVE / INACTIVE 30-DAY RULE) -->
     <section id="tab-hotels" class="tab-view">
       <div class="section-title">
@@ -639,78 +695,127 @@
       <div id="ridersList"></div>
     </section>
 
-    <!-- 6. SETTINGS TAB (PUSH NOTIFICATIONS + DELETE REQUESTS + AREA REQUESTS) -->
+    <!-- 5. SETTINGS TAB (CLEAN 2-PAGE DRILL-DOWN MENU: AUDIT LOGS TOP + SUPPORT CHAT + USERS + ALL SETTINGS) -->
     <section id="tab-settings" class="tab-view">
-      <div class="section-title"><span>⚙️ Admin Settings &amp; Broadcasts</span></div>
-
-      <!-- 2FA SECURITY (GOOGLE AUTHENTICATOR TOTP) -->
-      <div class="card" style="border:1.5px solid #93c5fd; background:#f8fafc;">
-        <div class="card-hdr">
-          <h4 style="color:#1e40af;">🔐 Two-Factor Authentication (2FA)</h4>
-          <span class="badge b-gray" id="mfaStatusBadge">CHECKING...</span>
-        </div>
-        <p id="mfaDescText" style="font-size:12px; color:#374151; margin-bottom:10px;">
-          Protect Admin login with Google Authenticator / Authy 6-digit TOTP code. Even if someone knows your password, they cannot login without your phone.
-        </p>
-
-        <div id="mfaDisabledBox" class="hidden">
-          <button type="button" class="btn btn-blue btn-sm" id="mfaStartEnrollBtn" onclick="startMfaEnroll()">🛡️ Enable 2FA (Google Authenticator)</button>
-        </div>
-
-        <div id="mfaEnrollBox" class="hidden" style="background:#fff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-top:8px;">
-          <div style="font-size:12.5px; font-weight:700; color:#1e40af; margin-bottom:8px;">1. Scan this QR Code in Google Authenticator:</div>
-          <div style="text-align:center; margin-bottom:10px;">
-            <img id="mfaQrImg" src="" alt="2FA QR Code" style="width:180px; height:180px; border:1px solid var(--border); border-radius:10px; background:#fff; padding:6px;" />
+      <!-- PAGE 1: CLEAN SETTINGS MENU LIST -->
+      <div id="settingsMenuPage">
+        <div class="section-title"><span>⚙️ Admin Settings</span></div>
+        <div class="settings-menu-card">
+          <!-- 1. AUDIT LOGS (TOP) -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('audit', '📜 Admin Audit Logs')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#eef2ff; border-color:#c7d2fe;">📜</div>
+              <div class="settings-menu-title">Admin Audit Logs</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-blue" id="setAuditCountBadge">0</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
           </div>
-          <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">Or enter secret key manually:</div>
-          <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
-            <code id="mfaSecretText" style="flex:1; background:#f3f4f6; padding:6px 8px; border-radius:6px; font-size:12px; word-break:break-all; font-weight:700;"></code>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyMfaSecret()">Copy</button>
-          </div>
-          <div style="font-size:12.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">2. Enter 6-digit code from app to activate:</div>
-          <div class="row-actions">
-            <input type="text" inputmode="numeric" id="mfaEnrollCode" maxlength="6" placeholder="6-digit code" style="max-width:150px; text-align:center; font-weight:800; letter-spacing:3px;" />
-            <button type="button" class="btn btn-green btn-sm" id="mfaConfirmEnrollBtn" onclick="confirmMfaEnroll()">Verify &amp; Activate ✓</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="cancelMfaEnroll()">Cancel</button>
-          </div>
-        </div>
 
-        <div id="mfaEnabledBox" class="hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12.5px; font-weight:700; color:var(--green);">✅ 2FA is Active on this Admin account</span>
-            <button type="button" class="btn btn-red btn-sm" onclick="disableMfa()">Disable 2FA</button>
+          <!-- 2. CUSTOMER SUPPORT CHAT -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('support', '💬 Customer Support Chat')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#f0fdf4; border-color:#86efac;">💬</div>
+              <div class="settings-menu-title">Customer Support Chat</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-gray" id="setSupportUnreadBadge">0 Open</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 3. USERS / CUSTOMERS (MOVED FROM BOTTOM NAV) -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('users', '👤 Users / Customers')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#eff6ff; border-color:#bfdbfe;">👤</div>
+              <div class="settings-menu-title">Users / Customers</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 4. TWO-FACTOR AUTHENTICATION (2FA) -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('2fa', '🔐 Two-Factor Authentication (2FA)')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#f8fafc; border-color:#93c5fd;">🔐</div>
+              <div class="settings-menu-title">Two-Factor Authentication (2FA)</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-gray" id="mfaMenuStatusBadge">...</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 5. BUSINESS GSTIN, FSSAI & INVOICE DETAILS -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('biz', '🧾 Business GSTIN &amp; Invoice Details')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#f0fdf4; border-color:#86efac;">🧾</div>
+              <div class="settings-menu-title">Business GSTIN &amp; Invoice Details</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 6. PUSH NOTIFICATIONS -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('push', '🔔 Send Push Notification')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico">🔔</div>
+              <div class="settings-menu-title">Push Notifications (Firebase)</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 7. ACCOUNT DELETE REQUESTS -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('deletes', '🗑️ Account Delete Requests')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#fef2f2; border-color:#fca5a5;">🗑️</div>
+              <div class="settings-menu-title">Account Delete Requests</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-gray" id="setDelPendingBadge">0</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 8. SERVICE AREA REQUESTS -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('areas', '📍 Service Area Requests')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#eff6ff; border-color:#bfdbfe;">📍</div>
+              <div class="settings-menu-title">Service Area Requests</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 9. LEGAL & PLAY STORE LINKS -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('legal', '📄 Legal &amp; Play Store Links')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#f3f4f6; border-color:#d1d5db;">📄</div>
+              <div class="settings-menu-title">Legal &amp; Play Store Links</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="settings-menu-chev">›</span>
+            </div>
           </div>
         </div>
       </div>
 
-
-      <!-- BUSINESS GSTIN, FSSAI & INVOICE PROFILE (USED ON ALL TAX INVOICES) -->
-      <div class="card" style="border:1.5px solid #86efac; background:#f0fdf4;">
-        <div class="card-hdr">
-          <h4 style="color:#166534;">🧾 Business GSTIN, FSSAI &amp; Invoice Details</h4>
-          <span class="badge b-green">TAX INVOICE</span>
+      <!-- PAGE 2: INDIVIDUAL SETTING DETAIL CONTAINER -->
+      <div id="settingsDetailPage" class="hidden">
+        <div class="settings-detail-hdr">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSettingPage()">← Settings</button>
+          <h3 id="settingsDetailTitle">Setting</h3>
         </div>
-        <p style="font-size:12px; color:#14532d; margin-bottom:10px;">
-          These details automatically appear on Customer Tax Invoices and Monthly Hotel Commission Invoices.
-        </p>
-        <div class="form-grid two">
-          <div class="field">
-            <label>Mana Voori Vantalu GSTIN</label>
-            <input type="text" id="bizGstinInput" placeholder="e.g. 37ABCDE1234F1Z5" style="text-transform:uppercase;" />
-          </div>
-          <div class="field">
-            <label>Mana Voori Vantalu FSSAI No.</label>
-            <input type="text" id="bizFssaiInput" placeholder="14-digit FSSAI number" />
-          </div>
-          <div class="field" style="grid-column: 1 / -1;">
-            <label>Business Registered Address</label>
-            <input type="text" id="bizAddrInput" placeholder="Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558" />
-          </div>
-        </div>
-        <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" id="bizSaveBtn" onclick="saveBusinessTaxProfile()">💾 Save Invoice Details ✓</button>
-      </div>
 
-      <!-- LEVEL 4: PERMANENT ADMIN AUDIT LOGS (LATEST 1 + HISTORY WITH FILTER MODE) -->
+        <!-- SUB-PAGE: AUDIT LOGS -->
+        <div id="setPage-audit" class="set-subpage hidden">
+          <!-- LEVEL 4: PERMANENT ADMIN AUDIT LOGS (LATEST 1 + HISTORY WITH FILTER MODE) -->
       <div class="card" style="border:1.5px solid #c7d2fe; background:#eef2ff;">
         <div class="card-hdr">
           <h4 style="color:#3730a3;">📜 Admin Audit Logs (Level 4)</h4>
@@ -764,8 +869,140 @@
 
         <div id="auditLogsList"></div>
       </div>
+        </div>
 
-      <!-- Firebase Push Notification Broadcast Panel -->
+        <!-- SUB-PAGE: CUSTOMER SUPPORT CHAT -->
+        <div id="setPage-support" class="set-subpage hidden">
+          <!-- Inbox List View -->
+          <div id="admSupportListView">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <div class="sub-tabs" style="flex:1; margin-bottom:0;">
+                <button type="button" class="sub-tab-btn active" id="supTabOpenBtn" onclick="setAdminSupportTab('OPEN', this)">🟢 Open (0)</button>
+                <button type="button" class="sub-tab-btn" id="supTabClosedBtn" onclick="setAdminSupportTab('CLOSED', this)">✅ Closed (0)</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminSupportChats()">↻</button>
+            </div>
+            <div id="admSupportChatsList"></div>
+          </div>
+
+          <!-- Individual Chat Thread View -->
+          <div id="admSupportThreadView" class="hidden">
+            <div class="card" style="padding:11px 12px; margin-bottom:10px;">
+              <div class="card-hdr" style="margin-bottom:4px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSupportThread()">← Chats</button>
+                  <div>
+                    <strong id="supThreadCustName" style="font-size:14.5px;">Customer</strong>
+                    <div id="supThreadMeta" style="font-size:11.5px; color:var(--muted);"></div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-red btn-sm" id="supThreadStatusBtn" onclick="toggleAdminSupportChatStatus()">Close Chat</button>
+              </div>
+            </div>
+
+            <div class="sup-thread-box" id="admSupportMsgsBox"></div>
+
+            <div id="admSupportReplyArea">
+              <div class="sup-quick-row">
+                <button type="button" class="sup-quick-chip" onclick="sendAdminQuickReply('Checking with hotel, please wait 2 mins.')">🍽️ Checking with hotel</button>
+                <button type="button" class="sup-quick-chip" onclick="sendAdminQuickReply('Rider is on the way to your location.')">🛵 Rider on the way</button>
+                <button type="button" class="sup-quick-chip" onclick="sendAdminQuickReply('We have noted your issue and initiated the refund (2-5 business days).')">💰 Refund initiated</button>
+                <button type="button" class="sup-quick-chip" onclick="sendAdminQuickReply('Sorry for the inconvenience! Issue is resolved. Thank you for ordering with Mana Voori Vantalu.')">✅ Issue resolved</button>
+              </div>
+              <form class="sup-composer" onsubmit="sendAdminSupportReply(event)">
+                <input type="text" id="admSupportReplyInput" maxlength="600" placeholder="Type reply to customer..." required />
+                <button type="submit" class="btn btn-primary" id="admSupportSendBtn">Send ➤</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE: USERS / CUSTOMERS -->
+        <div id="setPage-users" class="set-subpage hidden">
+          <div class="card">
+            <input type="text" id="custSearch" placeholder="Search by 10-digit phone or name (for MPIN reset)..." oninput="renderCustomers()" />
+          </div>
+          <div id="custPrivacyNote" class="info-note">
+            🔒 Privacy Mode: Showing today's new signups only (last 5 digits masked as XXXXX). Older customer list stays hidden — search by phone or name to reset MPIN.
+          </div>
+          <div id="customersList"></div>
+        </div>
+
+        <!-- SUB-PAGE: 2FA -->
+        <div id="setPage-2fa" class="set-subpage hidden">
+          <!-- 2FA SECURITY (GOOGLE AUTHENTICATOR TOTP) -->
+      <div class="card" style="border:1.5px solid #93c5fd; background:#f8fafc;">
+        <div class="card-hdr">
+          <h4 style="color:#1e40af;">🔐 Two-Factor Authentication (2FA)</h4>
+          <span class="badge b-gray" id="mfaStatusBadge">CHECKING...</span>
+        </div>
+        <p id="mfaDescText" style="font-size:12px; color:#374151; margin-bottom:10px;">
+          Protect Admin login with Google Authenticator / Authy 6-digit TOTP code. Even if someone knows your password, they cannot login without your phone.
+        </p>
+
+        <div id="mfaDisabledBox" class="hidden">
+          <button type="button" class="btn btn-blue btn-sm" id="mfaStartEnrollBtn" onclick="startMfaEnroll()">🛡️ Enable 2FA (Google Authenticator)</button>
+        </div>
+
+        <div id="mfaEnrollBox" class="hidden" style="background:#fff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-top:8px;">
+          <div style="font-size:12.5px; font-weight:700; color:#1e40af; margin-bottom:8px;">1. Scan this QR Code in Google Authenticator:</div>
+          <div style="text-align:center; margin-bottom:10px;">
+            <img id="mfaQrImg" src="" alt="2FA QR Code" style="width:180px; height:180px; border:1px solid var(--border); border-radius:10px; background:#fff; padding:6px;" />
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">Or enter secret key manually:</div>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
+            <code id="mfaSecretText" style="flex:1; background:#f3f4f6; padding:6px 8px; border-radius:6px; font-size:12px; word-break:break-all; font-weight:700;"></code>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyMfaSecret()">Copy</button>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">2. Enter 6-digit code from app to activate:</div>
+          <div class="row-actions">
+            <input type="text" inputmode="numeric" id="mfaEnrollCode" maxlength="6" placeholder="6-digit code" style="max-width:150px; text-align:center; font-weight:800; letter-spacing:3px;" />
+            <button type="button" class="btn btn-green btn-sm" id="mfaConfirmEnrollBtn" onclick="confirmMfaEnroll()">Verify &amp; Activate ✓</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="cancelMfaEnroll()">Cancel</button>
+          </div>
+        </div>
+
+        <div id="mfaEnabledBox" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:700; color:var(--green);">✅ 2FA is Active on this Admin account</span>
+            <button type="button" class="btn btn-red btn-sm" onclick="disableMfa()">Disable 2FA</button>
+          </div>
+        </div>
+      </div>
+        </div>
+
+        <!-- SUB-PAGE: BUSINESS GSTIN & INVOICE -->
+        <div id="setPage-biz" class="set-subpage hidden">
+          <!-- BUSINESS GSTIN, FSSAI & INVOICE PROFILE (USED ON ALL TAX INVOICES) -->
+      <div class="card" style="border:1.5px solid #86efac; background:#f0fdf4;">
+        <div class="card-hdr">
+          <h4 style="color:#166534;">🧾 Business GSTIN, FSSAI &amp; Invoice Details</h4>
+          <span class="badge b-green">TAX INVOICE</span>
+        </div>
+        <p style="font-size:12px; color:#14532d; margin-bottom:10px;">
+          These details automatically appear on Customer Tax Invoices and Monthly Hotel Commission Invoices.
+        </p>
+        <div class="form-grid two">
+          <div class="field">
+            <label>Mana Voori Vantalu GSTIN</label>
+            <input type="text" id="bizGstinInput" placeholder="e.g. 37ABCDE1234F1Z5" style="text-transform:uppercase;" />
+          </div>
+          <div class="field">
+            <label>Mana Voori Vantalu FSSAI No.</label>
+            <input type="text" id="bizFssaiInput" placeholder="14-digit FSSAI number" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Business Registered Address</label>
+            <input type="text" id="bizAddrInput" placeholder="Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" id="bizSaveBtn" onclick="saveBusinessTaxProfile()">💾 Save Invoice Details ✓</button>
+      </div>
+        </div>
+
+        <!-- SUB-PAGE: PUSH NOTIFICATIONS -->
+        <div id="setPage-push" class="set-subpage hidden">
+          <!-- Firebase Push Notification Broadcast Panel -->
       <div class="card" style="border:1.5px solid #fdba74; background:#fffaf5;">
         <div class="card-hdr">
           <h4 style="color:var(--primary-dark);">🔔 Send Push Notification (Firebase FCM)</h4>
@@ -828,8 +1065,11 @@
         </div>
         <div id="pushHistoryList"></div>
       </div>
+        </div>
 
-      <!-- Account Delete Requests (Pending Only on Main + History Tab with Approved | Rejected) -->
+        <!-- SUB-PAGE: ACCOUNT DELETE REQUESTS -->
+        <div id="setPage-deletes" class="set-subpage hidden">
+          <!-- Account Delete Requests (Pending Only on Main + History Tab with Approved | Rejected) -->
       <div class="card" style="border:1.5px solid #fca5a5;">
         <div class="card-hdr">
           <h4 style="color:var(--red);">🗑️ Account Delete Requests</h4>
@@ -856,7 +1096,11 @@
           <div id="deleteHistoryList"></div>
         </div>
       </div>
-      <!-- Service Area Expansion Requests (Area Name + Count) -->
+        </div>
+
+        <!-- SUB-PAGE: SERVICE AREA REQUESTS -->
+        <div id="setPage-areas" class="set-subpage hidden">
+          <!-- Service Area Expansion Requests (Area Name + Count) -->
       <div class="card">
         <div class="card-hdr">
           <h4>📍 Service Area Requests (Outside 2 km — Raja vari vindhu)</h4>
@@ -867,12 +1111,17 @@
         </p>
         <div id="areaRequestsList"></div>
       </div>
+        </div>
 
-      <div class="card">
+        <!-- SUB-PAGE: LEGAL LINKS -->
+        <div id="setPage-legal" class="set-subpage hidden">
+          <div class="card">
         <h4 style="margin-bottom:8px;">Legal &amp; Play Store Links</h4>
         <div class="row-actions">
           <a class="btn btn-outline btn-sm" href="../privacy.html" target="_blank">📄 Privacy Policy</a>
           <a class="btn btn-outline btn-sm" href="../terms.html" target="_blank">📜 Terms &amp; Conditions</a>
+        </div>
+      </div>
         </div>
       </div>
     </section>
@@ -881,7 +1130,6 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('orders', this)"><span class="ico">📦</span>Orders</button>
     <button class="nav-btn" onclick="switchTab('settlement', this)"><span class="ico">💰</span>Tally</button>
-    <button class="nav-btn" onclick="switchTab('customers', this)"><span class="ico">👤</span>Users</button>
     <button class="nav-btn" id="nav-hotels" onclick="switchTab('hotels', this)"><span class="ico">🍽️</span>Hotels</button>
     <button class="nav-btn" id="nav-riders" onclick="switchTab('riders', this)"><span class="ico">🛵</span>Riders</button>
     <button class="nav-btn" id="nav-settings" onclick="switchTab('settings', this)"><span class="ico">⚙️</span>Settings</button>
@@ -1351,6 +1599,7 @@
       activeVerifiedMfaFactorId = verified.id;
       badge.className = 'badge b-green';
       badge.textContent = 'ENABLED ✓';
+      const mb = document.getElementById('mfaMenuStatusBadge'); if (mb) { mb.className = 'badge b-green'; mb.textContent = 'ON ✓'; }
       if (descEl) descEl.classList.add('hidden');
       disBox.classList.add('hidden');
       enaBox.classList.remove('hidden');
@@ -1358,6 +1607,7 @@
       activeVerifiedMfaFactorId = null;
       badge.className = 'badge b-amber';
       badge.textContent = 'NOT ENABLED';
+      const mb = document.getElementById('mfaMenuStatusBadge'); if (mb) { mb.className = 'badge b-amber'; mb.textContent = 'OFF'; }
       if (descEl) descEl.classList.remove('hidden');
       enaBox.classList.add('hidden');
       disBox.classList.remove('hidden');
@@ -1475,7 +1725,8 @@
       loadPushHistory(),
       loadMfaSettingsUI(),
       loadAuditLogs(),
-      loadBusinessTaxProfile()
+      loadBusinessTaxProfile(),
+      loadAdminSupportChats()
     ]);
     subscribeRealtime();
   }
@@ -1511,15 +1762,22 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_boys' }, () => loadRiders())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'hotels' }, () => loadHotels())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'account_delete_requests' }, () => loadDeleteRequests())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'support_chats' }, () => { loadAdminSupportChats(); })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages' }, (payload) => {
+        if (payload?.new?.sender_role === 'CUSTOMER') toast('💬 New customer support message!');
+        loadAdminSupportChats();
+        if (activeSupportChatId && payload?.new?.chat_id === activeSupportChatId) loadAdminSupportMessages(activeSupportChatId);
+      })
       .subscribe();
   }
 
   function switchTab(tab, btn) {
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('tab-' + tab)?.classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
+    if (tab === 'settings') closeAdminSettingPage();
     refreshCurrentTab();
   }
 
@@ -1546,6 +1804,9 @@
       loadPushHistory();
       loadMfaSettingsUI();
       loadAuditLogs();
+      loadAdminSupportChats();
+      if (activeSettingPage === 'users') loadCustomers();
+      if (activeSettingPage === 'support' && activeSupportChatId) loadAdminSupportMessages(activeSupportChatId);
     }
   }
 
@@ -3470,12 +3731,12 @@
     cachedDeleteReqs = data || [];
 
     const pending = cachedDeleteReqs.filter(x => x.status === 'PENDING');
-    const navDot = document.getElementById('nav-settings');
-    if (navDot) {
-      const existingDot = navDot.querySelector('.nav-dot');
-      if (pending.length && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
-      if (!pending.length && existingDot) existingDot.remove();
+    const dbadge = document.getElementById('setDelPendingBadge');
+    if (dbadge) {
+      dbadge.textContent = String(pending.length);
+      dbadge.className = 'badge ' + (pending.length ? 'b-red' : 'b-gray');
     }
+    updateSettingsNavDot();
 
     renderDeleteRequestsUI();
   }
@@ -3949,6 +4210,7 @@
         return;
       }
       cachedAuditLogs = data || [];
+      const ab = document.getElementById('setAuditCountBadge'); if (ab) ab.textContent = String(cachedAuditLogs.length);
       populateAuditAdminFilter();
       renderAuditLogsUI();
     } catch (_) {}
@@ -4710,6 +4972,260 @@
     ].join('\n');
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
+
+  // =====================================================================
+  // V14: SETTINGS 2-PAGE DRILL-DOWN + ADMIN CUSTOMER SUPPORT CHAT INBOX
+  // =====================================================================
+  let activeSettingPage = null;
+  let cachedSupportChats = [];
+  let adminSupportFilter = 'OPEN';
+  let activeSupportChatId = null;
+
+  function updateSettingsNavDot() {
+    const navDot = document.getElementById('nav-settings');
+    if (!navDot) return;
+    const pendingDel = cachedDeleteReqs.filter(x => x.status === 'PENDING').length;
+    const unreadChats = cachedSupportChats.filter(c => c.status === 'OPEN' && Number(c.unread_admin || 0) > 0).length;
+    const needDot = pendingDel > 0 || unreadChats > 0;
+    const existingDot = navDot.querySelector('.nav-dot');
+    if (needDot && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
+    if (!needDot && existingDot) existingDot.remove();
+  }
+
+  function openAdminSettingPage(pageKey, titleText) {
+    activeSettingPage = pageKey;
+    document.getElementById('settingsMenuPage')?.classList.add('hidden');
+    document.getElementById('settingsDetailPage')?.classList.remove('hidden');
+    const tEl = document.getElementById('settingsDetailTitle');
+    if (tEl) tEl.textContent = titleText || 'Settings';
+    document.querySelectorAll('.set-subpage').forEach(el => el.classList.add('hidden'));
+    document.getElementById('setPage-' + pageKey)?.classList.remove('hidden');
+
+    if (pageKey === 'audit') loadAuditLogs();
+    else if (pageKey === 'support') {
+      closeAdminSupportThread();
+      loadAdminSupportChats();
+    }
+    else if (pageKey === 'users') loadCustomers();
+    else if (pageKey === '2fa') loadMfaSettingsUI();
+    else if (pageKey === 'biz') loadBusinessTaxProfile();
+    else if (pageKey === 'push') loadPushHistory();
+    else if (pageKey === 'deletes') loadDeleteRequests();
+    else if (pageKey === 'areas') loadAreaRequests();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeAdminSettingPage() {
+    activeSettingPage = null;
+    closeAdminSupportThread();
+    document.getElementById('settingsDetailPage')?.classList.add('hidden');
+    document.getElementById('settingsMenuPage')?.classList.remove('hidden');
+  }
+
+  function setAdminSupportTab(status, btn) {
+    adminSupportFilter = status;
+    document.querySelectorAll('#admSupportListView .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderAdminSupportChatsList();
+  }
+
+  async function loadAdminSupportChats() {
+    const { data, error } = await db
+      .from('support_chats')
+      .select('*')
+      .order('updated_at', { ascending: false })
+      .limit(100);
+    if (error) {
+      const box = document.getElementById('admSupportChatsList');
+      if (box) box.innerHTML = `<div class="card empty-msg">Run support-chat-migration.sql in Supabase to activate Support Chat.</div>`;
+      return;
+    }
+    cachedSupportChats = data || [];
+    const openChats = cachedSupportChats.filter(c => c.status === 'OPEN');
+    const unreadCount = openChats.reduce((s, c) => s + Number(c.unread_admin || 0), 0);
+
+    const badge = document.getElementById('setSupportUnreadBadge');
+    if (badge) {
+      if (unreadCount > 0) {
+        badge.className = 'badge b-red';
+        badge.textContent = `${unreadCount} New`;
+      } else {
+        badge.className = openChats.length ? 'badge b-green' : 'badge b-gray';
+        badge.textContent = `${openChats.length} Open`;
+      }
+    }
+    updateSettingsNavDot();
+    renderAdminSupportChatsList();
+  }
+
+  function renderAdminSupportChatsList() {
+    const openArr = cachedSupportChats.filter(c => c.status === 'OPEN');
+    const closedArr = cachedSupportChats.filter(c => c.status === 'CLOSED');
+    const ob = document.getElementById('supTabOpenBtn');
+    const cb = document.getElementById('supTabClosedBtn');
+    if (ob) ob.textContent = `🟢 Open (${openArr.length})`;
+    if (cb) cb.textContent = `✅ Closed (${closedArr.length})`;
+
+    const list = adminSupportFilter === 'OPEN' ? openArr : closedArr;
+    const box = document.getElementById('admSupportChatsList');
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = `<div class="card empty-msg">No ${adminSupportFilter.toLowerCase()} customer support chats.</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map(c => {
+      const unread = Number(c.unread_admin || 0);
+      return `
+      <div class="sup-chat-card ${unread > 0 ? 'unread' : ''}" onclick="openAdminSupportThread('${c.id}')">
+        <div class="card-hdr" style="margin-bottom:4px;">
+          <div>
+            <strong style="font-size:14px;">👤 ${esc(c.customer_name || 'Customer')}</strong>
+            <span style="font-size:11.5px; color:var(--muted); margin-left:5px;">${esc(c.customer_phone || '')}</span>
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            ${unread > 0 ? `<span class="badge b-red">${unread} NEW</span>` : ''}
+            <span style="font-size:11px; color:var(--muted);">${fmtDateTime(c.updated_at)}</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px;">
+          <span class="badge b-orange">${esc(c.issue_category || 'Others')}</span>
+          ${c.order_code ? `<span class="badge b-blue">${esc(c.order_code)}</span>` : ''}
+          ${c.hotel_name ? `<span class="badge b-gray">🍽️ ${esc(c.hotel_name)}</span>` : ''}
+        </div>
+        <div style="font-size:12.5px; color:#374151; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+          ${esc(c.last_message || 'No messages yet')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function openAdminSupportThread(chatId) {
+    const chat = cachedSupportChats.find(c => c.id === chatId);
+    if (!chat) return;
+    activeSupportChatId = chatId;
+    document.getElementById('admSupportListView')?.classList.add('hidden');
+    document.getElementById('admSupportThreadView')?.classList.remove('hidden');
+
+    document.getElementById('supThreadCustName').textContent = chat.customer_name || 'Customer';
+    const metaParts = [
+      chat.customer_phone ? `<a href="tel:${esc(chat.customer_phone)}" style="color:var(--blue); font-weight:700; text-decoration:none;">📞 ${esc(chat.customer_phone)}</a>` : '',
+      chat.order_code ? `<strong>${esc(chat.order_code)}</strong>` : '',
+      chat.hotel_name ? esc(chat.hotel_name) : '',
+      `<span class="badge b-orange">${esc(chat.issue_category || 'Others')}</span>`
+    ].filter(Boolean);
+    document.getElementById('supThreadMeta').innerHTML = metaParts.join(' • ');
+
+    const stBtn = document.getElementById('supThreadStatusBtn');
+    const isOpen = chat.status === 'OPEN';
+    if (stBtn) {
+      stBtn.className = 'btn btn-sm ' + (isOpen ? 'btn-red' : 'btn-green');
+      stBtn.textContent = isOpen ? '✓ Close Chat' : '↻ Reopen';
+    }
+    document.getElementById('admSupportReplyArea')?.classList.toggle('hidden', !isOpen);
+
+    // Clear unread_admin count
+    if (Number(chat.unread_admin || 0) > 0) {
+      chat.unread_admin = 0;
+      await db.from('support_chats').update({ unread_admin: 0 }).eq('id', chatId);
+      updateSettingsNavDot();
+      renderAdminSupportChatsList();
+    }
+    await loadAdminSupportMessages(chatId);
+  }
+
+  function closeAdminSupportThread() {
+    activeSupportChatId = null;
+    document.getElementById('admSupportThreadView')?.classList.add('hidden');
+    document.getElementById('admSupportListView')?.classList.remove('hidden');
+  }
+
+  async function loadAdminSupportMessages(chatId) {
+    const box = document.getElementById('admSupportMsgsBox');
+    if (!box) return;
+    const { data, error } = await db
+      .from('support_messages')
+      .select('*')
+      .eq('chat_id', chatId)
+      .order('created_at', { ascending: true })
+      .limit(200);
+    if (error) {
+      box.innerHTML = `<div class="empty-msg">Error: ${esc(error.message)}</div>`;
+      return;
+    }
+    const msgs = data || [];
+    if (!msgs.length) {
+      box.innerHTML = `<div class="empty-msg">No messages yet.</div>`;
+      return;
+    }
+    box.innerHTML = msgs.map(m => `
+      <div class="sup-msg ${m.sender_role === 'ADMIN' ? 'admin' : 'cust'}">
+        <div>${esc(m.message)}</div>
+        <div class="sup-msg-time">${m.sender_role === 'ADMIN' ? 'Admin • ' : ''}${fmtTime(m.created_at)}</div>
+      </div>
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendAdminQuickReply(text) {
+    const inp = document.getElementById('admSupportReplyInput');
+    if (!inp) return;
+    inp.value = text;
+    sendAdminSupportReply(null);
+  }
+
+  async function sendAdminSupportReply(e) {
+    if (e) e.preventDefault();
+    if (!activeSupportChatId) return;
+    if (!(await requireAdminSession())) return;
+    const inp = document.getElementById('admSupportReplyInput');
+    const msg = (inp?.value || '').trim().slice(0, 600);
+    if (!msg) return;
+
+    const btn = document.getElementById('admSupportSendBtn');
+    if (btn) btn.disabled = true;
+    const { error } = await db.from('support_messages').insert([{
+      chat_id: activeSupportChatId,
+      sender_role: 'ADMIN',
+      message: msg
+    }]);
+    if (btn) btn.disabled = false;
+    if (error) return toast('Send failed: ' + error.message);
+
+    inp.value = '';
+    const chat = cachedSupportChats.find(c => c.id === activeSupportChatId);
+    const nextUnreadCust = Number(chat?.unread_customer || 0) + 1;
+    await db.from('support_chats').update({
+      last_message: msg.slice(0, 140),
+      unread_admin: 0,
+      unread_customer: nextUnreadCust,
+      updated_at: new Date().toISOString()
+    }).eq('id', activeSupportChatId);
+
+    await loadAdminSupportMessages(activeSupportChatId);
+    loadAdminSupportChats();
+  }
+
+  async function toggleAdminSupportChatStatus() {
+    if (!activeSupportChatId) return;
+    if (!(await requireAdminSession())) return;
+    const chat = cachedSupportChats.find(c => c.id === activeSupportChatId);
+    if (!chat) return;
+    const nextStatus = chat.status === 'OPEN' ? 'CLOSED' : 'OPEN';
+    const { error } = await db.from('support_chats').update({
+      status: nextStatus,
+      unread_admin: 0,
+      updated_at: new Date().toISOString()
+    }).eq('id', activeSupportChatId);
+    if (error) return toast('Update failed: ' + error.message);
+
+    chat.status = nextStatus;
+    logAdminAction(nextStatus === 'CLOSED' ? 'SUPPORT_CHAT_CLOSED' : 'SUPPORT_CHAT_REOPENED', 'SUPPORT_CHAT', activeSupportChatId, { customer: chat.customer_name, order: chat.order_code || '-' });
+    toast(nextStatus === 'CLOSED' ? 'Chat Closed ✓' : 'Chat Reopened ✓');
+    await loadAdminSupportChats();
+    openAdminSupportThread(activeSupportChatId);
+  }
+
 
 initAuth();
 </script>
