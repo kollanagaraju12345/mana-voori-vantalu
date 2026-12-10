@@ -375,6 +375,25 @@
       display: flex; align-items: flex-end; justify-content: center;
     }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .cust-set-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 13px; margin-bottom: 9px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: background 0.15s;
+    }
+    .cust-set-item:active { background: #f9fafb; }
+    .cust-set-item.danger { border-color: #fecaca; background: #fef2f2; }
+    .cust-set-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .cust-set-ico {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--primary-soft);
+      border: 1px solid #fed7aa; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .cust-set-item.danger .cust-set-ico { background: #fee2e2; border-color: #fca5a5; }
+    .cust-set-title { font-size: 14px; font-weight: 800; color: var(--dark); line-height: 1.25; }
+    .cust-set-item.danger .cust-set-title { color: var(--red); }
+    .cust-set-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .cust-set-chev { font-size: 17px; color: var(--muted); font-weight: 800; flex-shrink: 0; }
     .modal-sheet {
       background: #fff; width: 100%; max-width: 450px; border-radius: 18px 18px 0 0;
       padding: 20px 18px 26px; max-height: 90vh; overflow-y: auto;
@@ -1367,97 +1386,188 @@
   </div>
 </div>
 
-<!-- CUSTOMER SETTINGS MODAL (PROFILE + MULTI-ADDRESS + ACCOUNT DELETE REQUEST) -->
+<!-- CUSTOMER SETTINGS MODAL (CLEAN MENU -> PROFILE / ADDRESSES / ORDERS / MPIN / LANGUAGE / DELETE / LOGOUT) -->
 <div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSettingsModal()">
   <div class="modal-sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:18px; font-weight:800;">⚙️ Profile &amp; Settings</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeSettingsModal()">✕</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm hidden" id="setBackBtn" onclick="showSettingsSubView('MENU')">← Back</button>
+        <h3 style="font-size:18px; font-weight:800;" id="setModalTitle">⚙️ Settings</h3>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeSettingsModal()">✕</button>
     </div>
 
-    <!-- 1. Profile Details -->
-    <div class="card" style="padding:12px;">
-      <h4 style="font-size:14px; font-weight:800; margin-bottom:8px;">👤 Profile Details</h4>
-      <div class="field">
-        <label>Full Name *</label>
-        <input type="text" id="setProfName" />
-      </div>
-      <div class="field">
-        <label>Mobile Number (Registered)</label>
-        <input type="tel" id="setProfPhone" disabled style="background:#f3f4f6; color:#6b7280;" />
-      </div>
-      <div class="field">
-        <label>Email Address (Optional)</label>
-        <input type="email" id="setProfEmail" placeholder="you@example.com" />
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveProfileDetails()">Save Profile ✓</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openChangeMpinModal(false)">🔑 Change MPIN</button>
-        <button type="button" class="btn btn-outline btn-sm" id="setLangBtn" onclick="openLangModal()">🌐 Language: తెలుగు / EN</button>
-      </div>
-    </div>
-
-    <!-- 2. Saved Addresses (Add Another Location for Family/Friends) -->
-    <div class="card" style="padding:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h4 style="font-size:14px; font-weight:800;">📍 Saved Addresses</h4>
-        <button type="button" class="btn btn-primary btn-sm" onclick="toggleNewAddrForm()">+ Add Address</button>
-      </div>
-
-      <div id="newAddrFormBox" class="hidden" style="background:var(--bg); padding:10px; border-radius:10px; margin-bottom:10px;">
-        <input type="hidden" id="setAddrEditIdx" value="-1" />
-        <div class="field">
-          <label>Label (e.g. Home, Office, Amma House) *</label>
-          <input type="text" id="newAddrLabel" placeholder="Home / Office / Friend" />
-        </div>
-        <div class="field">
-          <label>Full Address &amp; Landmark *</label>
-          <textarea id="newAddrText" rows="2" placeholder="Door No, Street, Area, Landmark..."></textarea>
-        </div>
-        <div class="field">
-          <label>Delivery Pincode (Bobbili: 535558) *</label>
-          <input type="tel" inputmode="numeric" id="newAddrPin" maxlength="6" placeholder="Enter 6-digit pincode" oninput="onModalPincodeInput(this)" />
-        </div>
-        <div class="field">
-          <label>Location Link (Optional)</label>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="text" id="newAddrMap" placeholder="Pin on map or paste link" style="flex:1; min-width:130px;" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="openMapPinPicker('newAddrMap')">🗺️ Pin</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('newAddrMap')">📍 GPS</button>
+    <!-- MAIN SETTINGS MENU -->
+    <div id="settingsSub-MENU">
+      <!-- 1. Profile -->
+      <div class="cust-set-item" onclick="showSettingsSubView('PROFILE')">
+        <div class="cust-set-left">
+          <div class="cust-set-ico">👤</div>
+          <div>
+            <div class="cust-set-title">Profile</div>
+            <div class="cust-set-sub">Name, Gmail (Optional) &amp; Phone Number</div>
           </div>
         </div>
-        <button type="button" class="btn btn-green btn-block btn-sm" id="setAddrSaveBtn" onclick="addNewSavedAddress()">Save This Address ✓</button>
+        <span class="cust-set-chev">›</span>
       </div>
 
-      <div id="settingsAddrList"></div>
+      <!-- 2. Addresses (Add / Edit) -->
+      <div class="cust-set-item" onclick="showSettingsSubView('ADDRESSES')">
+        <div class="cust-set-left">
+          <div class="cust-set-ico">📍</div>
+          <div>
+            <div class="cust-set-title">Addresses</div>
+            <div class="cust-set-sub">Add or edit delivery addresses</div>
+          </div>
+        </div>
+        <span class="cust-set-chev">›</span>
+      </div>
+
+      <!-- 3. Orders -->
+      <div class="cust-set-item" onclick="openOrdersFromSettings()">
+        <div class="cust-set-left">
+          <div class="cust-set-ico">📦</div>
+          <div>
+            <div class="cust-set-title">My Orders</div>
+            <div class="cust-set-sub">View live tracking, past orders &amp; tax bills</div>
+          </div>
+        </div>
+        <span class="cust-set-chev">›</span>
+      </div>
+
+      <!-- 4. Change MPIN -->
+      <div class="cust-set-item" onclick="openChangeMpinModal(false)">
+        <div class="cust-set-left">
+          <div class="cust-set-ico">🔑</div>
+          <div>
+            <div class="cust-set-title">Change MPIN</div>
+            <div class="cust-set-sub">Update your 4-digit private login MPIN</div>
+          </div>
+        </div>
+        <span class="cust-set-chev">›</span>
+      </div>
+
+      <!-- 5. Change Language -->
+      <div class="cust-set-item" id="setLangBtn" onclick="openLangModal()">
+        <div class="cust-set-left">
+          <div class="cust-set-ico">🌐</div>
+          <div>
+            <div class="cust-set-title">Change Language</div>
+            <div class="cust-set-sub">Switch between English &amp; తెలుగు</div>
+          </div>
+        </div>
+        <span class="cust-set-chev">›</span>
+      </div>
+
+      <!-- 6. Account Delete Request -->
+      <div class="cust-set-item" onclick="showSettingsSubView('DELETE')">
+        <div class="cust-set-left">
+          <div class="cust-set-ico">🗑️</div>
+          <div>
+            <div class="cust-set-title">Account Delete Request</div>
+            <div class="cust-set-sub">Request permanent account deletion</div>
+          </div>
+        </div>
+        <span class="cust-set-chev">›</span>
+      </div>
+
+      <!-- 7. Logout (Last) -->
+      <div class="cust-set-item danger" onclick="logoutFromSettings()">
+        <div class="cust-set-left">
+          <div class="cust-set-ico">🚪</div>
+          <div>
+            <div class="cust-set-title">Logout</div>
+            <div class="cust-set-sub">Sign out from this device</div>
+          </div>
+        </div>
+        <span class="cust-set-chev" style="color:var(--red);">›</span>
+      </div>
+
+      <div style="text-align:center; font-size:12px; margin-top:10px;">
+        <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span> •
+        <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('customer_terms.html', 'Terms & Conditions')">Terms &amp; Conditions</span>
+      </div>
     </div>
 
-    <!-- 3. Account Delete Request (Goes to Admin Panel -> Settings) -->
-    <div class="card" style="padding:12px; border:1px solid #fecaca; background:#fef2f2;">
-      <h4 style="font-size:14px; font-weight:800; color:var(--red); margin-bottom:4px;">🗑️ Account Delete Request</h4>
-      <p style="font-size:12px; color:#7f1d1d; margin-bottom:8px;">
-        Account delete cheyali ante mee Mobile Number &amp; 4-digit MPIN enter chesi request pampandi. Admin verify chesi accept chesthe account delete avuthundi.
-      </p>
-      <div class="field">
-        <label>Registered Mobile Number *</label>
-        <input type="tel" inputmode="numeric" id="delReqPhone" maxlength="10" placeholder="9876543210" />
+    <!-- SUB-VIEW 1: PROFILE DETAILS -->
+    <div id="settingsSub-PROFILE" class="hidden">
+      <div class="card" style="padding:12px; margin-bottom:0;">
+        <div class="field">
+          <label>Full Name *</label>
+          <input type="text" id="setProfName" />
+        </div>
+        <div class="field">
+          <label>Gmail / Email Address (Optional)</label>
+          <input type="email" id="setProfEmail" placeholder="you@gmail.com" />
+        </div>
+        <div class="field">
+          <label>Mobile Number (Registered)</label>
+          <input type="tel" id="setProfPhone" disabled style="background:#f3f4f6; color:#6b7280;" />
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveProfileDetails()">Save Profile ✓</button>
       </div>
-      <div class="field">
-        <label>4-Digit MPIN *</label>
-        <input type="password" inputmode="numeric" id="delReqMpin" maxlength="4" placeholder="••••" />
-      </div>
-      <div class="field">
-        <label>Reason (Optional)</label>
-        <input type="text" id="delReqReason" placeholder="Optional reason" />
-      </div>
-      <button type="button" class="btn btn-red btn-block btn-sm" id="delReqSubmitBtn" onclick="submitCustomerDeleteRequest()">
-        Submit Account Delete Request
-      </button>
     </div>
 
-    <div style="text-align:center; font-size:12px; margin-top:8px;">
-      <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span> •
-      <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('customer_terms.html', 'Terms & Conditions')">Terms &amp; Conditions</span>
+    <!-- SUB-VIEW 2: SAVED ADDRESSES (ADD / EDIT) -->
+    <div id="settingsSub-ADDRESSES" class="hidden">
+      <div class="card" style="padding:12px; margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="font-size:14px; font-weight:800;">📍 Saved Addresses</h4>
+          <button type="button" class="btn btn-primary btn-sm" onclick="toggleNewAddrForm()">+ Add Address</button>
+        </div>
+
+        <div id="newAddrFormBox" class="hidden" style="background:var(--bg); padding:10px; border-radius:10px; margin-bottom:10px;">
+          <input type="hidden" id="setAddrEditIdx" value="-1" />
+          <div class="field">
+            <label>Label (e.g. Home, Office, Amma House) *</label>
+            <input type="text" id="newAddrLabel" placeholder="Home / Office / Friend" />
+          </div>
+          <div class="field">
+            <label>Full Address &amp; Landmark *</label>
+            <textarea id="newAddrText" rows="2" placeholder="Door No, Street, Area, Landmark..."></textarea>
+          </div>
+          <div class="field">
+            <label>Delivery Pincode (Bobbili: 535558) *</label>
+            <input type="tel" inputmode="numeric" id="newAddrPin" maxlength="6" placeholder="Enter 6-digit pincode" oninput="onModalPincodeInput(this)" />
+          </div>
+          <div class="field">
+            <label>Location Link (Optional)</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input type="text" id="newAddrMap" placeholder="Pin on map or paste link" style="flex:1; min-width:130px;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="openMapPinPicker('newAddrMap')">🗺️ Pin</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="grabGpsLocation('newAddrMap')">📍 GPS</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-green btn-block btn-sm" id="setAddrSaveBtn" onclick="addNewSavedAddress()">Save This Address ✓</button>
+        </div>
+
+        <div id="settingsAddrList"></div>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW 3: ACCOUNT DELETE REQUEST -->
+    <div id="settingsSub-DELETE" class="hidden">
+      <div class="card" style="padding:12px; border:1px solid #fecaca; background:#fef2f2; margin-bottom:0;">
+        <h4 style="font-size:14px; font-weight:800; color:var(--red); margin-bottom:4px;">🗑️ Account Delete Request</h4>
+        <p style="font-size:12px; color:#7f1d1d; margin-bottom:8px;">
+          Account delete cheyali ante mee Mobile Number &amp; 4-digit MPIN enter chesi request pampandi. Admin verify chesi accept chesthe account delete avuthundi.
+        </p>
+        <div class="field">
+          <label>Registered Mobile Number *</label>
+          <input type="tel" inputmode="numeric" id="delReqPhone" maxlength="10" placeholder="9876543210" />
+        </div>
+        <div class="field">
+          <label>4-Digit MPIN *</label>
+          <input type="password" inputmode="numeric" id="delReqMpin" maxlength="4" placeholder="••••" />
+        </div>
+        <div class="field">
+          <label>Reason (Optional)</label>
+          <input type="text" id="delReqReason" placeholder="Optional reason" />
+        </div>
+        <button type="button" class="btn btn-red btn-block btn-sm" id="delReqSubmitBtn" onclick="submitCustomerDeleteRequest()">
+          Submit Account Delete Request
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -1536,22 +1646,32 @@
   </div>
 </div>
 
-<!-- INVOICE / BILL MODAL -->
+<!-- INVOICE / GST TAX INVOICE MODAL -->
 <div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInvoiceModal()">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:12px; margin-bottom:12px;">
+  <div class="modal-sheet" style="max-width:500px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1.5px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
       <div>
-        <div style="font-weight:800; font-size:16px; color:var(--primary);">Mana Voori Vantalu</div>
-        <div id="invOrderCode" style="font-size:12px; color:var(--muted); font-weight:700;"></div>
+        <div style="font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:0.6px; text-transform:uppercase;">TAX INVOICE • ORDER RECEIPT</div>
+        <div style="font-weight:900; font-size:17px; color:var(--primary); margin-top:2px;">Mana Voori Vantalu</div>
+        <div id="invBizLine" style="font-size:11px; color:#4b5563; line-height:1.4; margin-top:2px;"></div>
       </div>
       <button class="btn btn-outline btn-sm" onclick="closeInvoiceModal()">✕</button>
     </div>
-    <div id="invHotelName" style="font-weight:800; font-size:15px; margin-bottom:2px;"></div>
-    <div id="invMeta" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></div>
-    <div id="invItemsBox" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0; margin-bottom:10px;"></div>
+
+    <div id="invOrderCode" style="font-size:12px; color:#111827; font-weight:800; background:#fff7ed; border:1px solid #fed7aa; padding:6px 9px; border-radius:8px; margin-bottom:8px;"></div>
+    <div id="invHotelName" style="font-weight:800; font-size:14.5px; margin-bottom:2px;"></div>
+    <div id="invMeta" style="font-size:11.5px; color:var(--muted); margin-bottom:10px; line-height:1.45;"></div>
+
+    <div id="invItemsBox" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:8px 0; margin-bottom:10px;"></div>
     <div id="invTotalsBox"></div>
-    <div id="invAddressBox" style="margin-top:12px; padding:10px; background:var(--bg); border-radius:10px; font-size:12px; color:#374151;"></div>
-    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeInvoiceModal()">Close Bill</button>
+    <div id="invAddressBox" style="margin-top:10px; padding:10px; background:var(--bg); border-radius:10px; font-size:11.5px; color:#374151; line-height:1.5;"></div>
+    <div style="margin-top:10px; font-size:10.5px; color:var(--muted); line-height:1.45; border-top:1px dashed var(--border); padding-top:8px;">
+      Place of Supply: <strong>Andhra Pradesh (37)</strong> • SAC: <strong>996331</strong> (Restaurant Service u/s 9(5) CGST Act). Computer-generated tax invoice — no signature required.
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+      <button type="button" class="btn btn-green" onclick="downloadCustomerInvoicePdf()">⬇️ Download PDF</button>
+      <button type="button" class="btn btn-outline" onclick="closeInvoiceModal()">Close Bill</button>
+    </div>
   </div>
 </div>
 
@@ -1825,6 +1945,21 @@
     ['Choose the language for the whole app.', null, 'యాప్ మొత్తానికి భాషను ఎంచుకోండి.'],
     // ---- Settings ----
     ['⚙️ Profile & Settings', null, '⚙️ ప్రొఫైల్ & సెట్టింగ్‌లు'],
+    ['Profile', null, 'ప్రొఫైల్'],
+    ['👤 Profile', null, '👤 ప్రొఫైల్'],
+    ['Name, Gmail (Optional) & Phone Number', null, 'పేరు, జిమెయిల్ (ఐచ్ఛికం) & ఫోన్ నంబర్'],
+    ['Gmail / Email Address (Optional)', null, 'జిమెయిల్ / ఇమెయిల్ చిరునామా (ఐచ్ఛికం)'],
+    ['Addresses', null, 'చిరునామాలు'],
+    ['📍 Addresses', null, '📍 చిరునామాలు'],
+    ['Add or edit delivery addresses', null, 'డెలివరీ చిరునామాలను చేర్చండి లేదా మార్చండి'],
+    ['View live tracking, past orders & tax bills', null, 'లైవ్ ట్రాకింగ్, పాత ఆర్డర్లు & ట్యాక్స్ బిల్లులు చూడండి'],
+    ['Change MPIN', null, 'MPIN మార్చండి'],
+    ['Update your 4-digit private login MPIN', null, 'మీ 4 అంకెల ప్రైవేట్ లాగిన్ MPIN మార్చుకోండి'],
+    ['Change Language', null, 'భాష మార్చండి'],
+    ['Switch between English & తెలుగు', null, 'తెలుగు మరియు English మధ్య మార్చుకోండి'],
+    ['Account Delete Request', null, 'ఖాతా తొలగింపు అభ్యర్థన'],
+    ['Request permanent account deletion', null, 'శాశ్వత ఖాతా తొలగింపు కోసం అభ్యర్థించండి'],
+    ['Sign out from this device', null, 'ఈ డివైస్ నుండి లాగౌట్ అవ్వండి'],
     ['👤 Profile Details', null, '👤 ప్రొఫైల్ వివరాలు'],
     ['Mobile Number (Registered)', null, 'మొబైల్ నంబర్ (నమోదైనది)'],
     ['Email Address (Optional)', null, 'ఇమెయిల్ చిరునామా (ఐచ్ఛికం)'],
@@ -4082,6 +4217,37 @@
   });
 
   // CUSTOMER SETTINGS MODAL (PROFILE, MULTI-ADDRESS, DELETE REQUEST)
+  function showSettingsSubView(viewName) {
+    ['MENU', 'PROFILE', 'ADDRESSES', 'DELETE'].forEach(v => {
+      document.getElementById('settingsSub-' + v)?.classList.toggle('hidden', v !== viewName);
+    });
+    const backBtn = document.getElementById('setBackBtn');
+    const titleEl = document.getElementById('setModalTitle');
+    if (backBtn) backBtn.classList.toggle('hidden', viewName === 'MENU');
+    const titles = {
+      MENU: '⚙️ Settings',
+      PROFILE: '👤 Profile',
+      ADDRESSES: '📍 Addresses',
+      DELETE: '🗑️ Account Delete Request'
+    };
+    if (titleEl) titleEl.textContent = titles[viewName] || '⚙️ Settings';
+    if (viewName === 'ADDRESSES') {
+      document.getElementById('newAddrFormBox')?.classList.add('hidden');
+      renderSettingsAddresses();
+    }
+  }
+
+  function openOrdersFromSettings() {
+    closeSettingsModal();
+    switchTab('orders');
+    if (customer) loadMyOrders();
+  }
+
+  function logoutFromSettings() {
+    closeSettingsModal();
+    logoutCustomer();
+  }
+
   function openSettingsModal() {
     if (!customer) return openAuthModal();
     document.getElementById('setProfName').value = customer.name || '';
@@ -4091,6 +4257,7 @@
     document.getElementById('delReqMpin').value = '';
     document.getElementById('delReqReason').value = '';
     renderSettingsAddresses();
+    showSettingsSubView('MENU');
     document.getElementById('settingsModal').classList.remove('hidden');
   }
   function closeSettingsModal() {
@@ -5049,7 +5216,7 @@
     if (!customer) return;
     const [ordRes, revRes, trRes] = await Promise.all([
       db.from('orders')
-        .select('*, hotels(id, name, is_open), delivery_boys(id, name, phone), order_items(*)')
+        .select('*, hotels(id, name, area, fssai_number, is_open), delivery_boys(id, name, phone), order_items(*)')
         .eq('customer_id', customer.id)
         .order('created_at', { ascending: false })
         .limit(40),
@@ -5273,42 +5440,215 @@
     switchTab('cart');
   }
 
+  let currentInvoiceOrder = null;
+
+  function buildPrintableTaxInvoiceHtml(o) {
+    const invNo = o.invoice_no || o.order_code || '-';
+    const bizAddr = settings.business_address || 'Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558';
+    const bizGstin = settings.business_gstin || 'Applied / Pending';
+    const bizFssai = settings.business_fssai || 'Applied / Pending';
+    const hotelName = o.hotels?.name || 'Partner Restaurant';
+    const hotelArea = o.hotels?.area ? `${o.hotels.area}, Bobbili` : 'Bobbili, AP';
+    const hotelFssai = o.hotels?.fssai_number || 'N/A';
+    const riderName = o.delivery_boys?.name || 'Assigned Partner';
+
+    const foodSub = Number(o.food_subtotal || 0);
+    const foodGst = Number(o.food_gst || 0);
+    const cgstFood = Number((foodGst / 2).toFixed(2));
+    const sgstFood = Number((foodGst - cgstFood).toFixed(2));
+    const delFee = Number(o.delivery_fee || 0);
+    const delGst = Number(o.delivery_gst || 0);
+    const tipAmt = Number(o.rider_tip || 0);
+    const totalGst = Number((foodGst + delGst).toFixed(2));
+    const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
+      ? Number(o.round_off)
+      : Number((Number(o.customer_total || 0) - (foodSub + delFee + tipAmt + totalGst)).toFixed(2));
+
+    const itemsRows = (o.order_items || []).map(i => `
+      <tr>
+        <td>${esc(i.item_name)}</td>
+        <td style="text-align:center;">996331</td>
+        <td style="text-align:center;">${i.qty}</td>
+        <td style="text-align:right;">${inr(i.unit_price)}</td>
+        <td style="text-align:right;"><strong>${inr(i.line_total || (i.unit_price * i.qty))}</strong></td>
+      </tr>
+    `).join('');
+
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Tax Invoice ${esc(invNo)}</title>
+    <style>
+      *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;box-sizing:border-box;}
+      body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#111827;margin:0;padding:18px;background:#f9fafb;line-height:1.45;}
+      .sheet{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:24px;}
+      .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #ea580c;padding-bottom:12px;margin-bottom:14px;gap:12px;flex-wrap:wrap;}
+      .inv-tag{font-size:11px;font-weight:800;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;display:inline-block;padding:2px 8px;border-radius:999px;margin-bottom:4px;letter-spacing:0.4px;}
+      .brand{font-size:20px;font-weight:900;color:#ea580c;}
+      .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;margin-bottom:14px;background:#fff7ed;padding:12px;border-radius:8px;border:1px solid #fed7aa;}
+      table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;}
+      th{background:#fff7ed;color:#9a3412;text-align:left;padding:8px;border:1px solid #fed7aa;font-size:11px;text-transform:uppercase;}
+      td{padding:8px;border:1px solid #e5e7eb;}
+      .totals{max-width:340px;margin-left:auto;font-size:12.5px;}
+      .trow{display:flex;justify-content:space-between;padding:4px 0;}
+      .trow.grand{border-top:2px solid #ea580c;background:#fff7ed;margin-top:6px;padding:8px 9px;border-radius:6px;font-size:15.5px;font-weight:900;color:#111827;}
+      .ftr{margin-top:18px;padding-top:12px;border-top:1px dashed #d1d5db;font-size:10.5px;color:#4b5563;line-height:1.55;}
+      .ftr ol{margin:4px 0 0 16px;padding:0;}
+      .ftr li{margin-bottom:3px;}
+      .fssai-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:16px;padding-top:12px;border-top:1.5px solid #fed7aa;font-size:11px;color:#374151;flex-wrap:wrap;}
+      .fssai-box strong{color:#ea580c;font-size:12.5px;display:block;}
+      .no-print{text-align:center;margin-bottom:14px;}
+      .pbtn{background:#ea580c;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px;}
+      @media print{body{background:#fff;padding:0;}.sheet{border:none;padding:0;}.no-print{display:none;}}
+    </style></head><body>
+    <div class="no-print"><button class="pbtn" onclick="window.print()">🖨️ Save / Print Tax Invoice (PDF)</button></div>
+    <div class="sheet">
+      <div class="top">
+        <div>
+          <div class="inv-tag">TAX INVOICE &amp; ORDER RECEIPT</div>
+          <div class="brand">Mana Voori Vantalu</div>
+          <div style="font-size:11.5px;color:#374151;margin-top:2px;">${esc(bizAddr)}</div>
+          <div style="font-size:11.5px;color:#374151;">GSTIN: <strong>${esc(bizGstin)}</strong> | FSSAI: <strong>${esc(bizFssai)}</strong></div>
+        </div>
+        <div style="text-align:right;font-size:12px;">
+          <div>Invoice No: <strong>${esc(invNo)}</strong></div>
+          <div>Order ID: <strong>${esc(o.order_code)}</strong></div>
+          <div>Date: <strong>${esc(fmtDateTime(o.created_at))}</strong></div>
+          <div>Place of Supply: <strong>Andhra Pradesh (37)</strong></div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div>
+          <div style="font-weight:800;color:#ea580c;margin-bottom:3px;">CUSTOMER DETAILS</div>
+          <div><strong>${esc(o.customer_name || customer?.name || '')}</strong></div>
+          <div>Ph: ${esc(o.customer_phone || customer?.phone || '')}</div>
+          <div>Address: ${esc(o.delivery_address || '')}</div>
+        </div>
+        <div>
+          <div style="font-weight:800;color:#ea580c;margin-bottom:3px;">RESTAURANT &amp; DELIVERY</div>
+          <div>Restaurant: <strong>${esc(hotelName)}</strong></div>
+          <div>Location: ${esc(hotelArea)} | FSSAI: ${esc(hotelFssai)}</div>
+          <div>Delivery Partner: <strong>${esc(riderName)}</strong></div>
+          <div>Payment: <strong>${esc(o.payment_mode)} (${esc(o.payment_status || 'PENDING')})</strong></div>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>Item Description</th><th style="text-align:center;">SAC</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody>${itemsRows || '<tr><td colspan="5">No items</td></tr>'}</tbody>
+      </table>
+
+      <div class="totals">
+        <div class="trow"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
+        ${foodGst > 0 ? `<div class="trow"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="trow"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
+        <div class="trow"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+        ${delGst > 0 ? `<div class="trow"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
+        ${tipAmt > 0 ? `<div class="trow"><span>Rider Tip (100% to Rider)</span><strong>${inr(tipAmt)}</strong></div>` : ''}
+        ${Math.abs(roundOffVal) >= 0.01 ? `<div class="trow"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>` : ''}
+        <div class="trow grand"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>
+      </div>
+
+      <div class="ftr">
+        <strong>Terms &amp; Conditions:</strong>
+        <ol>
+          <li>Tax invoice for restaurant food services (SAC 996331) is issued by Mana Voori Vantalu under Section 9(5) of the CGST Act, 2017.</li>
+          <li>Delivery charges and rider tips are collected for delivery fulfillment; food quality, hygiene, and packing are the responsibility of the respective Restaurant Partner.</li>
+          <li>To verify restaurant FSSAI license status, visit <strong>foscos.fssai.gov.in</strong> and use the FBO Search option.</li>
+          <li><strong>Safety Warning:</strong> Mana Voori Vantalu never asks for your bank details, CVV, OTP, or UPI PIN. Never share confidential payment details with anyone.</li>
+          <li>For order queries or grievances, email our Grievance Officer (Kolla Nagaraju) at <strong>manavoorivantalu.official@gmail.com</strong> (Jurisdiction: Bobbili / Vizianagaram, AP).</li>
+          <li>For food safety complaints, you may also use the FSSAI Food Safety Connect App. <em>This is a computer-generated invoice — no signature required.</em></li>
+        </ol>
+      </div>
+
+      <div class="fssai-bar">
+        <div class="fssai-box">
+          <strong>${esc(hotelName)}</strong>
+          <div>FSSAI Lic. No.: <b>${esc(hotelFssai)}</b></div>
+        </div>
+        <div class="fssai-box" style="text-align:right;">
+          <strong>Mana Voori Vantalu</strong>
+          <div>FSSAI Lic. No.: <b>${esc(bizFssai)}</b></div>
+        </div>
+      </div>
+    </div></body></html>`;
+  }
+
+  function downloadCustomerInvoicePdf() {
+    if (!currentInvoiceOrder) return;
+    const htmlStr = buildPrintableTaxInvoiceHtml(currentInvoiceOrder);
+    const invFile = (currentInvoiceOrder.invoice_no || currentInvoiceOrder.order_code || 'MVV_Invoice').replace(/[^A-Za-z0-9_-]/g, '_');
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.open();
+      win.document.write(htmlStr);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 350);
+    } else {
+      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${invFile}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast('Invoice file downloaded ✓ (Open & Print as PDF)');
+    }
+  }
+
   function openInvoiceModal(orderId) {
     const o = cachedMyOrders.find(x => x.id === orderId);
     if (!o) return;
+    currentInvoiceOrder = o;
 
-    document.getElementById('invOrderCode').textContent = `${o.order_code} • ${o.status}`;
-    document.getElementById('invHotelName').textContent = `🍽️ ${displayEntityName(o.hotels?.name || 'Partner Hotel')}`;
-    document.getElementById('invMeta').textContent = `${fmtDateTime(o.created_at)} • Payment: ${o.payment_mode} (${o.payment_status || 'PENDING'})`;
+    const invNo = o.invoice_no || o.order_code;
+    const bizGstin = settings.business_gstin ? `GSTIN: ${settings.business_gstin}` : 'GSTIN: Pending';
+    const bizFssai = settings.business_fssai ? ` • FSSAI: ${settings.business_fssai}` : '';
+    const bizAddr = settings.business_address || 'Siripurapu Veedhi, Bobbili, AP - 535558';
+    const bizLineEl = document.getElementById('invBizLine');
+    if (bizLineEl) bizLineEl.textContent = `${bizAddr} | ${bizGstin}${bizFssai}`;
+
+    document.getElementById('invOrderCode').textContent = `Invoice: ${invNo} • Order: ${o.order_code} (${o.status})`;
+    const fssaiPart = o.hotels?.fssai_number ? ` (FSSAI: ${o.hotels.fssai_number})` : '';
+    document.getElementById('invHotelName').textContent = `🍽️ ${displayEntityName(o.hotels?.name || 'Partner Hotel')}${fssaiPart}`;
+    const riderPart = o.delivery_boys?.name ? ` • Rider: ${o.delivery_boys.name}` : '';
+    document.getElementById('invMeta').textContent = `${fmtDateTime(o.created_at)} • Payment: ${o.payment_mode} (${o.payment_status || 'PENDING'})${riderPart}`;
 
     const items = o.order_items || [];
     document.getElementById('invItemsBox').innerHTML = items.length
       ? items.map(i => `
-          <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;">
-            <span>${i.qty} × ${esc(displayEntityName(i.item_name))} <span style="color:var(--muted); font-size:11px;">(${inr(i.unit_price)})</span></span>
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; padding:4px 0;">
+            <span>${i.qty} × ${esc(displayEntityName(i.item_name))} <span style="color:var(--muted); font-size:10.5px;">(SAC 996331 • ${inr(i.unit_price)})</span></span>
             <strong>${inr(i.line_total || (i.unit_price * i.qty))}</strong>
           </div>
         `).join('')
       : `<div style="font-size:12px; color:var(--muted);">No item details</div>`;
 
-    const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
+    const foodSub = Number(o.food_subtotal || 0);
+    const foodGst = Number(o.food_gst || 0);
+    const cgstFood = Number((foodGst / 2).toFixed(2));
+    const sgstFood = Number((foodGst - cgstFood).toFixed(2));
+    const delFee = Number(o.delivery_fee || 0);
+    const delGst = Number(o.delivery_gst || 0);
+    const totalGst = Number((foodGst + delGst).toFixed(2));
     const tipAmt = Number(o.rider_tip || 0);
     const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
       ? Number(o.round_off)
-      : Number((Number(o.customer_total || 0) - (Number(o.food_subtotal || 0) + Number(o.delivery_fee || 0) + tipAmt + totalGst)).toFixed(2));
+      : Number((Number(o.customer_total || 0) - (foodSub + delFee + tipAmt + totalGst)).toFixed(2));
     const roundOffRow = Math.abs(roundOffVal) >= 0.01
       ? `<div class="bill-row"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>`
       : '';
     document.getElementById('invTotalsBox').innerHTML = `
-      <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong>${inr(o.food_subtotal)}</strong></div>
-      <div class="bill-row"><span>Delivery Fee</span><strong>${inr(o.delivery_fee)}</strong></div>
+      <div class="bill-row"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
+      ${foodGst > 0 ? `<div class="bill-row"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="bill-row"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
+      <div class="bill-row"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+      ${delGst > 0 ? `<div class="bill-row"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
       ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
-      ${totalGst > 0 ? `<div class="bill-row"><span>GST (Food + Delivery)</span><strong>${inr(totalGst)}</strong></div>` : ''}
       ${roundOffRow}
       <div class="bill-row total"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>
     `;
 
-    document.getElementById('invAddressBox').innerHTML = `<strong>Delivery Address:</strong> ${esc(o.delivery_address || '')}`;
+    document.getElementById('invAddressBox').innerHTML = `<strong>Customer:</strong> ${esc(o.customer_name || customer?.name || '')}<br/><strong>Delivery Address:</strong> ${esc(o.delivery_address || '')}`;
     document.getElementById('invoiceModal').classList.remove('hidden');
   }
 
