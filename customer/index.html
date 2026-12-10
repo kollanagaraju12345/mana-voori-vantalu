@@ -965,6 +965,70 @@
       background: #dcfce7; padding: 1px 6px; border-radius: 6px; margin-left: 5px;
     }
 
+
+    /* ===== V3 POLISH: FIX SEARCH ICON OVERLAP, NO BOTTOM NAV, LIVE ORDER FLOAT BAR ===== */
+    body { padding-bottom: 108px; }
+    .search-input-wrap input { padding: 11px 14px 11px 42px !important; }
+    .in-menu-search input { padding: 10px 12px 10px 38px !important; }
+
+    /* Adjusted floating positions without bottom nav */
+    .floating-cart-wrap { bottom: 14px; }
+    .sticky-checkout-bar { bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .floating-menu-btn { bottom: 20px; }
+    .floating-menu-btn.above-cart { bottom: 116px; }
+    .floating-menu-btn.above-live { bottom: 92px; }
+    .floating-menu-btn.above-both { bottom: 184px; }
+    .policy-note-box { margin-bottom: 92px; }
+
+    /* Clean Page Back Bar for Cart & Orders */
+    .page-back-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .page-back-left { display: flex; align-items: center; gap: 10px; }
+    .page-back-title { font-size: 17px; font-weight: 800; color: var(--dark); }
+
+    /* Zomato-Style Live Order Floating Bar (Bottom of Home Screen) */
+    .live-order-bar {
+      position: fixed; bottom: 14px; left: 12px; right: 12px; max-width: 656px;
+      margin: 0 auto; z-index: 47;
+      background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+      color: #fff; border: 1.5px solid rgba(251, 146, 60, 0.45);
+      padding: 11px 14px; border-radius: 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 10px 26px rgba(17,24,39,0.34); cursor: pointer;
+      transition: bottom 0.2s ease, transform 0.12s;
+    }
+    .live-order-bar:active { transform: scale(0.99); }
+    .live-order-bar.above-cart { bottom: 108px; }
+    .live-order-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .live-order-ico {
+      width: 38px; height: 38px; border-radius: 11px; background: rgba(234,88,12,0.22);
+      border: 1px solid rgba(251,146,60,0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0;
+    }
+    .live-order-title {
+      font-size: 13.5px; font-weight: 800; color: #fff; line-height: 1.2;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .live-order-sub {
+      font-size: 11.5px; color: #d1d5db; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .live-order-cta {
+      background: var(--primary); color: #fff; padding: 7px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Full Live Order Details Fullscreen Sheet */
+    .order-detail-fullscreen {
+      position: fixed; inset: 0; z-index: 92; background: var(--bg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .order-detail-body {
+      flex: 1; overflow-y: auto; padding: 14px; max-width: 640px; width: 100%; margin: 0 auto;
+    }
+
   </style>
 </head>
 <body>
@@ -1322,7 +1386,12 @@
 <!-- ===== COMPACT 1-ROW ZOMATO-STYLE HEADER ===== -->
 <header>
   <button type="button" class="hdr-loc-trigger" id="headerAddrBtn" onclick="openAddressPickerModal()">
-    <div class="hdr-loc-pin">📍</div>
+    <div class="hdr-loc-pin" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+    </div>
     <div class="hdr-loc-text">
       <div class="hdr-loc-top">
         <span id="headerAddrText">Bobbili</span>
@@ -1414,6 +1483,12 @@
 
   <!-- TAB 2: CART & CHECKOUT -->
   <section id="tab-cart" class="tab-view">
+    <div class="page-back-bar">
+      <div class="page-back-left">
+        <button type="button" class="back-btn" onclick="switchTab('home')">← Hotels</button>
+        <span class="page-back-title">Your Cart</span>
+      </div>
+    </div>
     <div id="emptyCartBox" class="card empty-box">
       <div style="font-size:42px; margin-bottom:8px;">🛒</div>
       <h3 style="color:var(--dark); margin-bottom:4px;">Mee Cart Khali ga Undi</h3>
@@ -1575,21 +1650,12 @@
             </div>
           </div>
 
-          <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:6px;" id="paymentModeSection">Payment Mode</label>
           <div id="nightCodNotice" class="night-cod-banner hidden">
             🌙 8:00 PM – 6:00 AM: Delivery partner safety kosam Cash on Delivery (COD) available ledu. Online / UPI payment matrame select cheyandi.
           </div>
-          <div class="pay-options">
-            <div class="pay-opt selected" id="payOptCOD" onclick="selectPaymentMode('COD')">💵 Cash on Delivery</div>
-            <div class="pay-opt" id="payOptUPI" onclick="selectPaymentMode('UPI')">📲 UPI Payment</div>
-          </div>
-          <div id="upiNoteBox" class="hidden" style="font-size:12px; background:#eff6ff; color:#1e40af; padding:9px 11px; border-radius:9px; margin-bottom:10px;">
+          <div id="upiNoteBox" class="hidden" style="font-size:12px; background:#eff6ff; color:#1e40af; padding:9px 11px; border-radius:9px; margin-bottom:4px;">
             Pay button nokkagane PhonePe / GPay / Paytm open avuthundi. Pay chesaka back vachi "Payment Done" nokkandi — mee cart safe ga untundi!
           </div>
-
-          <button type="button" class="btn btn-green btn-block" id="placeOrderBtn" onclick="placeOrder()" style="padding:14px 16px; font-size:15px;">
-            Confirm &amp; Place Order
-          </button>
         </div>
       </div>
 
@@ -1603,6 +1669,12 @@
 
   <!-- TAB 3: MY ORDERS & HISTORY -->
   <section id="tab-orders" class="tab-view">
+    <div class="page-back-bar">
+      <div class="page-back-left">
+        <button type="button" class="back-btn" onclick="switchTab('home')">← Hotels</button>
+        <span class="page-back-title">My Orders</span>
+      </div>
+    </div>
     <div id="ordersGuestPrompt" class="card empty-box hidden">
       <div style="font-size:38px; margin-bottom:8px;">🔐</div>
       <h3 style="color:var(--dark); margin-bottom:4px;">Mee Past &amp; Live Orders Chudandi</h3>
@@ -1665,15 +1737,49 @@
   </div>
 </div>
 
-<!-- BOTTOM NAVIGATION -->
-<nav class="bottom-nav">
-  <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🍽️</span>Hotels</button>
-  <button class="nav-btn" id="nav-cart" onclick="switchTab('cart')">
-    <span class="ico">🛒</span>Cart
-    <span class="cart-badge hidden" id="navCartBadge">0</span>
-  </button>
-  <button class="nav-btn" id="nav-orders" onclick="switchTab('orders')"><span class="ico">📦</span>My Orders</button>
-</nav>
+<!-- LIVE ORDER FLOATING BAR (BOTTOM OF HOME SCREEN AFTER ORDER PLACED) -->
+<div id="liveOrderFloatBar" class="live-order-bar hidden" onclick="openLiveOrderDetailModal()">
+  <div class="live-order-left">
+    <div class="live-order-ico" id="loFloatIco">🍲</div>
+    <div style="min-width:0; flex:1;">
+      <div class="live-order-title">
+        <span class="live-pulse-dot"></span>
+        <span id="loFloatStatus">Order Placed</span>
+      </div>
+      <div class="live-order-sub" id="loFloatSub">Checking live order...</div>
+    </div>
+  </div>
+  <span class="live-order-cta" id="loFloatCta">Track ▸</span>
+</div>
+
+<!-- PAYMENT MODE PICKER BOTTOM SHEET (OPENED FROM STICKY CHECKOUT BAR) -->
+<div id="payModeSheetModal" class="modal-backdrop hidden" style="z-index:112;" onclick="if(event.target===this) closePayModeSheet()">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="font-size:17px; font-weight:800;">Select Payment Mode</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closePayModeSheet()">✕</button>
+    </div>
+    <div id="sheetNightCodNote" class="night-cod-banner hidden">
+      🌙 8:00 PM – 6:00 AM: Delivery partner safety kosam Cash on Delivery (COD) available ledu. Online / UPI payment matrame select cheyandi.
+    </div>
+    <div class="pay-options" style="margin-bottom:6px;">
+      <div class="pay-opt selected" id="payOptCOD" onclick="selectPaymentMode('COD'); closePayModeSheet();">💵 Cash on Delivery</div>
+      <div class="pay-opt" id="payOptUPI" onclick="selectPaymentMode('UPI'); closePayModeSheet();">📲 UPI Payment</div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL LIVE ORDER DETAILS VIEW (OPENS WHEN TAPPING LIVE ORDER BAR OR AFTER PLACING ORDER) -->
+<div id="liveOrderDetailModal" class="order-detail-fullscreen hidden">
+  <div class="account-top-bar">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeLiveOrderDetailModal()">← Back</button>
+      <h3 style="font-size:16.5px; font-weight:800;" id="loDetailHeader">Live Order Details</h3>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="refreshLiveOrderDetail()">↻ Refresh</button>
+  </div>
+  <div class="order-detail-body" id="liveOrderDetailBody"></div>
+</div>
 
 <!-- AUTH MODAL -->
 <div id="authModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuthModal()">
@@ -2188,6 +2294,20 @@
 
   const DICT = [
     // ---- 100% Complete Coverage & V2 Zomato Strings ----
+    ['Your Cart', null, 'మీ కార్ట్'],
+    ['Track ▸', null, 'ట్రాక్ ▸'],
+    ['Select Payment Mode', null, 'చెల్లింపు విధానం ఎంచుకోండి'],
+    ['Live Order Details', null, 'లైవ్ ఆర్డర్ వివరాలు'],
+    ['View All Orders', null, 'అన్ని ఆర్డర్లు చూడండి'],
+    ['Order Placed', null, 'ఆర్డర్ చేయబడింది'],
+    ['Order Accepted', null, 'ఆర్డర్ అంగీకరించారు'],
+    ['Preparing your food', null, 'మీ భోజనం తయారవుతోంది'],
+    ['Food Ready for Pickup', null, 'భోజనం పికప్‌కు సిద్ధం'],
+    ['Rider is on the way', null, 'రైడర్ దారిలో ఉన్నారు'],
+    ['Rider has arrived!', null, 'రైడర్ చేరుకున్నారు!'],
+    ['Waiting for UPI Verification', null, 'యూపీఐ ధృవీకరణ కోసం వేచి ఉంది'],
+    ['Order Items', null, 'ఆర్డర్ వంటకాలు'],
+    ['Back to Hotels', null, 'హోటళ్లకు వెళ్ళండి'],
     ['VEG', null, 'వెజ్'],
     ['MODE', null, 'మోడ్'],
     ['Bobbili', null, 'బొబ్బిలి'],
@@ -3062,6 +3182,14 @@
     renderCartPage();
   }
 
+  function openPayModeSheet() {
+    applyNightCodRule();
+    document.getElementById('payModeSheetModal')?.classList.remove('hidden');
+  }
+  function closePayModeSheet() {
+    document.getElementById('payModeSheetModal')?.classList.add('hidden');
+  }
+
   function updateStickyCheckoutBar() {
     const bar = document.getElementById('stickyCheckoutBar');
     if (!bar) return;
@@ -3079,22 +3207,11 @@
     const lblEl = document.getElementById('stickyPlaceLabel');
     if (lblEl) lblEl.textContent = paymentMode === 'UPI' ? T('Pay via UPI ▸') : T('Place Order ▸');
     const sBtn = document.getElementById('stickyPlaceOrderBtn');
-    const mainBtn = document.getElementById('placeOrderBtn');
-    if (sBtn && mainBtn) sBtn.disabled = mainBtn.disabled;
+    if (sBtn) sBtn.disabled = bill.subtotal < bill.minOrder;
   }
 
   function toggleStickyPaymentMode() {
-    if (paymentMode === 'COD') {
-      selectPaymentMode('UPI');
-    } else {
-      if (isNightNoCodActive()) {
-        applyNightCodRule();
-        toast(T('8:00 PM – 6:00 AM COD available ledu — Online/UPI matrame select cheyandi'));
-        return;
-      }
-      selectPaymentMode('COD');
-    }
-    updateStickyCheckoutBar();
+    openPayModeSheet();
   }
 
   function toggleMenuVegFilter() {
@@ -3140,6 +3257,7 @@
         forceLogoutBlockedCustomer();
       } else {
         saveCustomer(data);
+        loadMyOrders();
         if (data.force_pin_change) openChangeMpinModal(true);
         await resumePendingUpiHoldIfAny();
       }
@@ -3285,7 +3403,7 @@
       lastOrderArrived[o.id] = hasArr;
     });
     if (changed) loadMyOrders();
-    else if (document.getElementById('tab-orders')?.classList.contains('active')) {
+    else {
       const hasLiveAssigned = cachedMyOrders.some(o => o.rider_id && !['DELIVERED', 'CANCELLED'].includes(o.status));
       if (hasLiveAssigned) refreshLiveTrackingOnly();
     }
@@ -3317,19 +3435,19 @@
 
   function switchTab(tab) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('nav-' + tab).classList.add('active');
+    document.getElementById('tab-' + tab)?.classList.add('active');
 
     if (tab === 'cart') {
-      document.getElementById('floatingCartBar').classList.add('hidden');
+      document.getElementById('floatingCartBar')?.classList.add('hidden');
       renderCartPage();
     } else {
       updateFloatingCartBar();
     }
     if (tab === 'orders') renderOrdersTab();
+    updateLiveOrderFloatBar();
     updateFloatingMenuBtn();
     updateStickyCheckoutBar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function goHome() {
@@ -3558,7 +3676,11 @@
     const isMenuOpen = Boolean(selectedHotel) && !document.getElementById('hotelMenuView')?.classList.contains('hidden');
     btn.classList.toggle('hidden', !(isHomeActive && isMenuOpen));
     const hasCartBar = !document.getElementById('floatingCartBar')?.classList.contains('hidden');
-    btn.classList.toggle('above-cart', hasCartBar);
+    const hasLiveBar = !document.getElementById('liveOrderFloatBar')?.classList.contains('hidden');
+    btn.classList.remove('above-cart', 'above-live', 'above-both');
+    if (hasCartBar && hasLiveBar) btn.classList.add('above-both');
+    else if (hasCartBar) btn.classList.add('above-cart');
+    else if (hasLiveBar) btn.classList.add('above-live');
   }
 
   function openMenuCategorySheet() {
@@ -3727,26 +3849,24 @@
     const codOpt = document.getElementById('payOptCOD');
     const upiOpt = document.getElementById('payOptUPI');
     const notice = document.getElementById('nightCodNotice');
-    if (!codOpt || !upiOpt || !notice) return;
+    const sheetNotice = document.getElementById('sheetNightCodNote');
 
     if (blocked) {
-      notice.classList.remove('hidden');
-      codOpt.classList.add('disabled-opt');
-      codOpt.classList.remove('selected');
+      notice?.classList.remove('hidden');
+      sheetNotice?.classList.remove('hidden');
+      codOpt?.classList.add('disabled-opt');
+      codOpt?.classList.remove('selected');
       if (paymentMode === 'COD') {
         paymentMode = 'UPI';
-        upiOpt.classList.add('selected');
+        upiOpt?.classList.add('selected');
         document.getElementById('upiNoteBox')?.classList.remove('hidden');
       }
-      const btn = document.getElementById('placeOrderBtn');
-      if (btn && !btn.disabled) {
-        const bill = getBillBreakdown();
-        btn.textContent = `📲 Pay ${inr(bill.grandTotal)} via UPI`;
-      }
     } else {
-      notice.classList.add('hidden');
-      codOpt.classList.remove('disabled-opt');
+      notice?.classList.add('hidden');
+      sheetNotice?.classList.add('hidden');
+      codOpt?.classList.remove('disabled-opt');
     }
+    updateStickyCheckoutBar();
   }
 
   function extractInnerBodyHtml(fullHtml) {
@@ -3990,7 +4110,8 @@
       saveCart();
       refreshVisibleMenus();
       if (customer) await loadMyOrders();
-      switchTab('orders');
+      switchTab('home');
+      openLiveOrderDetailModal();
       toast(fixedCode
         ? (appLang === 'te' ? `✓ ఆర్డర్ ${fixedCode} UPI వెరిఫికేషన్‌కు పంపబడింది!` : `✓ Order ${fixedCode} submitted for Admin UPI verification!`)
         : '✓ UPI payment submitted for Admin verification!', 3800);
@@ -4180,8 +4301,10 @@
   function updateCartUI() {
     const totalQty = cart.items.reduce((s, i) => s + i.qty, 0);
     const badge = document.getElementById('navCartBadge');
-    if (totalQty > 0) { badge.textContent = totalQty; badge.classList.remove('hidden'); }
-    else badge.classList.add('hidden');
+    if (badge) {
+      if (totalQty > 0) { badge.textContent = totalQty; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+    }
     updateFloatingCartBar();
   }
 
@@ -4211,6 +4334,7 @@
     } else {
       bar.classList.add('hidden');
     }
+    updateLiveOrderFloatBar();
     updateFloatingMenuBtn();
   }
 
@@ -4241,19 +4365,19 @@
     const bill = getBillBreakdown();
     const minOrder = bill.minOrder;
     const nudge = document.getElementById('cartNudgeBox');
-    const orderBtn = document.getElementById('placeOrderBtn');
+    const orderBtn = document.getElementById('stickyPlaceOrderBtn');
 
     if (bill.subtotal < minOrder) {
       nudge.classList.remove('hidden');
       nudge.textContent = `⚠️ Minimum order ${inr(minOrder)}. Inka ${inr(minOrder - bill.subtotal)} items add cheyandi.`;
-      orderBtn.disabled = true;
+      if (orderBtn) orderBtn.disabled = true;
     } else if (bill.subtotal < bill.slab && bill.feeBelow > bill.feeAbove) {
       nudge.classList.remove('hidden');
       nudge.textContent = `💡 Inka ${inr(bill.slab - bill.subtotal)} add chesthe Delivery Fee ${inr(bill.feeBelow)} nundi ${inr(bill.feeAbove)} ki tagguthundi!`;
-      orderBtn.disabled = false;
+      if (orderBtn) orderBtn.disabled = false;
     } else {
       nudge.classList.add('hidden');
-      orderBtn.disabled = false;
+      if (orderBtn) orderBtn.disabled = false;
     }
 
     document.getElementById('billSubtotal').textContent = inr(bill.subtotal);
@@ -4276,11 +4400,6 @@
     } else document.getElementById('billRoundOffRow').classList.add('hidden');
 
     document.getElementById('billGrandTotal').textContent = inr(bill.grandTotal);
-    if (!orderBtn.disabled) {
-      orderBtn.textContent = paymentMode === 'UPI'
-        ? `📲 Pay ${inr(bill.grandTotal)} via UPI`
-        : `Confirm & Place Order • ${inr(bill.grandTotal)}`;
-    }
 
     renderCartUpsellStrip();
     updateReceiverSummary();
@@ -4669,7 +4788,10 @@
     ['chkAddress', 'chkPincode', 'chkLocUrl'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     try { db.rpc('mvv_logout'); } catch (e) {}
     setCustomerToken('');
+    cachedMyOrders = [];
     saveCustomer(null);
+    updateLiveOrderFloatBar();
+    closeLiveOrderDetailModal();
     toast('Logged out');
     renderOrdersTab();
   }
@@ -5016,14 +5138,9 @@
   function selectPaymentMode(mode) {
     if (mode === 'COD' && isNightNoCodActive()) { applyNightCodRule(); return toast('8:00 PM – 6:00 AM COD available ledu — Online/UPI matrame select cheyandi'); }
     paymentMode = mode;
-    document.getElementById('payOptCOD').classList.toggle('selected', mode === 'COD');
-    document.getElementById('payOptUPI').classList.toggle('selected', mode === 'UPI');
-    document.getElementById('upiNoteBox').classList.toggle('hidden', mode !== 'UPI');
-    const btn = document.getElementById('placeOrderBtn');
-    if (btn && !btn.disabled) {
-      const bill = getBillBreakdown();
-      btn.textContent = mode === 'UPI' ? `📲 Pay ${inr(bill.grandTotal)} via UPI` : `Confirm & Place Order • ${inr(bill.grandTotal)}`;
-    }
+    document.getElementById('payOptCOD')?.classList.toggle('selected', mode === 'COD');
+    document.getElementById('payOptUPI')?.classList.toggle('selected', mode === 'UPI');
+    document.getElementById('upiNoteBox')?.classList.toggle('hidden', mode !== 'UPI');
     updateStickyCheckoutBar();
   }
 
@@ -5203,12 +5320,15 @@
       return;
     }
 
-    const btn = document.getElementById('placeOrderBtn');
-    btn.disabled = true; btn.textContent = 'Placing Order...';
+    const btn = document.getElementById('stickyPlaceOrderBtn');
+    const lblEl = document.getElementById('stickyPlaceLabel');
+    if (btn) btn.disabled = true;
+    if (lblEl) lblEl.textContent = T('Placing Order...');
 
     try {
       if (!customer) {
-        btn.disabled = false; btn.textContent = 'Confirm & Place Order';
+        if (btn) btn.disabled = false;
+        updateStickyCheckoutBar();
         openFullRegisterScreen((document.getElementById('chkPhone')?.value || '').trim(), true);
         return;
       }
@@ -5240,7 +5360,7 @@
 
       const hotel = hotels.find(h => h.id === cart.hotel_id);
       if (!hotel || !hotel.is_open || !isHotelReadyForOrders(hotel)) {
-        btn.disabled = false; btn.textContent = 'Confirm & Place Order';
+        if (btn) btn.disabled = false; updateStickyCheckoutBar();
         return toast('Sorry, ee hotel ipude close ayyindi.');
       }
 
@@ -5300,14 +5420,16 @@
       saveCart();
       refreshVisibleMenus();
       toast(`🎉 Order ${orderCode} Placed!`);
-      switchTab('orders');
+      if (customer) await loadMyOrders();
+      switchTab('home');
+      openLiveOrderDetailModal();
     } catch (err) {
       const msg = String(err?.message || err || '');
       if (/account is blocked/i.test(msg)) forceLogoutBlockedCustomer();
       else toast('Order failed: ' + msg, 3800);
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'Confirm & Place Order';
+      if (btn) btn.disabled = false;
+      updateStickyCheckoutBar();
     }
   }
 
@@ -5419,7 +5541,174 @@
     renderMyOrders();
   }
 
+
+  // ===== V3: LIVE ORDER FLOATING BAR & FULL ORDER DETAILS MODAL =====
+  function getActiveLiveOrder() {
+    if (!customer || !Array.isArray(cachedMyOrders)) return null;
+    return cachedMyOrders.find(o => !['DELIVERED', 'CANCELLED'].includes(o.status)) || null;
+  }
+
+  function getLiveStatusFriendly(o) {
+    if (!o) return { ico: '🍲', title: 'Order Placed' };
+    if (o.status === 'PAYMENT_PENDING') return { ico: '⏳', title: 'Waiting for UPI Verification' };
+    if (o.status === 'PLACED') return { ico: '🧾', title: 'Order Placed' };
+    if (o.status === 'ACCEPTED') return { ico: '✅', title: 'Order Accepted' };
+    if (o.status === 'PREPARING') return { ico: '🍳', title: 'Preparing your food' };
+    if (o.status === 'READY') return { ico: '📦', title: 'Food Ready for Pickup' };
+    if (o.status === 'PICKED_UP') {
+      return o.arrived_at
+        ? { ico: '📍', title: 'Rider has arrived!' }
+        : { ico: '🛵', title: 'Rider is on the way' };
+    }
+    return { ico: '🍲', title: o.status };
+  }
+
+  function updateLiveOrderFloatBar() {
+    const bar = document.getElementById('liveOrderFloatBar');
+    if (!bar) return;
+    const isHomeActive = document.getElementById('tab-home')?.classList.contains('active');
+    const liveOrd = getActiveLiveOrder();
+    const show = Boolean(isHomeActive && liveOrd);
+    bar.classList.toggle('hidden', !show);
+    if (!show) {
+      updateFloatingMenuBtn();
+      return;
+    }
+
+    const st = getLiveStatusFriendly(liveOrd);
+    const icoEl = document.getElementById('loFloatIco');
+    const stEl = document.getElementById('loFloatStatus');
+    const subEl = document.getElementById('loFloatSub');
+    if (icoEl) icoEl.textContent = st.ico;
+    if (stEl) stEl.textContent = T(st.title);
+    const hName = displayEntityName(liveOrd.hotels?.name || 'Hotel');
+    if (subEl) subEl.textContent = `${hName} • ${liveOrd.order_code} • ${inr(liveOrd.customer_total)}`;
+
+    const hasCartBar = !document.getElementById('floatingCartBar')?.classList.contains('hidden');
+    bar.classList.toggle('above-cart', hasCartBar);
+    updateFloatingMenuBtn();
+  }
+
+  let activeLiveDetailOrderId = null;
+  function openLiveOrderDetailModal(orderId = null) {
+    const target = orderId
+      ? cachedMyOrders.find(x => x.id === orderId)
+      : (getActiveLiveOrder() || cachedMyOrders[0]);
+    if (!target) {
+      switchTab('orders');
+      return;
+    }
+    activeLiveDetailOrderId = target.id;
+    renderLiveOrderDetailModal();
+    document.getElementById('liveOrderDetailModal')?.classList.remove('hidden');
+  }
+
+  function closeLiveOrderDetailModal() {
+    document.getElementById('liveOrderDetailModal')?.classList.add('hidden');
+    activeLiveDetailOrderId = null;
+  }
+
+  async function refreshLiveOrderDetail() {
+    await loadMyOrders();
+    renderLiveOrderDetailModal();
+  }
+
+  function renderLiveOrderDetailModal() {
+    const modal = document.getElementById('liveOrderDetailModal');
+    const body = document.getElementById('liveOrderDetailBody');
+    if (!modal || !body) return;
+    const o = cachedMyOrders.find(x => x.id === activeLiveDetailOrderId) || getActiveLiveOrder();
+    if (!o) { closeLiveOrderDetailModal(); return; }
+
+    const steps = ['PLACED', 'ACCEPTED', 'PREPARING', 'PICKED_UP', 'DELIVERED'];
+    const stepLabels = ['Placed', 'Accepted', 'Cooking', 'On Way', 'Delivered'];
+    const isLive = !['DELIVERED', 'CANCELLED'].includes(o.status);
+    const isDelivered = o.status === 'DELIVERED';
+    const effectiveStatus = o.status === 'READY' ? 'PREPARING' : o.status;
+    const currentIdx = steps.indexOf(effectiveStatus);
+    const st = getLiveStatusFriendly(o);
+
+    let trackerHtml = '';
+    if (o.status === 'PAYMENT_PENDING') {
+      trackerHtml = `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700; margin:10px 0;">
+        ⏳ Waiting for UPI Payment Confirmation — Admin verify cheyagane hotel lo cooking start avuthundi!
+      </div>`;
+    } else if (o.status === 'CANCELLED') {
+      trackerHtml = `<div style="background:#fee2e2; color:#991b1b; padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:700; margin:10px 0;">
+        ❌ Order Cancelled ${o.cancel_reason ? `(${esc(o.cancel_reason)})` : ''}
+      </div>`;
+    } else {
+      trackerHtml = `<div class="progress-track">${steps.map((s, idx) => `
+        <div class="step-node ${idx <= currentIdx ? 'done' : ''}">
+          <div class="step-dot">${idx <= currentIdx ? '✓' : idx + 1}</div>
+          <span>${T(stepLabels[idx])}</span>
+        </div>`).join('')}</div>`;
+    }
+
+    const riderHtml = o.delivery_boys
+      ? `<div class="card" style="background:#eff6ff; border-color:#bfdbfe; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:11px; color:#1e40af; font-weight:800;">DELIVERY PARTNER</div>
+            <div style="font-size:14.5px; font-weight:800; color:var(--dark); margin-top:2px;">🛵 ${esc(o.delivery_boys.name)} ${ratingBadgeHtml(riderRatingsMap[o.delivery_boys.id])}</div>
+          </div>
+          ${isLive ? `<a href="tel:${esc(o.delivery_boys.phone)}" class="btn btn-primary btn-sm">Call 📞</a>` : ''}
+        </div>`
+      : '';
+
+    const itemsHtml = (o.order_items || []).map(i => `
+      <div style="display:flex; justify-content:space-between; font-size:13.5px; padding:6px 0; border-bottom:1px dashed var(--border);">
+        <span>${i.qty} × <strong>${esc(displayEntityName(i.item_name))}</strong></span>
+        <strong>${inr(i.line_total || (i.unit_price * i.qty))}</strong>
+      </div>
+    `).join('');
+
+    const foodSub = Number(o.food_subtotal || 0);
+    const delFee = Number(o.delivery_fee || 0);
+    const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
+    const tipAmt = Number(o.rider_tip || 0);
+
+    body.innerHTML = `
+      <div class="card" style="border:2px solid var(--primary);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <div style="font-size:16px; font-weight:900; color:var(--dark);">${st.ico} ${esc(T(st.title))}</div>
+          <span class="badge ${isDelivered ? 'b-green' : o.status === 'CANCELLED' ? 'b-red' : 'b-orange'}">${esc(o.status)}</span>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          <strong>${esc(o.order_code)}</strong> • ${esc(fmtDateTime(o.created_at))}
+        </div>
+        ${trackerHtml}
+        ${buildLiveDistanceHtml(o)}
+      </div>
+
+      ${riderHtml}
+
+      <div class="card">
+        <div style="font-size:14.5px; font-weight:800; margin-bottom:8px;">🍽️ ${esc(displayEntityName(o.hotels?.name || 'Hotel'))}</div>
+        ${itemsHtml}
+        <div style="margin-top:8px;">
+          <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong>${inr(foodSub)}</strong></div>
+          <div class="bill-row"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+          ${totalGst > 0 ? `<div class="bill-row"><span>GST (5%)</span><strong>${inr(totalGst)}</strong></div>` : ''}
+          ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
+          <div class="bill-row total"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="font-size:12.5px; color:#374151; line-height:1.5;">
+        <div><strong>Delivery Address:</strong> ${esc(o.delivery_address || '')}</div>
+        <div style="margin-top:4px;"><strong>Payment Mode:</strong> ${esc(o.payment_mode)} (${esc(o.payment_status || 'PENDING')})</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px;">
+        <button type="button" class="btn btn-outline" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
+        <button type="button" class="btn btn-primary" onclick="closeLiveOrderDetailModal(); switchTab('orders');">View All Orders</button>
+      </div>
+    `;
+  }
+
   function renderMyOrders() {
+    updateLiveOrderFloatBar();
+    if (!document.getElementById('liveOrderDetailModal')?.classList.contains('hidden')) renderLiveOrderDetailModal();
     const box = document.getElementById('myOrdersList');
     if (!cachedMyOrders.length) {
       box.innerHTML = `<div class="card empty-box">Meeru inka orders pettaledu. First order try cheyandi!</div>`;
