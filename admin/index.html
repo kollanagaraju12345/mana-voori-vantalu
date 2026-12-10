@@ -701,19 +701,7 @@
       <div id="settingsMenuPage">
         <div class="section-title"><span>⚙️ Admin Settings</span></div>
         <div class="settings-menu-card">
-          <!-- 1. AUDIT LOGS (TOP) -->
-          <div class="settings-menu-row" onclick="openAdminSettingPage('audit', '📜 Admin Audit Logs')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#eef2ff; border-color:#c7d2fe;">📜</div>
-              <div class="settings-menu-title">Admin Audit Logs</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-blue" id="setAuditCountBadge">0</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
-          </div>
-
-          <!-- 2. CUSTOMER SUPPORT CHAT -->
+          <!-- 1. CUSTOMER SUPPORT CHAT -->
           <div class="settings-menu-row" onclick="openAdminSettingPage('support', '💬 Customer Support Chat')">
             <div class="settings-menu-left">
               <div class="settings-menu-ico" style="background:#f0fdf4; border-color:#86efac;">💬</div>
@@ -725,7 +713,7 @@
             </div>
           </div>
 
-          <!-- 3. USERS / CUSTOMERS (MOVED FROM BOTTOM NAV) -->
+          <!-- 2. USERS / CUSTOMERS -->
           <div class="settings-menu-row" onclick="openAdminSettingPage('users', '👤 Users / Customers')">
             <div class="settings-menu-left">
               <div class="settings-menu-ico" style="background:#eff6ff; border-color:#bfdbfe;">👤</div>
@@ -736,14 +724,25 @@
             </div>
           </div>
 
-          <!-- 4. TWO-FACTOR AUTHENTICATION (2FA) -->
-          <div class="settings-menu-row" onclick="openAdminSettingPage('2fa', '🔐 Two-Factor Authentication (2FA)')">
+          <!-- 3. PUSH NOTIFICATIONS -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('push', '🔔 Send Push Notification')">
             <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#f8fafc; border-color:#93c5fd;">🔐</div>
-              <div class="settings-menu-title">Two-Factor Authentication (2FA)</div>
+              <div class="settings-menu-ico">🔔</div>
+              <div class="settings-menu-title">Push Notifications (Firebase)</div>
             </div>
             <div class="settings-menu-right">
-              <span class="badge b-gray" id="mfaMenuStatusBadge">...</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 4. ADMIN AUDIT LOGS -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('audit', '📜 Admin Audit Logs')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#eef2ff; border-color:#c7d2fe;">📜</div>
+              <div class="settings-menu-title">Admin Audit Logs</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-blue" id="setAuditCountBadge">0</span>
               <span class="settings-menu-chev">›</span>
             </div>
           </div>
@@ -759,18 +758,7 @@
             </div>
           </div>
 
-          <!-- 6. PUSH NOTIFICATIONS -->
-          <div class="settings-menu-row" onclick="openAdminSettingPage('push', '🔔 Send Push Notification')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico">🔔</div>
-              <div class="settings-menu-title">Push Notifications (Firebase)</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="settings-menu-chev">›</span>
-            </div>
-          </div>
-
-          <!-- 7. ACCOUNT DELETE REQUESTS -->
+          <!-- 6. ACCOUNT DELETE REQUESTS -->
           <div class="settings-menu-row" onclick="openAdminSettingPage('deletes', '🗑️ Account Delete Requests')">
             <div class="settings-menu-left">
               <div class="settings-menu-ico" style="background:#fef2f2; border-color:#fca5a5;">🗑️</div>
@@ -778,6 +766,18 @@
             </div>
             <div class="settings-menu-right">
               <span class="badge b-gray" id="setDelPendingBadge">0</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
+          <!-- 7. TWO-FACTOR AUTHENTICATION (2FA) -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('2fa', '🔐 Two-Factor Authentication (2FA)')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#f8fafc; border-color:#93c5fd;">🔐</div>
+              <div class="settings-menu-title">Two-Factor Authentication (2FA)</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-gray" id="mfaMenuStatusBadge">...</span>
               <span class="settings-menu-chev">›</span>
             </div>
           </div>
