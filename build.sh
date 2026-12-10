@@ -339,6 +339,7 @@ EOF
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
   <application
     android:allowBackup="true"
@@ -528,10 +529,17 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.content.ContentValues
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.provider.MediaStore
+import android.util.Base64
 import android.webkit.*
+import android.widget.Toast
+import java.io.FileOutputStream
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
@@ -604,6 +612,40 @@ class MainActivity : AppCompatActivity() {
     }.start()
   }
 
+  private fun saveBase64ToDownloads(base64Data: String, fileName: String, mimeType: String) {
+    try {
+      val cleanB64 = if (base64Data.contains(",")) base64Data.substringAfter(",") else base64Data
+      val bytes = Base64.decode(cleanB64, Base64.DEFAULT)
+      val safeName = fileName.ifBlank { "MVV_File_" + System.currentTimeMillis() }
+      val safeMime = mimeType.ifBlank { "application/octet-stream" }
+
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val values = ContentValues().apply {
+          put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+          put(MediaStore.Downloads.MIME_TYPE, safeMime)
+          put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+        }
+        val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+        if (uri != null) {
+          contentResolver.openOutputStream(uri)?.use { out -> out.write(bytes) }
+        }
+      } else {
+        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!dir.exists()) dir.mkdirs()
+        val outFile = File(dir, safeName)
+        FileOutputStream(outFile).use { it.write(bytes) }
+      }
+
+      runOnUiThread {
+        Toast.makeText(this@MainActivity, "Saved to Downloads: " + safeName, Toast.LENGTH_LONG).show()
+      }
+    } catch (e: Exception) {
+      runOnUiThread {
+        Toast.makeText(this@MainActivity, "Save failed: " + (e.message ?: "Error"), Toast.LENGTH_LONG).show()
+      }
+    }
+  }
+
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -668,6 +710,34 @@ class MainActivity : AppCompatActivity() {
         pushTokenDirect(eid)
       }
     }, "AndroidFcm")
+
+    webView.addJavascriptInterface(object {
+      @JavascriptInterface
+      fun saveBase64File(base64Data: String, fileName: String, mimeType: String) {
+        saveBase64ToDownloads(base64Data, fileName, mimeType)
+      }
+
+      @JavascriptInterface
+      fun printPage(jobName: String) {
+        runOnUiThread {
+          try {
+            val printManager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+            val safeJob = jobName.ifBlank { "MVV_Invoice" }
+            val adapter = webView.createPrintDocumentAdapter(safeJob)
+            printManager.print(safeJob, adapter, PrintAttributes.Builder().build())
+          } catch (e: Exception) {
+            Toast.makeText(this@MainActivity, "Print error: " + (e.message ?: "Error"), Toast.LENGTH_LONG).show()
+          }
+        }
+      }
+    }, "AndroidDownloader")
+
+    webView.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
+      if (url != null && url.startsWith("data:") && url.contains(";base64,")) {
+        val guessedName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+        saveBase64ToDownloads(url, guessedName, mimeType ?: "application/octet-stream")
+      }
+    }
 
     webView.webChromeClient = object : WebChromeClient() {
       override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
