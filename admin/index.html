@@ -326,6 +326,13 @@
       font-size: 12px; color: #374151; background: #eff6ff; border: 1px solid #bfdbfe;
       padding: 8px 11px; border-radius: 8px; margin-bottom: 10px;
     }
+    @media print {
+      body > *:not(#invoicePreviewModal) { display: none !important; }
+      #invoicePreviewModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      #invoicePreviewModal .modal-card { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border: none !important; }
+      #invoicePreviewModal .inv-modal-toolbar { display: none !important; }
+      #invPrevScroll { overflow: visible !important; background: #fff !important; padding: 0 !important; }
+    }
   </style>
 </head>
 <body>
@@ -973,7 +980,7 @@
 <!-- IN-APP TAX INVOICE PREVIEW & MOBILE PDF EXPORT MODAL -->
 <div id="invoicePreviewModal" class="modal-bg hidden" style="z-index:140; padding:8px;" onclick="if(event.target===this) closeInvoicePreviewModal()">
   <div class="modal-card" style="max-width:780px; width:100%; max-height:94vh; padding:0; display:flex; flex-direction:column; overflow:hidden;">
-    <div style="padding:11px 13px; border-bottom:1px solid var(--border); background:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <div class="inv-modal-toolbar" style="padding:11px 13px; border-bottom:1px solid var(--border); background:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
       <strong id="invPrevTitle" style="font-size:14px; color:var(--dark);">🧾 Tax Invoice</strong>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn btn-primary btn-sm" id="invPdfSaveBtn" onclick="saveActiveInvoicePdf()">⬇️ Save PDF</button>
@@ -4147,9 +4154,30 @@
     return await html2pdf().set(opt).from(target).outputPdf('blob');
   }
 
-  function triggerDataOrBlobDownload(blob, filename, mimeType) {
-    // 1. Try Data URI first (works better in Android WebViews that ignore blob: URLs)
-    blobToBase64DataUrl(blob).then((dataUrl) => {
+  async function saveViaNativeAndroidBridge(blob, filename, mimeType) {
+    try {
+      const bridge = window.AndroidDownloader || window.Android || window.AndroidInterface;
+      if (bridge && typeof bridge.saveBase64File === 'function') {
+        const dataUrl = await blobToBase64DataUrl(blob);
+        const base64Only = String(dataUrl).split(',')[1] || '';
+        if (base64Only) {
+          bridge.saveBase64File(base64Only, filename, mimeType || 'application/octet-stream');
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function triggerDataOrBlobDownload(blob, filename, mimeType) {
+    // 1. Priority: Native Android WebView APK Bridge (saves directly to Phone Downloads folder)
+    if (await saveViaNativeAndroidBridge(blob, filename, mimeType)) {
+      toast(`Saved to Downloads: ${filename} ✓`);
+      return true;
+    }
+    // 2. Browser fallback: Data URI / Blob download
+    try {
+      const dataUrl = await blobToBase64DataUrl(blob);
       const link = document.createElement('a');
       link.href = dataUrl;
       link.download = filename;
@@ -4157,8 +4185,7 @@
       document.body.appendChild(link);
       link.click();
       setTimeout(() => link.remove(), 400);
-    }).catch(() => {
-      // 2. Fallback to blob URL
+    } catch (_) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -4167,7 +4194,8 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    });
+    }
+    return false;
   }
 
   async function saveActiveInvoicePdf() {
@@ -4176,7 +4204,12 @@
     try {
       const pdfBlob = await buildActiveInvoicePdfBlob();
       const pdfName = `${activeInvoiceBaseName}.pdf`;
-      // On mobile Android WebViews, direct download is often blocked -> try native Android Bridge or Share if available, else Data URI download
+      // 1. Native Android APK Bridge (Direct Save to Downloads)
+      if (await saveViaNativeAndroidBridge(pdfBlob, pdfName, 'application/pdf')) {
+        toast(`PDF saved to Downloads: ${pdfName} ✓`);
+        return;
+      }
+      // 2. Mobile Browser Web Share API
       const pdfFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
       if (isMobile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -4188,8 +4221,9 @@
           if (shErr?.name === 'AbortError') return;
         }
       }
-      triggerDataOrBlobDownload(pdfBlob, pdfName, 'application/pdf');
-      toast('PDF Download triggered ✓ (Check Downloads or use Share PDF)');
+      // 3. Standard Browser Download
+      await triggerDataOrBlobDownload(pdfBlob, pdfName, 'application/pdf');
+      toast('PDF Download triggered ✓ (If in APK, update APK with AndroidDownloader)');
     } catch (err) {
       toast('PDF error: ' + (err?.message || err));
     } finally {
@@ -4224,15 +4258,15 @@
 
   function printActiveInvoiceFallback() {
     if (!activeInvoiceHtml) return;
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.open();
-      win.document.write(activeInvoiceHtml);
-      win.document.close();
-      setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 350);
-    } else {
-      window.print();
-    }
+    // Stay inside the app modal and trigger native print (never traps WebView on a blank page without Back/Close)
+    try {
+      const bridge = window.AndroidDownloader || window.Android || window.AndroidInterface;
+      if (bridge && typeof bridge.printPage === 'function') {
+        bridge.printPage(activeInvoiceBaseName);
+        return;
+      }
+    } catch (_) {}
+    window.print();
   }
 
   function adminAmountInWords(amountNum) {
@@ -4602,11 +4636,11 @@
     document.getElementById('csvExportModal')?.classList.add('hidden');
   }
 
-  function downloadMonthlyGstCsvDirect() {
+  async function downloadMonthlyGstCsvDirect() {
     if (!cachedCsvText) return toast('Load month first');
     const blob = new Blob(['\uFEFF' + cachedCsvText], { type: 'text/csv;charset=utf-8' });
-    triggerDataOrBlobDownload(blob, cachedCsvFileName, 'text/csv');
-    toast('CSV Download triggered ✓ (Check Downloads or use Share CSV)');
+    const usedBridge = await triggerDataOrBlobDownload(blob, cachedCsvFileName, 'text/csv');
+    if (!usedBridge) toast('CSV Download triggered ✓ (If in APK, update APK with AndroidDownloader)');
   }
 
   async function shareMonthlyGstCsv() {
