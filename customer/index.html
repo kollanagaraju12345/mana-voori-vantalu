@@ -1355,6 +1355,67 @@
       100% { background-position: -200% 0; }
     }
 
+
+    /* ===== V13: HOTEL DETAIL PAGE HERO CARD (DISTANCE, ETA & TRUST PILLS) ===== */
+    .hotel-detail-hero {
+      background: #ffffff; border: 1px solid #ebedf3; border-radius: 18px;
+      padding: 14px 15px; margin-bottom: 10px;
+      box-shadow: 0 4px 16px rgba(17,24,39,0.045);
+    }
+    .hd-top-flex {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .hd-title {
+      font-size: 20px; font-weight: 900; color: var(--dark); line-height: 1.2;
+      letter-spacing: -0.3px; flex: 1; min-width: 0;
+    }
+    .hd-rating-box {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0;
+    }
+    .hd-rating-pill {
+      background: #16a34a; color: #fff; font-weight: 900; font-size: 13px;
+      padding: 4px 8px; border-radius: 8px; display: inline-flex; align-items: center; gap: 3px;
+      box-shadow: 0 2px 6px rgba(22,163,74,0.25);
+    }
+    .hd-rating-pill.new {
+      background: #f3f4f6; color: #4b5563; box-shadow: none; border: 1px solid #e5e7eb;
+    }
+    .hd-orders-sub {
+      font-size: 10.5px; font-weight: 700; color: var(--muted);
+      border-bottom: 1px dotted #9ca3af; padding-bottom: 1px; white-space: nowrap;
+    }
+    .hd-info-line {
+      display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700;
+      color: #374151; margin-top: 8px;
+    }
+    .hd-info-ico { color: var(--primary); font-size: 14px; flex-shrink: 0; }
+    .hd-trust-pills {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px;
+      border-top: 1px dashed #eef0f4;
+    }
+    .hd-trust-pill {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 999px;
+      padding: 6px 11px; font-size: 11.5px; font-weight: 800; color: #1f2937;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .hd-trust-pill .chk { color: #16a34a; font-weight: 900; }
+
+
+    /* ===== V14: CUSTOM MVV SPLASH EMBLEM & SMOOTH TOUCH FEEDBACK ===== */
+    .btn, .cat-pill, .veg-toggle, .pay-opt, .label-chip, .addr-chip, .acct-row {
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn:active, .cat-pill:active, .veg-toggle:active, .pay-opt:active, .label-chip:active {
+      transform: scale(0.97);
+    }
+    .modal-sheet {
+      border-radius: 20px 20px 0 0;
+    }
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 16px; }
+    }
+    .btn { border-radius: 12px; }
+
   </style>
 </head>
 <body>
@@ -1377,7 +1438,17 @@
 
 <!-- BRAND SPLASH SCREEN -->
 <div id="brandSplashScreen" aria-hidden="true">
-  <div class="splash-badge-box">🍲</div>
+  <div class="splash-badge-box" aria-hidden="true">
+    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17 7C17 5.2 19 4.5 19 3" stroke="#FFEDD5" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M24 6C24 4.2 26 3.5 26 2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M31 7C31 5.2 33 4.5 33 3" stroke="#FFEDD5" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="24" cy="18" rx="14" ry="4.5" fill="#FDBA74" stroke="#FFF7ED" stroke-width="2"/>
+      <path d="M9 18C9 29.5 15.2 37 24 37C32.8 37 39 29.5 39 18" fill="#111827" stroke="#FFF7ED" stroke-width="2.2"/>
+      <path d="M14 23C16.5 26.5 20.2 28 24 28C27.8 28 31.5 26.5 34 23" stroke="#FB923C" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 36.5L15.5 42M30 36.5L32.5 42" stroke="#FFF7ED" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
   <div class="splash-brand-title">Mana Voori Vantalu</div>
   <div class="splash-brand-sub">Bobbili • Zero Menu Markup • Fast Delivery</div>
   <div class="splash-loader-dots"><span></span><span></span><span></span></div>
@@ -1785,15 +1856,30 @@
 
     <!-- Single Hotel Menu View -->
     <div id="hotelMenuView" class="hidden">
-      <div class="menu-sticky-hdr">
-        <div class="back-bar">
-          <button class="back-btn" onclick="closeHotelMenu()">← Hotels</button>
-          <div style="flex:1; min-width:0;">
-            <h3 id="selectedHotelName" style="font-size:16.5px; font-weight:800; line-height:1.2;"></h3>
-            <p id="selectedHotelMeta" style="font-size:11.5px; color:var(--muted); margin-top:2px;"></p>
-          </div>
-        </div>
+      <div class="back-bar" style="margin-bottom:8px;">
+        <button class="back-btn" onclick="closeHotelMenu()">← Hotels</button>
+        <span id="selectedHotelStatusBadge" class="badge b-green">🟢 OPEN</span>
+      </div>
 
+      <!-- Screenshot-Style Hotel Header Card (Name, Rating, Distance, ETA & Trust Pills) -->
+      <div class="hotel-detail-hero" id="hotelDetailHeroCard">
+        <div class="hd-top-flex">
+          <div class="hd-title" id="selectedHotelName"></div>
+          <div class="hd-rating-box" id="selectedHotelRatingBox"></div>
+        </div>
+        <div class="hd-info-line" id="selectedHotelDistLine">
+          <span class="hd-info-ico">◎</span>
+          <span id="selectedHotelDistText"></span>
+        </div>
+        <div class="hd-info-line" id="selectedHotelEtaLine">
+          <span class="hd-info-ico">🕒</span>
+          <span id="selectedHotelEtaText"></span>
+        </div>
+        <div class="hd-trust-pills" id="selectedHotelTrustPills"></div>
+        <p id="selectedHotelMeta" class="hidden"></p>
+      </div>
+
+      <div class="menu-sticky-hdr">
         <!-- Sticky In-Menu Search Bar -->
         <div class="in-menu-search">
           <span class="s-ico">🔍</span>
@@ -3308,10 +3394,7 @@
       renderHotels();
       handleSearch();
       if (selectedHotel) {
-        document.getElementById('selectedHotelName').innerHTML =
-          `${esc(displayEntityName(selectedHotel.name))} ${ratingBadgeHtml(hotelRatingsMap[selectedHotel.id])}`;
-        document.getElementById('selectedHotelMeta').textContent =
-          `${displayEntityName(selectedHotel.area || '')} • ${selectedHotel.is_open ? '🟢 Accepting Orders' : '🔴 Currently Closed'}`;
+        renderHotelDetailHero(selectedHotel);
         renderHotelMenu();
       }
     }
@@ -4534,6 +4617,83 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+
+  function getHotelDistanceAndEtaParts(hotel) {
+    const hNameDisp = displayEntityName(hotel?.name || 'Hotel');
+    const hAreaDisp = displayEntityName(hotel?.area || 'Bobbili');
+    const hCoords = extractCoordsFromUrl(hotel?.location_url || '');
+    if (!hCoords) {
+      return {
+        distText: hAreaDisp,
+        etaText: appLang === 'te' ? 'అంచనా సమయం: 20–30 నిమిషాలు' : 'Estimated delivery: 20–30 mins'
+      };
+    }
+    const ref = getActiveUserReferenceCoords();
+    const straightKm = haversineKm(ref.lat, ref.lng, hCoords.lat, hCoords.lng);
+    const roadKm = straightKm * 1.25;
+    if (!Number.isFinite(roadKm) || roadKm > 25) {
+      return {
+        distText: hAreaDisp,
+        etaText: appLang === 'te' ? 'అంచనా సమయం: 20–30 నిమిషాలు' : 'Estimated delivery: 20–30 mins'
+      };
+    }
+    const distStr = roadKm < 1
+      ? `${Math.max(50, Math.round((roadKm * 1000) / 50) * 50)} m`
+      : `${roadKm.toFixed(1)} km`;
+    const minMins = Math.max(15, Math.round(14 + roadKm * 4));
+    const maxMins = minMins + 8;
+    return {
+      distText: appLang === 'te'
+        ? `${distStr} దూరం • ${hAreaDisp} నుండి ${hNameDisp}`
+        : `${distStr} from you • ${hAreaDisp}`,
+      etaText: appLang === 'te'
+        ? `సుమారు ${minMins}–${maxMins} నిమిషాలు పట్టవచ్చు`
+        : `Est. ${minMins}–${maxMins} mins maybe`
+    };
+  }
+
+  function renderHotelDetailHero(hotel) {
+    if (!hotel) return;
+    const canOrder = hotel.is_open && isHotelReadyForOrders(hotel);
+    const stBadge = document.getElementById('selectedHotelStatusBadge');
+    if (stBadge) {
+      stBadge.className = 'badge ' + (canOrder ? 'b-green' : 'b-red');
+      stBadge.textContent = canOrder
+        ? (appLang === 'te' ? '🟢 ఆర్డర్లు తీసుకుంటున్నారు' : '🟢 OPEN')
+        : (appLang === 'te' ? '🔴 ప్రస్తుతం మూసివేశారు' : '🔴 CLOSED');
+    }
+
+    const nameEl = document.getElementById('selectedHotelName');
+    if (nameEl) nameEl.textContent = displayEntityName(hotel.name);
+
+    const rStats = hotelRatingsMap[hotel.id];
+    const rBox = document.getElementById('selectedHotelRatingBox');
+    if (rBox) {
+      if (rStats && rStats.count > 0) {
+        const cntTxt = rStats.count >= 1000 ? `${(rStats.count / 1000).toFixed(1)}K+ ratings` : `${rStats.count} ratings`;
+        rBox.innerHTML = `<span class="hd-rating-pill">★ ${rStats.avg.toFixed(1)}</span><span class="hd-orders-sub">${esc(cntTxt)}</span>`;
+      } else {
+        rBox.innerHTML = `<span class="hd-rating-pill new">★ New</span>`;
+      }
+    }
+
+    const info = getHotelDistanceAndEtaParts(hotel);
+    const distEl = document.getElementById('selectedHotelDistText');
+    if (distEl) distEl.textContent = info.distText;
+    const etaEl = document.getElementById('selectedHotelEtaText');
+    if (etaEl) etaEl.textContent = info.etaText;
+
+    const pillsEl = document.getElementById('selectedHotelTrustPills');
+    if (pillsEl) {
+      const p1 = appLang === 'te' ? 'హోటల్ ధరలే' : 'Direct hotel rates';
+      const p2 = appLang === 'te' ? 'సమయానికి తయారీ' : 'On-time preparation';
+      pillsEl.innerHTML = `
+        <span class="hd-trust-pill"><span class="chk">✓</span> ${esc(p1)}</span>
+        <span class="hd-trust-pill"><span class="chk">✓</span> ${esc(p2)}</span>
+      `;
+    }
+  }
+
   function openHotelMenu(hotelId) {
     selectedHotel = hotels.find(h => h.id === hotelId);
     if (!selectedHotel) return;
@@ -4547,9 +4707,7 @@
     }
     document.getElementById('hotelsDirectoryView').classList.add('hidden');
     document.getElementById('hotelMenuView').classList.remove('hidden');
-    document.getElementById('selectedHotelName').innerHTML = `${esc(displayEntityName(selectedHotel.name))} ${ratingBadgeHtml(hotelRatingsMap[selectedHotel.id])}`;
-    document.getElementById('selectedHotelMeta').textContent =
-      `${displayEntityName(selectedHotel.area || '')} • ${selectedHotel.is_open ? '🟢 Accepting Orders' : '🔴 Currently Closed'}`;
+    renderHotelDetailHero(selectedHotel);
     renderHotelMenu();
     updateFloatingMenuBtn();
     syncHomeHeroHeader();
