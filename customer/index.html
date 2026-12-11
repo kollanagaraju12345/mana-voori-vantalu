@@ -1093,6 +1093,32 @@
     }
     .sup-order-pick-item:active { transform: scale(0.99); }
 
+
+    /* ===== V7: PLATFORM FEE & APPLY COUPON UI ===== */
+    .coupon-input-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .coupon-input-row input {
+      flex: 1; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px;
+      padding: 10px 12px; border-radius: 10px; font-size: 13.5px;
+    }
+    .coupon-applied-box {
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 11px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .coupon-chips-row {
+      display: flex; gap: 7px; overflow-x: auto; padding-top: 8px; scrollbar-width: none;
+    }
+    .coupon-chips-row::-webkit-scrollbar { display: none; }
+    .coupon-chip {
+      white-space: nowrap; background: #fff7ed; color: var(--primary-dark);
+      border: 1.5px dashed var(--primary); border-radius: 10px; padding: 6px 10px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .coupon-chip:active { background: #ffedd5; }
+    .strike-amt { text-decoration: line-through; color: var(--muted); font-weight: 600; margin-right: 5px; font-size: 12px; }
+    .free-tag { color: var(--green); font-weight: 900; }
+
   </style>
 </head>
 <body>
@@ -1604,11 +1630,35 @@
         </div>
       </div>
 
+      <!-- Apply Coupon Box -->
+      <div class="card" id="cartCouponCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h4 style="font-size:14px; font-weight:800;">🎟️ Apply Coupon</h4>
+          <span style="font-size:11px; color:var(--primary); font-weight:700;" id="couponAvailTag">Festival Offers</span>
+        </div>
+        <div id="couponEntryBox">
+          <div class="coupon-input-row">
+            <input type="text" id="chkCouponInput" maxlength="24" placeholder="Enter coupon code..." />
+            <button type="button" class="btn btn-dark btn-sm" id="chkCouponApplyBtn" onclick="applyCouponCode()" style="padding:10px 14px;">Apply</button>
+          </div>
+          <div id="availableCouponsStrip" class="coupon-chips-row hidden"></div>
+        </div>
+        <div id="couponAppliedBox" class="coupon-applied-box hidden">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13px; font-weight:800; color:#166534;" id="couponAppliedTitle">✓ Coupon Applied</div>
+            <div style="font-size:11.5px; color:#15803d; margin-top:2px;" id="couponAppliedSub"></div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--red); border-color:#fecaca; padding:5px 9px;" onclick="removeAppliedCoupon()">✕ Remove</button>
+        </div>
+      </div>
+
       <!-- Bill Details -->
       <div class="card">
         <h4 style="font-size:14px; font-weight:800; margin-bottom:8px;">Bill Summary</h4>
         <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong id="billSubtotal">₹0</strong></div>
         <div class="bill-row"><span id="billFeeLabel">Delivery Fee</span><strong id="billDeliveryFee">₹0</strong></div>
+        <div class="bill-row" id="billPlatformFeeRow"><span>Platform Fee</span><strong id="billPlatformFee">₹10</strong></div>
+        <div class="bill-row hidden" id="billCouponRow" style="color:var(--green); font-weight:700;"><span id="billCouponLabel">Coupon Savings</span><strong id="billCouponAmt" style="color:var(--green);">-₹0</strong></div>
         <div class="bill-row hidden" id="billTipRow"><span>Rider Tip (100% to Rider)</span><strong id="billTipAmt">₹0</strong></div>
         <div class="bill-row hidden" id="billGstRow"><span>GST (5%)</span><strong id="billGst">₹0</strong></div>
         <div class="bill-row hidden" id="billRoundOffRow"><span>Round Off</span><strong id="billRoundOff">₹0</strong></div>
@@ -2371,8 +2421,10 @@
 
   let settings = {
     min_order_value: 150, slab_threshold: 200, fee_below_slab: 20, fee_above_slab: 15,
-    default_rider_payout: 25, gst_enabled: false, food_gst_pct: 5, delivery_gst_pct: 5, commission_gst_pct: 18
+    default_rider_payout: 25, platform_fee: 10, gst_enabled: false, food_gst_pct: 5, delivery_gst_pct: 5, commission_gst_pct: 18
   };
+  let activeCoupons = [];
+  let appliedCoupon = null;
 
   function isHotelReadyForOrders(h) {
     if (!h || h.is_blocked) return false;
@@ -2432,6 +2484,16 @@
   const DICT = [
     // ---- 100% Complete Coverage & V2 Zomato Strings ----
     // ---- V5 Support Center Bilingual Strings ----
+    // ---- V7 Platform Fee & Coupon Bilingual Strings ----
+    ['🎟️ Apply Coupon', null, '🎟️ కూపన్ అప్లై చేయండి'],
+    ['Festival Offers', null, 'పండుగ ఆఫర్లు'],
+    ['Enter coupon code...', null, 'కూపన్ కోడ్ ఇవ్వండి...'],
+    ['Apply', null, 'అప్లై'],
+    ['✕ Remove', null, '✕ తొలగించు'],
+    ['Platform Fee', null, 'ప్లాట్‌ఫారమ్ ఫీజు'],
+    ['Coupon Savings', null, 'కూపన్ తగ్గింపు'],
+    ['Coupon Discount', null, 'కూపన్ తగ్గింపు'],
+    ['FREE', null, 'ఉచితం'],
     ['📦 Select Order for Support', null, '📦 సపోర్ట్ కోసం ఆర్డర్ ఎంచుకోండి'],
     ['Choose which order you need help with so our team sees full order details.', null, 'మీకు ఏ ఆర్డర్ గురించి సహాయం కావాలో ఎంచుకోండి — మా టీమ్‌కు పూర్తి ఆర్డర్ వివరాలు కనిపిస్తాయి.'],
     ['💬 General Query (Not about an order)', null, '💬 సాధారణ ప్రశ్న (ఆర్డర్ గురించి కాదు)'],
@@ -3410,7 +3472,7 @@
     startRotatingSearchPlaceholder();
     applyLanguage();
     updateAuthUI();
-    await Promise.all([loadSettings(), loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()]);
+    await Promise.all([loadSettings(), loadActiveCoupons(), loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()]);
     updateCartUI();
     subscribeRealtime();
 
@@ -3439,6 +3501,94 @@
         : `Delivery ₹${settings.fee_above_slab} (₹${settings.slab_threshold}+ orders) • Min order ₹${settings.min_order_value}`;
       document.getElementById('heroSubtext').textContent = feeText;
     }
+  }
+
+
+  async function loadActiveCoupons() {
+    try {
+      const { data, error } = await db
+        .from('coupons')
+        .select('id, code, title, coupon_type, discount_amount, min_order_value, expires_at')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (!error && Array.isArray(data)) {
+        const nowMs = Date.now();
+        activeCoupons = data.filter(c => !c.expires_at || new Date(c.expires_at).getTime() > nowMs);
+      } else {
+        activeCoupons = [];
+      }
+    } catch (_) { activeCoupons = []; }
+    if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartCouponUI();
+  }
+
+  function renderCartCouponUI() {
+    const entryBox = document.getElementById('couponEntryBox');
+    const appliedBox = document.getElementById('couponAppliedBox');
+    const strip = document.getElementById('availableCouponsStrip');
+    const tag = document.getElementById('couponAvailTag');
+    if (!entryBox || !appliedBox) return;
+
+    if (appliedCoupon) {
+      entryBox.classList.add('hidden');
+      appliedBox.classList.remove('hidden');
+      const bill = getBillBreakdown();
+      document.getElementById('couponAppliedTitle').textContent = `✓ ${appliedCoupon.code} Applied`;
+      const saveTxt = appLang === 'te'
+        ? `మీరు ఈ ఆర్డర్‌లో ${inr(bill.couponSavings)} ఆదా చేస్తున్నారు!`
+        : `You saved ${inr(bill.couponSavings)} on this order!`;
+      document.getElementById('couponAppliedSub').textContent = appliedCoupon.title ? `${appliedCoupon.title} • ${saveTxt}` : saveTxt;
+    } else {
+      entryBox.classList.remove('hidden');
+      appliedBox.classList.add('hidden');
+      if (strip) {
+        if (activeCoupons.length) {
+          strip.classList.remove('hidden');
+          if (tag) tag.textContent = appLang === 'te' ? `${activeCoupons.length} ఆఫర్ అందుబాటులో ఉంది` : `${activeCoupons.length} Active Offer${activeCoupons.length > 1 ? 's' : ''}`;
+          strip.innerHTML = activeCoupons.map(c => {
+            const benefit = c.coupon_type === 'WAIVE_PLATFORM_FEE' ? '₹0 Platform Fee'
+              : c.coupon_type === 'FREE_DELIVERY' ? 'Free Delivery'
+              : c.coupon_type === 'WAIVE_BOTH' ? 'Free Delivery + ₹0 Platform Fee'
+              : `Flat ${inr(c.discount_amount)} Off`;
+            const minTxt = Number(c.min_order_value || 0) > 0 ? ` (${inr(c.min_order_value)}+)` : '';
+            return `<button type="button" class="coupon-chip" onclick="quickApplyCoupon('${esc(c.code)}')">🎟️ <strong>${esc(c.code)}</strong> • ${esc(benefit)}${esc(minTxt)}</button>`;
+          }).join('');
+        } else {
+          strip.classList.add('hidden');
+          if (tag) tag.textContent = T('Festival Offers');
+        }
+      }
+    }
+  }
+
+  function quickApplyCoupon(code) {
+    const inp = document.getElementById('chkCouponInput');
+    if (inp) inp.value = code;
+    applyCouponCode();
+  }
+
+  async function applyCouponCode() {
+    const inp = document.getElementById('chkCouponInput');
+    const code = (inp?.value || '').trim().toUpperCase();
+    if (!code) return toast(appLang === 'te' ? 'కూపన్ కోడ్ ఇవ్వండి' : 'Enter a coupon code');
+    const bill = getBillBreakdown();
+    const btn = document.getElementById('chkCouponApplyBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    const { data, error } = await db.rpc('validate_coupon_v1', { p_code: code, p_subtotal: bill.subtotal });
+    if (btn) { btn.disabled = false; btn.textContent = T('Apply'); }
+    if (error || !data?.success) {
+      return toast(data?.error || error?.message || (appLang === 'te' ? 'చెల్లని కూపన్ కోడ్' : 'Invalid coupon code'));
+    }
+    appliedCoupon = data.coupon;
+    if (inp) inp.value = '';
+    renderCartPage();
+    toast(appLang === 'te' ? `🎉 కూపన్ ${appliedCoupon.code} అప్లై అయింది!` : `🎉 Coupon ${appliedCoupon.code} applied!`);
+  }
+
+  function removeAppliedCoupon() {
+    appliedCoupon = null;
+    renderCartPage();
+    toast(appLang === 'te' ? 'కూపన్ తొలగించబడింది' : 'Coupon removed');
   }
 
   async function loadAllRatings() {
@@ -4269,6 +4419,7 @@
 
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
+      appliedCoupon = null;
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
       document.getElementById('receiverEditBox')?.classList.add('hidden');
@@ -4375,6 +4526,7 @@
         clearPendingUpiOrderState();
       }
       cart = { hotel_id: null, hotel_name: '', items: [] };
+      appliedCoupon = null;
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
       document.getElementById('receiverEditBox')?.classList.add('hidden');
@@ -4452,16 +4604,59 @@
     const slab = hCfg.slab_threshold;
     const feeBelow = hCfg.fee_below_slab;
     const feeAbove = hCfg.fee_above_slab;
-    const deliveryFee = subtotal < slab ? feeBelow : feeAbove;
+    const baseDeliveryFee = subtotal < slab ? feeBelow : feeAbove;
+    const basePlatformFee = Math.max(0, Number(settings.platform_fee ?? 10));
     const gstOn = hCfg.gst_enabled;
     const foodGst = gstOn ? Number((subtotal * (hCfg.food_gst_pct / 100)).toFixed(2)) : 0;
-    const deliveryGst = gstOn ? Number((deliveryFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
+    const baseDeliveryGst = gstOn ? Number((baseDeliveryFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
+
+    let deliveryFee = baseDeliveryFee;
+    let deliveryGst = baseDeliveryGst;
+    let platformFee = basePlatformFee;
+    let flatDiscount = 0;
+    let couponSavings = 0;
+    let platformFeeWaived = false;
+    let deliveryFeeWaived = false;
+
+    if (appliedCoupon) {
+      if (subtotal < Number(appliedCoupon.min_order_value || 0)) {
+        appliedCoupon = null;
+      } else {
+        const ctype = appliedCoupon.coupon_type;
+        if (ctype === 'WAIVE_PLATFORM_FEE') {
+          platformFeeWaived = true;
+          couponSavings = basePlatformFee;
+          platformFee = 0;
+        } else if (ctype === 'FREE_DELIVERY') {
+          deliveryFeeWaived = true;
+          couponSavings = Number((baseDeliveryFee + baseDeliveryGst).toFixed(2));
+          deliveryFee = 0;
+          deliveryGst = 0;
+        } else if (ctype === 'WAIVE_BOTH') {
+          platformFeeWaived = true;
+          deliveryFeeWaived = true;
+          couponSavings = Number((basePlatformFee + baseDeliveryFee + baseDeliveryGst).toFixed(2));
+          platformFee = 0;
+          deliveryFee = 0;
+          deliveryGst = 0;
+        } else if (ctype === 'FLAT_OFF') {
+          flatDiscount = Math.min(Math.max(0, Number(appliedCoupon.discount_amount || 0)), subtotal);
+          couponSavings = flatDiscount;
+        }
+      }
+    }
+
     const tip = Number(riderTip || 0);
     const totalGst = Number((foodGst + deliveryGst).toFixed(2));
-    const rawTotal = Number((subtotal + deliveryFee + tip + totalGst).toFixed(2));
-    const grandTotal = Math.round(rawTotal);
+    const rawTotal = Number((subtotal + deliveryFee + platformFee + tip + totalGst - flatDiscount).toFixed(2));
+    const grandTotal = Math.max(1, Math.round(rawTotal));
     const roundOff = Number((grandTotal - rawTotal).toFixed(2));
-    return { subtotal, deliveryFee, tip, foodGst, deliveryGst, totalGst, rawTotal, roundOff, grandTotal, slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value };
+    return {
+      subtotal, baseDeliveryFee, deliveryFee, basePlatformFee, platformFee,
+      platformFeeWaived, deliveryFeeWaived, flatDiscount, couponSavings,
+      tip, foodGst, deliveryGst, totalGst, rawTotal, roundOff, grandTotal,
+      slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value
+    };
   }
 
   function updateCartUI() {
@@ -4548,7 +4743,33 @@
 
     document.getElementById('billSubtotal').textContent = inr(bill.subtotal);
     document.getElementById('billFeeLabel').textContent = 'Delivery Fee';
-    document.getElementById('billDeliveryFee').textContent = inr(bill.deliveryFee);
+    const delEl = document.getElementById('billDeliveryFee');
+    if (bill.deliveryFeeWaived) {
+      delEl.innerHTML = `<span class="strike-amt">${inr(bill.baseDeliveryFee)}</span><span class="free-tag">${esc(T('FREE'))}</span>`;
+    } else {
+      delEl.textContent = inr(bill.deliveryFee);
+    }
+    const platRow = document.getElementById('billPlatformFeeRow');
+    const platEl = document.getElementById('billPlatformFee');
+    if (platRow && platEl) {
+      platRow.classList.toggle('hidden', bill.basePlatformFee <= 0);
+      if (bill.platformFeeWaived) {
+        platEl.innerHTML = `<span class="strike-amt">${inr(bill.basePlatformFee)}</span><span class="free-tag">${esc(T('FREE'))}</span>`;
+      } else {
+        platEl.textContent = inr(bill.platformFee);
+      }
+    }
+    const coupRow = document.getElementById('billCouponRow');
+    if (coupRow) {
+      if (appliedCoupon && bill.flatDiscount > 0) {
+        coupRow.classList.remove('hidden');
+        document.getElementById('billCouponLabel').textContent = `Coupon (${appliedCoupon.code})`;
+        document.getElementById('billCouponAmt').textContent = `-${inr(bill.flatDiscount)}`;
+      } else {
+        coupRow.classList.add('hidden');
+      }
+    }
+    renderCartCouponUI();
 
     if (bill.tip > 0) {
       document.getElementById('billTipRow').classList.remove('hidden');
@@ -5531,7 +5752,7 @@
 
       const bill = getBillBreakdown();
       const secureItems = cart.items.map(i => ({ menu_item_id: i.menu_item_id, qty: i.qty }));
-      const currentSig = getCartSignature(cart.items, hotel.id) + `::tip=${bill.tip}::addr=${orderAddressWithNote}`;
+      const currentSig = getCartSignature(cart.items, hotel.id) + `::tip=${bill.tip}::coup=${appliedCoupon?.code || ""}::addr=${orderAddressWithNote}`;
       const isExpiredPending = activePendingUpiOrder && (Date.now() - activePendingUpiOrder.created_at > UPI_PENDING_MAX_MS);
       const canReusePending = paymentMode === 'UPI' && activePendingUpiOrder && activePendingUpiOrder.order_id && activePendingUpiOrder.order_code && !isExpiredPending && activePendingUpiOrder.sig === currentSig;
 
@@ -5546,9 +5767,10 @@
           try { await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: isExpiredPending ? 'UPI Order ID Session Expired' : 'Cart/Details Updated Before Payment' }); } catch (_) {}
           clearPendingUpiOrderState();
         }
-        const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure_v2', {
+        const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure_v3', {
           p_hotel_id: hotel.id, p_address: orderAddressWithNote, p_location_url: locUrl || '',
-          p_payment_mode: paymentMode, p_rider_tip: bill.tip, p_items: secureItems
+          p_payment_mode: paymentMode, p_rider_tip: bill.tip, p_items: secureItems,
+          p_coupon_code: appliedCoupon?.code || null
         });
         if (ordErr) throw ordErr;
         if (!rpcRes || !rpcRes.success) throw new Error(rpcRes?.error || 'Order verification failed');
@@ -5578,6 +5800,7 @@
 
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
+      appliedCoupon = null;
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
       document.getElementById('receiverEditBox')?.classList.add('hidden');
@@ -5828,6 +6051,8 @@
 
     const foodSub = Number(o.food_subtotal || 0);
     const delFee = Number(o.delivery_fee || 0);
+    const platFee = Number(o.platform_fee || 0);
+    const coupDisc = Number(o.coupon_discount || 0);
     const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
     const tipAmt = Number(o.rider_tip || 0);
 
@@ -5851,7 +6076,9 @@
         ${itemsHtml}
         <div style="margin-top:8px;">
           <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong>${inr(foodSub)}</strong></div>
-          <div class="bill-row"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+          <div class="bill-row"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : esc(T('FREE'))}</strong></div>
+          ${platFee > 0 ? `<div class="bill-row"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+          ${o.coupon_code ? `<div class="bill-row" style="color:var(--green);"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
           ${totalGst > 0 ? `<div class="bill-row"><span>GST (5%)</span><strong>${inr(totalGst)}</strong></div>` : ''}
           ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
           <div class="bill-row total"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>
@@ -6068,6 +6295,8 @@
     const sgstFood = Number((foodGst - cgstFood).toFixed(2));
     const delFee = Number(o.delivery_fee || 0);
     const delGst = Number(o.delivery_gst || 0);
+    const platFee = Number(o.platform_fee || 0);
+    const coupDisc = Number(o.coupon_discount || 0);
     const tipAmt = Number(o.rider_tip || 0);
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
@@ -6140,7 +6369,9 @@
       <div class="totals">
         <div class="trow"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
         ${foodGst > 0 ? `<div class="trow"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="trow"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
-        <div class="trow"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+        <div class="trow"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : 'FREE'}</strong></div>
+        ${platFee > 0 ? `<div class="trow"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+        ${o.coupon_code ? `<div class="trow" style="color:#16a34a;"><span>Coupon Applied (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
         ${delGst > 0 ? `<div class="trow"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
         ${tipAmt > 0 ? `<div class="trow"><span>Rider Tip (100% to Rider)</span><strong>${inr(tipAmt)}</strong></div>` : ''}
         ${Math.abs(roundOffVal) >= 0.01 ? `<div class="trow"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>` : ''}
@@ -6255,6 +6486,8 @@
     const sgstFood = Number((foodGst - cgstFood).toFixed(2));
     const delFee = Number(o.delivery_fee || 0);
     const delGst = Number(o.delivery_gst || 0);
+    const platFee = Number(o.platform_fee || 0);
+    const coupDisc = Number(o.coupon_discount || 0);
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const tipAmt = Number(o.rider_tip || 0);
     const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
@@ -6263,7 +6496,9 @@
     document.getElementById('invTotalsBox').innerHTML = `
       <div class="bill-row"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
       ${foodGst > 0 ? `<div class="bill-row"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="bill-row"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
-      <div class="bill-row"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+      <div class="bill-row"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : esc(T('FREE'))}</strong></div>
+      ${platFee > 0 ? `<div class="bill-row"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+      ${o.coupon_code ? `<div class="bill-row" style="color:var(--green);"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
       ${delGst > 0 ? `<div class="bill-row"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
       ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
       ${Math.abs(roundOffVal) >= 0.01 ? `<div class="bill-row"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>` : ''}
