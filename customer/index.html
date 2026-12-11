@@ -1657,7 +1657,7 @@
         <h4 style="font-size:14px; font-weight:800; margin-bottom:8px;">Bill Summary</h4>
         <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong id="billSubtotal">₹0</strong></div>
         <div class="bill-row"><span id="billFeeLabel">Delivery Fee</span><strong id="billDeliveryFee">₹0</strong></div>
-        <div class="bill-row" id="billPlatformFeeRow"><span>Platform Fee</span><strong id="billPlatformFee">₹10</strong></div>
+        <div class="bill-row" id="billPlatformFeeRow"><span>Platform Fee (incl. GST)</span><strong id="billPlatformFee">₹10</strong></div>
         <div class="bill-row hidden" id="billCouponRow" style="color:var(--green); font-weight:700;"><span id="billCouponLabel">Coupon Savings</span><strong id="billCouponAmt" style="color:var(--green);">-₹0</strong></div>
         <div class="bill-row hidden" id="billTipRow"><span>Rider Tip (100% to Rider)</span><strong id="billTipAmt">₹0</strong></div>
         <div class="bill-row hidden" id="billGstRow"><span>GST (5%)</span><strong id="billGst">₹0</strong></div>
@@ -2490,6 +2490,7 @@
     ['Enter coupon code...', null, 'కూపన్ కోడ్ ఇవ్వండి...'],
     ['Apply', null, 'అప్లై'],
     ['✕ Remove', null, '✕ తొలగించు'],
+    ['Platform Fee (incl. GST)', null, 'ప్లాట్‌ఫారమ్ ఫీజు (జీఎస్టీ కలిపి)'],
     ['Platform Fee', null, 'ప్లాట్‌ఫారమ్ ఫీజు'],
     ['Coupon Savings', null, 'కూపన్ తగ్గింపు'],
     ['Coupon Discount', null, 'కూపన్ తగ్గింపు'],
@@ -3508,13 +3509,16 @@
     try {
       const { data, error } = await db
         .from('coupons')
-        .select('id, code, title, coupon_type, discount_amount, min_order_value, expires_at')
+        .select('id, code, title, coupon_type, discount_amount, min_order_value, starts_at, expires_at')
         .eq('is_active', true)
         .order('created_at', { ascending: false })
         .limit(10);
       if (!error && Array.isArray(data)) {
         const nowMs = Date.now();
-        activeCoupons = data.filter(c => !c.expires_at || new Date(c.expires_at).getTime() > nowMs);
+        activeCoupons = data.filter(c =>
+          (!c.starts_at || new Date(c.starts_at).getTime() <= nowMs) &&
+          (!c.expires_at || new Date(c.expires_at).getTime() > nowMs)
+        );
       } else {
         activeCoupons = [];
       }
@@ -6077,7 +6081,7 @@
         <div style="margin-top:8px;">
           <div class="bill-row"><span>Item Total (Hotel Rate)</span><strong>${inr(foodSub)}</strong></div>
           <div class="bill-row"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : esc(T('FREE'))}</strong></div>
-          ${platFee > 0 ? `<div class="bill-row"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+          ${platFee > 0 ? `<div class="bill-row"><span>Platform Fee (incl. GST)</span><strong>${inr(platFee)}</strong></div>` : ''}
           ${o.coupon_code ? `<div class="bill-row" style="color:var(--green);"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
           ${totalGst > 0 ? `<div class="bill-row"><span>GST (5%)</span><strong>${inr(totalGst)}</strong></div>` : ''}
           ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
@@ -6300,7 +6304,7 @@
     const tipAmt = Number(o.rider_tip || 0);
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
-      ? Number(o.round_off) : Number((Number(o.customer_total || 0) - (foodSub + delFee + tipAmt + totalGst)).toFixed(2));
+      ? Number(o.round_off) : Number((Number(o.customer_total || 0) - (foodSub + delFee + platFee + tipAmt + totalGst)).toFixed(2));
 
     const itemsRows = (o.order_items || []).map(i => `
       <tr>
@@ -6370,7 +6374,7 @@
         <div class="trow"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
         ${foodGst > 0 ? `<div class="trow"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="trow"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
         <div class="trow"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : 'FREE'}</strong></div>
-        ${platFee > 0 ? `<div class="trow"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+        ${platFee > 0 ? `<div class="trow"><span>Platform Fee (incl. 18% GST: ${inr(Number(o.platform_fee_gst || Number((platFee - (platFee / 1.18)).toFixed(2))))})</span><strong>${inr(platFee)}</strong></div>` : ''}
         ${o.coupon_code ? `<div class="trow" style="color:#16a34a;"><span>Coupon Applied (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
         ${delGst > 0 ? `<div class="trow"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
         ${tipAmt > 0 ? `<div class="trow"><span>Rider Tip (100% to Rider)</span><strong>${inr(tipAmt)}</strong></div>` : ''}
@@ -6491,13 +6495,13 @@
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const tipAmt = Number(o.rider_tip || 0);
     const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
-      ? Number(o.round_off) : Number((Number(o.customer_total || 0) - (foodSub + delFee + tipAmt + totalGst)).toFixed(2));
+      ? Number(o.round_off) : Number((Number(o.customer_total || 0) - (foodSub + delFee + platFee + tipAmt + totalGst)).toFixed(2));
 
     document.getElementById('invTotalsBox').innerHTML = `
       <div class="bill-row"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
       ${foodGst > 0 ? `<div class="bill-row"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="bill-row"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
       <div class="bill-row"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : esc(T('FREE'))}</strong></div>
-      ${platFee > 0 ? `<div class="bill-row"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+      ${platFee > 0 ? `<div class="bill-row"><span>Platform Fee (incl. GST)</span><strong>${inr(platFee)}</strong></div>` : ''}
       ${o.coupon_code ? `<div class="bill-row" style="color:var(--green);"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
       ${delGst > 0 ? `<div class="bill-row"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
       ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
