@@ -49,6 +49,9 @@
       });
     })();
   </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1293,6 +1296,65 @@
     .dish-photo-action .qty-box button { width: 28px; height: 30px; font-size: 16px; }
     .dish-photo-action .qty-box span { padding: 0 7px; font-size: 13px; }
 
+
+    /* ===== V12: PREMIUM TYPOGRAPHY, SKELETON SHIMMER, BESTSELLERS & SAVINGS CARD ===== */
+    * { font-family: "Plus Jakarta Sans", "Noto Sans Telugu", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .hotel-card, .card, .menu-item {
+      border-color: #ebedf3;
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.045);
+    }
+    .bestseller-strip-card {
+      background: #fff; border: 1px solid #ebedf3; border-radius: 16px;
+      padding: 12px 13px; margin-bottom: 13px;
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.045);
+    }
+    .bestseller-scroll {
+      display: flex; gap: 11px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .bestseller-scroll::-webkit-scrollbar { display: none; }
+    .bs-dish-card {
+      flex: 0 0 156px; border: 1px solid #eef0f5; border-radius: 14px;
+      background: #fafbfc; overflow: hidden; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .bs-dish-img {
+      width: 100%; height: 92px; object-fit: cover; display: block; background: #f3f4f6;
+    }
+    .bs-dish-body { padding: 8px 9px 9px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .bs-dish-title {
+      font-size: 12.5px; font-weight: 800; color: var(--dark); line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .bs-dish-hotel {
+      font-size: 10.5px; color: var(--muted); font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .bs-dish-ftr { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .bs-add-btn {
+      background: #fff7ed; color: var(--primary-dark); border: 1.5px solid var(--primary);
+      border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .bill-savings-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      border: 1px solid #86efac; color: #166534;
+      border-radius: 11px; padding: 8px 11px; margin-top: 8px;
+      font-size: 12px; font-weight: 800; text-align: center;
+    }
+    .skel-card {
+      background: #fff; border: 1px solid #eef0f5; border-radius: 18px;
+      margin-bottom: 14px; overflow: hidden; padding-bottom: 12px;
+    }
+    .skel-box {
+      background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+      background-size: 200% 100%; animation: skelShimmer 1.3s infinite linear;
+      border-radius: 8px;
+    }
+    @keyframes skelShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
   </style>
 </head>
 <body>
@@ -1705,6 +1767,14 @@
       </div>
 
       <div id="searchResultsBox" class="hidden"></div>
+
+      <div id="bestsellerStripBox" class="bestseller-strip-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:14px; color:var(--dark);">🔥 Popular Dishes</strong>
+          <span style="font-size:11px; color:var(--primary); font-weight:800;">Hotel Rate</span>
+        </div>
+        <div class="bestseller-scroll" id="bestsellerScrollList"></div>
+      </div>
 
       <div class="section-hdr">
         <h3>Partner Hotels</h3>
@@ -3984,6 +4054,17 @@
   }
 
   async function loadHotelsAndMenus() {
+    const hBox = document.getElementById('hotelsContainer');
+    if (hBox && !hotels.length) {
+      hBox.innerHTML = [0, 1].map(() => `
+        <div class="skel-card">
+          <div class="skel-box" style="height:156px; border-radius:0;"></div>
+          <div style="padding:12px 14px 0;">
+            <div class="skel-box" style="height:16px; width:58%; margin-bottom:8px;"></div>
+            <div class="skel-box" style="height:12px; width:40%;"></div>
+          </div>
+        </div>`).join('');
+    }
     const [hRes, mRes] = await Promise.all([
       db.from('hotels_public').select('*').order('is_open', { ascending: false }).order('name'),
       db.from('menu_items').select('*').order('category').order('name')
@@ -3999,6 +4080,7 @@
       }
     }
     allMenuItems = mRes.data || [];
+    renderBestsellerStrip();
     renderHotels();
     if (selectedHotel) renderHotelMenu();
   }
@@ -4299,6 +4381,51 @@
         </div>
       </div>
     </div>`;
+  }
+
+
+  function renderBestsellerStrip() {
+    const box = document.getElementById('bestsellerStripBox');
+    const listEl = document.getElementById('bestsellerScrollList');
+    if (!box || !listEl) return;
+
+    const openHotelIds = new Set(hotels.filter(h => h.is_open && isHotelReadyForOrders(h)).map(h => h.id));
+    let picks = allMenuItems.filter(m =>
+      m.is_available &&
+      openHotelIds.has(m.hotel_id) &&
+      (!vegOnly || m.is_veg) &&
+      (m.image_url || m.photo_url || m.img_url)
+    );
+    if (!picks.length) {
+      picks = allMenuItems.filter(m => m.is_available && openHotelIds.has(m.hotel_id) && (!vegOnly || m.is_veg));
+    }
+    picks = picks.slice(0, 8);
+    if (!picks.length) { box.classList.add('hidden'); return; }
+
+    box.classList.remove('hidden');
+    listEl.innerHTML = picks.map(m => {
+      const h = hotels.find(x => x.id === m.hotel_id);
+      const img = m.image_url || m.photo_url || m.img_url || '';
+      const cartItem = cart.items.find(c => c.menu_item_id === m.id);
+      const qty = cartItem ? cartItem.qty : 0;
+      const actHtml = qty > 0
+        ? `<div class="qty-box" style="transform:scale(0.88); transform-origin:right center;"><button onclick="event.stopPropagation(); changeQty('${m.id}', -1)">−</button><span>${qty}</span><button onclick="event.stopPropagation(); changeQty('${m.id}', 1)">+</button></div>`
+        : `<button type="button" class="bs-add-btn" onclick="event.stopPropagation(); addToCart('${m.id}'); renderBestsellerStrip();">+ ADD</button>`;
+      return `
+      <div class="bs-dish-card" onclick="openHotelMenu('${m.hotel_id}')">
+        ${img ? `<img class="bs-dish-img" src="${esc(img)}" alt="${esc(displayEntityName(m.name))}" loading="lazy" />` : ''}
+        <div class="bs-dish-body">
+          <div>
+            <div class="bs-dish-title">${m.is_veg ? '🟢' : '🔺'} ${esc(displayEntityName(m.name))}</div>
+            <div class="bs-dish-hotel">${esc(displayEntityName(h?.name || ''))}</div>
+          </div>
+          <div class="bs-dish-ftr">
+            <strong style="font-size:12.5px;">${inr(m.price)}</strong>
+            ${actHtml}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
   }
 
   function renderHotels() {
@@ -5173,6 +5300,24 @@
     } else document.getElementById('billRoundOffRow').classList.add('hidden');
 
     document.getElementById('billGrandTotal').textContent = inr(bill.grandTotal);
+    const totalSaved = Number((bill.couponSavings || 0) + (bill.deliveryFeeWaived ? bill.baseDeliveryFee : 0) + (bill.platformFeeWaived ? bill.basePlatformFee : 0));
+    let savEl = document.getElementById('billTotalSavingsBanner');
+    if (!savEl && document.getElementById('billGrandTotal')?.parentElement) {
+      savEl = document.createElement('div');
+      savEl.id = 'billTotalSavingsBanner';
+      savEl.className = 'bill-savings-banner hidden';
+      document.getElementById('billGrandTotal').parentElement.after(savEl);
+    }
+    if (savEl) {
+      if (totalSaved > 0) {
+        savEl.classList.remove('hidden');
+        savEl.textContent = appLang === 'te'
+          ? `🎉 ఈ ఆర్డర్‌లో మీరు ${inr(totalSaved)} ఆదా చేస్తున్నారు!`
+          : `🎉 You saved ${inr(totalSaved)} on this order!`;
+      } else {
+        savEl.classList.add('hidden');
+      }
+    }
 
     renderCartUpsellStrip();
     updateReceiverSummary();
