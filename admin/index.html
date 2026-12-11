@@ -754,7 +754,7 @@
               <div class="settings-menu-title">Admin Audit Logs</div>
             </div>
             <div class="settings-menu-right">
-              <span class="badge b-blue" id="setAuditCountBadge">0</span>
+              <span class="badge b-red hidden" id="setAuditCountBadge">0</span>
               <span class="settings-menu-chev">›</span>
             </div>
           </div>
@@ -1025,7 +1025,7 @@
               <span class="badge b-orange" id="admPlatFeeBadge">₹10</span>
             </div>
             <p style="font-size:12px; color:#7c2d12; margin-bottom:10px;">
-              Default Platform Fee charged on every customer order. Set to ₹0 or use a Festival Coupon to waive it during peak offers.
+              Default Platform Fee charged on every customer order (shown as <strong>incl. GST</strong> to customers). Backend automatically splits 18% GST (e.g. ₹10 = ₹8.47 net + ₹1.53 Govt GST Reserve).
             </p>
             <div class="row-actions">
               <input type="number" id="admPlatFeeInput" min="0" step="1" value="10" style="max-width:130px; font-weight:800;" />
@@ -1068,8 +1068,19 @@
                 <label>Max Uses (Optional)</label>
                 <input type="number" id="cpMaxUses" min="1" step="1" placeholder="Unlimited" />
               </div>
+              <div class="field">
+                <label>Start Date &amp; Time (IST — Optional)</label>
+                <input type="datetime-local" id="cpStartsAt" />
+              </div>
+              <div class="field">
+                <label>End Date &amp; Time (IST — Optional)</label>
+                <input type="datetime-local" id="cpExpiresAt" />
+              </div>
+              <div style="grid-column: 1 / -1; font-size:11.5px; color:var(--muted); margin-top:-4px;">
+                ⏰ Auto-Schedule: Coupon automatically activates at Start time and auto-stops at End time (no manual ON/OFF needed).
+              </div>
               <div style="grid-column: 1 / -1;">
-                <button type="submit" class="btn btn-green btn-block" id="cpCreateBtn">+ Create Coupon ✓</button>
+                <button type="submit" class="btn btn-green btn-block" id="cpCreateBtn">+ Create &amp; Schedule Coupon ✓</button>
               </div>
             </form>
           </div>
@@ -2111,7 +2122,7 @@
           <span>Bill: <strong>${inr(o.customer_total)}</strong></span>
           <span>Food: ${inr(o.food_subtotal)}</span>
           <span>Fee: ${inr(o.delivery_fee)}</span>
-          ${Number(o.platform_fee || 0) > 0 ? `<span>Plat: <strong>${inr(o.platform_fee)}</strong></span>` : ''}
+          ${Number(o.platform_fee || 0) > 0 ? `<span>Plat: <strong>${inr(o.platform_fee)}</strong> (GST ${inr(Number(o.platform_fee_gst || (Number(o.platform_fee) - Number((Number(o.platform_fee) / 1.18).toFixed(2))).toFixed(2)))})</span>` : ''}
           ${o.coupon_code ? `<span style="color:var(--green);">🎟️ <strong>${esc(o.coupon_code)}</strong> (-${inr(o.coupon_discount || 0)})</span>` : ''}
           <span>Hotel Pay: ${inr(o.hotel_payout)}</span>
           <span>Rider: ${inr(o.rider_payout)}</span>
@@ -2819,7 +2830,7 @@
 
     orders.forEach(o => {
       const food = Number(o.food_subtotal || 0);
-      const gst = Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0));
+      const gst = Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0) + Number(o.platform_fee_gst || 0));
       const profit = calcAdminOrderNetProfit(o);
 
       totalSales += food;
@@ -4079,7 +4090,7 @@
       if (olderCount > 0) {
         toggleBtn.classList.remove('hidden');
         toggleBtn.className = 'btn btn-sm ' + (showAllPushHistory ? 'btn-primary' : 'btn-outline');
-        toggleBtn.textContent = showAllPushHistory ? '✕ Hide History' : `📜 History (${olderCount})`;
+        toggleBtn.textContent = showAllPushHistory ? '✕ Hide History' : '📜 History';
       } else {
         toggleBtn.classList.add('hidden');
       }
@@ -4123,10 +4134,32 @@
 
 
   // =====================================================================
-  // LEVEL 4: TAMPER-PROOF ADMIN AUDIT LOGS (LATEST 1 + FILTERED HISTORY)
+  // LEVEL 4: TAMPER-PROOF ADMIN AUDIT LOGS (UNSEEN SINCE LAST OPEN + HISTORY)
   // =====================================================================
+  const LS_AUDIT_LAST_SEEN = 'mvv_audit_last_seen_v1';
   let cachedAuditLogs = [];
   let showAuditHistory = false;
+  let auditViewCutoffMs = 0;
+
+  function getAuditLastSeenMs() {
+    try { return Number(localStorage.getItem(LS_AUDIT_LAST_SEEN) || 0); } catch { return 0; }
+  }
+  function setAuditLastSeenMs(ms) {
+    try { localStorage.setItem(LS_AUDIT_LAST_SEEN, String(ms)); } catch {}
+  }
+  function updateAuditMenuBadge() {
+    const ab = document.getElementById('setAuditCountBadge');
+    if (!ab) return;
+    const lastSeen = getAuditLastSeenMs();
+    const unreadCnt = cachedAuditLogs.filter(r => new Date(r.created_at).getTime() > lastSeen).length;
+    if (unreadCnt > 0) {
+      ab.textContent = String(unreadCnt);
+      ab.className = 'badge b-red';
+    } else {
+      ab.textContent = '';
+      ab.className = 'badge b-red hidden';
+    }
+  }
 
   async function logAdminAction(action, entityType = null, entityId = null, details = {}) {
     try {
@@ -4229,15 +4262,24 @@
     if (btn) {
       btn.classList.remove('hidden');
       btn.className = 'btn btn-sm ' + (showAuditHistory ? 'btn-primary' : 'btn-outline');
-      btn.textContent = showAuditHistory ? '✕ Latest Only' : `📜 History (${totalCount})`;
+      btn.textContent = showAuditHistory ? '✕ Close History' : '📜 History';
     }
     if (filterBox) filterBox.classList.toggle('hidden', !showAuditHistory);
     if (subDesc) subDesc.classList.toggle('hidden', showAuditHistory);
 
     let list;
     if (!showAuditHistory) {
-      // Main view: show ONLY the latest 1 update
-      list = cachedAuditLogs.slice(0, 1);
+      // Main view: show ONLY unseen updates since last open
+      list = cachedAuditLogs.filter(r => new Date(r.created_at).getTime() > auditViewCutoffMs);
+      if (subDesc) {
+        subDesc.innerHTML = list.length
+          ? `Showing <strong>${list.length}</strong> new update${list.length > 1 ? 's' : ''} since your last visit. After viewing, these automatically move to <strong>History</strong>.`
+          : `✅ All caught up! No new changes since your last visit. Tap <strong>History</strong> to view all previous logs.`;
+      }
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-msg" style="padding:14px;">✅ No unseen updates. All previous logs are in <strong>📜 History</strong>.</div>`;
+        return;
+      }
     } else {
       const catVal = document.getElementById('auditFilterCat')?.value || 'ALL';
       const admVal = (document.getElementById('auditFilterAdmin')?.value || 'ALL').toLowerCase();
@@ -4295,7 +4337,12 @@
         return;
       }
       cachedAuditLogs = data || [];
-      const ab = document.getElementById('setAuditCountBadge'); if (ab) ab.textContent = String(cachedAuditLogs.length);
+      // If currently viewing the Audit Logs tab, mark all loaded logs as seen so outside count clears immediately
+      if (activeSettingPage === 'audit') {
+        const latestMs = cachedAuditLogs.length ? new Date(cachedAuditLogs[0].created_at).getTime() : Date.now();
+        setAuditLastSeenMs(Math.max(Date.now(), latestMs));
+      }
+      updateAuditMenuBadge();
       populateAuditAdminFilter();
       renderAuditLogsUI();
     } catch (_) {}
@@ -4687,7 +4734,7 @@
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
       ? Number(o.round_off)
-      : Number((Number(o.customer_total || 0) - (foodSub + delFee + tipAmt + totalGst)).toFixed(2));
+      : Number((Number(o.customer_total || 0) - (foodSub + delFee + platFee + tipAmt + totalGst)).toFixed(2));
     const itemsRows = (o.order_items || []).map(i => `
       <tr>
         <td>${esc(i.item_name)}</td><td style="text-align:center;">996331</td>
@@ -4755,7 +4802,7 @@
           <div class="trow"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
           ${foodGst > 0 ? `<div class="trow"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="trow"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
           <div class="trow"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : 'FREE'}</strong></div>
-          ${platFee > 0 ? `<div class="trow"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+          ${platFee > 0 ? `<div class="trow"><span>Platform Fee (incl. 18% GST: ${inr(Number(o.platform_fee_gst || Number((platFee - (platFee / 1.18)).toFixed(2))))})</span><strong>${inr(platFee)}</strong></div>` : ''}
           ${o.coupon_code ? `<div class="trow" style="color:#16a34a;"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
           ${delGst > 0 ? `<div class="trow"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
           ${tipAmt > 0 ? `<div class="trow"><span>Rider Tip (100% to Rider)</span><strong>${inr(tipAmt)}</strong></div>` : ''}
@@ -4941,6 +4988,7 @@
     const headers = [
       'Invoice_No', 'Order_Code', 'Date_IST', 'Hotel_Name', 'Hotel_GSTIN', 'Payment_Mode',
       'Food_Taxable', 'Food_CGST_2.5', 'Food_SGST_2.5', 'Delivery_Fee', 'Delivery_GST',
+      'Platform_Fee_Taxable', 'Platform_Fee_GST_18',
       'Commission_Base', 'Commission_GST_18', 'Total_Govt_GST', 'Customer_Total', 'Net_Profit'
     ];
     const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -4948,7 +4996,10 @@
       const fGst = Number(o.food_gst || 0);
       const cgst = Number((fGst / 2).toFixed(2));
       const sgst = Number((fGst - cgst).toFixed(2));
-      const totGst = Number(o.govt_gst_payable || 0) || Number((fGst + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0)).toFixed(2));
+      const pFee = Number(o.platform_fee || 0);
+      const pGst = Number(o.platform_fee_gst || (pFee > 0 ? Number((pFee - Number((pFee / 1.18).toFixed(2))).toFixed(2)) : 0));
+      const pTax = Number((pFee - pGst).toFixed(2));
+      const totGst = Number(o.govt_gst_payable || 0) || Number((fGst + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0) + pGst).toFixed(2));
       return [
         o.invoice_no || o.order_code,
         o.order_code,
@@ -4961,6 +5012,8 @@
         sgst.toFixed(2),
         Number(o.delivery_fee || 0).toFixed(2),
         Number(o.delivery_gst || 0).toFixed(2),
+        pTax.toFixed(2),
+        pGst.toFixed(2),
         Number(o.shop_commission_amt || 0).toFixed(2),
         Number(o.commission_gst || 0).toFixed(2),
         totGst.toFixed(2),
@@ -5048,7 +5101,7 @@
     const monthStr = cachedMonthlyGstMonth || getMonthIST();
     const shops = Object.values(cachedMonthlyShopMap || {});
     const totalSales = cachedMonthlyGstOrders.reduce((s, o) => s + Number(o.food_subtotal || 0), 0);
-    const totalGst = cachedMonthlyGstOrders.reduce((s, o) => s + (Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0))), 0);
+    const totalGst = cachedMonthlyGstOrders.reduce((s, o) => s + (Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0) + Number(o.platform_fee_gst || 0))), 0);
     const totalProfit = cachedMonthlyGstOrders.reduce((s, o) => s + calcAdminOrderNetProfit(o), 0);
     const shopLines = shops.map(s => `• ${s.name}: ${s.orders} orders | Sales ${inr(s.foodSales)} | Comm+GST ${inr(s.commBase + s.commGst)} | Total GST ${inr(s.gstCollected)}`).join('\n');
     const msg = [
@@ -5090,7 +5143,11 @@
     document.querySelectorAll('.set-subpage').forEach(el => el.classList.add('hidden'));
     document.getElementById('setPage-' + pageKey)?.classList.remove('hidden');
 
-    if (pageKey === 'audit') loadAuditLogs();
+    if (pageKey === 'audit') {
+      showAuditHistory = false;
+      auditViewCutoffMs = getAuditLastSeenMs();
+      loadAuditLogs();
+    }
     else if (pageKey === 'support') {
       closeAdminSupportThread();
       loadAdminSupportChats();
@@ -5411,10 +5468,27 @@
     }
 
     cachedAdminCoupons = data || [];
-    const activeCnt = cachedAdminCoupons.filter(c => c.is_active).length;
+    const nowMs = Date.now();
+    const getCouponState = (c) => {
+      if (!c.is_active) return { label: 'OFF', cls: 'b-gray', isLive: false, isSched: false };
+      if (c.expires_at && new Date(c.expires_at).getTime() <= nowMs) return { label: 'EXPIRED', cls: 'b-red', isLive: false, isSched: false };
+      if (c.starts_at && new Date(c.starts_at).getTime() > nowMs) return { label: 'SCHEDULED', cls: 'b-blue', isLive: false, isSched: true };
+      return { label: 'LIVE NOW', cls: 'b-green', isLive: true, isSched: false };
+    };
+
+    const liveCnt = cachedAdminCoupons.filter(c => getCouponState(c).isLive).length;
+    const schedCnt = cachedAdminCoupons.filter(c => getCouponState(c).isSched).length;
     if (menuBadge) {
-      menuBadge.className = 'badge ' + (activeCnt > 0 ? 'b-green' : 'b-orange');
-      menuBadge.textContent = activeCnt > 0 ? `${activeCnt} Active • ${inr(currentPlatformFee)}` : `${inr(currentPlatformFee)} Fee`;
+      if (liveCnt > 0) {
+        menuBadge.className = 'badge b-green';
+        menuBadge.textContent = `${liveCnt} Live • ${inr(currentPlatformFee)}`;
+      } else if (schedCnt > 0) {
+        menuBadge.className = 'badge b-blue';
+        menuBadge.textContent = `${schedCnt} Sched • ${inr(currentPlatformFee)}`;
+      } else {
+        menuBadge.className = 'badge b-orange';
+        menuBadge.textContent = `${inr(currentPlatformFee)} Fee`;
+      }
     }
 
     if (!box) return;
@@ -5432,16 +5506,24 @@
 
     box.innerHTML = cachedAdminCoupons.map(c => {
       const tLbl = c.coupon_type === 'FLAT_OFF' ? `Flat ${inr(c.discount_amount)} Off` : (typeLabels[c.coupon_type] || c.coupon_type);
+      const st = getCouponState(c);
+      const schedTxt = (c.starts_at || c.expires_at)
+        ? `⏰ ${c.starts_at ? fmtDateTime(c.starts_at) : 'Immediate'} → ${c.expires_at ? fmtDateTime(c.expires_at) : 'No end limit'}`
+        : '⏰ Manual ON/OFF (No schedule)';
+      const cardStyle = st.isLive
+        ? 'border:1.5px solid #86efac; background:#f0fdf4;'
+        : (st.isSched ? 'border:1.5px solid #93c5fd; background:#eff6ff;' : '');
       return `
-      <div class="card" style="padding:12px; ${c.is_active ? 'border:1.5px solid #86efac; background:#f0fdf4;' : ''}">
+      <div class="card" style="padding:12px; ${cardStyle}">
         <div class="card-hdr" style="margin-bottom:5px;">
           <div>
             <strong style="font-size:15px; letter-spacing:0.5px;">🎟️ ${esc(c.code)}</strong>
             <span class="badge b-orange" style="margin-left:5px;">${esc(tLbl)}</span>
           </div>
-          <span class="badge ${c.is_active ? 'b-green' : 'b-gray'}">${c.is_active ? 'ACTIVE' : 'OFF'}</span>
+          <span class="badge ${st.cls}">${st.label}</span>
         </div>
-        <div style="font-size:12.5px; color:#374151; margin-bottom:6px;">${esc(c.title || '')}</div>
+        <div style="font-size:12.5px; color:#374151; margin-bottom:4px;">${esc(c.title || '')}</div>
+        <div style="font-size:11.5px; color:#1e40af; font-weight:700; margin-bottom:4px;">${esc(schedTxt)}</div>
         <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
           Min Order: <strong>${inr(c.min_order_value || 0)}</strong> • Used: <strong>${c.used_count || 0}${c.max_uses ? '/' + c.max_uses : ''}</strong>
         </div>
@@ -5479,16 +5561,23 @@
     const min_order_value = Math.max(0, Number(document.getElementById('cpMinOrder').value || 0));
     const maxUsesRaw = (document.getElementById('cpMaxUses').value || '').trim();
     const max_uses = maxUsesRaw ? Math.max(1, parseInt(maxUsesRaw, 10)) : null;
+    const startsRaw = (document.getElementById('cpStartsAt')?.value || '').trim();
+    const expiresRaw = (document.getElementById('cpExpiresAt')?.value || '').trim();
+    const starts_at = startsRaw ? (startsRaw.length === 16 ? startsRaw + ':00+05:30' : startsRaw + '+05:30') : null;
+    const expires_at = expiresRaw ? (expiresRaw.length === 16 ? expiresRaw + ':00+05:30' : expiresRaw + '+05:30') : null;
 
     if (!code || code.length < 3) return toast('Enter valid coupon code (min 3 letters/numbers)');
     if (coupon_type === 'FLAT_OFF' && discount_amount <= 0) return toast('Enter flat discount amount');
+    if (starts_at && expires_at && new Date(expires_at).getTime() <= new Date(starts_at).getTime()) {
+      return toast('End Date & Time must be after Start Date & Time');
+    }
 
     const btn = document.getElementById('cpCreateBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
     const { error } = await db.from('coupons').insert([{
-      code, title, coupon_type, discount_amount, min_order_value, max_uses, is_active: true
+      code, title, coupon_type, discount_amount, min_order_value, max_uses, starts_at, expires_at, is_active: true
     }]);
-    if (btn) { btn.disabled = false; btn.textContent = '+ Create Coupon ✓'; }
+    if (btn) { btn.disabled = false; btn.textContent = '+ Create & Schedule Coupon ✓'; }
     if (error) return toast('Create failed: ' + error.message);
 
     e.target.reset();
