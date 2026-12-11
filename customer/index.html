@@ -1119,6 +1119,180 @@
     .strike-amt { text-decoration: line-through; color: var(--muted); font-weight: 600; margin-right: 5px; font-size: 12px; }
     .free-tag { color: var(--green); font-weight: 900; }
 
+
+    /* ===== V10: FULL-BLEED ZOMATO TOP ANIMATED HERO BANNER + SCROLL TRANSITION ===== */
+    body.home-hero-top header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 55;
+      background: transparent; border-bottom-color: transparent; box-shadow: none;
+      transition: background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    body.home-hero-top header .hdr-loc-top,
+    body.home-hero-top header .hdr-loc-caret { color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.28); }
+    body.home-hero-top header .hdr-loc-sub { color: rgba(255,255,255,0.9); text-shadow: 0 1px 3px rgba(0,0,0,0.22); }
+    body.home-hero-top header .hdr-loc-pin {
+      background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); color: #ffffff;
+      backdrop-filter: blur(6px);
+    }
+    body.home-hero-top header .hdr-lang-pill {
+      background: rgba(17,24,39,0.34); border-color: rgba(255,255,255,0.38); color: #ffffff;
+      backdrop-filter: blur(6px);
+    }
+    body.home-hero-top header .hdr-avatar-btn.guest {
+      background: rgba(255,255,255,0.94); color: var(--dark); border-color: #fff;
+    }
+    body.home-hero-top main { padding-top: 0; }
+
+    body.home-hero-scrolled header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 55;
+      background: #ffffff; border-bottom: 1px solid #eef0f4;
+      box-shadow: 0 2px 10px rgba(17,24,39,0.08);
+    }
+    body.home-hero-scrolled main { padding-top: 0; }
+
+    /* Full-bleed wrapper pulls edge-to-edge across the viewport */
+    .zomato-hero-bleed {
+      margin: 0 -14px 14px;
+      position: relative;
+      border-radius: 0 0 26px 26px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #c2410c 0%, #ea580c 52%, #9a3412 100%);
+      box-shadow: 0 10px 26px rgba(17,24,39,0.16);
+      transition: background 0.45s ease;
+    }
+    @media (min-width: 680px) {
+      .zomato-hero-bleed { border-radius: 0 0 26px 26px; }
+    }
+    .zomato-hero-bleed.theme-festive { background: linear-gradient(160deg, #b91c1c 0%, #ea580c 55%, #f59e0b 100%); }
+    .zomato-hero-bleed.theme-green   { background: linear-gradient(160deg, #065f46 0%, #16a34a 55%, #22c55e 100%); }
+    .zomato-hero-bleed.theme-blue    { background: linear-gradient(160deg, #0369a1 0%, #0ea5e9 55%, #38bdf8 100%); }
+    .zomato-hero-bleed.theme-purple  { background: linear-gradient(160deg, #581c87 0%, #7c3aed 55%, #a855f7 100%); }
+    .zomato-hero-bleed.theme-red     { background: linear-gradient(160deg, #991b1b 0%, #dc2626 55%, #ef4444 100%); }
+    .zomato-hero-bleed.theme-gold    { background: linear-gradient(160deg, #7c2d12 0%, #b45309 55%, #d97706 100%); }
+
+    /* Search + Veg Mode floats right inside the top of the colorful hero */
+    .zomato-hero-search-pad {
+      position: relative; z-index: 6;
+      padding: 66px 14px 8px;
+    }
+    .zomato-hero-bleed .search-veg-row { margin-bottom: 0; }
+    .zomato-hero-bleed .search-input-wrap input {
+      background: rgba(255,255,255,0.97); border: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+    }
+    .zomato-hero-bleed .veg-mode-box {
+      background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.36);
+      backdrop-filter: blur(6px); box-shadow: none;
+    }
+    .zomato-hero-bleed .veg-mode-lbl { color: #ffffff; }
+    .zomato-hero-bleed .veg-mode-box.active {
+      background: rgba(22,163,74,0.92); border-color: #86efac;
+    }
+    .zomato-hero-bleed .veg-mode-box.active .veg-mode-lbl { color: #ffffff; }
+
+    /* Swipeable Auto-Sliding Banner Track */
+    .z-banner-track {
+      display: flex; width: 100%;
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .z-banner-track::-webkit-scrollbar { display: none; }
+    .z-banner-slide {
+      flex: 0 0 100%; width: 100%; scroll-snap-align: start;
+      position: relative; overflow: hidden;
+      min-height: 174px; padding: 14px 16px 26px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; color: #ffffff; cursor: pointer;
+    }
+    .z-banner-slide::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.18) 46%, transparent 70%);
+      transform: translateX(-120%);
+      animation: zBannerShimmer 3.8s ease-in-out infinite;
+    }
+    @keyframes zBannerShimmer {
+      0% { transform: translateX(-120%); }
+      55%, 100% { transform: translateX(130%); }
+    }
+    .z-banner-media-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0; opacity: 0.92;
+    }
+    .z-banner-media-scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(17,24,39,0.22) 0%, rgba(17,24,39,0.62) 100%);
+    }
+    .z-banner-content {
+      position: relative; z-index: 3; max-width: 340px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .z-banner-badge {
+      display: inline-block; background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.42); color: #ffffff;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.7px;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 999px;
+      margin-bottom: 6px; backdrop-filter: blur(4px);
+    }
+    .z-banner-title {
+      font-size: 25px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.1;
+      color: #ffffff; text-shadow: 0 3px 10px rgba(0,0,0,0.28);
+      margin-bottom: 5px;
+    }
+    .z-banner-sub {
+      font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.94);
+      line-height: 1.35; margin-bottom: 11px; text-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .z-banner-cta {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #111827; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.28);
+      padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    }
+
+    /* Animated Floating Video-Like Visual Accents */
+    .z-float-ico {
+      position: absolute; z-index: 2; pointer-events: none; user-select: none;
+      font-size: 32px; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.24));
+      animation: zFloatBob 3.4s ease-in-out infinite;
+    }
+    .z-float-ico.left-top  { left: 12px; top: 8px; font-size: 30px; animation-delay: 0s; }
+    .z-float-ico.right-top { right: 14px; top: 6px; font-size: 34px; animation-delay: 0.7s; }
+    .z-float-ico.left-bot  { left: 16px; bottom: 18px; font-size: 26px; animation-delay: 1.3s; }
+    .z-float-ico.right-bot { right: 16px; bottom: 16px; font-size: 28px; animation-delay: 1.9s; }
+    @keyframes zFloatBob {
+      0%, 100% { transform: translateY(0px) rotate(-4deg) scale(1); }
+      50% { transform: translateY(-9px) rotate(5deg) scale(1.07); }
+    }
+
+    .z-banner-dots {
+      position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); z-index: 5;
+      display: flex; gap: 6px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(0,0,0,0.24);
+    }
+    .z-banner-dot {
+      width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.48);
+      transition: all 0.25s ease; cursor: pointer;
+    }
+    .z-banner-dot.active { width: 18px; background: #ffffff; }
+
+    /* ===== V10: ZOMATO-STYLE MENU DISH PHOTO WITH OVERLAPPING ADD BUTTON ===== */
+    .dish-photo-col {
+      position: relative; width: 102px; flex-shrink: 0; padding-bottom: 12px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .dish-photo-img {
+      width: 102px; height: 96px; border-radius: 14px; object-fit: cover; display: block;
+      border: 1px solid #eceef3; background: #f3f4f6;
+      box-shadow: 0 3px 10px rgba(17,24,39,0.08);
+    }
+    .dish-photo-action {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      box-shadow: 0 4px 10px rgba(17,24,39,0.16); border-radius: 10px;
+      background: #fff;
+    }
+    .dish-photo-action .add-btn { padding: 6px 16px; font-size: 12.5px; white-space: nowrap; }
+    .dish-photo-action .qty-box button { width: 28px; height: 30px; font-size: 16px; }
+    .dish-photo-action .qty-box span { padding: 0 7px; font-size: 13px; }
+
   </style>
 </head>
 <body>
@@ -1503,16 +1677,23 @@
   <!-- TAB 1: HOME (HOTELS LIST + MENU VIEW) -->
   <section id="tab-home" class="tab-view active">
     <div id="hotelsDirectoryView">
-      <!-- Zomato-Style Search + Global Veg Mode Switch -->
-      <div class="search-veg-row">
-        <div class="search-input-wrap">
-          <span class="s-ico">🔍</span>
-          <input type="text" id="globalSearch" placeholder="Search biryani, dosa, hotels..." oninput="handleSearch()" />
+      <!-- FULL-BLEED ZOMATO-STYLE TOP ANIMATED HERO BANNER (COVERS BEHIND HEADER & SEARCH) -->
+      <div class="zomato-hero-bleed theme-festive" id="zomatoHeroBleed">
+        <div class="zomato-hero-search-pad">
+          <div class="search-veg-row">
+            <div class="search-input-wrap">
+              <span class="s-ico">🔍</span>
+              <input type="text" id="globalSearch" placeholder="Search biryani, dosa, hotels..." oninput="handleSearch()" />
+            </div>
+            <button type="button" class="veg-mode-box" id="vegFilterBtn" onclick="toggleVegFilter()" aria-label="Veg Mode">
+              <span class="veg-mode-lbl">VEG<br/>MODE</span>
+              <span class="veg-switch-track"><span class="veg-switch-knob"></span></span>
+            </button>
+          </div>
         </div>
-        <button type="button" class="veg-mode-box" id="vegFilterBtn" onclick="toggleVegFilter()" aria-label="Veg Mode">
-          <span class="veg-mode-lbl">VEG<br/>MODE</span>
-          <span class="veg-switch-track"><span class="veg-switch-knob"></span></span>
-        </button>
+        <div class="z-banner-track" id="zBannerTrack" onscroll="onZBannerScroll()" ontouchstart="pauseZBannerAuto()" ontouchend="resumeZBannerAutoSoon()"></div>
+        <div class="z-banner-dots" id="zBannerDots"></div>
+        <span id="heroSubtext" class="hidden"></span>
       </div>
 
       <!-- Zomato-Style Horizontal Food Category Strip -->
@@ -1521,15 +1702,6 @@
       <div class="diet-filter-row">
         <button type="button" class="veg-toggle pure-veg-toggle" id="pureVegFilterBtn" onclick="togglePureVegFilter()">🌿 Pure Veg</button>
         <span style="font-size:11.5px; color:var(--green); font-weight:700; background:#f0fdf4; border:1px solid #bbf7d0; padding:5px 10px; border-radius:999px;">✓ Zero Menu Markup</span>
-      </div>
-
-      <div class="hero">
-        <div>
-          <span class="hero-tag">ZERO MENU MARKUP</span>
-          <h2>Meeku Nacchina Hotel Food Intike!</h2>
-          <p id="heroSubtext">Direct hotel prices. Fast local delivery.</p>
-        </div>
-        <div style="font-size:34px;">🛵</div>
       </div>
 
       <div id="searchResultsBox" class="hidden"></div>
@@ -3473,7 +3645,8 @@
     startRotatingSearchPlaceholder();
     applyLanguage();
     updateAuthUI();
-    await Promise.all([loadSettings(), loadActiveCoupons(), loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()]);
+    await Promise.all([loadSettings(), loadActiveCoupons(), loadPromoBanners(), loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()]);
+    syncHomeHeroHeader();
     updateCartUI();
     subscribeRealtime();
 
@@ -3594,6 +3767,199 @@
     renderCartPage();
     toast(appLang === 'te' ? 'కూపన్ తొలగించబడింది' : 'Coupon removed');
   }
+
+
+  // =====================================================================
+  // V10: FULL-BLEED ZOMATO TOP ANIMATED BANNER CAROUSEL + SCROLL HEADER
+  // =====================================================================
+  let promoBanners = [];
+  let zBannerIdx = 0;
+  let zBannerAutoTimer = null;
+  let zBannerResumeTimer = null;
+
+  const THEME_ICONS = {
+    festive: ['🎉', '🎟️', '✨', '🍲'],
+    green:   ['🍲', '🍛', '🌿', '🔥'],
+    blue:    ['🛵', '⚡', '📦', '✨'],
+    purple:  ['👑', '🍽️', '✨', '🎊'],
+    red:     ['🔥', '🍗', '💥', '🍛'],
+    gold:    ['🏮', '✨', '🎉', '🍲']
+  };
+
+  function getDefaultPromoBanners() {
+    const minFee = Math.min(Number(settings.fee_below_slab || 20), Number(settings.fee_above_slab || 15));
+    return [
+      {
+        id: 'def-1', theme: 'festive', badge_text: '🎉 LAUNCH & FESTIVAL OFFER',
+        title: 'FREE PLATFORM FEE', subtitle: 'Apply active festival coupons in cart — ₹0 Platform Fee!',
+        cta_text: 'Order now', action_type: 'SCROLL_HOTELS', action_value: '', media_type: 'NONE', media_url: ''
+      },
+      {
+        id: 'def-2', theme: 'green', badge_text: '🍽️ ZERO MENU MARKUP',
+        title: 'DIRECT HOTEL RATES', subtitle: 'Same menu prices as dining at your favourite Bobbili hotel',
+        cta_text: 'Explore now', action_type: 'SCROLL_HOTELS', action_value: '', media_type: 'NONE', media_url: ''
+      },
+      {
+        id: 'def-3', theme: 'blue', badge_text: '🛵 FAST LOCAL DELIVERY',
+        title: `DELIVERY FROM ₹${minFee}`, subtitle: 'Hot & fresh food delivered right to your doorstep',
+        cta_text: 'Browse hotels', action_type: 'SCROLL_HOTELS', action_value: '', media_type: 'NONE', media_url: ''
+      }
+    ];
+  }
+
+  async function loadPromoBanners() {
+    try {
+      const { data, error } = await db
+        .from('promo_banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (!error && Array.isArray(data) && data.length) {
+        const nowMs = Date.now();
+        const live = data.filter(b =>
+          (!b.starts_at || new Date(b.starts_at).getTime() <= nowMs) &&
+          (!b.expires_at || new Date(b.expires_at).getTime() > nowMs)
+        );
+        promoBanners = live.length ? live : getDefaultPromoBanners();
+      } else {
+        promoBanners = getDefaultPromoBanners();
+      }
+    } catch (_) {
+      promoBanners = getDefaultPromoBanners();
+    }
+    renderPromoBanners();
+  }
+
+  function applyZBannerTheme(idx) {
+    const wrap = document.getElementById('zomatoHeroBleed');
+    if (!wrap || !promoBanners.length) return;
+    const b = promoBanners[idx % promoBanners.length] || promoBanners[0];
+    const theme = String(b.theme || 'festive').toLowerCase();
+    wrap.className = `zomato-hero-bleed theme-${theme}`;
+    document.querySelectorAll('#zBannerDots .z-banner-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === (idx % promoBanners.length));
+    });
+  }
+
+  function renderPromoBanners() {
+    const track = document.getElementById('zBannerTrack');
+    const dots = document.getElementById('zBannerDots');
+    if (!track || !dots) return;
+    if (!promoBanners.length) promoBanners = getDefaultPromoBanners();
+
+    track.innerHTML = promoBanners.map((b, i) => {
+      const theme = String(b.theme || 'festive').toLowerCase();
+      const icons = THEME_ICONS[theme] || THEME_ICONS.festive;
+      let mediaHtml = '';
+      if (b.media_url && b.media_type === 'VIDEO') {
+        mediaHtml = `<video class="z-banner-media-bg" src="${esc(b.media_url)}" autoplay muted loop playsinline></video><div class="z-banner-media-scrim"></div>`;
+      } else if (b.media_url && b.media_type === 'IMAGE') {
+        mediaHtml = `<img class="z-banner-media-bg" src="${esc(b.media_url)}" alt="${esc(b.title)}" /><div class="z-banner-media-scrim"></div>`;
+      } else {
+        mediaHtml = `
+          <span class="z-float-ico left-top">${icons[0]}</span>
+          <span class="z-float-ico right-top">${icons[1]}</span>
+          <span class="z-float-ico left-bot">${icons[2]}</span>
+          <span class="z-float-ico right-bot">${icons[3]}</span>`;
+      }
+
+      return `
+      <div class="z-banner-slide" onclick="handlePromoBannerTap(${i})">
+        ${mediaHtml}
+        <div class="z-banner-content">
+          ${b.badge_text ? `<span class="z-banner-badge">${esc(b.badge_text)}</span>` : ''}
+          <div class="z-banner-title">${esc(b.title || '')}</div>
+          ${b.subtitle ? `<div class="z-banner-sub">${esc(b.subtitle)}</div>` : ''}
+          ${b.cta_text ? `<span class="z-banner-cta">${esc(b.cta_text)} ▸</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    dots.innerHTML = promoBanners.length > 1
+      ? promoBanners.map((_, i) => `<span class="z-banner-dot ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); jumpZBanner(${i})"></span>`).join('')
+      : '';
+    dots.classList.toggle('hidden', promoBanners.length <= 1);
+
+    zBannerIdx = 0;
+    applyZBannerTheme(0);
+    startZBannerAuto();
+  }
+
+  function jumpZBanner(idx) {
+    const track = document.getElementById('zBannerTrack');
+    if (!track || !promoBanners.length) return;
+    zBannerIdx = idx % promoBanners.length;
+    track.scrollTo({ left: zBannerIdx * track.clientWidth, behavior: 'smooth' });
+    applyZBannerTheme(zBannerIdx);
+  }
+
+  function onZBannerScroll() {
+    const track = document.getElementById('zBannerTrack');
+    if (!track || !track.clientWidth || !promoBanners.length) return;
+    const idx = Math.round(track.scrollLeft / track.clientWidth);
+    if (idx !== zBannerIdx && idx >= 0 && idx < promoBanners.length) {
+      zBannerIdx = idx;
+      applyZBannerTheme(zBannerIdx);
+    }
+  }
+
+  function startZBannerAuto() {
+    if (zBannerAutoTimer) clearInterval(zBannerAutoTimer);
+    if (promoBanners.length <= 1) return;
+    zBannerAutoTimer = setInterval(() => {
+      if (document.hidden) return;
+      const isHome = document.getElementById('tab-home')?.classList.contains('active');
+      const isDir = !document.getElementById('hotelsDirectoryView')?.classList.contains('hidden');
+      if (!isHome || !isDir) return;
+      jumpZBanner((zBannerIdx + 1) % promoBanners.length);
+    }, 3600);
+  }
+
+  function pauseZBannerAuto() {
+    if (zBannerAutoTimer) { clearInterval(zBannerAutoTimer); zBannerAutoTimer = null; }
+    if (zBannerResumeTimer) { clearTimeout(zBannerResumeTimer); zBannerResumeTimer = null; }
+  }
+
+  function resumeZBannerAutoSoon() {
+    if (zBannerResumeTimer) clearTimeout(zBannerResumeTimer);
+    zBannerResumeTimer = setTimeout(startZBannerAuto, 4500);
+  }
+
+  function handlePromoBannerTap(idx) {
+    const b = promoBanners[idx];
+    if (!b) return;
+    if (b.action_type === 'COUPON' && b.action_value) {
+      const code = String(b.action_value).trim().toUpperCase();
+      try { navigator.clipboard?.writeText(code); } catch (_) {}
+      toast(appLang === 'te' ? `🎟️ కూపన్ ${code} కాపీ అయింది — కార్ట్‌లో అప్లై చేయండి!` : `🎟️ Coupon ${code} copied — apply it in Cart!`);
+      if (cart.items.length > 0) {
+        switchTab('cart');
+        const inp = document.getElementById('chkCouponInput');
+        if (inp) inp.value = code;
+      } else {
+        document.getElementById('hotelsContainer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+    if (b.action_type === 'SCROLL_HOTELS') {
+      document.getElementById('hotelsContainer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function syncHomeHeroHeader() {
+    const isHome = document.getElementById('tab-home')?.classList.contains('active');
+    const isDir = !document.getElementById('hotelsDirectoryView')?.classList.contains('hidden');
+    if (isHome && isDir) {
+      const scrolled = window.scrollY >= 80;
+      document.body.classList.toggle('home-hero-top', !scrolled);
+      document.body.classList.toggle('home-hero-scrolled', scrolled);
+    } else {
+      document.body.classList.remove('home-hero-top', 'home-hero-scrolled');
+    }
+  }
+  window.addEventListener('scroll', syncHomeHeroHeader, { passive: true });
 
   async function loadAllRatings() {
     const { data } = await db.rpc('get_review_ratings');
@@ -3767,6 +4133,7 @@
     updateLiveOrderFloatBar();
     updateFloatingMenuBtn();
     updateStickyCheckoutBar();
+    syncHomeHeroHeader();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -4058,6 +4425,7 @@
       `${displayEntityName(selectedHotel.area || '')} • ${selectedHotel.is_open ? '🟢 Accepting Orders' : '🔴 Currently Closed'}`;
     renderHotelMenu();
     updateFloatingMenuBtn();
+    syncHomeHeroHeader();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -4066,6 +4434,7 @@
     document.getElementById('hotelMenuView').classList.add('hidden');
     document.getElementById('hotelsDirectoryView').classList.remove('hidden');
     updateFloatingMenuBtn();
+    syncHomeHeroHeader();
   }
 
   function renderHotelMenu() {
@@ -4126,6 +4495,14 @@
       ? `<span class="bestseller-tag">★ Bestseller</span>`
       : (isPopularFallback && item.is_available ? `<span class="bestseller-tag">★ Popular</span>` : '');
 
+    const dishImg = item.image_url || item.photo_url || item.img_url || '';
+    const rightColHtml = dishImg
+      ? `<div class="dish-photo-col">
+          <img class="dish-photo-img" src="${esc(dishImg)}" alt="${esc(displayEntityName(item.name))}" loading="lazy" />
+          <div class="dish-photo-action">${actionHtml}</div>
+        </div>`
+      : `<div style="flex-shrink:0;">${actionHtml}</div>`;
+
     return `
     <div class="menu-item ${disabled ? 'sold-out' : ''}">
       <div style="flex:1; min-width:0;">
@@ -4137,7 +4514,7 @@
         <div class="item-cat">${showHotelName ? `<button type="button" class="store-link-btn" onclick="event.stopPropagation(); openHotelMenu('${hotel.id}')">🍽️ ${esc(displayEntityName(hotel.name))} →</button> • ` : ''}${esc(displayEntityName(item.category || ''))}</div>
         <div class="item-price">${inr(item.price)}</div>
       </div>
-      <div style="flex-shrink:0;">${actionHtml}</div>
+      ${rightColHtml}
     </div>`;
   }
 
