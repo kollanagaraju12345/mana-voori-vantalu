@@ -766,7 +766,15 @@
           <button type="button" class="veg-choice" id="editBtnVeg" data-i18n="veg" onclick="setEditVeg(true)">🟢 Veg</button>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;" data-i18n="btn_save_changes">Save Changes ✓</button>
+      <div class="field">
+        <label data-i18n="lbl_dish_photo">📷 Dish Photo (Optional)</label>
+        <div id="editDishPhotoPreview" class="hidden" style="display:flex; align-items:center; gap:10px; margin-bottom:7px;">
+          <img id="editDishPhotoImg" src="" alt="" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid var(--border);" />
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="markRemoveEditDishPhoto()" data-i18n="btn_remove_photo">✕ Remove Photo</button>
+        </div>
+        <input type="file" id="editItemPhotoFile" accept="image/*" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="editItemSaveBtn" style="margin-top:6px;" data-i18n="btn_save_changes">Save Changes ✓</button>
       <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" data-i18n="btn_cancel" onclick="closeEditMenuModal()">Cancel</button>
     </form>
   </div>
@@ -948,6 +956,10 @@
               <button type="button" class="veg-choice active-nonveg" id="addBtnNonVeg" data-i18n="nonveg" onclick="setAddVeg(false)">🔴 Non-Veg</button>
               <button type="button" class="veg-choice" id="addBtnVeg" data-i18n="veg" onclick="setAddVeg(true)">🟢 Veg</button>
             </div>
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_dish_photo">📷 Dish Photo (Optional)</label>
+            <input type="file" id="newItemPhotoFile" accept="image/*" />
           </div>
           <button type="submit" class="btn btn-green btn-block" id="addItemSaveBtn" data-i18n="btn_save_item">Save Item (Stock ON) ✓</button>
         </form>
@@ -1229,6 +1241,8 @@
       edit_title: 'Update Item Details',
       lbl_item_name: 'Item Name *',
       lbl_item_desc: 'Description / Serves (Optional)',
+      lbl_dish_photo: '📷 Dish Photo (Optional)',
+      btn_remove_photo: '✕ Remove Photo',
       ph_item_desc: 'e.g. Serves 2 • 1 Full Plate with Raita',
       photos_title: '📸 Hotel Slider Photos (3–5)',
       photos_sub: 'Shown as a swipeable slider on your hotel card in the customer app.',
@@ -1435,6 +1449,8 @@
       edit_title: 'ఐటమ్ వివరాలు అప్‌డేట్ చేయండి',
       lbl_item_name: 'ఐటమ్ పేరు *',
       lbl_item_desc: 'వివరణ / ఎంతమందికి సరిపోతుంది (ఐచ్ఛికం)',
+      lbl_dish_photo: '📷 ఐటమ్ ఫోటో (ఐచ్ఛికం)',
+      btn_remove_photo: '✕ ఫోటో తొలగించు',
       ph_item_desc: 'ఉదా. ఇద్దరికి సరిపోతుంది • 1 ఫుల్ ప్లేట్',
       photos_title: '📸 హోటల్ స్లైడర్ ఫోటోలు (3–5)',
       photos_sub: 'కస్టమర్ యాప్‌లో మీ హోటల్ కార్డ్ పై స్లైడ్ అయ్యే ఫోటోలు.',
@@ -2719,10 +2735,39 @@
     btn.disabled = true;
     btn.textContent = t('saving');
 
+    const dishFile = document.getElementById('newItemPhotoFile')?.files?.[0] || null;
+    let uploadedDishUrl = null;
+    if (dishFile) {
+      if (!ALLOWED_IMG_MIME.test(dishFile.type || '') || dishFile.size > MAX_IMAGE_BYTES) {
+        btn.disabled = false; btn.textContent = t('btn_save_item');
+        return toast(t('toast_invalid_img'));
+      }
+      btn.textContent = t('uploading_photo');
+      try { uploadedDishUrl = await uploadHotelDishPhoto(dishFile); }
+      catch (upErr) {
+        btn.disabled = false; btn.textContent = t('btn_save_item');
+        return toast(t('toast_photo_fail') + (upErr?.message || upErr));
+      }
+    }
+
     const { data: addOk, error: addErr } = await db.rpc('hotel_add_menu_item', {
       p_name: name, p_description: description || null, p_price: price, p_category: category, p_is_veg: addIsVeg
     });
     const error = addErr || (addOk ? null : { message: 'Not saved' });
+
+    if (!error && uploadedDishUrl) {
+      try {
+        const { data: newest } = await db.from('menu_items')
+          .select('id')
+          .eq('hotel_id', currentHotel.id)
+          .eq('name', name)
+          .order('created_at', { ascending: false })
+          .limit(1);
+        if (newest && newest[0]?.id) {
+          await db.rpc('hotel_set_item_image', { p_item_id: newest[0].id, p_image_url: uploadedDishUrl });
+        }
+      } catch (_) {}
+    }
 
     btn.disabled = false;
     btn.textContent = t('btn_save_item');
@@ -2734,6 +2779,7 @@
     document.getElementById('newItemName').value = '';
     if (document.getElementById('newItemDesc')) document.getElementById('newItemDesc').value = '';
     document.getElementById('newItemPrice').value = '';
+    if (document.getElementById('newItemPhotoFile')) document.getElementById('newItemPhotoFile').value = '';
     toast(t('toast_item_added', { name }));
     loadHotelMenu();
   });
@@ -2779,7 +2825,11 @@
       return `${catHdr}
       <div class="menu-row ${m.is_available ? '' : 'off'}">
         <div class="menu-row-top">
-          <div>
+          <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
+            ${m.image_url
+              ? `<img src="${esc(m.image_url)}" alt="" style="width:52px; height:52px; border-radius:10px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" />`
+              : `<div style="width:52px; height:52px; border-radius:10px; background:#f3f4f6; border:1px dashed #d1d5db; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">🍲</div>`}
+            <div style="min-width:0;">
             <div style="font-size:15px; font-weight:800;">
               ${m.is_veg ? '🟢' : '🔴'} ${esc(displayEntityName(m.name))}
             </div>
@@ -2789,6 +2839,7 @@
               <strong style="color:${m.is_available ? 'var(--green)' : 'var(--red)'};">
                 ${m.is_available ? t('in_stock') : t('sold_out')}
               </strong>
+            </div>
             </div>
           </div>
           <label class="switch">
@@ -2829,7 +2880,35 @@
     sel.value = matched || MENU_CATEGORIES[0];
 
     setEditVeg(Boolean(item.is_veg));
+    editRemoveDishPhoto = false;
+    const fInp = document.getElementById('editItemPhotoFile');
+    if (fInp) fInp.value = '';
+    const prevWrap = document.getElementById('editDishPhotoPreview');
+    const prevImg = document.getElementById('editDishPhotoImg');
+    if (item.image_url && prevWrap && prevImg) {
+      prevImg.src = item.image_url;
+      prevWrap.classList.remove('hidden');
+    } else if (prevWrap) {
+      prevWrap.classList.add('hidden');
+    }
     document.getElementById('editMenuModal').classList.remove('hidden');
+  }
+
+  let editRemoveDishPhoto = false;
+  function markRemoveEditDishPhoto() {
+    editRemoveDishPhoto = true;
+    document.getElementById('editDishPhotoPreview')?.classList.add('hidden');
+    const fInp = document.getElementById('editItemPhotoFile');
+    if (fInp) fInp.value = '';
+  }
+
+  async function uploadHotelDishPhoto(file) {
+    const compressed = await compressImageFile(file, 840, 0.82);
+    const path = `${currentHotel.id}/${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
+    const { error } = await db.storage.from('menu-photos').upload(path, compressed, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw error;
+    const { data } = db.storage.from('menu-photos').getPublicUrl(path);
+    return data?.publicUrl || null;
   }
 
   function closeEditMenuModal() {
@@ -2845,11 +2924,35 @@
     const category = document.getElementById('editItemCat').value;
 
     if (!name || !Number.isFinite(price) || price < 1 || price > 25000) return toast(t('err_rate_range'));
+    const saveBtn = document.getElementById('editItemSaveBtn');
+    const dishFile = document.getElementById('editItemPhotoFile')?.files?.[0] || null;
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = dishFile ? t('uploading_photo') : t('saving'); }
+
+    let newDishUrl = undefined;
+    if (dishFile) {
+      if (!ALLOWED_IMG_MIME.test(dishFile.type || '') || dishFile.size > MAX_IMAGE_BYTES) {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('btn_save_changes'); }
+        return toast(t('toast_invalid_img'));
+      }
+      try { newDishUrl = await uploadHotelDishPhoto(dishFile); }
+      catch (upErr) {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('btn_save_changes'); }
+        return toast(t('toast_photo_fail') + (upErr?.message || upErr));
+      }
+    } else if (editRemoveDishPhoto) {
+      newDishUrl = '';
+    }
+
     const { data: updOk, error: updErr } = await db.rpc('hotel_update_menu_item', {
       p_item_id: String(id), p_name: name, p_description: description || null,
       p_price: price, p_category: category, p_is_veg: editIsVeg
     });
     const error = updErr || (updOk ? null : { message: 'Not saved' });
+
+    if (!error && newDishUrl !== undefined) {
+      await db.rpc('hotel_set_item_image', { p_item_id: String(id), p_image_url: newDishUrl });
+    }
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('btn_save_changes'); }
 
     if (error) {
       if (/block/i.test(error.message || '')) return forceLogoutBlockedHotel();
