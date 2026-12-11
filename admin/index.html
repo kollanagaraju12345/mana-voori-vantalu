@@ -735,6 +735,18 @@
             </div>
           </div>
 
+          <!-- COUPONS & PLATFORM FEE -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('coupons', '🎟️ Coupons &amp; Platform Fee')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#fef3c7; border-color:#fcd34d;">🎟️</div>
+              <div class="settings-menu-title">Coupons &amp; Platform Fee</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-green" id="setCouponsActiveBadge">₹10 Fee</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
           <!-- 4. ADMIN AUDIT LOGS -->
           <div class="settings-menu-row" onclick="openAdminSettingPage('audit', '📜 Admin Audit Logs')">
             <div class="settings-menu-left">
@@ -1001,6 +1013,73 @@
         </div>
         <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" id="bizSaveBtn" onclick="saveBusinessTaxProfile()">💾 Save Invoice Details ✓</button>
       </div>
+        </div>
+
+
+        <!-- SUB-PAGE: COUPONS & PLATFORM FEE -->
+        <div id="setPage-coupons" class="set-subpage hidden">
+          <!-- Platform Fee Card -->
+          <div class="card" style="border:1.5px solid #fdba74; background:#fffaf5;">
+            <div class="card-hdr">
+              <h4 style="color:var(--primary-dark);">💰 Platform Fee (Per Order)</h4>
+              <span class="badge b-orange" id="admPlatFeeBadge">₹10</span>
+            </div>
+            <p style="font-size:12px; color:#7c2d12; margin-bottom:10px;">
+              Default Platform Fee charged on every customer order. Set to ₹0 or use a Festival Coupon to waive it during peak offers.
+            </p>
+            <div class="row-actions">
+              <input type="number" id="admPlatFeeInput" min="0" step="1" value="10" style="max-width:130px; font-weight:800;" />
+              <button type="button" class="btn btn-primary btn-sm" id="admPlatFeeSaveBtn" onclick="saveAdminPlatformFee()">💾 Save Platform Fee ✓</button>
+            </div>
+          </div>
+
+          <!-- Create New Festival Coupon -->
+          <div class="card">
+            <div class="card-hdr">
+              <h4>🎟️ Create Festival / Offer Coupon</h4>
+            </div>
+            <form id="admCouponForm" class="form-grid two" onsubmit="createAdminCoupon(event)">
+              <div class="field">
+                <label>Coupon Code *</label>
+                <input type="text" id="cpCode" maxlength="20" placeholder="e.g. FESTIVAL, SANKRANTHI" style="text-transform:uppercase; font-weight:800;" required />
+              </div>
+              <div class="field">
+                <label>Offer Type *</label>
+                <select id="cpType" onchange="toggleCouponFlatField()">
+                  <option value="WAIVE_PLATFORM_FEE">₹0 Platform Fee (Waive Platform Fee)</option>
+                  <option value="FREE_DELIVERY">Free Delivery (Waive Rider Fee)</option>
+                  <option value="WAIVE_BOTH">Both Free (Platform + Delivery Fee)</option>
+                  <option value="FLAT_OFF">Flat ₹ Off on Food Bill</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Offer Title (Shown to Customers) *</label>
+                <input type="text" id="cpTitle" maxlength="80" placeholder="e.g. Sankranthi Special — ₹0 Platform Fee" required />
+              </div>
+              <div class="field hidden" id="cpFlatAmtWrap">
+                <label>Flat Discount Amount (₹) *</label>
+                <input type="number" id="cpFlatAmt" min="1" step="1" placeholder="25" />
+              </div>
+              <div class="field">
+                <label>Min Order Value (₹)</label>
+                <input type="number" id="cpMinOrder" min="0" step="1" value="0" />
+              </div>
+              <div class="field">
+                <label>Max Uses (Optional)</label>
+                <input type="number" id="cpMaxUses" min="1" step="1" placeholder="Unlimited" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <button type="submit" class="btn btn-green btn-block" id="cpCreateBtn">+ Create Coupon ✓</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Coupons List -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0;">
+            <strong style="font-size:14px;">All Coupons (Toggle ON/OFF Anytime)</strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminCoupons()">↻ Refresh</button>
+          </div>
+          <div id="admCouponsList"></div>
         </div>
 
         <!-- SUB-PAGE: PUSH NOTIFICATIONS -->
@@ -1729,7 +1808,8 @@
       loadMfaSettingsUI(),
       loadAuditLogs(),
       loadBusinessTaxProfile(),
-      loadAdminSupportChats()
+      loadAdminSupportChats(),
+      loadAdminCoupons()
     ]);
     subscribeRealtime();
   }
@@ -2031,6 +2111,8 @@
           <span>Bill: <strong>${inr(o.customer_total)}</strong></span>
           <span>Food: ${inr(o.food_subtotal)}</span>
           <span>Fee: ${inr(o.delivery_fee)}</span>
+          ${Number(o.platform_fee || 0) > 0 ? `<span>Plat: <strong>${inr(o.platform_fee)}</strong></span>` : ''}
+          ${o.coupon_code ? `<span style="color:var(--green);">🎟️ <strong>${esc(o.coupon_code)}</strong> (-${inr(o.coupon_discount || 0)})</span>` : ''}
           <span>Hotel Pay: ${inr(o.hotel_payout)}</span>
           <span>Rider: ${inr(o.rider_payout)}</span>
           <span>Net: <strong style="color:${calcAdminOrderNetProfit(o) >= 0 ? 'var(--green)' : 'var(--red)'}">${inr(calcAdminOrderNetProfit(o))}</strong></span>
@@ -4599,6 +4681,8 @@
     const sgstFood = Number((foodGst - cgstFood).toFixed(2));
     const delFee = Number(o.delivery_fee || 0);
     const delGst = Number(o.delivery_gst || 0);
+    const platFee = Number(o.platform_fee || 0);
+    const coupDisc = Number(o.coupon_discount || 0);
     const tipAmt = extractOrderTip(o);
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
@@ -4670,7 +4754,9 @@
         <div class="totals">
           <div class="trow"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
           ${foodGst > 0 ? `<div class="trow"><span>CGST @ 2.5%</span><strong>${inr(cgstFood)}</strong></div><div class="trow"><span>SGST @ 2.5%</span><strong>${inr(sgstFood)}</strong></div>` : ''}
-          <div class="trow"><span>Delivery Fee</span><strong>${inr(delFee)}</strong></div>
+          <div class="trow"><span>Delivery Fee</span><strong>${delFee > 0 ? inr(delFee) : 'FREE'}</strong></div>
+          ${platFee > 0 ? `<div class="trow"><span>Platform Fee</span><strong>${inr(platFee)}</strong></div>` : ''}
+          ${o.coupon_code ? `<div class="trow" style="color:#16a34a;"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
           ${delGst > 0 ? `<div class="trow"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
           ${tipAmt > 0 ? `<div class="trow"><span>Rider Tip (100% to Rider)</span><strong>${inr(tipAmt)}</strong></div>` : ''}
           ${Math.abs(roundOffVal) >= 0.01 ? `<div class="trow"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>` : ''}
@@ -5013,6 +5099,7 @@
     else if (pageKey === '2fa') loadMfaSettingsUI();
     else if (pageKey === 'biz') loadBusinessTaxProfile();
     else if (pageKey === 'push') loadPushHistory();
+    else if (pageKey === 'coupons') loadAdminCoupons();
     else if (pageKey === 'deletes') loadDeleteRequests();
     else if (pageKey === 'areas') loadAreaRequests();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5284,6 +5371,152 @@
     toast(nextStatus === 'CLOSED' ? 'Chat Closed ✓' : 'Chat Reopened ✓');
     await loadAdminSupportChats();
     openAdminSupportThread(activeSupportChatId);
+  }
+
+
+  // =====================================================================
+  // V17: ADMIN COUPONS & PLATFORM FEE MANAGER
+  // =====================================================================
+  let cachedAdminCoupons = [];
+  let currentPlatformFee = 10;
+
+  function toggleCouponFlatField() {
+    const t = document.getElementById('cpType')?.value || 'WAIVE_PLATFORM_FEE';
+    document.getElementById('cpFlatAmtWrap')?.classList.toggle('hidden', t !== 'FLAT_OFF');
+  }
+
+  async function loadAdminCoupons() {
+    try {
+      const { data: setRow } = await db.from('app_settings').select('platform_fee').eq('id', 1).single();
+      if (setRow && setRow.platform_fee != null) currentPlatformFee = Number(setRow.platform_fee);
+    } catch (_) {}
+
+    const pfInp = document.getElementById('admPlatFeeInput');
+    if (pfInp) pfInp.value = currentPlatformFee;
+    const pfBadge = document.getElementById('admPlatFeeBadge');
+    if (pfBadge) pfBadge.textContent = inr(currentPlatformFee);
+
+    const { data, error } = await db
+      .from('coupons')
+      .select('*')
+      .order('is_active', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    const menuBadge = document.getElementById('setCouponsActiveBadge');
+    const box = document.getElementById('admCouponsList');
+    if (error) {
+      if (menuBadge) menuBadge.textContent = `${inr(currentPlatformFee)} Fee`;
+      if (box) box.innerHTML = `<div class="card empty-msg">Run platform-fee-coupons-migration.sql in Supabase to activate Coupons.</div>`;
+      return;
+    }
+
+    cachedAdminCoupons = data || [];
+    const activeCnt = cachedAdminCoupons.filter(c => c.is_active).length;
+    if (menuBadge) {
+      menuBadge.className = 'badge ' + (activeCnt > 0 ? 'b-green' : 'b-orange');
+      menuBadge.textContent = activeCnt > 0 ? `${activeCnt} Active • ${inr(currentPlatformFee)}` : `${inr(currentPlatformFee)} Fee`;
+    }
+
+    if (!box) return;
+    if (!cachedAdminCoupons.length) {
+      box.innerHTML = `<div class="card empty-msg">No coupons created yet.</div>`;
+      return;
+    }
+
+    const typeLabels = {
+      WAIVE_PLATFORM_FEE: '₹0 Platform Fee',
+      FREE_DELIVERY: 'Free Delivery (Rider Fee Off)',
+      WAIVE_BOTH: 'Both Free (Platform + Delivery)',
+      FLAT_OFF: 'Flat ₹ Off'
+    };
+
+    box.innerHTML = cachedAdminCoupons.map(c => {
+      const tLbl = c.coupon_type === 'FLAT_OFF' ? `Flat ${inr(c.discount_amount)} Off` : (typeLabels[c.coupon_type] || c.coupon_type);
+      return `
+      <div class="card" style="padding:12px; ${c.is_active ? 'border:1.5px solid #86efac; background:#f0fdf4;' : ''}">
+        <div class="card-hdr" style="margin-bottom:5px;">
+          <div>
+            <strong style="font-size:15px; letter-spacing:0.5px;">🎟️ ${esc(c.code)}</strong>
+            <span class="badge b-orange" style="margin-left:5px;">${esc(tLbl)}</span>
+          </div>
+          <span class="badge ${c.is_active ? 'b-green' : 'b-gray'}">${c.is_active ? 'ACTIVE' : 'OFF'}</span>
+        </div>
+        <div style="font-size:12.5px; color:#374151; margin-bottom:6px;">${esc(c.title || '')}</div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
+          Min Order: <strong>${inr(c.min_order_value || 0)}</strong> • Used: <strong>${c.used_count || 0}${c.max_uses ? '/' + c.max_uses : ''}</strong>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn ${c.is_active ? 'btn-outline' : 'btn-green'} btn-sm" onclick="toggleAdminCoupon('${c.id}', ${!c.is_active})">
+            ${c.is_active ? '⏸️ Turn OFF' : '✓ Turn ON'}
+          </button>
+          <button type="button" class="btn btn-red btn-sm" onclick="deleteAdminCoupon('${c.id}', '${esc(c.code)}')">🗑️ Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function saveAdminPlatformFee() {
+    if (!(await requireAdminSession())) return;
+    const fee = Math.max(0, Number(document.getElementById('admPlatFeeInput')?.value || 0));
+    const btn = document.getElementById('admPlatFeeSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    const { error } = await db.from('app_settings').update({ platform_fee: fee }).eq('id', 1);
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Platform Fee ✓'; }
+    if (error) return toast('Save failed: ' + error.message);
+    currentPlatformFee = fee;
+    logAdminAction('PLATFORM_FEE_UPDATED', 'SETTINGS', '1', { platform_fee: inr(fee) });
+    toast(`Platform Fee updated to ${inr(fee)} ✓`);
+    loadAdminCoupons();
+  }
+
+  async function createAdminCoupon(e) {
+    e.preventDefault();
+    if (!(await requireAdminSession())) return;
+    const code = (document.getElementById('cpCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    const title = (document.getElementById('cpTitle').value || '').trim();
+    const coupon_type = document.getElementById('cpType').value || 'WAIVE_PLATFORM_FEE';
+    const discount_amount = coupon_type === 'FLAT_OFF' ? Math.max(0, Number(document.getElementById('cpFlatAmt').value || 0)) : 0;
+    const min_order_value = Math.max(0, Number(document.getElementById('cpMinOrder').value || 0));
+    const maxUsesRaw = (document.getElementById('cpMaxUses').value || '').trim();
+    const max_uses = maxUsesRaw ? Math.max(1, parseInt(maxUsesRaw, 10)) : null;
+
+    if (!code || code.length < 3) return toast('Enter valid coupon code (min 3 letters/numbers)');
+    if (coupon_type === 'FLAT_OFF' && discount_amount <= 0) return toast('Enter flat discount amount');
+
+    const btn = document.getElementById('cpCreateBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
+    const { error } = await db.from('coupons').insert([{
+      code, title, coupon_type, discount_amount, min_order_value, max_uses, is_active: true
+    }]);
+    if (btn) { btn.disabled = false; btn.textContent = '+ Create Coupon ✓'; }
+    if (error) return toast('Create failed: ' + error.message);
+
+    e.target.reset();
+    toggleCouponFlatField();
+    logAdminAction('COUPON_CREATED', 'COUPON', code, { type: coupon_type, min_order: min_order_value });
+    toast(`🎟️ Coupon ${code} created & Active ✓`);
+    loadAdminCoupons();
+  }
+
+  async function toggleAdminCoupon(id, makeActive) {
+    if (!(await requireAdminSession())) return;
+    const c = cachedAdminCoupons.find(x => x.id === id);
+    const { error } = await db.from('coupons').update({ is_active: makeActive }).eq('id', id);
+    if (error) return toast('Update failed: ' + error.message);
+    logAdminAction(makeActive ? 'COUPON_ENABLED' : 'COUPON_DISABLED', 'COUPON', c?.code || id, {});
+    toast(makeActive ? `Coupon ${c?.code || ''} Turned ON ✓` : `Coupon ${c?.code || ''} Turned OFF`);
+    loadAdminCoupons();
+  }
+
+  function deleteAdminCoupon(id, code) {
+    showAdminConfirm(`Delete coupon "${code}" permanently?`, async () => {
+      if (!(await requireAdminSession())) return;
+      const { error } = await db.from('coupons').delete().eq('id', id);
+      if (error) return toast('Delete failed: ' + error.message);
+      logAdminAction('COUPON_DELETED', 'COUPON', code, {});
+      toast(`Coupon ${code} deleted 🗑️`);
+      loadAdminCoupons();
+    }, 'btn-red', 'Delete Coupon');
   }
 
 
