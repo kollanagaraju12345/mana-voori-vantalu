@@ -4894,7 +4894,10 @@
     if (idx === -1) return;
     cart.items[idx].qty += delta;
     if (cart.items[idx].qty <= 0) cart.items.splice(idx, 1);
-    if (cart.items.length === 0) cart = { hotel_id: null, hotel_name: '', items: [] };
+    if (cart.items.length === 0) {
+      cart = { hotel_id: null, hotel_name: '', items: [] };
+      appliedCoupon = null;
+    }
     saveCart();
     refreshVisibleMenus();
     if (document.getElementById('tab-cart').classList.contains('active')) renderCartPage();
@@ -5048,6 +5051,7 @@
       else badge.classList.add('hidden');
     }
     updateFloatingCartBar();
+    updateStickyCheckoutBar();
   }
 
   function updateFloatingCartBar() {
@@ -5084,6 +5088,7 @@
     if (!cart.items.length) {
       document.getElementById('emptyCartBox').classList.remove('hidden');
       document.getElementById('filledCartBox').classList.add('hidden');
+      updateStickyCheckoutBar();
       return;
     }
     document.getElementById('emptyCartBox').classList.add('hidden');
@@ -5195,6 +5200,7 @@
       if (hdrText) hdrText.textContent = 'Login';
     }
     syncCheckoutAuthSection();
+    updateStickyCheckoutBar();
   }
 
   function openHeaderProfileAction() {
