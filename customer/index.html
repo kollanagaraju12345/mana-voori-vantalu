@@ -6081,25 +6081,40 @@
     const tip = Number(riderTip || 0);
     const totalGst = Number((foodGst + deliveryGst).toFixed(2));
     const rawTotal = Math.max(1, Number((subtotal + deliveryFee + platformFee + tip + totalGst - flatDiscount).toFixed(2)));
-    const roundedRupeeTotal = Math.max(1, Math.round(rawTotal));
-    const roundOff = Number((roundedRupeeTotal - rawTotal).toFixed(2));
+    const fracPaise = Math.round((rawTotal - Math.floor(rawTotal)) * 100);
+    const hasSub50Paise = fracPaise > 0 && fracPaise < 50;
+
+    let roundOff = 0;
+    let roundedRupeeTotal = rawTotal;
     let microPaiseCents = 0;
     let microPaiseDiscount = 0;
-    if (paymentMode === 'UPI' && subtotal > 0) {
-      const seedStr = `${cart.hotel_id || ''}:${cart.items.map(i => `${i.menu_item_id}:${i.qty}`).join(',')}:${Math.round(roundedRupeeTotal * 100)}:${appliedCoupon?.code || ''}`;
-      let hash = 0;
-      for (let idx = 0; idx < seedStr.length; idx++) {
-        hash = (hash * 31 + seedStr.charCodeAt(idx)) % 100000;
+    let grandTotal = rawTotal;
+
+    if (paymentMode === 'UPI') {
+      // UPI: No round-off; always apply 1 to 10 paise Instant UPI Discount at the end
+      roundOff = 0;
+      roundedRupeeTotal = rawTotal;
+      if (subtotal > 0) {
+        const seedStr = `${cart.hotel_id || ''}:${cart.items.map(i => `${i.menu_item_id}:${i.qty}`).join(',')}:${Math.round(rawTotal * 100)}:${appliedCoupon?.code || ''}`;
+        let hash = 0;
+        for (let idx = 0; idx < seedStr.length; idx++) {
+          hash = (hash * 31 + seedStr.charCodeAt(idx)) % 100000;
+        }
+        microPaiseCents = (hash % 10) + 1; // 1 to 10 paise
+        microPaiseDiscount = Number((microPaiseCents / 100).toFixed(2));
       }
-      microPaiseCents = (hash % 10) + 1; // 1 to 10 paise
-      microPaiseDiscount = Number((microPaiseCents / 100).toFixed(2));
+      grandTotal = Math.max(0.01, Number((rawTotal - microPaiseDiscount).toFixed(2)));
+    } else {
+      // COD: Keep standard rupee round-off as before
+      roundedRupeeTotal = Math.max(1, Math.round(rawTotal));
+      roundOff = Number((roundedRupeeTotal - rawTotal).toFixed(2));
+      grandTotal = roundedRupeeTotal;
     }
-    const grandTotal = (paymentMode === 'UPI' && microPaiseDiscount > 0)
-      ? Math.max(1, Number((roundedRupeeTotal - microPaiseDiscount).toFixed(2)))
-      : roundedRupeeTotal;
+
     return {
       subtotal, baseDeliveryFee, deliveryFee, basePlatformFee, platformFee,
       platformFeeWaived, deliveryFeeWaived, flatDiscount, couponSavings,
+      fracPaise, hasSub50Paise,
       microPaiseCents, microPaiseDiscount,
       tip, foodGst, deliveryGst, totalGst, rawTotal, roundOff, roundedRupeeTotal, grandTotal,
       slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value
@@ -7652,10 +7667,11 @@
       if (paymentMode === 'UPI' && activePendingUpiOrder?.order_id) {
         upiPreConfirmedBypass = false;
         await loadSettings();
-        const basePayAmt = verifiedTotal != null ? Number(verifiedTotal) : bill.grandTotal;
-        const payAmt = bill.microPaiseDiscount > 0
-          ? Number(Math.max(1, basePayAmt - bill.microPaiseDiscount).toFixed(2))
-          : basePayAmt;
+        const payAmt = verifiedTotal != null
+          ? Number(verifiedTotal)
+          : (bill.microPaiseDiscount > 0
+              ? Number(Math.max(1, bill.roundedRupeeTotal - bill.microPaiseDiscount).toFixed(2))
+              : bill.grandTotal);
         if (activePendingUpiOrder) activePendingUpiOrder.amount = payAmt;
         pendingUpiUrl = buildLockedUpiIntentUrl(orderCode, payAmt);
         const amtEl = document.getElementById('upiModalAmt');
@@ -7979,12 +7995,29 @@
           ${o.coupon_code ? `<div class="bill-row" style="color:var(--green);"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
           ${totalGst > 0 ? `<div class="bill-row"><span>GST (5%)</span><strong>${inr(totalGst)}</strong></div>` : ''}
           ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
-          ${Number(o.round_off || 0) !== 0 ? `<div class="bill-row"><span>Round Off</span><strong>${Number(o.round_off) > 0 ? '+' : ''}₹${Number(o.round_off).toFixed(2)}</strong></div>` : ''}
-          ${(String(o.payment_mode || '').toUpperCase() === 'UPI' && Number(o.customer_total || 0) % 1 !== 0) ? (() => {
+          ${(() => {
             const cTot = Number(o.customer_total || 0);
-            const discP = Math.round((Math.ceil(cTot) - cTot) * 100);
-            return discP > 0 ? `<div class="bill-row" style="color:var(--green);"><span>${esc(appLang === 'te' ? `తక్షణ UPI డిస్కౌంట్ (${discP}p)` : `Instant UPI Discount (${discP}p)`)}</span><strong>-₹${(discP / 100).toFixed(2)}</strong></div>` : '';
-          })() : ''}
+            const isUpi = String(o.payment_mode || '').toUpperCase() === 'UPI';
+            const preDiscSum = Number((foodSub + delFee + platFee + totalGst + tipAmt - coupDisc).toFixed(2));
+            const roVal = isUpi ? 0 : Number(o.round_off || 0);
+            let discP = 0;
+            if (isUpi) {
+              const diffFromPre = Math.round((preDiscSum - cTot) * 100);
+              if (diffFromPre >= 1 && diffFromPre <= 10) {
+                discP = diffFromPre;
+              } else if (cTot % 1 !== 0) {
+                const fracCents = Math.round((cTot % 1) * 100);
+                if (fracCents >= 90) discP = 100 - fracCents;
+              }
+            }
+            const roHtml = roVal !== 0
+              ? `<div class="bill-row"><span>Round Off</span><strong>${roVal > 0 ? '+' : ''}₹${roVal.toFixed(2)}</strong></div>`
+              : '';
+            const discHtml = discP > 0
+              ? `<div class="bill-row" style="color:var(--green);"><span>${esc(appLang === 'te' ? `తక్షణ UPI డిస్కౌంట్ (${discP}p)` : `Instant UPI Discount (${discP}p)`)}</span><strong>-₹${(discP / 100).toFixed(2)}</strong></div>`
+              : '';
+            return roHtml + discHtml;
+          })()}
           <div class="bill-row total"><span>Grand Total</span><span>${Number(o.customer_total || 0) % 1 !== 0 ? `₹${Number(o.customer_total || 0).toFixed(2)}` : inr(o.customer_total)}</span></div>
         </div>
       </div>
