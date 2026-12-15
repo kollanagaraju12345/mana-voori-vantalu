@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f5f6fa;
@@ -2753,22 +2754,26 @@
   </div>
 </div>
 
-<!-- UPI PAYMENT CONFIRMATION MODAL -->
+<!-- UPI PAYMENT CONFIRMATION MODAL (DYNAMIC QR + AUTO-VERIFY, NO UTR) -->
 <div id="upiPayModal" class="modal-backdrop hidden" style="z-index:116;">
   <div class="modal-sheet">
-    <div style="text-align:center; margin-bottom:12px;">
-      <div style="font-size:38px; margin-bottom:6px;">📲</div>
+    <div style="text-align:center; margin-bottom:10px;">
+      <span class="badge b-green" id="upiAutoDetectBadge" style="margin-bottom:6px;">🔄 Auto-verifying payment...</span>
       <h3 style="font-size:18px; font-weight:800;">Complete UPI Payment</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:4px;">
-        UPI ID: <strong style="color:var(--dark);">kolla.ai@ptaxis</strong>
+      <p style="font-size:12px; color:var(--muted); margin-top:3px;">
+        <span id="upiModalLabel" style="font-weight:700; color:var(--primary-dark);">Paytm Business</span> •
+        UPI ID: <strong id="upiModalVpa" style="color:var(--dark);">kolla.ai@ptaxis</strong>
       </p>
     </div>
 
-    <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; text-align:center; margin-bottom:14px;">
-      <div style="font-size:12px; color:#9a3412; font-weight:700;">Amount to Pay</div>
-      <div id="upiModalAmt" style="font-size:26px; font-weight:900; color:var(--primary); margin-top:2px;">₹0</div>
-      <div style="font-size:11px; color:#7c2d12; margin-top:4px;">PhonePe / GPay / Paytm open avvakapothe kindha button nokkandi</div>
-      <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="reopenUpiApp()">📲 Open UPI App Again</button>
+    <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:14px; padding:12px; text-align:center; margin-bottom:12px;">
+      <div style="font-size:11.5px; color:#9a3412; font-weight:700;">Exact Amount to Pay</div>
+      <div id="upiModalAmt" style="font-size:26px; font-weight:900; color:var(--primary); margin:2px 0 8px;">₹0</div>
+
+      <!-- Dynamic QR Code for scanning from any phone -->
+      <div id="upiDynamicQrBox" style="display:inline-flex; align-items:center; justify-content:center; background:#ffffff; padding:10px; border-radius:12px; border:1px solid #fed7aa; box-shadow:0 2px 8px rgba(0,0,0,0.06); min-width:176px; min-height:176px;"></div>
+      <div style="font-size:11px; color:#7c2d12; margin-top:7px;">Scan QR from any phone OR tap below to open PhonePe / GPay / Paytm</div>
+      <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="reopenUpiApp()">📲 Open UPI App</button>
     </div>
 
     <button type="button" class="btn btn-green btn-block" id="upiConfirmPaidBtn" onclick="confirmUpiPaidAndPlace()">
@@ -2814,7 +2819,8 @@
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
   const APP_NAME = "Mana Voori Vantalu";
   const ADMIN_WHATSAPP = "919346930149";
-  const MERCHANT_UPI_ID = "kolla.ai@ptaxis";
+  let MERCHANT_UPI_ID = "kolla.ai@ptaxis";
+  let MERCHANT_UPI_LABEL = "Paytm Business";
   let SERVICE_CENTER_LAT = 18.574213;
   let SERVICE_CENTER_LNG = 83.358016;
   let SERVICE_CENTER_NAME = "Raja vari vindhu";
@@ -3913,6 +3919,12 @@
     const { data } = await db.from('app_settings').select('*').eq('id', 1).single();
     if (data) {
       settings = data;
+      if (data.active_upi_id && String(data.active_upi_id).includes('@')) {
+        MERCHANT_UPI_ID = String(data.active_upi_id).trim();
+      }
+      if (data.active_upi_label) {
+        MERCHANT_UPI_LABEL = String(data.active_upi_label).trim();
+      }
       const feeText = Number(settings.fee_below_slab) === Number(settings.fee_above_slab)
         ? `Flat ₹${settings.fee_above_slab} delivery fee`
         : `Delivery ₹${settings.fee_above_slab} (₹${settings.slab_threshold}+ orders) • Min order ₹${settings.min_order_value}`;
@@ -6316,9 +6328,83 @@
   function clearPendingUpiOrderState() { activePendingUpiOrder = null; pendingUpiUrl = ''; }
   function cancelUpiPreConfirmPopup() { upiPreConfirmedBypass = false; document.getElementById('upiPreConfirmModal')?.classList.add('hidden'); }
   async function confirmUpiPreAndLaunch() { upiPreConfirmedBypass = true; document.getElementById('upiPreConfirmModal')?.classList.add('hidden'); await placeOrder(); }
+  let upiAutoPollTimer = null;
+
+  function renderDynamicUpiQr(upiUrl) {
+    const box = document.getElementById('upiDynamicQrBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const vpaEl = document.getElementById('upiModalVpa');
+    if (vpaEl) vpaEl.textContent = MERCHANT_UPI_ID;
+    const lblEl = document.getElementById('upiModalLabel');
+    if (lblEl) lblEl.textContent = MERCHANT_UPI_LABEL || 'UPI Merchant';
+
+    try {
+      if (typeof window.QRCode === 'function') {
+        new window.QRCode(box, {
+          text: upiUrl,
+          width: 156,
+          height: 156,
+          colorDark: "#111827",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+        return;
+      }
+    } catch (_) {}
+    const fallbackImg = document.createElement('img');
+    fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+    fallbackImg.alt = 'Dynamic UPI QR';
+    fallbackImg.style.cssText = 'width:156px;height:156px;display:block;border-radius:6px;';
+    box.appendChild(fallbackImg);
+  }
+
+  function stopUpiAutoPoll() {
+    if (upiAutoPollTimer) {
+      clearInterval(upiAutoPollTimer);
+      upiAutoPollTimer = null;
+    }
+  }
+
+  function startUpiAutoPoll(orderId, orderCode) {
+    stopUpiAutoPoll();
+    if (!orderId) return;
+    upiAutoPollTimer = setInterval(async () => {
+      const modal = document.getElementById('upiPayModal');
+      if (!modal || modal.classList.contains('hidden')) { stopUpiAutoPoll(); return; }
+      try {
+        const { data } = await db.from('orders')
+          .select('id, status, payment_status')
+          .eq('id', orderId)
+          .single();
+        if (data && (data.payment_status === 'PAID' || (data.status && data.status !== 'PAYMENT_PENDING' && data.status !== 'CANCELLED'))) {
+          stopUpiAutoPoll();
+          modal.classList.add('hidden');
+          clearPendingUpiOrderState();
+          cart = { hotel_id: null, hotel_name: '', items: [] };
+          riderTip = 0;
+          appliedCoupon = null;
+          ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+          document.getElementById('cookingNoteWrap')?.classList.add('hidden');
+          document.getElementById('receiverEditBox')?.classList.add('hidden');
+          [0, 10, 20, 30, 50].forEach(v => { document.getElementById('tipBtn' + v)?.classList.toggle('selected', v === 0); });
+          saveCart();
+          refreshVisibleMenus();
+          if (customer) await loadMyOrders();
+          switchTab('home');
+          openLiveOrderDetailModal();
+          toast(appLang === 'te'
+            ? `🎉 చెల్లింపు నిర్ధారణ అయింది! ఆర్డర్ ${orderCode} కన్ఫర్మ్ అయింది!`
+            : `🎉 Payment Received! Order ${orderCode} Confirmed!`, 4200);
+        }
+      } catch (_) {}
+    }, 3500);
+  }
+
   function reopenUpiApp() { if (pendingUpiUrl) window.location.href = pendingUpiUrl; }
 
   async function cancelUpiAndKeepCart() {
+    stopUpiAutoPoll();
     document.getElementById('upiPayModal').classList.add('hidden');
     if (activePendingUpiOrder?.order_id) {
       try { await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: 'UPI Payment Cancelled by Customer' }); } catch (_) {}
@@ -6333,6 +6419,7 @@
   }
 
   async function confirmUpiPaidAndPlace() {
+    stopUpiAutoPoll();
     const cBtn = document.getElementById('upiConfirmPaidBtn');
     cBtn.disabled = true; cBtn.textContent = T('Payment Done');
     document.getElementById('upiPayModal').classList.add('hidden');
@@ -6569,11 +6656,14 @@
 
       if (paymentMode === 'UPI' && activePendingUpiOrder?.order_id) {
         upiPreConfirmedBypass = false;
+        await loadSettings();
         const payAmt = verifiedTotal != null ? Number(verifiedTotal) : bill.grandTotal;
         pendingUpiUrl = buildLockedUpiIntentUrl(orderCode, payAmt);
         document.getElementById('upiModalAmt').textContent = inr(payAmt);
+        renderDynamicUpiQr(pendingUpiUrl);
         document.getElementById('upiPayModal').classList.remove('hidden');
-        toast(`⏳ Order ID ${orderCode} ready — complete UPI payment`);
+        startUpiAutoPoll(activePendingUpiOrder.order_id, orderCode);
+        toast(`⏳ Order ID ${orderCode} ready — scan QR or pay via UPI app`);
         window.location.href = pendingUpiUrl;
         return;
       }
