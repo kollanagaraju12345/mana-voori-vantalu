@@ -1390,6 +1390,28 @@
       border-radius: 11px; padding: 8px 11px; margin-top: 8px;
       font-size: 12px; font-weight: 800; text-align: center;
     }
+    .mvv-ticker-banner {
+      position: relative; overflow: hidden;
+      border-radius: 11px; margin-top: 8px; padding: 8px 12px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      border: 1px solid #86efac; color: #166534;
+      font-size: 12px; font-weight: 800; text-align: center;
+      display: flex; align-items: center; justify-content: center; min-height: 36px;
+    }
+    .mvv-ticker-banner.coupon-style {
+      margin-top: 8px; padding: 8px 12px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border: 1.5px dashed var(--primary); color: #9a3412;
+      cursor: pointer; justify-content: flex-start; text-align: left;
+    }
+    .mvv-ticker-slide-anim {
+      display: inline-block; width: 100%;
+      animation: mvvTickerSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes mvvTickerSlideIn {
+      0% { opacity: 0; transform: translateX(26px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
     .skel-card {
       background: #fff; border: 1px solid #eef0f5; border-radius: 18px;
       margin-bottom: 14px; overflow: hidden; padding-bottom: 12px;
@@ -4609,14 +4631,34 @@
         if (activeCoupons.length) {
           strip.classList.remove('hidden');
           if (tag) tag.textContent = appLang === 'te' ? `${activeCoupons.length} ఆఫర్ అందుబాటులో ఉంది` : `${activeCoupons.length} Active Offer${activeCoupons.length > 1 ? 's' : ''}`;
-          strip.innerHTML = activeCoupons.map(c => {
+          const chipItems = activeCoupons.map(c => {
             const benefit = c.coupon_type === 'WAIVE_PLATFORM_FEE' ? '₹0 Platform Fee'
               : c.coupon_type === 'FREE_DELIVERY' ? 'Free Delivery'
               : c.coupon_type === 'WAIVE_BOTH' ? 'Free Delivery + ₹0 Platform Fee'
               : `Flat ${inr(c.discount_amount)} Off`;
             const minTxt = Number(c.min_order_value || 0) > 0 ? ` (${inr(c.min_order_value)}+)` : '';
-            return `<button type="button" class="coupon-chip" onclick="quickApplyCoupon('${esc(c.code)}')">🎟️ <strong>${esc(c.code)}</strong> • ${esc(benefit)}${esc(minTxt)}</button>`;
-          }).join('');
+            return {
+              code: c.code,
+              html: `🎟️ <strong>${esc(c.code)}</strong> • ${esc(benefit)}${esc(minTxt)}`
+            };
+          });
+          strip.className = 'mvv-ticker-banner coupon-style';
+          let cIdx = 0;
+          const paintCouponSlide = () => {
+            if (!strip.isConnected || strip.classList.contains('hidden')) return;
+            const cur = chipItems[cIdx % chipItems.length];
+            strip.onclick = () => quickApplyCoupon(cur.code);
+            strip.innerHTML = `<span class="mvv-ticker-slide-anim" key="${cIdx}">${cur.html}</span>`;
+          };
+          paintCouponSlide();
+          if (window._mvvCouponTickerTimer) clearInterval(window._mvvCouponTickerTimer);
+          if (chipItems.length > 1) {
+            window._mvvCouponTickerTimer = setInterval(() => {
+              if (!strip.isConnected || strip.classList.contains('hidden')) return;
+              cIdx = (cIdx + 1) % chipItems.length;
+              paintCouponSlide();
+            }, 3000);
+          }
         } else {
           strip.classList.add('hidden');
           if (tag) tag.textContent = T('Festival Offers');
@@ -6341,13 +6383,31 @@
       document.getElementById('billGrandTotal').parentElement.after(savEl);
     }
     if (savEl) {
+      savEl.className = 'mvv-ticker-banner' + (totalSaved > 0 ? '' : ' hidden');
       if (totalSaved > 0) {
-        savEl.classList.remove('hidden');
-        savEl.textContent = appLang === 'te'
+        const parts = [];
+        if (couponDiscOnly > 0) parts.push(appLang === 'te' ? `కూపన్ తగ్గింపు ${inr(couponDiscOnly)}` : `Coupon ${inr(couponDiscOnly)}`);
+        if (delSaved > 0) parts.push(appLang === 'te' ? `డెలివరీ ఫ్రీ ${inr(delSaved)}` : `Free Delivery ${inr(delSaved)}`);
+        if (platSaved > 0) parts.push(appLang === 'te' ? `ప్లాట్‌ఫారమ్ ఫీజు ఫ్రీ ${inr(platSaved)}` : `Platform Fee Free ${inr(platSaved)}`);
+        if (microSaved > 0) parts.push(appLang === 'te' ? `UPI డిస్కౌంట్ ₹${microSaved.toFixed(2)}` : `UPI Discount ₹${microSaved.toFixed(2)}`);
+        const mainMsg = appLang === 'te'
           ? `🎉 ఈ ఆర్డర్‌లో మీరు ${inr(totalSaved)} ఆదా చేస్తున్నారు!`
           : `🎉 You saved ${inr(totalSaved)} on this order!`;
-      } else {
-        savEl.classList.add('hidden');
+        const slides = parts.length > 1 ? [mainMsg, ...parts.map(p => `✨ ${p}`)] : [mainMsg];
+        let sIdx = 0;
+        const paintSavSlide = () => {
+          if (!savEl.isConnected || savEl.classList.contains('hidden')) return;
+          savEl.innerHTML = `<span class="mvv-ticker-slide-anim">${esc(slides[sIdx % slides.length])}</span>`;
+        };
+        paintSavSlide();
+        if (window._mvvSavTickerTimer) clearInterval(window._mvvSavTickerTimer);
+        if (slides.length > 1) {
+          window._mvvSavTickerTimer = setInterval(() => {
+            if (!savEl.isConnected || savEl.classList.contains('hidden')) return;
+            sIdx = (sIdx + 1) % slides.length;
+            paintSavSlide();
+          }, 2800);
+        }
       }
     }
 
