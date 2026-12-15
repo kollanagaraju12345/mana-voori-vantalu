@@ -2137,6 +2137,10 @@
         <div class="bestseller-scroll" id="bestsellerScrollList"></div>
       </div>
 
+      <div id="hotelTopTickerWrap" class="hidden" style="margin-bottom:10px; border-radius:14px; overflow:hidden; border:1px solid #fed7aa; background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 100%); box-shadow:0 3px 10px rgba(234,88,12,0.08); position:relative;">
+        <div id="hotelTopTickerTrack" style="display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none;" onscroll="onHotelTickerScroll()"></div>
+      </div>
+
       <div class="section-hdr">
         <h3>Partner Hotels</h3>
         <span style="font-size:12px; color:var(--muted); font-weight:700;" id="hotelCountLbl"></span>
@@ -5253,6 +5257,57 @@
       return;
     }
     box.innerHTML = filteredHotels.map(h => buildHotelCardHtml(h)).join('');
+    renderHotelTopTicker(filteredHotels);
+  }
+
+  let hotelTickerIdx = 0;
+  let hotelTickerTimer = null;
+  function renderHotelTopTicker(filteredHotels) {
+    const wrap = document.getElementById('hotelTopTickerWrap');
+    const track = document.getElementById('hotelTopTickerTrack');
+    if (!wrap || !track) return;
+    const slides = [];
+    if (Array.isArray(promoBanners) && promoBanners.length) {
+      promoBanners.forEach(b => {
+        if (b.title || b.subtitle) {
+          slides.push({
+            badge: b.badge_text || 'OFFER',
+            title: b.title || '',
+            sub: b.subtitle || ''
+          });
+        }
+      });
+    }
+    if (!slides.length) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    track.innerHTML = slides.map((s, idx) => `
+      <div style="flex:0 0 100%; width:100%; scroll-snap-align:start; padding:10px 13px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;" onclick="handlePromoBannerTap(${idx % promoBanners.length})">
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:10px; font-weight:900; color:#c2410c; letter-spacing:0.4px; text-transform:uppercase;">${esc(s.badge)}</div>
+          <div style="font-size:13.5px; font-weight:900; color:#111827; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</div>
+          ${s.sub ? `<div style="font-size:11.5px; color:#4b5563; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.sub)}</div>` : ''}
+        </div>
+        <span style="background:#ea580c; color:#fff; font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px; white-space:nowrap; flex-shrink:0;">${esc(T('Order now'))} ▸</span>
+      </div>
+    `).join('');
+    hotelTickerIdx = 0;
+    track.scrollLeft = 0;
+    if (hotelTickerTimer) clearInterval(hotelTickerTimer);
+    if (slides.length > 1) {
+      hotelTickerTimer = setInterval(() => {
+        if (document.hidden || !track.clientWidth) return;
+        hotelTickerIdx = (hotelTickerIdx + 1) % slides.length;
+        track.scrollTo({ left: hotelTickerIdx * track.clientWidth, behavior: 'smooth' });
+      }, 3400);
+    }
+  }
+  function onHotelTickerScroll() {
+    const track = document.getElementById('hotelTopTickerTrack');
+    if (!track || !track.clientWidth) return;
+    hotelTickerIdx = Math.round(track.scrollLeft / track.clientWidth);
   }
 
   function handleSearch() {
@@ -6273,7 +6328,11 @@
       (paymentMode === 'UPI' && bill.microPaiseDiscount > 0 && bill.grandTotal % 1 !== 0)
         ? `₹${bill.grandTotal.toFixed(2)}`
         : inr(bill.grandTotal);
-    const totalSaved = Number((bill.couponSavings || 0) + (bill.deliveryFeeWaived ? bill.baseDeliveryFee : 0) + (bill.platformFeeWaived ? bill.basePlatformFee : 0));
+    const couponDiscOnly = Number(bill.flatDiscount || 0);
+    const delSaved = bill.deliveryFeeWaived ? Number((bill.baseDeliveryFee + bill.baseDeliveryGst).toFixed(2)) : 0;
+    const platSaved = bill.platformFeeWaived ? Number(bill.basePlatformFee || 0) : 0;
+    const microSaved = (paymentMode === 'UPI' && bill.microPaiseDiscount > 0) ? Number(bill.microPaiseDiscount || 0) : 0;
+    const totalSaved = Number((couponDiscOnly + delSaved + platSaved + microSaved).toFixed(2));
     let savEl = document.getElementById('billTotalSavingsBanner');
     if (!savEl && document.getElementById('billGrandTotal')?.parentElement) {
       savEl = document.createElement('div');
@@ -8427,8 +8486,12 @@
     const coupDisc = Number(o.coupon_discount || 0);
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const tipAmt = Number(o.rider_tip || 0);
-    const roundOffVal = (o.round_off !== undefined && o.round_off !== null)
-      ? Number(o.round_off) : Number((Number(o.customer_total || 0) - (foodSub + delFee + platFee + tipAmt + totalGst)).toFixed(2));
+    const cTot = Number(o.customer_total || 0);
+    const isUpiOrd = String(o.payment_mode || '').toUpperCase() === 'UPI';
+    const preDiscOrd = Number((foodSub + delFee + platFee + totalGst + tipAmt - coupDisc).toFixed(2));
+    const upiDiscVal = isUpiOrd && preDiscOrd > cTot ? Number((preDiscOrd - cTot).toFixed(2)) : 0;
+    const roundOffVal = isUpiOrd ? 0 : ((o.round_off !== undefined && o.round_off !== null)
+      ? Number(o.round_off) : Number((cTot - (foodSub + delFee + platFee + tipAmt + totalGst - coupDisc)).toFixed(2)));
 
     document.getElementById('invTotalsBox').innerHTML = `
       <div class="bill-row"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
@@ -8439,7 +8502,8 @@
       ${delGst > 0 ? `<div class="bill-row"><span>GST on Delivery</span><strong>${inr(delGst)}</strong></div>` : ''}
       ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
       ${Math.abs(roundOffVal) >= 0.01 ? `<div class="bill-row"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>` : ''}
-      <div class="bill-row total"><span>Grand Total</span><span>${inr(o.customer_total)}</span></div>`;
+      ${upiDiscVal > 0 ? `<div class="bill-row" style="color:var(--green);"><span>${esc(T('Instant UPI Discount'))}</span><strong>-₹${upiDiscVal.toFixed(2)}</strong></div>` : ''}
+      <div class="bill-row total"><span>Grand Total</span><span>${cTot % 1 !== 0 ? `₹${cTot.toFixed(2)}` : inr(cTot)}</span></div>`;
 
     document.getElementById('invAddressBox').innerHTML = `<strong>Customer:</strong> ${esc(o.customer_name || customer?.name || '')}<br/><strong>Delivery Address:</strong> ${esc(o.delivery_address || '')}`;
     document.getElementById('invoiceModal').classList.remove('hidden');
