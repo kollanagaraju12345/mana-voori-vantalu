@@ -3026,6 +3026,7 @@
     ['🍽️ ZERO MENU MARKUP', null, '🍽️ మెనూ మార్కప్ లేదు'],
     ['DIRECT HOTEL RATES', null, 'నేరుగా హోటల్ ధరలే'],
     ['Same menu prices as dining at your favourite Bobbili hotel', null, 'మీకు ఇష్టమైన బొబ్బిలి హోటల్ ధరలకే ఇంటి వద్దకే భోజనం'],
+    ['Exact same menu prices as dining at your favourite Bobbili hotel', null, 'మీకు ఇష్టమైన బొబ్బిలి హోటల్ మెనూ ధరలకే ఇంటి వద్దకే భోజనం'],
     ['Explore now', null, 'ఇప్పుడే చూడండి'],
     ['🛵 FAST LOCAL DELIVERY', null, '🛵 వేగవంతమైన లోకల్ డెలివరీ'],
     ['Hot & fresh food delivered right to your doorstep', null, 'వేడి వేడి తాజా భోజనం నేరుగా మీ ఇంటి వద్దకే'],
@@ -6959,7 +6960,8 @@
     const hasRiderGps = tr.rider_lat != null && tr.rider_lng != null && !isNaN(Number(tr.rider_lat)) && !isNaN(Number(tr.rider_lng));
     const riderLat = hasRiderGps ? Number(tr.rider_lat) : null;
     const riderLng = hasRiderGps ? Number(tr.rider_lng) : null;
-    const hotelCoords = extractCoordsFromUrl(tr.hotel_location_url || o.hotels?.location_url || '');
+    const hPub = hotels.find(x => x.id === o.hotel_id) || {};
+    const hotelCoords = extractCoordsFromUrl(tr.hotel_location_url || o.hotels?.location_url || hPub.location_url || '');
     const custCoords = extractCoordsFromUrl(tr.order_location_url || o.location_url || '');
     const isTe = appLang === 'te';
     const liveBadge = `<span class="live-dist-badge"><span class="live-pulse-dot"></span> ${isTe ? 'లైవ్ దూరం' : 'LIVE DISTANCE'}</span>`;
@@ -7003,7 +7005,10 @@
         </div>
       </div>`;
     }
-    return `<div class="live-dist-card"><div class="live-dist-hdr"><strong style="font-size:12px; color:#1e40af;">🛵 ${isTe ? 'రైడర్ అసైన్ అయ్యారు — లైవ్ దూరం అప్‌డేట్ అవుతోంది...' : 'Rider assigned — live distance updating...'}</strong>${liveBadge}</div></div>`;
+    const waitMsg = !hasRiderGps
+      ? (isTe ? 'రైడర్ అసైన్ అయ్యారు — రైడర్ GPS సిగ్నల్ కోసం వేచి ఉంది...' : 'Rider assigned — waiting for rider GPS ping...')
+      : (isTe ? 'రైడర్ అసైన్ అయ్యారు — త్వరలో పికప్ అవుతుంది' : 'Rider assigned — heading to pickup');
+    return `<div class="live-dist-card"><div class="live-dist-hdr"><strong style="font-size:12px; color:#1e40af;">🛵 ${waitMsg}</strong>${liveBadge}</div></div>`;
   }
 
   async function refreshLiveTrackingOnly() {
@@ -7014,13 +7019,17 @@
       liveTrackingMap = {};
       trData.forEach(row => { if (row?.order_id) liveTrackingMap[row.order_id] = row; });
       renderMyOrders();
+      updateLiveOrderFloatBar();
+      if (!document.getElementById('liveOrderDetailModal')?.classList.contains('hidden')) {
+        renderLiveOrderDetailModal();
+      }
     } catch (_) {}
   }
 
   async function loadMyOrders() {
     if (!customer) return;
     const [ordRes, revRes, trRes] = await Promise.all([
-      db.from('orders').select('*, hotels(id, name, is_open), delivery_boys(id, name, phone), order_items(*)').eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(40),
+      db.from('orders').select('*, hotels(id, name, is_open, location_url), delivery_boys(id, name, phone), order_items(*)').eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(40),
       db.from('order_reviews').select('*').eq('customer_id', customer.id),
       db.rpc('get_my_orders_tracking').then(r => r).catch(() => ({ data: [] }))
     ]);
@@ -7031,6 +7040,10 @@
     liveTrackingMap = {};
     if (Array.isArray(trRes?.data)) trRes.data.forEach(row => { if (row?.order_id) liveTrackingMap[row.order_id] = row; });
     renderMyOrders();
+    updateLiveOrderFloatBar();
+    if (!document.getElementById('liveOrderDetailModal')?.classList.contains('hidden')) {
+      renderLiveOrderDetailModal();
+    }
   }
 
 
@@ -7082,6 +7095,7 @@
   }
 
   let activeLiveDetailOrderId = null;
+  let liveDetailFastTimer = null;
   function openLiveOrderDetailModal(orderId = null) {
     const target = orderId
       ? cachedMyOrders.find(x => x.id === orderId)
@@ -7093,9 +7107,18 @@
     activeLiveDetailOrderId = target.id;
     renderLiveOrderDetailModal();
     document.getElementById('liveOrderDetailModal')?.classList.remove('hidden');
+    if (liveDetailFastTimer) clearInterval(liveDetailFastTimer);
+    if (!['DELIVERED', 'CANCELLED'].includes(target.status)) {
+      refreshLiveTrackingOnly();
+      liveDetailFastTimer = setInterval(() => {
+        if (document.hidden || document.getElementById('liveOrderDetailModal')?.classList.contains('hidden')) return;
+        refreshLiveTrackingOnly();
+      }, 3500);
+    }
   }
 
   function closeLiveOrderDetailModal() {
+    if (liveDetailFastTimer) { clearInterval(liveDetailFastTimer); liveDetailFastTimer = null; }
     document.getElementById('liveOrderDetailModal')?.classList.add('hidden');
     activeLiveDetailOrderId = null;
   }
