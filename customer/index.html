@@ -3455,6 +3455,157 @@
     ['Local', null, 'స్థానిక']
   ];
 
+  // ===== EXTRA TRANSLATIONS (added to cover every remaining English string) =====
+  const DICT_EXTRA = [
+    ['మన ఊరి వంటలు', 'Mana Voori Vantalu', 'మన ఊరి వంటలు'],
+    ['గ్రామీణ రుచులు.. మీ ఇంటి వద్దకే!', 'Village flavours.. at your doorstep!', 'గ్రామీణ రుచులు.. మీ ఇంటి వద్దకే!'],
+    ['రుచికరమైన ప్రయాణం ప్రారంభమవుతోంది...', 'Your tasty journey is starting...', 'రుచికరమైన ప్రయాణం ప్రారంభమవుతోంది...'],
+    ['MANA VOORI', null, 'మన ఊరి'], ['VANTALU', null, 'వంటలు'], ['FOOD DELIVERY', null, 'ఫుడ్ డెలివరీ'],
+    ['Taste of Village Tradition, Delivered Fresh', null, 'పల్లె సంప్రదాయ రుచి, తాజాగా మీ ఇంటికి'],
+    ['Loading authentic flavors...', null, 'అసలైన రుచులు లోడ్ అవుతున్నాయి...'],
+    ['Authentic Village Food Delivery • Bobbili', null, 'అసలైన పల్లె భోజన డెలివరీ • బొబ్బిలి'],
+    ['Confirm & Send Now', null, 'ఇప్పుడే కన్ఫర్మ్ చేసి పంపు'],
+    ['Cancel Order', null, 'ఆర్డర్ రద్దు చేయి'],
+    ['If you want our service in your area soon, enter your area name below and tap', null, 'మీ ప్రాంతంలో మా సర్వీస్ త్వరగా కావాలంటే, కింద మీ ప్రాంతం పేరు ఇచ్చి నొక్కండి'],
+    ['We Want Your Service', null, 'మాకు మీ సర్వీస్ కావాలి'],
+    ['to submit your request!', null, 'మీ అభ్యర్థనను పంపడానికి!'],
+    ['🟢 OPEN', null, '🟢 తెరిచి ఉంది'], ['🔴 CLOSED', null, '🔴 మూసివేశారు'],
+    ['✓ Coupon Applied', null, '✓ కూపన్ అప్లై అయింది'],
+    ['Checking live order...', null, 'లైవ్ ఆర్డర్ చూస్తున్నాం...'],
+    ['Issue', null, 'సమస్య'],
+    ['🔄 Auto-verifying payment...', null, '🔄 చెల్లింపు ఆటోమేటిక్‌గా ధృవీకరిస్తున్నాం...'],
+    ['Exact Amount to Pay', null, 'చెల్లించాల్సిన ఖచ్చితమైన మొత్తం'],
+    ['Scan QR from any phone OR tap below to open PhonePe / GPay / Paytm', null, 'ఏ ఫోన్ నుండైనా QR స్కాన్ చేయండి లేదా కింద నొక్కి PhonePe / GPay / Paytm ఓపెన్ చేయండి'],
+    ['📲 Open UPI App', null, '📲 UPI యాప్ ఓపెన్ చేయండి'],
+    ['🍲 MVV', null, '🍲 MVV'],
+    ['MVV Bot', null, 'MVV బాట్'],
+    ['Taxable Food Value', null, 'పన్ను వర్తించే ఫుడ్ విలువ'],
+    ['No matching items found.', null, 'సరిపోయే వంటకాలు లేవు.'],
+    ['Ee filter lo items levu.', 'No items in this filter.', 'ఈ ఫిల్టర్‌లో వంటకాలు లేవు.'],
+    ['No items in this filter.', null, 'ఈ ఫిల్టర్‌లో వంటకాలు లేవు.'],
+    ['Currently Closed', null, 'ప్రస్తుతం మూసివేశారు'],
+    ['Inka saved addresses levu. Kindha "+ Add New Address" click cheyandi.', 'No saved addresses yet. Tap "+ Add New Address" below.', 'ఇంకా సేవ్ చేసిన అడ్రస్‌లు లేవు. కింద "+ కొత్త అడ్రస్ చేర్చండి" నొక్కండి.'],
+    ['Inka saved addresses levu. Paina "+ Add Address" click cheyandi.', 'No saved addresses yet. Tap "+ Add Address" above.', 'ఇంకా సేవ్ చేసిన అడ్రస్‌లు లేవు. పైన "+ అడ్రస్ చేర్చండి" నొక్కండి.'],
+    ['No saved addresses yet. Tap "+ Add Address" above.', null, 'ఇంకా సేవ్ చేసిన అడ్రస్‌లు లేవు. పైన "+ అడ్రస్ చేర్చండి" నొక్కండి.'],
+    ['No saved addresses yet. Tap "+ Add New Address" below.', null, 'ఇంకా సేవ్ చేసిన అడ్రస్‌లు లేవు. కింద "+ కొత్త అడ్రస్ చేర్చండి" నొక్కండి.'],
+    ['Quick Login / 1-Time MPIN', null, 'క్విక్ లాగిన్ / 1-టైమ్ MPIN'],
+    ['🟢🔺 Veg & Non-Veg', null, '🟢🔺 వెజ్ & నాన్-వెజ్'],
+    ['Sold Out', null, 'అయిపోయింది'],
+    ['★ Bestseller', null, '★ బెస్ట్ సెల్లర్'], ['★ Popular', null, '★ పాపులర్'], ['★ New', null, '★ కొత్త'],
+    ['No items', null, 'వంటకాలు లేవు'],
+    ['Rate your order:', null, 'మీ ఆర్డర్‌కు రేటింగ్ ఇవ్వండి:'],
+    ['Call 📞', null, 'కాల్ 📞'], ['🛵 Rider:', null, '🛵 రైడర్:'], ['Call Rider 📞', null, 'రైడర్‌కు కాల్ 📞'],
+    ['is freshly preparing your food right now 🍳.', null, 'మీ భోజనాన్ని ఇప్పుడే తాజాగా వండుతున్నారు 🍳.'],
+    ['Your order', null, 'మీ ఆర్డర్'],
+    ['is waiting for UPI payment verification. Admin usually confirms within 1–2 minutes.', null, 'UPI చెల్లింపు ధృవీకరణ కోసం ఎదురుచూస్తోంది. అడ్మిన్ సాధారణంగా 1–2 నిమిషాల్లో నిర్ధారిస్తారు.'],
+    ['Your order has been sent to', null, 'మీ ఆర్డర్‌ను'],
+    ['and is waiting for hotel acceptance.', null, 'కు పంపాం, హోటల్ అంగీకారం కోసం ఎదురుచూస్తోంది.'],
+    ['Add your favourite items from the hotel menus.', null, 'హోటల్ మెనూల నుండి మీకు నచ్చిన వంటకాలు చేర్చండి.'],
+    ['Admin is verifying your UPI payment (usually takes 1–2 mins). If debited and cancelled, any verified amount is refunded in 2–5 business days.', null, 'అడ్మిన్ మీ UPI చెల్లింపును ధృవీకరిస్తున్నారు (సాధారణంగా 1–2 నిమిషాలు పడుతుంది). డబ్బులు కట్ అయి ఆర్డర్ రద్దయితే, ధృవీకరించిన మొత్తం 2–5 పని దినాల్లో వాపసు అవుతుంది.'],
+    ['Assigned Partner', null, 'కేటాయించిన డెలివరీ పార్ట్‌నర్'],
+    ['Cancelled within 1-min window (UPI Refund Check)', null, '1 నిమిషం విండోలో రద్దు చేశారు (UPI రీఫండ్ తనిఖీ)'],
+    ['Cart Cleared Before Payment', null, 'చెల్లింపుకు ముందే కార్ట్ క్లియర్ చేశారు'],
+    ['Cart/Details Updated Before Payment', null, 'చెల్లింపుకు ముందే కార్ట్/వివరాలు మార్చారు'],
+    ['Clear the cart?', null, 'కార్ట్ క్లియర్ చేయాలా?'],
+    ['Confirming Order...', null, 'ఆర్డర్ కన్ఫర్మ్ అవుతోంది...'],
+    ['Coupon removed', null, 'కూపన్ తొలగించబడింది'],
+    ['Current MPIN is incorrect', null, 'ప్రస్తుత MPIN తప్పు'],
+    ['Direct hotel rates', null, 'నేరుగా హోటల్ ధరలు'],
+    ['Dynamic UPI QR', null, 'డైనమిక్ UPI QR'],
+    ['Enter a 10-digit mobile number & 4-digit MPIN', null, '10 అంకెల మొబైల్ నంబర్ & 4 అంకెల MPIN ఇవ్వండి'],
+    ['Enter a 4-digit MPIN', null, '4 అంకెల MPIN ఇవ్వండి'],
+    ['Enter a coupon code', null, 'కూపన్ కోడ్ ఇవ్వండి'],
+    ['Enter a new 4-digit MPIN', null, 'కొత్త 4 అంకెల MPIN ఇవ్వండి'],
+    ['Enter an address', null, 'అడ్రస్ ఇవ్వండి'],
+    ['Enter exactly a 10-digit mobile number', null, 'సరిగ్గా 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి'],
+    ['Enter exactly a 10-digit number', null, 'సరిగ్గా 10 అంకెల నంబర్ ఇవ్వండి'],
+    ['Enter the delivery address / landmark', null, 'డెలివరీ అడ్రస్ / ల్యాండ్‌మార్క్ ఇవ్వండి'],
+    ['Enter your name', null, 'మీ పేరు ఇవ్వండి'],
+    ['Estimated delivery: 20–30 mins', null, 'అంచనా సమయం: 20–30 నిమిషాలు'],
+    ['Getting your location...', null, 'మీ లొకేషన్ తెలుసుకుంటున్నాం...'],
+    ['If PhonePe / GPay / Paytm did not open, tap the button below', null, 'PhonePe / GPay / Paytm ఓపెన్ కాకపోతే, కింది బటన్ నొక్కండి'],
+    ['If you are currently in Bobbili, share your live location — it helps our rider reach your doorstep faster.', null, 'మీరు ప్రస్తుతం బొబ్బిలిలో ఉంటే, లైవ్ లొకేషన్ షేర్ చేయండి — మా రైడర్ మీ ఇంటికి త్వరగా చేరుకోవడానికి ఇది సహాయపడుతుంది.'],
+    ['Instant automated help for your live order.', null, 'మీ లైవ్ ఆర్డర్‌కు తక్షణ ఆటోమేటిక్ సహాయం.'],
+    ['Invalid UPI payment amount', null, 'UPI చెల్లింపు మొత్తం చెల్లదు'],
+    ['Invalid coupon code', null, 'చెల్లని కూపన్ కోడ్'],
+    ['Location permission denied — drag the map to place the pin', null, 'లొకేషన్ అనుమతి నిరాకరించారు — మ్యాప్‌ను లాగి పిన్ పెట్టండి'],
+    ['Location permission denied — please use the Pin on Map button', null, 'లొకేషన్ అనుమతి నిరాకరించారు — దయచేసి "మ్యాప్‌లో పిన్" బటన్ వాడండి'],
+    ['Log in with your phone number + 4-digit MPIN.', null, 'మీ ఫోన్ నంబర్ + 4 అంకెల MPIN తో లాగిన్ అవ్వండి.'],
+    ['MPIN and Confirm MPIN do not match', null, 'MPIN మరియు కన్ఫర్మ్ MPIN సరిపోలలేదు'],
+    ['Mana Voori Vantalu • Bobbili', null, 'మన ఊరి వంటలు • బొబ్బిలి'],
+    ['Map failed to load — check internet connection', null, 'మ్యాప్ లోడ్ కాలేదు — ఇంటర్నెట్ కనెక్షన్ చూడండి'],
+    ['Missing order reference code', null, 'ఆర్డర్ రిఫరెన్స్ కోడ్ లేదు'],
+    ['New MPIN and Confirm MPIN do not match', null, 'కొత్త MPIN మరియు కన్ఫర్మ్ MPIN సరిపోలలేదు'],
+    ['New MPIN and Re-enter MPIN do not match', null, 'కొత్త MPIN మరియు మళ్లీ ఇచ్చిన MPIN సరిపోలలేదు'],
+    ['New number! Opening full-screen registration...', null, 'కొత్త నంబర్! ఫుల్-స్క్రీన్ రిజిస్ట్రేషన్ తెరుస్తున్నాం...'],
+    ['Partner Restaurant', null, 'పార్ట్‌నర్ రెస్టారెంట్'],
+    ['Payment cancelled — your cart items are safe ✓', null, 'చెల్లింపు రద్దయింది — మీ కార్ట్ వంటకాలు భద్రంగా ఉన్నాయి ✓'],
+    ['Please describe your issue', null, 'దయచేసి మీ సమస్యను వివరించండి'],
+    ['Please enter your area / village name', null, 'దయచేసి మీ ప్రాంతం / ఊరి పేరు ఇవ్వండి'],
+    ['Please login in Customer App first to submit your area request', null, 'మీ ప్రాంత అభ్యర్థన పంపడానికి ముందుగా కస్టమర్ యాప్‌లో లాగిన్ అవ్వండి'],
+    ['Please select which order this issue is about first', null, 'ఈ సమస్య ఏ ఆర్డర్ గురించో ముందుగా ఎంచుకోండి'],
+    ['Please set a new MPIN different from the current one', null, 'ప్రస్తుత MPIN కంటే భిన్నమైన కొత్త MPIN పెట్టండి'],
+    ['Please tap Send SMS OTP first', null, 'ముందుగా "SMS OTP పంపు" నొక్కండి'],
+    ['Please tick the Terms & Conditions and Privacy Policy checkbox', null, 'దయచేసి నిబంధనలు & షరతులు మరియు ప్రైవసీ పాలసీ చెక్‌బాక్స్ టిక్ చేయండి'],
+    ['Please verify OTP first', null, 'ముందుగా OTP ధృవీకరించండి'],
+    ['Please verify SMS OTP first', null, 'ముందుగా SMS OTP ధృవీకరించండి'],
+    ['Request blocked', null, 'అభ్యర్థన నిరోధించబడింది'],
+    ['Rider has arrived at your location!', null, 'రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు!'],
+    ['Rider heading to Hotel for pickup', null, 'రైడర్ పికప్ కోసం హోటల్‌కు వెళ్తున్నారు'],
+    ['Rider is on the way to you', null, 'రైడర్ మీ వైపు వస్తున్నారు'],
+    ['Rider is on the way to your address', null, 'రైడర్ మీ అడ్రస్ వైపు వస్తున్నారు'],
+    ['Rider picked up & on the way', null, 'రైడర్ ఆర్డర్ తీసుకుని దారిలో ఉన్నారు'],
+    ['Search hotels in Bobbili...', null, 'బొబ్బిలిలో హోటళ్లు వెతకండి...'],
+    ['See Your Past & Live Orders', null, 'మీ పాత & లైవ్ ఆర్డర్లు చూడండి'],
+    ['Send failed', null, 'పంపడం విఫలమైంది'],
+    ['Send your account delete request to the admin?', null, 'మీ అకౌంట్ డిలీట్ అభ్యర్థనను అడ్మిన్‌కు పంపాలా?'],
+    ['Set a 4-digit MPIN', null, '4 అంకెల MPIN పెట్టండి'],
+    ['Siripurapu Veedhi, Bobbili, AP - 535558', null, 'శిరిపురపు వీధి, బొబ్బిలి, ఏపీ - 535558'],
+    ['Siripurapu Veedhi, Bobbili, Vizianagaram Dist., AP - 535558', null, 'శిరిపురపు వీధి, బొబ్బిలి, విజయనగరం జిల్లా, ఏపీ - 535558'],
+    ['Street / Landmark (Optional — can also be added while ordering)', null, 'వీధి / ల్యాండ్‌మార్క్ (ఐచ్ఛికం — ఆర్డర్ చేసేటప్పుడు కూడా చేర్చవచ్చు)'],
+    ['Support chat unavailable right now', null, 'సపోర్ట్ చాట్ ప్రస్తుతం అందుబాటులో లేదు'],
+    ['Support •', null, 'సపోర్ట్ •'],
+    ['Tap Confirm & Send Now to skip waiting, or wait until countdown finishes.', null, 'వేచి ఉండకుండా "ఇప్పుడే కన్ఫర్మ్ చేసి పంపు" నొక్కండి, లేదా కౌంట్‌డౌన్ ముగిసే వరకు ఆగండి.'],
+    ['Tap Confirm & Send Now to skip waiting, or stay until countdown finishes.', null, 'వేచి ఉండకుండా "ఇప్పుడే కన్ఫర్మ్ చేసి పంపు" నొక్కండి, లేదా కౌంట్‌డౌన్ ముగిసే వరకు ఆగండి.'],
+    ['Tapping Pay opens PhonePe / GPay / Paytm. After paying, come back and tap "Payment Done" — your cart stays safe!', null, 'పే నొక్కగానే PhonePe / GPay / Paytm ఓపెన్ అవుతుంది. చెల్లించిన తర్వాత తిరిగి వచ్చి "చెల్లింపు పూర్తయింది" నొక్కండి — మీ కార్ట్ సురక్షితంగా ఉంటుంది!'],
+    ['Tell us about the food taste, packing and quality...', null, 'ఫుడ్ రుచి, ప్యాకింగ్, క్వాలిటీ గురించి చెప్పండి...'],
+    ['Tell us about the rider’s behaviour & on-time delivery...', null, 'రైడర్ ప్రవర్తన & సమయానికి డెలివరీ గురించి చెప్పండి...'],
+    ['The items in this order are currently out of stock.', null, 'ఈ ఆర్డర్‌లోని వంటకాలు ప్రస్తుతం స్టాక్‌లో లేవు.'],
+    ['The two MPINs do not match', null, 'రెండు MPIN లు సరిపోలలేదు'],
+    ['This hotel is currently closed.', null, 'ఈ హోటల్ ప్రస్తుతం మూసివేశారు.'],
+    ['This hotel is not available right now.', null, 'ఈ హోటల్ ప్రస్తుతం అందుబాటులో లేదు.'],
+    ['This support chat has been closed.', null, 'ఈ సపోర్ట్ చాట్ మూసివేయబడింది.'],
+    ['To delete your account, enter your mobile number & 4-digit MPIN and send a request. The account is deleted once the admin verifies and accepts it.', null, 'మీ అకౌంట్ డిలీట్ చేయడానికి మీ మొబైల్ నంబర్ & 4 అంకెల MPIN ఇచ్చి అభ్యర్థన పంపండి. అడ్మిన్ ధృవీకరించి అంగీకరిస్తే అకౌంట్ డిలీట్ అవుతుంది.'],
+    ['UPI Order ID Session Expired', null, 'UPI ఆర్డర్ ID సెషన్ ముగిసింది'],
+    ['UPI Payment Cancelled by Customer', null, 'కస్టమర్ UPI చెల్లింపును రద్దు చేశారు'],
+    ['You can resend SMS OTP after 60 seconds', null, '60 సెకన్ల తర్వాత SMS OTP మళ్లీ పంపవచ్చు'],
+    ['You haven’t placed any orders yet. Try your first order!', null, 'మీరు ఇంకా ఏ ఆర్డర్ చేయలేదు. మీ మొదటి ఆర్డర్ ప్రయత్నించండి!'],
+    ['Your Home', null, 'మీ ఇల్లు'],
+    ['Your cart is empty', null, 'మీ కార్ట్ ఖాళీగా ఉంది'],
+    ['Your favourite hotel food, at your doorstep!', null, 'మీకు ఇష్టమైన హోటల్ భోజనం, మీ ఇంటి వద్దకే!'],
+    ['Your food is packed & ready 📦! Our delivery rider will pick it up shortly.', null, 'మీ భోజనం ప్యాక్ అయి సిద్ధంగా ఉంది 📦! మా డెలివరీ రైడర్ త్వరలో తీసుకెళ్తారు.'],
+    ['⏳ A delivery rider is being assigned to your order. Once assigned, their phone number will appear here.', null, '⏳ మీ ఆర్డర్‌కు డెలివరీ రైడర్‌ను కేటాయిస్తున్నాం. కేటాయించిన తర్వాత వారి ఫోన్ నంబర్ ఇక్కడ కనిపిస్తుంది.'],
+    ['⏳ Creating PDF...', null, '⏳ PDF తయారవుతోంది...'],
+    ['⏳ GPS...', null, '⏳ GPS...'],
+    ['⏳ Waiting for UPI Payment Confirmation — cooking starts as soon as Admin verifies!', null, '⏳ UPI చెల్లింపు నిర్ధారణ కోసం ఎదురుచూస్తున్నాం — అడ్మిన్ ధృవీకరించగానే వంట మొదలవుతుంది!'],
+    ['⚠️ Network error sending OTP', null, '⚠️ OTP పంపడంలో నెట్‌వర్క్ లోపం'],
+    ['✓ COD order cancelled within 1-min window — your cart is safe', null, '✓ 1 నిమిషం విండోలో COD ఆర్డర్ రద్దయింది — మీ కార్ట్ భద్రంగా ఉంది'],
+    ['✓ Delete request sent to the admin', null, '✓ డిలీట్ అభ్యర్థన అడ్మిన్‌కు పంపబడింది'],
+    ['✓ Exact house pin attached!', null, '✓ మీ ఇంటి ఖచ్చితమైన పిన్ జత చేయబడింది!'],
+    ['✓ Order cancelled within 1-min window. If UPI was debited, Admin will refund.', null, '✓ 1 నిమిషం విండోలో ఆర్డర్ రద్దయింది. UPI ద్వారా డబ్బులు కట్ అయితే అడ్మిన్ వాపసు చేస్తారు.'],
+    ['✓ Thank you! Your area request has been submitted.', null, '✓ ధన్యవాదాలు! మీ ప్రాంత అభ్యర్థన పంపబడింది.'],
+    ['✓ UPI payment submitted for Admin verification!', null, '✓ UPI చెల్లింపు అడ్మిన్ ధృవీకరణకు పంపబడింది!'],
+    ['✓ Your area request is already submitted today!', null, '✓ మీ ప్రాంత అభ్యర్థన ఈరోజే ఇప్పటికే పంపబడింది!'],
+    ['🌙 8:00 PM – 6:00 AM: Cash on Delivery (COD) is unavailable for delivery partner safety. Please select Online / UPI payment only.', null, '🌙 రాత్రి 8:00 – ఉదయం 6:00: డెలివరీ పార్ట్‌నర్ భద్రత కోసం నగదు చెల్లింపు (COD) అందుబాటులో లేదు. ఆన్‌లైన్ / UPI మాత్రమే ఎంచుకోండి.'],
+    ['8:00 PM – 6:00 AM COD is unavailable — please select Online/UPI', null, 'రాత్రి 8:00 – ఉదయం 6:00 COD అందుబాటులో లేదు — ఆన్‌లైన్/UPI ఎంచుకోండి'],
+    ['8:00 PM – 6:00 AM COD is unavailable — please select Online/UPI only', null, 'రాత్రి 8:00 – ఉదయం 6:00 COD అందుబాటులో లేదు — ఆన్‌లైన్/UPI మాత్రమే ఎంచుకోండి'],
+    ['🎉 MPIN reset successful! Please login with your new MPIN.', null, '🎉 MPIN రీసెట్ విజయవంతమైంది! కొత్త MPIN తో లాగిన్ అవ్వండి.'],
+    ['🎉 Thank you! Your feedback has been submitted', null, '🎉 ధన్యవాదాలు! మీ ఫీడ్‌బ్యాక్ పంపబడింది'],
+    ['🙋 Request Service for This Location', null, '🙋 ఈ లొకేషన్‌కు సర్వీస్ కోరండి'],
+    ['🚫 Account blocked. Please contact Mana Voori Vantalu support.', null, '🚫 అకౌంట్ బ్లాక్ చేయబడింది. దయచేసి మన ఊరి వంటలు సపోర్ట్‌ను సంప్రదించండి.']
+  ];
+  DICT_EXTRA.forEach(e => { if (!DICT.some(d => d[0] === e[0])) DICT.push(e); });
+
   const EXACT = Object.create(null);
   DICT.forEach(([src, en, te]) => { EXACT[src] = { en: en == null ? src : en, te }; });
 
@@ -3514,7 +3665,44 @@
     [/^$/, null, null]
   ];
 
-  const TE_WORDS = [[/MPIN/g, 'ఎంపిన్'], [/GPS/g, 'జీపీఎస్'], [/UPI/g, 'యూపీఐ'], [/QR/g, 'క్యూఆర్'],
+  // ===== EXTRA PATTERNS for messages that contain dynamic values =====
+  const PATTERNS_EXTRA = [
+    [/^Est\. (\d+–\d+) mins maybe$/, null, 'అంచనా: $1 నిమిషాలు'],
+    [/^(🎉 )?You saved (₹[\d.,]+) on this order!$/, null, (m) => (m[1] || '') + 'ఈ ఆర్డర్‌లో మీరు ' + m[2] + ' ఆదా చేశారు!'],
+    [/^🎉 Coupon (.+) applied!$/, null, '🎉 కూపన్ $1 అప్లై అయింది!'],
+    [/^🎟️ Coupon (.+) copied — apply it in Cart!$/, null, '🎟️ కూపన్ $1 కాపీ అయింది — కార్ట్‌లో అప్లై చేయండి!'],
+    [/^✓ (.+) Applied$/, null, '✓ $1 అప్లై అయింది'],
+    [/^Coupon Applied \((.+)\)$/, null, 'కూపన్ అప్లై అయింది ($1)'],
+    [/^Saved (₹[\d.,]+)$/, null, 'ఆదా $1'],
+    [/^Platform Fee \(incl\. 18% GST: (₹[\d.,]+)\)$/, null, 'ప్లాట్‌ఫారమ్ ఫీజు (18% జీఎస్టీతో సహా: $1)'],
+    [/^🎉 Payment Received! Order (.+) Confirmed!$/, null, '🎉 చెల్లింపు అందింది! ఆర్డర్ $1 నిర్ధారించబడింది!'],
+    [/^✓ Order (.+) submitted for Admin UPI verification!$/, null, '✓ ఆర్డర్ $1 UPI వెరిఫికేషన్‌కు పంపబడింది!'],
+    [/^⏳ Confirming UPI Order in (\d+)s\.\.\.$/, null, '⏳ UPI ఆర్డర్ $1 సెకన్లలో కన్ఫర్మ్ అవుతుంది...'],
+    [/^⏳ Sending Order to Hotel in (\d+)s\.\.\.$/, null, '⏳ హోటల్‌కు ఆర్డర్ $1 సెకన్లలో వెళ్తుంది...'],
+    [/^✕ Cancel Order \((\d+)s\)$/, null, '✕ ఆర్డర్ రద్దు చేయి ($1 సె)'],
+    [/^⏳ Order ID (.+) ready — scan QR or pay via UPI app$/, null, '⏳ ఆర్డర్ ID $1 సిద్ధం — QR స్కాన్ చేయండి లేదా UPI యాప్ ద్వారా చెల్లించండి'],
+    [/^📍 Order (.+): Rider has arrived at your location!$/, null, '📍 ఆర్డర్ $1: రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు!'],
+    [/^📍 Your rider has arrived at your location! Please step out to collect your order\.(.*)$/, null, '📍 మీ రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు! దయచేసి ఆర్డర్ తీసుకోవడానికి బయటకు రండి.$1'],
+    [/^🛵 Your rider has picked up your order and is on the way to you!(.*)$/, null, '🛵 మీ రైడర్ ఆర్డర్ తీసుకుని మీ వైపు వస్తున్నారు!$1'],
+    [/^✅ Your UPI payment \((₹[\d.,]+)\) is already confirmed!$/, null, '✅ మీ UPI చెల్లింపు ($1) ఇప్పటికే నిర్ధారించబడింది!'],
+    [/^Invoice: (.+) • Order: (.+) \((.+)\)$/, null, (m) => 'ఇన్వాయిస్: ' + m[1] + ' • ఆర్డర్: ' + m[2] + ' (' + (ST_TE[m[3]] || m[3]) + ')'],
+    [/^Search in (.+)\.\.\.$/, null, (m) => toTeluguDisplay(m[1]) + ' లో వెతకండి...'],
+    [/^PDF saved to Downloads: (.+) ✓$/, null, 'PDF డౌన్‌లోడ్స్‌లో సేవ్ అయింది: $1 ✓'],
+    [/^Currently service is available within (\d+) km of (.+) \(Bobbili - 535558\)\. Pincode "(.*)" is outside our service zone\.$/, null,
+      (m) => 'ప్రస్తుతం సర్వీస్ ' + toTeluguDisplay(m[2]) + ' (బొబ్బిలి - 535558) నుండి ' + m[1] + ' కి.మీ పరిధిలో అందుబాటులో ఉంది. పిన్‌కోడ్ "' + m[3] + '" మా సర్వీస్ పరిధి బయట ఉంది.'],
+    [/^Currently service is available within (\d+) km of (.+) \(Bobbili - 535558\)\.$/, null,
+      (m) => 'ప్రస్తుతం సర్వీస్ ' + toTeluguDisplay(m[2]) + ' (బొబ్బిలి - 535558) నుండి ' + m[1] + ' కి.మీ పరిధిలో అందుబాటులో ఉంది.'],
+    [/^Drag map or tap on your house inside the green (\d+) km circle \((.+)\)$/, null,
+      (m) => 'మ్యాప్‌ను లాగండి లేదా ఆకుపచ్చ ' + m[1] + ' కి.మీ సర్కిల్ లోపల మీ ఇంటిపై నొక్కండి (' + toTeluguDisplay(m[2]) + ')'],
+    [/^Your selected location is (.+) away from (.+) \(outside our (\d+) km delivery radius\)\.$/, null,
+      (m) => 'మీరు ఎంచుకున్న లొకేషన్ ' + toTeluguDisplay(m[2]) + ' నుండి ' + m[1].replace('km', 'కి.మీ') + ' దూరంలో ఉంది (మా ' + m[3] + ' కి.మీ డెలివరీ పరిధి బయట).'],
+    [/^🍽️ (.+) \((\d+) km center\)$/, null, (m) => '🍽️ ' + toTeluguDisplay(m[1]) + ' (' + m[2] + ' కి.మీ కేంద్రం)']
+  ];
+  PATTERNS.splice(PATTERNS.length - 1, 0, ...PATTERNS_EXTRA);
+
+  const TE_WORDS = [[/Payment Done/g, 'చెల్లింపు పూర్తయింది'], [/Confirm Now/g, 'ఇప్పుడే కన్ఫర్మ్'], [/PhonePe/g, 'ఫోన్‌పే'], [/GPay/g, 'జీపే'], [/Paytm/g, 'పేటీఎం'],
+                    [/OTP/g, 'ఓటీపీ'], [/SMS/g, 'ఎస్ఎంఎస్'], [/COD/g, 'సీఓడీ'], [/PDF/g, 'పీడీఎఫ్'], [/MVV/g, 'ఎంవీవీ'], [/English/g, 'ఇంగ్లీష్'],
+                    [/MPIN/g, 'ఎంపిన్'], [/GPS/g, 'జీపీఎస్'], [/UPI/g, 'యూపీఐ'], [/QR/g, 'క్యూఆర్'],
                     [/WhatsApp/g, 'వాట్సాప్'], [/GST/g, 'జీఎస్టీ']];
   function teScript(s) { return TE_WORDS.reduce((a, [re, w]) => a.replace(re, w), s); }
 
@@ -3536,7 +3724,12 @@
     const core = m[2].replace(/\s+/g, ' ');
     if (!core) return src;
     const r = trCore(core, lang);
-    return r == null ? src : m[1] + r + m[3];
+    if (r == null) {
+      // Fallback: already-Telugu text that still has English acronyms (OTP, SMS, COD...)
+      if (lang === 'te' && /[ఀ-౿]/.test(core)) { const o = teScript(core); if (o !== core) return m[1] + o + m[3]; }
+      return src;
+    }
+    return m[1] + r + m[3];
   }
   function T(s) { return trString(s, appLang); }
 
@@ -3571,7 +3764,9 @@
     if (root.nodeType !== 1 || SKIP_TAGS.has(root.nodeName)) return;
     if (root.hasAttribute('placeholder')) trAttr(root, 'placeholder');
     if (root.hasAttribute('title')) trAttr(root, 'title');
-    root.querySelectorAll('[placeholder],[title]').forEach(el => {
+    if (root.hasAttribute('aria-label')) trAttr(root, 'aria-label');
+    root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+      if (el.hasAttribute('aria-label')) trAttr(el, 'aria-label');
       if (el.hasAttribute('placeholder')) trAttr(el, 'placeholder');
       if (el.hasAttribute('title')) trAttr(el, 'title');
     });
@@ -3598,7 +3793,7 @@
       if (!langRafId && pendingLangNodes.size > 0) {
         langRafId = requestAnimationFrame(flushPendingLangNodes);
       }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title'] });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
   }
 
   function setDocTitle() {
