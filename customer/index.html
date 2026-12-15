@@ -1495,6 +1495,136 @@
     }
     .btn { border-radius: 12px; }
 
+  
+    /* ===== V15: GOLDEN CUTAWAY TUMBLER PADLOCK & KEY VERIFICATION UI ===== */
+    .mvv-lock-card {
+      text-align: center;
+      padding: 4px 2px 6px;
+    }
+    .mvv-lock-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f3f4f6; border: 1px solid #e5e7eb; color: #374151;
+      font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .mvv-lock-title {
+      font-size: 20px; font-weight: 900; color: var(--dark); letter-spacing: -0.3px;
+      margin-bottom: 3px;
+    }
+    .mvv-lock-sub {
+      font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 10px;
+    }
+    .mvv-padlock-stage {
+      position: relative; width: 256px; height: 186px; margin: 0 auto 6px;
+      cursor: pointer; user-select: none;
+    }
+    .mvv-padlock-stage.compact {
+      width: 236px; height: 158px; margin: 6px auto 4px;
+    }
+    .mvv-padlock-svg {
+      width: 100%; height: 100%; overflow: visible;
+      filter: drop-shadow(0 10px 18px rgba(180, 110, 14, 0.22));
+      transition: filter 0.3s ease, transform 0.25s ease;
+    }
+    .mvv-padlock-stage.unlocked .mvv-padlock-svg {
+      filter: drop-shadow(0 10px 22px rgba(22, 163, 74, 0.36));
+    }
+    .mvv-padlock-stage.error .mvv-padlock-svg {
+      filter: drop-shadow(0 8px 18px rgba(220, 38, 38, 0.36));
+      animation: mvvLockShake 0.42s ease;
+    }
+    @keyframes mvvLockShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1.5deg); }
+      40% { transform: translateX(8px) rotate(1.5deg); }
+      60% { transform: translateX(-6px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+    .mvv-shackle-group {
+      transform-origin: 68px 72px;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .mvv-padlock-stage.unlocked .mvv-shackle-group {
+      transform: translateY(-16px) rotate(-6deg);
+    }
+    .mvv-key-group {
+      transform-origin: 188px 124px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mvv-padlock-stage.has-digits .mvv-key-group {
+      transform: translateX(-4px);
+    }
+    .mvv-padlock-stage.verifying .mvv-key-group {
+      animation: mvvKeyTurn 0.55s ease-in-out infinite alternate;
+    }
+    .mvv-padlock-stage.unlocked .mvv-key-group {
+      transform: translateX(-6px) rotate(-18deg);
+    }
+    @keyframes mvvKeyTurn {
+      0% { transform: translateX(-5px) rotate(-7deg) scaleY(0.96); }
+      100% { transform: translateX(-5px) rotate(9deg) scaleY(1.03); }
+    }
+    .mvv-pin-unit {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .mvv-pin-spring {
+      transform-box: fill-box;
+      transform-origin: top center;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .mvv-pin-digit {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 11px; font-weight: 900; fill: #fef3c7;
+      text-anchor: middle; transition: fill 0.2s ease, opacity 0.2s ease;
+    }
+    .mvv-padlock-stage.unlocked .mvv-pin-digit { fill: #86efac; }
+    .mvv-padlock-stage.error .mvv-pin-digit { fill: #fca5a5; }
+    .mvv-lock-status {
+      font-size: 12.5px; font-weight: 700; color: #4b5563;
+      min-height: 19px; margin-bottom: 10px; transition: color 0.2s ease;
+    }
+    .mvv-lock-status.testing { color: #b45309; font-weight: 800; }
+    .mvv-lock-status.ok { color: var(--green); font-weight: 800; }
+    .mvv-lock-status.err { color: var(--red); font-weight: 800; }
+    .mvv-pin-input-wrap {
+      position: relative; margin-bottom: 11px;
+    }
+    .mvv-pin-input-wrap input {
+      text-align: center; font-size: 20px; font-weight: 900; letter-spacing: 10px;
+      padding: 11px 14px; border-radius: 13px; border: 1.5px solid #d1d5db;
+      background: #f9fafb; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .mvv-pin-input-wrap input:focus {
+      background: #fff; border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+    }
+    .mvv-verify-pill-btn {
+      width: 100%; border: none; border-radius: 999px; padding: 13px 18px;
+      font-size: 15px; font-weight: 800; color: #ffffff; cursor: pointer;
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.25s ease;
+    }
+    .mvv-verify-pill-btn:active { transform: scale(0.98); }
+    .mvv-verify-pill-btn:disabled { opacity: 0.75; cursor: not-allowed; }
+    .mvv-verify-pill-btn.is-verifying {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+    .mvv-verify-pill-btn.is-unlocked {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.32);
+    }
+    .mvv-btn-spin {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      animation: mvvSpin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes mvvSpin { to { transform: rotate(360deg); } }
+
   </style>
 </head>
 <body>
@@ -2424,14 +2554,27 @@
     </div>
 
     <div id="modalStepLogin" class="hidden">
-      <p style="font-size:13px; margin-bottom:10px; font-weight:700; color:var(--primary-dark);">Welcome back to Mana Voori Vantalu!</p>
-      <div class="field">
-        <label>Enter 4-Digit MPIN *</label>
-        <input type="password" inputmode="numeric" id="mLoginPin" maxlength="4" placeholder="••••" />
+      <div class="mvv-lock-card">
+        <div class="mvv-lock-pill">🍲 Two-step sign-in</div>
+        <div class="mvv-lock-title">Enter your MPIN</div>
+        <div class="mvv-lock-sub" id="loginLockPhoneSub">Signing in to +91 98•• ••• 821</div>
+
+        <!-- 4-Pin Golden Cutaway Padlock & Key -->
+        <div class="mvv-padlock-stage" id="loginLockStage" onclick="document.getElementById('mLoginPin')?.focus()"></div>
+
+        <div class="mvv-lock-status" id="loginLockStatus">Enter your 4-digit MPIN to lift the pins</div>
+
+        <div class="mvv-pin-input-wrap">
+          <input type="password" inputmode="numeric" id="mLoginPin" maxlength="4" placeholder="••••" autocomplete="one-time-code" oninput="onLoginMpinInput()" />
+        </div>
+
+        <button type="button" class="mvv-verify-pill-btn" id="mLoginSubmitBtn" onclick="modalDoLogin()">
+          Login →
+        </button>
       </div>
-      <button class="btn btn-primary btn-block" onclick="modalDoLogin()">Login →</button>
-      <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12px;">
-        <a href="#" onclick="resetAuthModal(); return false;" style="color:var(--muted);">← Change Number</a>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:13px; font-size:12px;">
+        <a href="#" onclick="resetAuthModal(); return false;" style="color:var(--muted); font-weight:700; text-decoration:none;">← Change Number</a>
         <button type="button" id="mForgotOtpBtn" onclick="startForgotMpinOtpFlow(document.getElementById('mPhone').value.trim())" style="background:none; border:none; color:var(--blue); font-weight:800; font-size:12px; cursor:pointer; padding:0;">🔑 Forgot MPIN (SMS OTP)</button>
       </div>
     </div>
@@ -2469,8 +2612,10 @@
 
     <div class="field">
       <label>Enter SMS OTP *</label>
+      <div class="mvv-padlock-stage compact" id="fpLockStage" onclick="document.getElementById('fpOtpCode')?.focus()"></div>
+      <div class="mvv-lock-status" id="fpLockStatus" style="text-align:center; margin-bottom:6px; font-size:12px;">Enter 6-digit SMS OTP</div>
       <div style="display:flex; gap:8px;">
-        <input type="tel" inputmode="numeric" id="fpOtpCode" maxlength="6" placeholder="6-digit OTP" style="font-weight:800; letter-spacing:2px;" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+        <input type="tel" inputmode="numeric" id="fpOtpCode" maxlength="6" placeholder="6-digit OTP" style="font-weight:800; letter-spacing:2px; text-align:center;" oninput="onFpOtpCodeInput()" />
         <button type="button" class="btn btn-dark btn-sm" id="fpVerifyOtpBtn" onclick="verifyOtpForPurpose('RESET_MPIN', document.getElementById('fpPhone').value.trim(), document.getElementById('fpOtpCode').value.trim(), 'fpVerifyOtpBtn', 'fpOtpBadge', 'fpStatusHint')">Verify OTP</button>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
@@ -2977,6 +3122,15 @@
     // ---- V5 Support Center Bilingual Strings ----
     // ---- V7 Platform Fee & Coupon Bilingual Strings ----
     // ---- OTP, Forgot MPIN, Promo Banners & Popular Dishes (100% Bilingual) ----
+    ['🍲 Two-step sign-in', null, '🍲 టూ-స్టెప్ సైన్-ఇన్'],
+    ['Enter your MPIN', null, 'మీ ఎంపిన్ నమోదు చేయండి'],
+    ['Enter your 4-digit MPIN to lift the pins', null, 'పిన్‌లు పైకి లేవడానికి మీ 4 అంకెల ఎంపిన్ ఇవ్వండి'],
+    ['The pins are testing your key...', null, 'పిన్‌లు మీ కీని పరీక్షిస్తున్నాయి...'],
+    ['Unlocked! Welcome back ✓', null, 'అన్‌లాక్ అయింది! తిరిగి స్వాగతం ✓'],
+    ['Unlocked! ✓', null, 'అన్‌లాక్ అయింది! ✓'],
+    ['Wrong MPIN — pins rejected', null, 'తప్పు ఎంపిన్ — పిన్‌లు తిరస్కరించబడ్డాయి'],
+    ['Enter 6-digit SMS OTP', null, '6 అంకెల SMS OTP ఇవ్వండి'],
+    ['Ready — tap Verify OTP', null, 'సిద్ధం — OTP ధృవీకరించు నొక్కండి'],
     ['🔑 Forgot MPIN (SMS OTP)', null, '🔑 ఎంపిన్ మర్చిపోయారా? (SMS OTP)'],
     ['🔑 Reset MPIN via SMS OTP', null, '🔑 SMS OTP ద్వారా ఎంపిన్ రీసెట్'],
     ['SMS OTP is sent first. After 1 minute (60s), you can choose a voice call back if needed.', null, 'ముందుగా SMS OTP పంపబడుతుంది. 1 నిమిషం (60 సెకన్లు) తర్వాత అవసరమైతే వాయిస్ కాల్ బ్యాక్ ఎంచుకోవచ్చు.'],
@@ -3611,6 +3765,7 @@
 
   const R = '₹[\\d.,]+';
   const PATTERNS = [
+    [/^Signing in to (\+91 .+)$/, null, '$1 ఖాతాలోకి సైన్ ఇన్ అవుతున్నారు'],
     [/^Resend \((\d+)s\)$/, null, 'మళ్లీ పంపు ($1s)'],
     [/^✅ SMS OTP sent to \+91 (\d{10}) \(1-min window; call back option unlocks after 60s\)$/, null, '✅ +91 $1 కు SMS OTP పంపబడింది (60 సెకన్ల తర్వాత కాల్ బ్యాక్ ఆప్షన్ వస్తుంది)'],
     [/^📞 Voice call back triggered to \+91 (\d{10}) per your choice$/, null, '📞 మీ ఎంపిక మేరకు +91 $1 కు వాయిస్ కాల్ బ్యాక్ పంపబడింది'],
@@ -6359,6 +6514,195 @@
   document.getElementById('mPhone').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); modalCheckPhone(); } });
   function onModalPhoneInput() { const el = document.getElementById('mPhone'); el.value = el.value.replace(/\D/g, '').slice(0, 10); }
 
+  function formatMaskedPhone(phone) {
+    const p = String(phone || '').replace(/\D/g, '');
+    if (p.length !== 10) return '+91 •••• ••• •••';
+    return `+91 ${p.slice(0, 2)}•• ••• ${p.slice(7)}`;
+  }
+
+  function buildGoldenPadlockSvg(prefix, pinCount) {
+    const chamberLeft = 40;
+    const chamberWidth = 128;
+    const colW = chamberWidth / pinCount;
+    let colsHtml = '';
+    for (let i = 0; i < pinCount; i++) {
+      const cx = chamberLeft + colW * i + colW / 2;
+      const pinW = Math.min(11, Math.max(7, colW - 8));
+      const springX1 = cx - pinW * 0.36;
+      const springX2 = cx + pinW * 0.36;
+      const springD = `M ${cx} 74 L ${springX2} 77 L ${springX1} 80 L ${springX2} 83 L ${springX1} 86 L ${springX2} 89 L ${cx} 92`;
+      colsHtml += `
+        <g>
+          <rect x="${(cx - colW * 0.38).toFixed(1)}" y="66" width="${(colW * 0.76).toFixed(1)}" height="66" rx="3" fill="rgba(18, 12, 4, 0.52)" stroke="rgba(253, 224, 71, 0.22)" stroke-width="0.8"/>
+          <text id="${prefix}Digit_${i}" class="mvv-pin-digit" x="${cx.toFixed(1)}" y="62">•</text>
+          <g id="${prefix}Pin_${i}" class="mvv-pin-unit">
+            <path id="${prefix}Spring_${i}" class="mvv-pin-spring" d="${springD}" fill="none" stroke="#e5e7eb" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="${(cx - pinW / 2).toFixed(1)}" y="91" width="${pinW.toFixed(1)}" height="16" rx="2" fill="url(#${prefix}SteelGrad)" stroke="#4b5563" stroke-width="0.6"/>
+            <polygon points="${(cx - pinW / 2).toFixed(1)},107 ${(cx + pinW / 2).toFixed(1)},107 ${cx.toFixed(1)},113" fill="url(#${prefix}GoldPinGrad)"/>
+            <rect x="${(cx - pinW * 0.42).toFixed(1)}" y="114" width="${(pinW * 0.84).toFixed(1)}" height="14" rx="2" fill="url(#${prefix}GoldPinGrad)" opacity="0.88"/>
+          </g>
+        </g>`;
+    }
+
+    return `
+      <svg class="mvv-padlock-svg" viewBox="0 0 256 186" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${prefix}GoldBody" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="32%" stop-color="#f59e0b"/>
+            <stop offset="72%" stop-color="#d97706"/>
+            <stop offset="100%" stop-color="#92400e"/>
+          </linearGradient>
+          <linearGradient id="${prefix}GoldInner" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#451a03"/>
+            <stop offset="50%" stop-color="#78350f"/>
+            <stop offset="100%" stop-color="#290f02"/>
+          </linearGradient>
+          <linearGradient id="${prefix}ShackleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d97706"/>
+            <stop offset="28%" stop-color="#fef08a"/>
+            <stop offset="55%" stop-color="#f59e0b"/>
+            <stop offset="85%" stop-color="#fef3c7"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+          <linearGradient id="${prefix}SteelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#9ca3af"/>
+            <stop offset="45%" stop-color="#f9fafb"/>
+            <stop offset="100%" stop-color="#6b7280"/>
+          </linearGradient>
+          <linearGradient id="${prefix}GoldPinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d97706"/>
+            <stop offset="50%" stop-color="#fef08a"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Shackle -->
+        <g class="mvv-shackle-group">
+          <path d="M 60 66 L 60 44 C 60 16, 148 16, 148 44 L 148 66" fill="none" stroke="url(#${prefix}ShackleGrad)" stroke-width="15" stroke-linecap="round"/>
+          <path d="M 60 66 L 60 44 C 60 22, 148 22, 148 44 L 148 66" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- Golden Key on Right -->
+        <g class="mvv-key-group">
+          <rect x="174" y="118" width="32" height="11" rx="2" fill="url(#${prefix}GoldBody)" stroke="#78350f" stroke-width="0.9"/>
+          <polygon points="178,118 182,113 186,118 190,114 194,118 198,113 202,118" fill="#fde68a"/>
+          <circle cx="221" cy="123.5" r="16" fill="url(#${prefix}GoldBody)" stroke="#78350f" stroke-width="1.2"/>
+          <circle cx="221" cy="123.5" r="10.5" fill="none" stroke="#fef3c7" stroke-width="1" stroke-dasharray="2 2"/>
+          <circle cx="223" cy="123.5" r="4.2" fill="#fffbeb" stroke="#92400e" stroke-width="1"/>
+          <circle cx="206" cy="113" r="3" fill="#fde68a" stroke="#92400e" stroke-width="0.8"/>
+          <circle cx="206" cy="134" r="3" fill="#fde68a" stroke="#92400e" stroke-width="0.8"/>
+        </g>
+
+        <!-- Padlock Main Golden Body -->
+        <rect x="26" y="48" width="156" height="122" rx="18" fill="url(#${prefix}GoldBody)" stroke="#92400e" stroke-width="1.5"/>
+        <rect x="30" y="52" width="148" height="114" rx="15" fill="none" stroke="#fef3c7" stroke-width="1.1" opacity="0.75"/>
+
+        <!-- Cutaway Chamber Window -->
+        <rect x="37" y="53" width="134" height="92" rx="10" fill="url(#${prefix}GoldInner)" stroke="#fde047" stroke-width="1.4"/>
+        <!-- Shear Line -->
+        <line x1="39" y1="103" x2="169" y2="103" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1" stroke-dasharray="3 2"/>
+
+        <!-- Tumbler Pin Columns -->
+        ${colsHtml}
+
+        <!-- Bottom Engraved Brand Plate -->
+        <rect x="46" y="150" width="116" height="13" rx="6.5" fill="rgba(120, 53, 15, 0.32)" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.8"/>
+        <text x="104" y="159.5" text-anchor="middle" font-size="7.5" font-weight="900" letter-spacing="0.9" fill="#fef3c7">+ MANA VOORI VANTALU +</text>
+      </svg>`;
+  }
+
+  function updatePadlockPins(stageId, prefix, pinCount, rawVal, state = 'idle') {
+    const stage = document.getElementById(stageId);
+    if (!stage) return;
+    if (!stage.dataset.rendered) {
+      stage.innerHTML = buildGoldenPadlockSvg(prefix, pinCount);
+      stage.dataset.rendered = '1';
+    }
+    const clean = String(rawVal || '').replace(/\D/g, '').slice(0, pinCount);
+    stage.classList.toggle('has-digits', clean.length > 0);
+    stage.classList.toggle('verifying', state === 'verifying');
+    stage.classList.toggle('unlocked', state === 'unlocked');
+    stage.classList.toggle('error', state === 'error');
+
+    for (let i = 0; i < pinCount; i++) {
+      const pinEl = document.getElementById(`${prefix}Pin_${i}`);
+      const sprEl = document.getElementById(`${prefix}Spring_${i}`);
+      const digEl = document.getElementById(`${prefix}Digit_${i}`);
+      const filled = i < clean.length;
+      if (pinEl) {
+        const lift = state === 'unlocked' ? -13 : (filled ? -10 : 0);
+        pinEl.style.transform = `translateY(${lift}px)`;
+      }
+      if (sprEl) {
+        sprEl.style.transform = filled || state === 'unlocked' ? 'scaleY(0.56)' : 'scaleY(1)';
+      }
+      if (digEl) {
+        digEl.textContent = filled ? clean[i] : '•';
+        digEl.style.opacity = filled ? '1' : '0.45';
+      }
+    }
+  }
+
+  function setLoginLockVisualState(state, customMsg = null) {
+    const pinVal = (document.getElementById('mLoginPin')?.value || '').trim();
+    updatePadlockPins('loginLockStage', 'lg', 4, pinVal, state);
+    const stEl = document.getElementById('loginLockStatus');
+    const btn = document.getElementById('mLoginSubmitBtn');
+    if (stEl) {
+      stEl.className = 'mvv-lock-status';
+      if (state === 'verifying') {
+        stEl.classList.add('testing');
+        stEl.textContent = customMsg || T('The pins are testing your key...');
+      } else if (state === 'unlocked') {
+        stEl.classList.add('ok');
+        stEl.textContent = customMsg || T('Unlocked! Welcome back ✓');
+      } else if (state === 'error') {
+        stEl.classList.add('err');
+        stEl.textContent = customMsg || T('Wrong MPIN — pins rejected');
+      } else {
+        stEl.textContent = customMsg || T('Enter your 4-digit MPIN to lift the pins');
+      }
+    }
+    if (btn) {
+      btn.classList.remove('is-verifying', 'is-unlocked');
+      if (state === 'verifying') {
+        btn.disabled = true;
+        btn.classList.add('is-verifying');
+        btn.innerHTML = `<span class="mvv-btn-spin"></span> ${esc(T('Verifying...'))}`;
+      } else if (state === 'unlocked') {
+        btn.disabled = true;
+        btn.classList.add('is-unlocked');
+        btn.textContent = T('Unlocked! ✓');
+      } else {
+        btn.disabled = false;
+        btn.textContent = T('Login →');
+      }
+    }
+  }
+
+  function onLoginMpinInput() {
+    const el = document.getElementById('mLoginPin');
+    if (!el) return;
+    el.value = el.value.replace(/\D/g, '').slice(0, 4);
+    setLoginLockVisualState('idle');
+    if (el.value.length === 4 && !loginInFlight) {
+      modalDoLogin();
+    }
+  }
+
+  function onFpOtpCodeInput() {
+    const el = document.getElementById('fpOtpCode');
+    if (!el) return;
+    el.value = el.value.replace(/\D/g, '').slice(0, 6);
+    updatePadlockPins('fpLockStage', 'fp', 6, el.value, 'idle');
+    const stEl = document.getElementById('fpLockStatus');
+    if (stEl) {
+      stEl.className = 'mvv-lock-status';
+      stEl.textContent = el.value.length === 6 ? T('Ready — tap Verify OTP') : T('Enter 6-digit SMS OTP');
+    }
+  }
+
   async function modalCheckPhone() {
     const phone = (document.getElementById('mPhone').value || '').trim();
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit number enter cheyandi');
@@ -6370,8 +6714,12 @@
     if (error) return toast(error.message);
     document.getElementById('modalStepPhone').classList.add('hidden');
     if (data && data.exists) {
+      document.getElementById('mLoginPin').value = '';
+      const subEl = document.getElementById('loginLockPhoneSub');
+      if (subEl) subEl.textContent = T(`Signing in to ${formatMaskedPhone(phone)}`);
       document.getElementById('modalStepLogin').classList.remove('hidden');
-      document.getElementById('mLoginPin')?.focus();
+      setLoginLockVisualState('idle');
+      setTimeout(() => document.getElementById('mLoginPin')?.focus(), 80);
     } else {
       openFullRegisterScreen(phone, false);
     }
@@ -6384,11 +6732,37 @@
     const mpin = (document.getElementById('mLoginPin').value || '').trim();
     if (!/^\d{4}$/.test(mpin)) return toast('4-digit MPIN enter cheyandi');
     loginInFlight = true;
-    const { data, error } = await db.rpc('login_customer_v2', { p_phone: phone, p_mpin: mpin });
+    setLoginLockVisualState('verifying');
+    const minAnimDelay = new Promise(r => setTimeout(r, 480));
+    const [{ data, error }] = await Promise.all([
+      db.rpc('login_customer_v2', { p_phone: phone, p_mpin: mpin }),
+      minAnimDelay
+    ]);
     loginInFlight = false;
-    if (error) { loginCooldownUntil = Date.now() + 2000; return toast(error.message); }
-    if (!data?.success) { loginCooldownUntil = Date.now() + 2000; return toast(data?.error || 'Wrong MPIN', 3500); }
-    if (data.customer?.is_blocked) { closeAuthModal(); return forceLogoutBlockedCustomer(); }
+    if (error) {
+      loginCooldownUntil = Date.now() + 2000;
+      setLoginLockVisualState('error', error.message);
+      return toast(error.message);
+    }
+    if (!data?.success) {
+      loginCooldownUntil = Date.now() + 2000;
+      const errMsg = data?.error || 'Wrong MPIN';
+      setLoginLockVisualState('error', T(errMsg));
+      toast(errMsg, 3500);
+      setTimeout(() => {
+        const pinInp = document.getElementById('mLoginPin');
+        if (pinInp) { pinInp.value = ''; pinInp.focus(); }
+        setLoginLockVisualState('idle');
+      }, 950);
+      return;
+    }
+    if (data.customer?.is_blocked) {
+      setLoginLockVisualState('idle');
+      closeAuthModal();
+      return forceLogoutBlockedCustomer();
+    }
+    setLoginLockVisualState('unlocked');
+    await new Promise(r => setTimeout(r, 520));
     setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
     closeAuthModal();
@@ -8359,6 +8733,11 @@
     const badge = document.getElementById(badgeId);
     const hintEl = document.getElementById(hintId);
     if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+    if (purpose === 'RESET_MPIN') {
+      updatePadlockPins('fpLockStage', 'fp', 6, otp, 'verifying');
+      const fpSt = document.getElementById('fpLockStatus');
+      if (fpSt) { fpSt.className = 'mvv-lock-status testing'; fpSt.textContent = T('The pins are testing your key...'); }
+    }
 
     try {
       const resp = await fetch(OTP_WORKER_URL, {
@@ -8369,6 +8748,11 @@
       const resJson = await resp.json().catch(() => ({}));
       if (btn) { btn.disabled = false; btn.textContent = purpose === 'REGISTER' ? 'Verify' : 'Verify OTP'; }
       if (!resp.ok || !resJson?.success) {
+        if (purpose === 'RESET_MPIN') {
+          updatePadlockPins('fpLockStage', 'fp', 6, otp, 'error');
+          const fpSt = document.getElementById('fpLockStatus');
+          if (fpSt) { fpSt.className = 'mvv-lock-status err'; fpSt.textContent = T('Invalid OTP'); }
+        }
         if (hintEl) hintEl.textContent = '❌ ' + (resJson?.error || 'Invalid OTP');
         return toast(resJson?.error || 'Invalid OTP');
       }
@@ -8378,6 +8762,9 @@
       if (badge) { badge.className = 'badge b-green'; badge.textContent = '✓ Verified'; }
       if (hintEl) hintEl.textContent = '✅ Mobile number verified!';
       if (purpose === 'RESET_MPIN') {
+        updatePadlockPins('fpLockStage', 'fp', 6, otp, 'unlocked');
+        const fpSt = document.getElementById('fpLockStatus');
+        if (fpSt) { fpSt.className = 'mvv-lock-status ok'; fpSt.textContent = T('Unlocked! ✓'); }
         document.getElementById('fpNewPinFields')?.classList.remove('hidden');
         document.getElementById('fpNewPin')?.focus();
       }
@@ -8397,6 +8784,9 @@
     document.getElementById('fpNewPin').value = '';
     document.getElementById('fpConfirmPin').value = '';
     document.getElementById('fpStatusHint').textContent = '';
+    updatePadlockPins('fpLockStage', 'fp', 6, '', 'idle');
+    const fpSt = document.getElementById('fpLockStatus');
+    if (fpSt) { fpSt.className = 'mvv-lock-status'; fpSt.textContent = T('Enter 6-digit SMS OTP'); }
     document.getElementById('forgotMpinOtpModal')?.classList.remove('hidden');
     if (/^\d{10}$/.test(cleanPh)) {
       sendOtpForPurpose('RESET_MPIN', cleanPh, 'fpSendOtpBtn', 'fpStatusHint', 'SMS', 'fpCallbackBtn');
