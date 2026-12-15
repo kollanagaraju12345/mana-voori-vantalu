@@ -3608,15 +3608,16 @@
 
   function applyLanguage() {
     document.documentElement.lang = appLang;
-    trWalk(document.body);
     setDocTitle();
     document.getElementById('langOptTe')?.classList.toggle('selected', appLang === 'te');
     document.getElementById('langOptEn')?.classList.toggle('selected', appLang === 'en');
     syncPopupLanguageBlocks();
+    if (typeof updateAuthUI === 'function') updateAuthUI();
     if (typeof renderHomeCategoryStrip === 'function') renderHomeCategoryStrip();
     if (typeof renderPromoBanners === 'function') renderPromoBanners();
     if (typeof startRotatingSearchPlaceholder === 'function') startRotatingSearchPlaceholder();
     if (typeof hotels !== 'undefined' && hotels.length) {
+      if (typeof renderBestsellerStrip === 'function') renderBestsellerStrip();
       renderHotels();
       handleSearch();
       if (selectedHotel) {
@@ -3626,10 +3627,13 @@
     }
     if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
     updateFloatingCartBar();
+    if (typeof updateLiveOrderFloatBar === 'function') updateLiveOrderFloatBar();
     if (typeof cachedMyOrders !== 'undefined' && customer &&
         document.getElementById('tab-orders')?.classList.contains('active')) {
       renderOrdersTab();
     }
+    // Synchronous full DOM translation AFTER all dynamic sections re-render (0ms instant switch)
+    trWalk(document.body);
   }
 
   function openLangModal() {
@@ -4463,9 +4467,12 @@
       }
     }
     allMenuItems = mRes.data || [];
+    sanitizeCartState();
     renderBestsellerStrip();
     renderHotels();
     if (selectedHotel) renderHotelMenu();
+    updateCartUI();
+    trWalk(document.body);
   }
 
   let pushBannerTimer = null;
@@ -5543,23 +5550,42 @@
   function sanitizeCartState() {
     if (!cart || !Array.isArray(cart.items)) {
       cart = { hotel_id: null, hotel_name: '', items: [] };
+      try { localStorage.removeItem('kfd_cart'); localStorage.removeItem('kfd_cart_owner'); } catch (e) {}
       return;
     }
+    // Wait until menus are loaded before validating against live menu_items
+    if (!allMenuItems || !allMenuItems.length) {
+      const basic = cart.items.filter(r => sanitizeQtyInt(r?.qty) > 0 && Number(r?.price) > 0);
+      if (!basic.length) {
+        cart = { hotel_id: null, hotel_name: '', items: [] };
+        try { localStorage.removeItem('kfd_cart'); localStorage.removeItem('kfd_cart_owner'); } catch (e) {}
+      } else {
+        cart.items = basic;
+      }
+      return;
+    }
+    const prevCount = cart.items.length;
     const cleanItems = [];
     for (const row of cart.items) {
       const qty = sanitizeQtyInt(row?.qty);
       const menuItem = allMenuItems.find(m => m.id === row?.menu_item_id);
-      if (!qty || !menuItem) continue;
+      if (!qty || !menuItem || !menuItem.is_available || Number(menuItem.price) <= 0) continue;
       if (cart.hotel_id && menuItem.hotel_id !== cart.hotel_id) continue;
       cleanItems.push({ menu_item_id: menuItem.id, name: menuItem.name, price: Number(menuItem.price), qty });
     }
     if (!cleanItems.length) {
       cart = { hotel_id: null, hotel_name: '', items: [] };
+      if (prevCount > 0) {
+        try { localStorage.removeItem('kfd_cart'); localStorage.removeItem('kfd_cart_owner'); } catch (e) {}
+      }
     } else {
       const hObj = hotels.find(h => h.id === cart.hotel_id) || hotels.find(h => h.id === allMenuItems.find(m => m.id === cleanItems[0].menu_item_id)?.hotel_id);
       cart.hotel_id = hObj ? hObj.id : cart.hotel_id;
       cart.hotel_name = hObj ? hObj.name : (cart.hotel_name || '');
       cart.items = cleanItems;
+      if (cleanItems.length !== prevCount) {
+        try { localStorage.setItem('kfd_cart', JSON.stringify(cart)); } catch (e) {}
+      }
     }
   }
 
@@ -5640,8 +5666,9 @@
   }
 
   function updateCartUI() {
-    const totalQty = cart.items.reduce((s, i) => s + i.qty, 0);
-    const badge = document.getElementById('navCartBadge') || {};
+    sanitizeCartState();
+    const totalQty = cart.items.reduce((s, i) => s + sanitizeQtyInt(i.qty), 0);
+    const badge = document.getElementById('navCartBadge');
     if (badge) {
       if (totalQty > 0) { badge.textContent = totalQty; badge.classList.remove('hidden'); }
       else badge.classList.add('hidden');
@@ -5652,10 +5679,16 @@
 
   function updateFloatingCartBar() {
     const bar = document.getElementById('floatingCartBar');
+    if (!bar) return;
     const isCartTab = document.getElementById('tab-cart').classList.contains('active');
-    const totalQty = cart.items.reduce((s, i) => s + i.qty, 0);
-    if (totalQty > 0 && !isCartTab) {
-      const bill = getBillBreakdown();
+    if (!allMenuItems || !allMenuItems.length) {
+      bar.classList.add('hidden');
+      updateFloatingMenuBtn();
+      return;
+    }
+    const bill = getBillBreakdown();
+    const totalQty = cart.items.reduce((s, i) => s + sanitizeQtyInt(i.qty), 0);
+    if (totalQty > 0 && bill.subtotal > 0 && !isCartTab) {
       document.getElementById('floatCartCount').textContent = `${totalQty} Item${totalQty > 1 ? 's' : ''}`;
       document.getElementById('floatCartTotal').textContent = inr(bill.subtotal);
       document.getElementById('floatCartHotel').textContent = displayEntityName(cart.hotel_name);
@@ -5770,7 +5803,7 @@
 
     document.getElementById('billGrandTotal').textContent = inr(bill.grandTotal);
     const totalSaved = Number((bill.couponSavings || 0) + (bill.deliveryFeeWaived ? bill.baseDeliveryFee : 0) + (bill.platformFeeWaived ? bill.basePlatformFee : 0));
-    let savEl = document.getElementById('billTotalSavingsBanner') || {};
+    let savEl = document.getElementById('billTotalSavingsBanner');
     if (!savEl && document.getElementById('billGrandTotal')?.parentElement) {
       savEl = document.createElement('div');
       savEl.id = 'billTotalSavingsBanner';
