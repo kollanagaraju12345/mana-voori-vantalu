@@ -1625,6 +1625,59 @@
     }
     @keyframes mvvSpin { to { transform: rotate(360deg); } }
 
+    /* Fresh Centered Floating Popup for Login / Auth Modal */
+    #authModal.modal-backdrop {
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 14px !important;
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    #authModal .modal-sheet.mvv-fresh-popup {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px !important;
+      padding: 20px 18px 22px;
+      margin: auto;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      box-shadow: 0 24px 56px rgba(17, 24, 39, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      animation: mvvFreshPopIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+    }
+    @keyframes mvvFreshPopIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .mvv-popup-close-btn {
+      position: absolute; top: 14px; right: 14px; z-index: 5;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #f3f4f6; border: 1px solid #e5e7eb; color: #374151;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mvv-popup-close-btn:active { transform: scale(0.92); background: #e5e7eb; }
+    .mvv-pin-input-wrap.phone-mode {
+      display: flex; align-items: center;
+      border: 1.5px solid #d1d5db; border-radius: 13px; background: #f9fafb;
+      padding: 0 12px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .mvv-pin-input-wrap.phone-mode:focus-within {
+      background: #fff; border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+    }
+    .mvv-phone-prefix {
+      font-size: 16px; font-weight: 800; color: #374151;
+      padding-right: 9px; border-right: 1.5px solid #e5e7eb;
+      user-select: none; flex-shrink: 0;
+    }
+    .mvv-pin-input-wrap.phone-mode input {
+      border: none !important; background: transparent !important; box-shadow: none !important;
+      font-size: 18px; font-weight: 800; letter-spacing: 2.5px;
+      padding: 12px 8px; text-align: center;
+    }
+
+
   </style>
 </head>
 <body>
@@ -2533,21 +2586,33 @@
 </div>
 
 
-<!-- AUTH MODAL -->
+<!-- AUTH MODAL (FRESH CENTERED POPUP WITH UNIFIED GOLDEN PADLOCK THEME) -->
 <div id="authModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuthModal()">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:18px; font-weight:800;">Customer Login / Signup</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeAuthModal()">✕</button>
-    </div>
+  <div class="modal-sheet mvv-fresh-popup">
+    <button type="button" class="mvv-popup-close-btn" onclick="closeAuthModal()" aria-label="Close">✕</button>
 
     <div id="modalStepPhone">
-      <div class="field">
-        <label>10-Digit Mobile Number *</label>
-        <input type="tel" inputmode="numeric" id="mPhone" maxlength="10" placeholder="9876543210" oninput="onModalPhoneInput()" />
+      <div class="mvv-lock-card">
+        <div class="mvv-lock-pill">🍲 Two-step sign-in</div>
+        <div class="mvv-lock-title">Customer Login / Signup</div>
+        <div class="mvv-lock-sub">Enter your 10-digit mobile number</div>
+
+        <!-- 10-Pin Golden Cutaway Padlock & Key -->
+        <div class="mvv-padlock-stage" id="phoneLockStage" onclick="document.getElementById('mPhone')?.focus()"></div>
+
+        <div class="mvv-lock-status" id="phoneLockStatus">Enter 10-digit mobile to lift the pins</div>
+
+        <div class="mvv-pin-input-wrap phone-mode">
+          <span class="mvv-phone-prefix">+91</span>
+          <input type="tel" inputmode="numeric" id="mPhone" maxlength="10" placeholder="9876543210" autocomplete="tel-national" oninput="onModalPhoneInput()" />
+        </div>
+
+        <button type="button" class="mvv-verify-pill-btn" id="mCheckBtn" onclick="modalCheckPhone()">
+          Continue →
+        </button>
       </div>
-      <button class="btn btn-primary btn-block" id="mCheckBtn" onclick="modalCheckPhone()">Continue →</button>
-      <div style="margin-top:14px; text-align:center; font-size:12px;">
+
+      <div style="margin-top:12px; text-align:center; font-size:12px;">
         <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy.html', 'Privacy Policy')">Privacy Policy</span> •
         <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('customer_terms.html', 'Terms & Conditions')">Terms &amp; Conditions</span>
       </div>
@@ -3122,6 +3187,9 @@
     // ---- V5 Support Center Bilingual Strings ----
     // ---- V7 Platform Fee & Coupon Bilingual Strings ----
     // ---- OTP, Forgot MPIN, Promo Banners & Popular Dishes (100% Bilingual) ----
+    ['Enter your 10-digit mobile number', null, 'మీ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి'],
+    ['Enter 10-digit mobile to lift the pins', null, 'పిన్‌లు పైకి లేవడానికి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి'],
+    ['Ready — tap Continue →', null, 'సిద్ధం — కొనసాగించండి → నొక్కండి'],
     ['🍲 Two-step sign-in', null, '🍲 టూ-స్టెప్ సైన్-ఇన్'],
     ['Enter your MPIN', null, 'మీ ఎంపిన్ నమోదు చేయండి'],
     ['Enter your 4-digit MPIN to lift the pins', null, 'పిన్‌లు పైకి లేవడానికి మీ 4 అంకెల ఎంపిన్ ఇవ్వండి'],
@@ -6504,15 +6572,70 @@
     if (data.customer.force_pin_change) openChangeMpinModal(true);
   }
 
-  function openAuthModal() { resetAuthModal(); document.getElementById('authModal').classList.remove('hidden'); }
+  function setPhoneLockVisualState(state, customMsg = null) {
+    const phVal = (document.getElementById('mPhone')?.value || '').trim();
+    updatePadlockPins('phoneLockStage', 'ph', 10, phVal, state);
+    const stEl = document.getElementById('phoneLockStatus');
+    const btn = document.getElementById('mCheckBtn');
+    if (stEl) {
+      stEl.className = 'mvv-lock-status';
+      if (state === 'verifying') {
+        stEl.classList.add('testing');
+        stEl.textContent = customMsg || T('The pins are testing your key...');
+      } else if (state === 'unlocked') {
+        stEl.classList.add('ok');
+        stEl.textContent = customMsg || T('Unlocked! ✓');
+      } else if (state === 'error') {
+        stEl.classList.add('err');
+        stEl.textContent = customMsg || T('Exact 10-digit number enter cheyandi');
+      } else {
+        stEl.textContent = customMsg || (phVal.length === 10
+          ? T('Ready — tap Continue →')
+          : T('Enter 10-digit mobile to lift the pins'));
+      }
+    }
+    if (btn) {
+      btn.classList.remove('is-verifying', 'is-unlocked');
+      if (state === 'verifying') {
+        btn.disabled = true;
+        btn.classList.add('is-verifying');
+        btn.innerHTML = `<span class="mvv-btn-spin"></span> ${esc(T('Checking...'))}`;
+      } else if (state === 'unlocked') {
+        btn.disabled = true;
+        btn.classList.add('is-unlocked');
+        btn.textContent = T('Unlocked! ✓');
+      } else {
+        btn.disabled = false;
+        btn.textContent = T('Continue →');
+      }
+    }
+  }
+
+  function openAuthModal() {
+    resetAuthModal();
+    const modal = document.getElementById('authModal');
+    const sheet = modal?.querySelector('.modal-sheet');
+    if (sheet) {
+      sheet.style.animation = 'none';
+      void sheet.offsetWidth;
+      sheet.style.animation = '';
+    }
+    modal?.classList.remove('hidden');
+  }
   function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
   function resetAuthModal() {
     document.getElementById('modalStepPhone').classList.remove('hidden');
     document.getElementById('modalStepLogin').classList.add('hidden');
     document.getElementById('modalStepRegister').classList.add('hidden');
+    setPhoneLockVisualState('idle');
   }
   document.getElementById('mPhone').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); modalCheckPhone(); } });
-  function onModalPhoneInput() { const el = document.getElementById('mPhone'); el.value = el.value.replace(/\D/g, '').slice(0, 10); }
+  function onModalPhoneInput() {
+    const el = document.getElementById('mPhone');
+    if (!el) return;
+    el.value = el.value.replace(/\D/g, '').slice(0, 10);
+    setPhoneLockVisualState('idle');
+  }
 
   function formatMaskedPhone(phone) {
     const p = String(phone || '').replace(/\D/g, '');
@@ -6527,14 +6650,15 @@
     let colsHtml = '';
     for (let i = 0; i < pinCount; i++) {
       const cx = chamberLeft + colW * i + colW / 2;
-      const pinW = Math.min(11, Math.max(7, colW - 8));
+      const pinW = pinCount >= 8 ? 6.2 : Math.min(11, Math.max(7, colW - 8));
+      const digitFontStyle = pinCount >= 8 ? ' style="font-size:9px;"' : '';
       const springX1 = cx - pinW * 0.36;
       const springX2 = cx + pinW * 0.36;
-      const springD = `M ${cx} 74 L ${springX2} 77 L ${springX1} 80 L ${springX2} 83 L ${springX1} 86 L ${springX2} 89 L ${cx} 92`;
+      const springD = `M ${cx.toFixed(1)} 74 L ${springX2.toFixed(1)} 77 L ${springX1.toFixed(1)} 80 L ${springX2.toFixed(1)} 83 L ${springX1.toFixed(1)} 86 L ${springX2.toFixed(1)} 89 L ${cx.toFixed(1)} 92`;
       colsHtml += `
         <g>
-          <rect x="${(cx - colW * 0.38).toFixed(1)}" y="66" width="${(colW * 0.76).toFixed(1)}" height="66" rx="3" fill="rgba(18, 12, 4, 0.52)" stroke="rgba(253, 224, 71, 0.22)" stroke-width="0.8"/>
-          <text id="${prefix}Digit_${i}" class="mvv-pin-digit" x="${cx.toFixed(1)}" y="62">•</text>
+          <rect x="${(cx - colW * 0.40).toFixed(1)}" y="66" width="${(colW * 0.80).toFixed(1)}" height="66" rx="3" fill="rgba(18, 12, 4, 0.52)" stroke="rgba(253, 224, 71, 0.22)" stroke-width="0.8"/>
+          <text id="${prefix}Digit_${i}" class="mvv-pin-digit"${digitFontStyle} x="${cx.toFixed(1)}" y="62">•</text>
           <g id="${prefix}Pin_${i}" class="mvv-pin-unit">
             <path id="${prefix}Spring_${i}" class="mvv-pin-spring" d="${springD}" fill="none" stroke="#e5e7eb" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
             <rect x="${(cx - pinW / 2).toFixed(1)}" y="91" width="${pinW.toFixed(1)}" height="16" rx="2" fill="url(#${prefix}SteelGrad)" stroke="#4b5563" stroke-width="0.6"/>
@@ -6705,13 +6829,27 @@
 
   async function modalCheckPhone() {
     const phone = (document.getElementById('mPhone').value || '').trim();
-    if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit number enter cheyandi');
+    if (!/^\d{10}$/.test(phone)) {
+      setPhoneLockVisualState('error', T('Exact 10-digit number enter cheyandi'));
+      setTimeout(() => setPhoneLockVisualState('idle'), 900);
+      return toast('Exact 10-digit number enter cheyandi');
+    }
     const btn = document.getElementById('mCheckBtn');
-    if (btn.disabled) return;
-    btn.disabled = true; btn.textContent = 'Checking...';
-    const { data, error } = await db.rpc('check_customer_phone_v2', { p_phone: phone });
-    btn.disabled = false; btn.textContent = 'Continue →';
-    if (error) return toast(error.message);
+    if (btn && btn.disabled) return;
+    setPhoneLockVisualState('verifying');
+    const minAnim = new Promise(r => setTimeout(r, 380));
+    const [{ data, error }] = await Promise.all([
+      db.rpc('check_customer_phone_v2', { p_phone: phone }),
+      minAnim
+    ]);
+    if (error) {
+      setPhoneLockVisualState('error', error.message);
+      setTimeout(() => setPhoneLockVisualState('idle'), 1100);
+      return toast(error.message);
+    }
+    setPhoneLockVisualState('unlocked');
+    await new Promise(r => setTimeout(r, 340));
+    setPhoneLockVisualState('idle');
     document.getElementById('modalStepPhone').classList.add('hidden');
     if (data && data.exists) {
       document.getElementById('mLoginPin').value = '';
