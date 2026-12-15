@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -706,6 +707,18 @@
       <div id="settingsMenuPage">
         <div class="section-title"><span>⚙️ Admin Settings</span></div>
         <div class="settings-menu-card">
+          <!-- 0. UPI & QR PAYMENTS (MANUAL + 1-CLICK SWITCH + MACRODROID) -->
+          <div class="settings-menu-row" onclick="openAdminSettingPage('upi', '💳 UPI &amp; QR Payments')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#dcfce7; border-color:#86efac;">💳</div>
+              <div class="settings-menu-title">UPI &amp; QR Payments</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-green" id="setUpiActiveBadge">Paytm</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
           <!-- 1. CUSTOMER SUPPORT CHAT -->
           <div class="settings-menu-row" onclick="openAdminSettingPage('support', '💬 Customer Support Chat')">
             <div class="settings-menu-left">
@@ -840,6 +853,132 @@
         <div class="settings-detail-hdr">
           <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSettingPage()">← Settings</button>
           <h3 id="settingsDetailTitle">Setting</h3>
+        </div>
+
+        <!-- SUB-PAGE: UPI & QR PAYMENTS -->
+        <div id="setPage-upi" class="set-subpage hidden">
+          <!-- Live Active UPI & 1-Click Switch -->
+          <div class="card" style="border:1.5px solid #86efac; background:#f0fdf4;">
+            <div class="card-hdr">
+              <div>
+                <h4 style="color:#166534;">💳 Active Payment Account</h4>
+                <div style="font-size:12px; color:#14532d; margin-top:2px;" id="admActiveUpiSummary">Loading...</div>
+              </div>
+              <span class="badge b-green" id="admActiveQrModeBadge">DYNAMIC QR</span>
+            </div>
+
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:10px 0 12px;">
+              <div id="admActiveQrPreview" style="width:128px; height:128px; background:#fff; border:1px solid #86efac; border-radius:10px; display:flex; align-items:center; justify-content:center; padding:6px; flex-shrink:0; overflow:hidden;"></div>
+              <div style="flex:1; min-width:170px;">
+                <div style="font-size:11.5px; font-weight:700; color:#166534; margin-bottom:6px;">⚡ 1-Click Switch (Downtime Backup):</div>
+                <div style="display:grid; gap:7px;">
+                  <button type="button" class="btn btn-green btn-sm btn-block" id="btnSwitchPrimaryUpi" onclick="switchAdminUpiSlot('PRIMARY')">✓ Use Primary (Paytm Business)</button>
+                  <button type="button" class="btn btn-blue btn-sm btn-block" id="btnSwitchBackupUpi" onclick="switchAdminUpiSlot('BACKUP')">🔄 Switch to Backup (PhonePe Business)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual UPI ID & Static/Dynamic QR Setup -->
+          <div class="card">
+            <div class="card-hdr">
+              <h4>⚙️ Manual UPI &amp; QR Setup</h4>
+              <span class="badge b-orange">ADMIN ONLY</span>
+            </div>
+            <form id="admUpiSettingsForm" class="form-grid" onsubmit="saveAdminUpiSettings(event)">
+              <div class="field">
+                <label>QR Mode Shown to Customers *</label>
+                <select id="upiQrModeSelect">
+                  <option value="DYNAMIC">Dynamic QR (Auto Amount-Locked from Active UPI ID — Recommended)</option>
+                  <option value="STATIC">Uploaded Static QR Image (Fallback to Dynamic if no image)</option>
+                </select>
+              </div>
+
+              <!-- Primary Slot -->
+              <div style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:11px;">
+                <strong style="font-size:13px; color:var(--primary-dark); display:block; margin-bottom:8px;">1. Primary Slot (Paytm Business)</strong>
+                <div class="form-grid two">
+                  <div class="field">
+                    <label>Display Label</label>
+                    <input type="text" id="upiPrimaryLabel" placeholder="Paytm Business" value="Paytm Business" />
+                  </div>
+                  <div class="field">
+                    <label>Primary UPI ID *</label>
+                    <input type="text" id="upiPrimaryId" placeholder="yourname@ptaxis" required />
+                  </div>
+                </div>
+                <div class="field" style="margin-top:8px;">
+                  <label>Primary Static QR Image (Optional)</label>
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="file" id="upiPrimaryQrFile" accept="image/*" style="flex:1; min-width:170px;" />
+                    <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="clearUpiQrSlot('PRIMARY')">✕ Clear QR</button>
+                  </div>
+                  <div id="upiPrimaryQrStatus" style="font-size:11px; color:var(--muted); margin-top:4px;">No custom QR uploaded</div>
+                </div>
+              </div>
+
+              <!-- Backup Slot -->
+              <div style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:11px;">
+                <strong style="font-size:13px; color:var(--blue); display:block; margin-bottom:8px;">2. Backup Slot (PhonePe Business — Evening Backup)</strong>
+                <div class="form-grid two">
+                  <div class="field">
+                    <label>Display Label</label>
+                    <input type="text" id="upiBackupLabel" placeholder="PhonePe Business" value="PhonePe Business" />
+                  </div>
+                  <div class="field">
+                    <label>Backup UPI ID</label>
+                    <input type="text" id="upiBackupId" placeholder="yourname@ybl" />
+                  </div>
+                </div>
+                <div class="field" style="margin-top:8px;">
+                  <label>Backup Static QR Image (Optional)</label>
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="file" id="upiBackupQrFile" accept="image/*" style="flex:1; min-width:170px;" />
+                    <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="clearUpiQrSlot('BACKUP')">✕ Clear QR</button>
+                  </div>
+                  <div id="upiBackupQrStatus" style="font-size:11px; color:var(--muted); margin-top:4px;">No custom QR uploaded</div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="admUpiSaveBtn">💾 Save UPI &amp; QR Settings ✓</button>
+            </form>
+          </div>
+
+          <!-- Secure MacroDroid Auto-Accept Key (Stored in Locked Admin Table, NEVER exposed to Customer App) -->
+          <div class="card" style="border:1.5px solid #93c5fd; background:#eff6ff;">
+            <div class="card-hdr">
+              <h4 style="color:#1e40af;">🤖 MacroDroid Auto-Accept Security</h4>
+              <span class="badge b-blue">LOCKED</span>
+            </div>
+            <p style="font-size:12px; color:#1e3a8a; margin-bottom:8px;">
+              Secret key is stored in <code>private_admin_secrets</code> (blocked from Customer App &amp; anonymous users).
+            </p>
+            <div class="field" style="margin-bottom:8px;">
+              <label>Webhook URL (MacroDroid POST)</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="admMacroUrl" readonly value="https://hhnayyaiilzbhmkzrcio.supabase.co/rest/v1/rpc/macrodroid_auto_accept_upi" style="font-size:11.5px; background:#fff;" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText(document.getElementById('admMacroUrl').value); toast('Webhook URL copied ✓')">Copy</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label>MacroDroid Secret Key</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <input type="password" id="admMacroSecret" readonly placeholder="Loading..." style="flex:1; min-width:140px; font-weight:700; background:#fff;" />
+                <button type="button" class="btn btn-outline btn-sm" id="admMacroToggleBtn" onclick="toggleMacroSecretVisibility()">👁️ Show</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyMacroSecret()">Copy</button>
+                <button type="button" class="btn btn-dark btn-sm" onclick="rotateMacroSecret()">↻ Rotate</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent MacroDroid Auto-Accept Webhook Logs -->
+          <div class="card">
+            <div class="card-hdr">
+              <h4>🧾 Recent Auto-Accept Payment Logs</h4>
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadUpiWebhookLogs()">↻ Refresh</button>
+            </div>
+            <div id="admUpiLogsList"><div class="empty-msg" style="padding:10px;">Loading logs...</div></div>
+          </div>
         </div>
 
         <!-- SUB-PAGE: AUDIT LOGS -->
@@ -1305,8 +1444,8 @@
           <div class="card">
         <h4 style="margin-bottom:8px;">Legal &amp; Play Store Links</h4>
         <div class="row-actions">
-          <a class="btn btn-outline btn-sm" href="../privacy.html" target="_blank">📄 Privacy Policy</a>
-          <a class="btn btn-outline btn-sm" href="../terms.html" target="_blank">📜 Terms &amp; Conditions</a>
+          <a class="btn btn-outline btn-sm" href="../privacy.html" target="_blank" rel="noopener noreferrer">📄 Privacy Policy</a>
+          <a class="btn btn-outline btn-sm" href="../terms.html" target="_blank" rel="noopener noreferrer">📜 Terms &amp; Conditions</a>
         </div>
       </div>
         </div>
@@ -1511,6 +1650,13 @@
   function esc(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
+  function escJs(str) {
+    return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\r?\n/g, ' ');
+  }
+  function safeHttpUrl(raw) {
+    const s = String(raw || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '#';
+  }
   function inr(n) {
     return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
@@ -1644,7 +1790,7 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText('${esc(entry.pin)}'); toast('Copied ${esc(entry.pin)} ✓')">Copy</button>
           </div>
         </div>
-        <a class="btn btn-green btn-sm" target="_blank" href="${entry.waUrl}">📲 Send WhatsApp</a>
+        <a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="${entry.waUrl}">📲 Send WhatsApp</a>
       </div>`;
   }
 
@@ -1887,6 +2033,9 @@
 
   async function logoutAdmin() {
     try { await db.removeAllChannels(); } catch (_) {}
+    cachedOrders = []; cachedCustomers = []; cachedRiders = []; cachedHotels = [];
+    cachedAuditLogs = []; cachedSupportChats = [];
+    try { localStorage.removeItem(LS_PUSH_HISTORY); } catch (_) {}
     await db.auth.signOut();
     location.reload();
   }
@@ -1915,7 +2064,8 @@
       loadBusinessTaxProfile(),
       loadAdminSupportChats(),
       loadAdminCoupons(),
-      loadAdminBanners()
+      loadAdminBanners(),
+      loadAdminUpiConfig()
     ]);
     subscribeRealtime();
   }
@@ -1996,6 +2146,7 @@
       loadAdminSupportChats();
       if (activeSettingPage === 'users') loadCustomers();
       if (activeSettingPage === 'support' && activeSupportChatId) loadAdminSupportMessages(activeSupportChatId);
+      if (activeSettingPage === 'upi') { loadAdminUpiConfig(); loadUpiWebhookLogs(); }
     }
   }
 
@@ -2165,7 +2316,7 @@
       const upiVerifyBanner = isUpiSubmitted ? `
         <div style="background:#fef3c7; border:1.5px solid #f59e0b; border-radius:10px; padding:10px 11px; margin-bottom:10px;">
           <div style="font-size:12px; font-weight:800; color:#92400e; margin-bottom:6px;">
-            ⚠️ UPI PAYMENT SUBMITTED — VERIFY ${inr(o.customer_total)} (kolla.ai@ptaxis)
+            ⚠️ UPI PAYMENT SUBMITTED — VERIFY ${inr(o.customer_total)} (${esc(activeUpiConfig.active_upi_id || "Active UPI")})
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="confirmUpiPayment('${o.id}')">✓ Payment Received — Send to Hotel</button>
@@ -2208,7 +2359,7 @@
           <div><strong>🍽️ ${esc(o.hotels?.name || 'Hotel')}</strong> ${o.hotels?.phone ? `— <a href="tel:${esc(o.hotels.phone)}">${esc(o.hotels.phone)}</a>` : ''}</div>
           ${riderInfoLine}
           <div>👤 ${esc(o.customer_name)} — <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a> ${custBadge}</div>
-          <div>📍 ${esc(o.delivery_address)} ${o.location_url ? `<a href="${esc(o.location_url)}" target="_blank" style="color:var(--blue); font-weight:600;">[Map ↗]</a>` : ''}</div>
+          <div>📍 ${esc(o.delivery_address)} ${o.location_url ? `<a href="${esc(safeHttpUrl(o.location_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:600;">[Map ↗]</a>` : ''}</div>
         </div>
 
         <div class="items-box">${itemsHtml || 'No items found'}</div>
@@ -3318,7 +3469,7 @@
           </div>
           <div class="order-meta">
             <div>FSSAI: <strong>${esc(h.fssai_number || 'N/A')}</strong> | Area: <strong>${esc(h.area || '-')}</strong></div>
-            ${h.location_url ? `<div>📍 <a href="${esc(h.location_url)}" target="_blank" style="color:var(--blue); font-weight:700;">Open Kitchen GPS Location ↗</a></div>` : ''}
+            ${h.location_url ? `<div>📍 <a href="${esc(safeHttpUrl(h.location_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:700;">Open Kitchen GPS Location ↗</a></div>` : ''}
           </div>
           <div class="row-actions">
             <button class="btn btn-green btn-sm" onclick="decideHotelApproval('${h.id}', 'APPROVED')">✓ Approve &amp; Configure Settings</button>
@@ -3350,7 +3501,7 @@
       const key = 'HOTEL_' + h.id;
       const stats = getHotelRatingStats(h.id);
       const ratingBadge = stats.count
-        ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('HOTEL','${h.id}','${esc(h.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
+        ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('HOTEL','${h.id}','${escJs(h.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
         : `<span class="badge b-gray">⭐ New</span>`;
       const needsSetup = !h.is_blocked && h.approval_status === 'APPROVED' && !isHotelConfigured(h);
       const noOrder30 = !h.is_blocked && !needsSetup && isHotelInactive(h);
@@ -3376,7 +3527,7 @@
         <div class="row-actions" style="margin-bottom:8px;">
           <input type="text" id="hpin-${h.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
           <button class="btn btn-blue btn-sm" onclick="resetHotelPin('${h.id}')">🔑 Reset PIN</button>
-          <button class="btn btn-outline btn-sm" onclick="openEntityReviewsModal('HOTEL','${h.id}','${esc(h.name)}')">⭐ Reviews (${stats.count})</button>
+          <button class="btn btn-outline btn-sm" onclick="openEntityReviewsModal('HOTEL','${h.id}','${escJs(h.name)}')">⭐ Reviews (${stats.count})</button>
         </div>
         <div id="tmpbox-${key}" style="margin-bottom:8px;">${renderTempPinBoxHtml(key)}</div>
         <div class="row-actions">
@@ -3734,10 +3885,10 @@
             <span class="badge b-orange">TODAY'S REQUEST</span>
           </div>
           <div class="kyc-grid">
-            ${r.selfie_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.selfie_url))}" alt="Selfie"/><a href="${esc(kycUrl(r.selfie_url))}" target="_blank">🤳 Live Selfie ↗</a></div>` : ''}
-            ${r.aadhaar_front_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.aadhaar_front_url))}" alt="ID Front"/><a href="${esc(kycUrl(r.aadhaar_front_url))}" target="_blank">🪪 ID Front ↗</a></div>` : ''}
-            ${r.aadhaar_back_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.aadhaar_back_url))}" alt="ID Back"/><a href="${esc(kycUrl(r.aadhaar_back_url))}" target="_blank">🪪 ID Back ↗</a></div>` : ''}
-            ${r.dl_photo_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.dl_photo_url))}" alt="DL"/><a href="${esc(kycUrl(r.dl_photo_url))}" target="_blank">🏍️ Driving Lic ↗</a></div>` : ''}
+            ${r.selfie_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.selfie_url))}" alt="Selfie"/><a href="${esc(kycUrl(r.selfie_url))}" target="_blank" rel="noopener noreferrer">🤳 Live Selfie ↗</a></div>` : ''}
+            ${r.aadhaar_front_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.aadhaar_front_url))}" alt="ID Front"/><a href="${esc(kycUrl(r.aadhaar_front_url))}" target="_blank" rel="noopener noreferrer">🪪 ID Front ↗</a></div>` : ''}
+            ${r.aadhaar_back_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.aadhaar_back_url))}" alt="ID Back"/><a href="${esc(kycUrl(r.aadhaar_back_url))}" target="_blank" rel="noopener noreferrer">🪪 ID Back ↗</a></div>` : ''}
+            ${r.dl_photo_url ? `<div class="kyc-thumb"><img src="${esc(kycUrl(r.dl_photo_url))}" alt="DL"/><a href="${esc(kycUrl(r.dl_photo_url))}" target="_blank" rel="noopener noreferrer">🏍️ Driving Lic ↗</a></div>` : ''}
           </div>
           <div class="row-actions">
             <button class="btn btn-green btn-sm" onclick="decideRiderKyc('${r.id}', 'APPROVED')">✓ Approve Rider</button>
@@ -3769,7 +3920,7 @@
       const key = 'RIDER_' + r.id;
       const stats = getRiderRatingStats(r.id);
       const ratingBadge = stats.count
-        ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('RIDER','${r.id}','${esc(r.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
+        ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('RIDER','${r.id}','${escJs(r.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
         : `<span class="badge b-gray">⭐ New</span>`;
       const inactive15d = !r.is_blocked && isRiderInactive(r);
 
@@ -3792,7 +3943,7 @@
         <div class="row-actions" style="margin-bottom:8px;">
           <input type="text" id="rpin-${r.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:145px; padding:6px 10px;" />
           <button class="btn btn-blue btn-sm" onclick="resetRiderPin('${r.id}')">🔑 Reset PIN</button>
-          <button class="btn btn-outline btn-sm" onclick="openEntityReviewsModal('RIDER','${r.id}','${esc(r.name)}')">⭐ Reviews (${stats.count})</button>
+          <button class="btn btn-outline btn-sm" onclick="openEntityReviewsModal('RIDER','${r.id}','${escJs(r.name)}')">⭐ Reviews (${stats.count})</button>
         </div>
         <div id="tmpbox-${key}" style="margin-bottom:8px;">${renderTempPinBoxHtml(key)}</div>
         <div class="row-actions">
@@ -4094,7 +4245,7 @@
           ${distTxt ? `<div style="font-size:11.5px; color:var(--muted); margin-top:2px;">📏 ${esc(distTxt)}</div>` : ''}
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
-          ${hasCoords ? `<a href="${esc(mapUrl)}" target="_blank" class="btn btn-outline btn-sm" style="color:var(--blue); border-color:#93c5fd; padding:4px 9px; font-size:11.5px;">🗺️ Map ↗</a>` : ''}
+          ${hasCoords ? `<a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="color:var(--blue); border-color:#93c5fd; padding:4px 9px; font-size:11.5px;">🗺️ Map ↗</a>` : ''}
           <span class="badge b-blue" style="font-size:12px;">${item.count} ${item.count === 1 ? 'Request' : 'Requests'}</span>
         </div>
       </div>`;
@@ -5276,6 +5427,7 @@
     else if (pageKey === 'banners') loadAdminBanners();
     else if (pageKey === 'deletes') loadDeleteRequests();
     else if (pageKey === 'areas') loadAreaRequests();
+    else if (pageKey === 'upi') { loadAdminUpiConfig(); loadMacroSecret(); loadUpiWebhookLogs(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -5648,7 +5800,7 @@
           <button type="button" class="btn ${c.is_active ? 'btn-outline' : 'btn-green'} btn-sm" onclick="toggleAdminCoupon('${c.id}', ${!c.is_active})">
             ${c.is_active ? '⏸️ Turn OFF' : '✓ Turn ON'}
           </button>
-          <button type="button" class="btn btn-red btn-sm" onclick="deleteAdminCoupon('${c.id}', '${esc(c.code)}')">🗑️ Delete</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="deleteAdminCoupon('${c.id}', '${escJs(c.code)}')">🗑️ Delete</button>
         </div>
       </div>`;
     }).join('');
@@ -5862,7 +6014,7 @@
           <button type="button" class="btn ${b.is_active ? 'btn-outline' : 'btn-green'} btn-sm" onclick="toggleAdminBanner('${b.id}', ${!b.is_active})">
             ${b.is_active ? '⏸️ Turn OFF' : '✓ Turn ON'}
           </button>
-          <button type="button" class="btn btn-red btn-sm" onclick="deleteAdminBanner('${b.id}', '${esc(b.title)}')">🗑️ Delete</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="deleteAdminBanner('${b.id}', '${escJs(b.title)}')">🗑️ Delete</button>
         </div>
       </div>`;
     }).join('');
@@ -5952,6 +6104,294 @@
       toast('Banner deleted 🗑️');
       loadAdminBanners();
     }, 'btn-red', 'Delete Banner');
+  }
+
+
+
+  // =====================================================================
+  // V21: MANUAL UPI & QR PAYMENTS + 1-CLICK SWITCH + SECURE MACRODROID
+  // =====================================================================
+  let activeUpiConfig = {
+    primary_upi_id: 'kolla.ai@ptaxis',
+    primary_upi_label: 'Paytm Business',
+    primary_qr_url: '',
+    backup_upi_id: '',
+    backup_upi_label: 'PhonePe Business',
+    backup_qr_url: '',
+    active_upi_id: 'kolla.ai@ptaxis',
+    active_upi_label: 'Paytm Business',
+    active_qr_url: '',
+    qr_mode: 'DYNAMIC'
+  };
+
+  function isValidVpa(vpa) {
+    return /^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,32}$/.test(String(vpa || '').trim());
+  }
+
+  function renderAdminActiveQrPreview() {
+    const box = document.getElementById('admActiveQrPreview');
+    const sum = document.getElementById('admActiveUpiSummary');
+    const modeBadge = document.getElementById('admActiveQrModeBadge');
+    const menuBadge = document.getElementById('setUpiActiveBadge');
+    if (sum) {
+      sum.innerHTML = `<strong>${esc(activeUpiConfig.active_upi_label || 'UPI')}</strong> • <code>${esc(activeUpiConfig.active_upi_id || '-')}</code>`;
+    }
+    if (modeBadge) {
+      modeBadge.textContent = activeUpiConfig.qr_mode === 'STATIC' ? 'STATIC QR' : 'DYNAMIC QR';
+      modeBadge.className = 'badge ' + (activeUpiConfig.qr_mode === 'STATIC' ? 'b-blue' : 'b-green');
+    }
+    if (menuBadge) {
+      const shortLbl = (activeUpiConfig.active_upi_label || 'UPI').split(' ')[0];
+      menuBadge.textContent = shortLbl;
+      menuBadge.className = 'badge ' + (/phonepe/i.test(shortLbl) ? 'b-blue' : 'b-green');
+    }
+    if (!box) return;
+    box.innerHTML = '';
+
+    if (activeUpiConfig.qr_mode === 'STATIC' && activeUpiConfig.active_qr_url) {
+      const img = document.createElement('img');
+      img.src = safeHttpUrl(activeUpiConfig.active_qr_url);
+      img.alt = 'Active Static QR';
+      img.style.cssText = 'width:100%;height:100%;object-fit:contain;border-radius:6px;';
+      box.appendChild(img);
+      return;
+    }
+
+    const vpa = activeUpiConfig.active_upi_id || 'kolla.ai@ptaxis';
+    const upiUri = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(APP_NAME)}&cu=INR`;
+    try {
+      if (typeof window.QRCode === 'function') {
+        new window.QRCode(box, {
+          text: upiUri,
+          width: 112,
+          height: 112,
+          colorDark: '#111827',
+          colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+        return;
+      }
+    } catch (_) {}
+    box.innerHTML = `<span style="font-size:11px; color:var(--muted); text-align:center;">${esc(vpa)}</span>`;
+  }
+
+  async function loadAdminUpiConfig() {
+    try {
+      const { data, error } = await db
+        .from('app_settings')
+        .select('primary_upi_id, primary_upi_label, primary_qr_url, backup_upi_id, backup_upi_label, backup_qr_url, active_upi_id, active_upi_label, active_qr_url, qr_mode')
+        .eq('id', 1)
+        .single();
+      if (!error && data) {
+        activeUpiConfig = {
+          primary_upi_id: data.primary_upi_id || 'kolla.ai@ptaxis',
+          primary_upi_label: data.primary_upi_label || 'Paytm Business',
+          primary_qr_url: data.primary_qr_url || '',
+          backup_upi_id: data.backup_upi_id || '',
+          backup_upi_label: data.backup_upi_label || 'PhonePe Business',
+          backup_qr_url: data.backup_qr_url || '',
+          active_upi_id: data.active_upi_id || data.primary_upi_id || 'kolla.ai@ptaxis',
+          active_upi_label: data.active_upi_label || data.primary_upi_label || 'Paytm Business',
+          active_qr_url: data.active_qr_url || '',
+          qr_mode: data.qr_mode === 'STATIC' ? 'STATIC' : 'DYNAMIC'
+        };
+      }
+    } catch (_) {}
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setVal('upiQrModeSelect', activeUpiConfig.qr_mode);
+    setVal('upiPrimaryLabel', activeUpiConfig.primary_upi_label);
+    setVal('upiPrimaryId', activeUpiConfig.primary_upi_id);
+    setVal('upiBackupLabel', activeUpiConfig.backup_upi_label);
+    setVal('upiBackupId', activeUpiConfig.backup_upi_id);
+
+    const pStat = document.getElementById('upiPrimaryQrStatus');
+    if (pStat) {
+      pStat.innerHTML = activeUpiConfig.primary_qr_url
+        ? `✅ QR Uploaded • <a href="${esc(safeHttpUrl(activeUpiConfig.primary_qr_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700;">View ↗</a>`
+        : 'No custom QR uploaded (Dynamic QR will be used)';
+    }
+    const bStat = document.getElementById('upiBackupQrStatus');
+    if (bStat) {
+      bStat.innerHTML = activeUpiConfig.backup_qr_url
+        ? `✅ QR Uploaded • <a href="${esc(safeHttpUrl(activeUpiConfig.backup_qr_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700;">View ↗</a>`
+        : 'No custom QR uploaded (Dynamic QR will be used)';
+    }
+
+    const pBtn = document.getElementById('btnSwitchPrimaryUpi');
+    const bBtn = document.getElementById('btnSwitchBackupUpi');
+    const isBackupActive = activeUpiConfig.backup_upi_id && activeUpiConfig.active_upi_id === activeUpiConfig.backup_upi_id;
+    if (pBtn) pBtn.textContent = `${!isBackupActive ? '● ACTIVE: ' : 'Switch to '}${activeUpiConfig.primary_upi_label}`;
+    if (bBtn) bBtn.textContent = `${isBackupActive ? '● ACTIVE: ' : 'Switch to '}${activeUpiConfig.backup_upi_label}`;
+
+    renderAdminActiveQrPreview();
+  }
+
+  async function uploadPaymentQrImage(slotName, file) {
+    if (!file || !/^image\//i.test(file.type || '')) throw new Error('Select a valid QR image file');
+    if (file.size > 5 * 1024 * 1024) throw new Error('QR image must be under 5 MB');
+    const compressed = await compressAdminImage(file, 720, 0.9);
+    const path = `qr_${slotName.toLowerCase()}_${Date.now()}.jpg`;
+    const { error } = await db.storage.from('payment-qrs').upload(path, compressed, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw error;
+    const { data } = db.storage.from('payment-qrs').getPublicUrl(path);
+    return data?.publicUrl || '';
+  }
+
+  async function saveAdminUpiSettings(e) {
+    e.preventDefault();
+    if (!(await requireAdminSession())) return;
+
+    const pLabel = (document.getElementById('upiPrimaryLabel')?.value || '').trim() || 'Paytm Business';
+    const pId = (document.getElementById('upiPrimaryId')?.value || '').trim();
+    const bLabel = (document.getElementById('upiBackupLabel')?.value || '').trim() || 'PhonePe Business';
+    const bId = (document.getElementById('upiBackupId')?.value || '').trim();
+    const qrMode = document.getElementById('upiQrModeSelect')?.value === 'STATIC' ? 'STATIC' : 'DYNAMIC';
+
+    if (!isValidVpa(pId)) return toast('Enter a valid Primary UPI ID (e.g. name@ptaxis)');
+    if (bId && !isValidVpa(bId)) return toast('Enter a valid Backup UPI ID (e.g. name@ybl)');
+
+    const btn = document.getElementById('admUpiSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+    let pQrUrl = activeUpiConfig.primary_qr_url || '';
+    let bQrUrl = activeUpiConfig.backup_qr_url || '';
+    const pFile = document.getElementById('upiPrimaryQrFile')?.files?.[0] || null;
+    const bFile = document.getElementById('upiBackupQrFile')?.files?.[0] || null;
+
+    try {
+      if (pFile) pQrUrl = await uploadPaymentQrImage('primary', pFile);
+      if (bFile) bQrUrl = await uploadPaymentQrImage('backup', bFile);
+    } catch (upErr) {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Save UPI & QR Settings ✓'; }
+      return toast('QR Upload failed (run upi_security_and_qr_setup.sql): ' + (upErr?.message || upErr));
+    }
+
+    const { data, error } = await db.rpc('admin_save_upi_settings', {
+      p_primary_upi: pId,
+      p_primary_label: pLabel,
+      p_primary_qr_url: pQrUrl || null,
+      p_backup_upi: bId || null,
+      p_backup_label: bLabel,
+      p_backup_qr_url: bQrUrl || null,
+      p_qr_mode: qrMode
+    });
+
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save UPI & QR Settings ✓'; }
+    if (error || !data?.success) {
+      return toast('Save failed: ' + (data?.error || error?.message || 'Run SQL migration'));
+    }
+
+    if (document.getElementById('upiPrimaryQrFile')) document.getElementById('upiPrimaryQrFile').value = '';
+    if (document.getElementById('upiBackupQrFile')) document.getElementById('upiBackupQrFile').value = '';
+    logAdminAction('UPI_QR_SETTINGS_SAVED', 'SETTINGS', '1', { primary: pId, backup: bId || '-', qr_mode: qrMode });
+    toast('💳 UPI & QR Settings saved ✓');
+    await loadAdminUpiConfig();
+  }
+
+  async function clearUpiQrSlot(slot) {
+    if (!(await requireAdminSession())) return;
+    if (slot === 'PRIMARY') activeUpiConfig.primary_qr_url = '';
+    else activeUpiConfig.backup_qr_url = '';
+    const { data, error } = await db.rpc('admin_save_upi_settings', {
+      p_primary_upi: activeUpiConfig.primary_upi_id,
+      p_primary_label: activeUpiConfig.primary_upi_label,
+      p_primary_qr_url: activeUpiConfig.primary_qr_url || null,
+      p_backup_upi: activeUpiConfig.backup_upi_id || null,
+      p_backup_label: activeUpiConfig.backup_upi_label,
+      p_backup_qr_url: activeUpiConfig.backup_qr_url || null,
+      p_qr_mode: activeUpiConfig.qr_mode
+    });
+    if (error || !data?.success) return toast('Clear failed: ' + (data?.error || error?.message || ''));
+    toast(`${slot} QR cleared ✓`);
+    await loadAdminUpiConfig();
+  }
+
+  async function switchAdminUpiSlot(slot) {
+    if (!(await requireAdminSession())) return;
+    const { data, error } = await db.rpc('admin_switch_upi_slot', { p_slot: slot });
+    if (error || !data?.success) {
+      return toast(data?.error || error?.message || 'Switch failed — save UPI ID first');
+    }
+    logAdminAction('UPI_SLOT_SWITCHED', 'SETTINGS', '1', { slot, active_upi: data.active_upi_id });
+    toast(`✅ Switched live UPI to ${data.active_upi_label} (${data.active_upi_id})`);
+    await loadAdminUpiConfig();
+  }
+
+  async function loadMacroSecret() {
+    const inp = document.getElementById('admMacroSecret');
+    if (!inp) return;
+    const { data, error } = await db.rpc('admin_get_macrodroid_secret');
+    if (error || !data?.success) {
+      inp.value = '';
+      inp.placeholder = 'Run upi_security_and_qr_setup.sql first';
+      return;
+    }
+    inp.type = 'password';
+    inp.value = data.secret || '';
+    const tBtn = document.getElementById('admMacroToggleBtn');
+    if (tBtn) tBtn.textContent = '👁️ Show';
+  }
+
+  function toggleMacroSecretVisibility() {
+    const inp = document.getElementById('admMacroSecret');
+    const btn = document.getElementById('admMacroToggleBtn');
+    if (!inp || !btn) return;
+    const showing = inp.type === 'text';
+    inp.type = showing ? 'password' : 'text';
+    btn.textContent = showing ? '👁️ Show' : '🙈 Hide';
+  }
+
+  function copyMacroSecret() {
+    const val = document.getElementById('admMacroSecret')?.value || '';
+    if (!val) return toast('No secret loaded');
+    navigator.clipboard?.writeText(val);
+    toast('MacroDroid secret copied ✓');
+  }
+
+  function rotateMacroSecret() {
+    showAdminConfirm('Generate a new MacroDroid Secret Key? You will need to update the new key in MacroDroid app.', async () => {
+      if (!(await requireAdminSession())) return;
+      const { data, error } = await db.rpc('admin_rotate_macrodroid_secret');
+      if (error || !data?.success) return toast('Rotate failed: ' + (data?.error || error?.message || ''));
+      logAdminAction('MACRODROID_SECRET_ROTATED', 'SECURITY', '1', {});
+      toast('🔐 New MacroDroid secret generated ✓');
+      await loadMacroSecret();
+    }, 'btn-red', 'Rotate Secret Key');
+  }
+
+  async function loadUpiWebhookLogs() {
+    const box = document.getElementById('admUpiLogsList');
+    if (!box) return;
+    const { data, error } = await db
+      .from('upi_webhook_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(15);
+    if (error) {
+      box.innerHTML = `<div class="empty-msg" style="padding:10px;">Run upi_security_and_qr_setup.sql to view auto-accept logs.</div>`;
+      return;
+    }
+    const rows = data || [];
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:10px;">No MacroDroid payment notifications received yet.</div>`;
+      return;
+    }
+    box.innerHTML = rows.map(r => {
+      const cls = r.match_status === 'AUTO_ACCEPTED' ? 'b-green'
+        : r.match_status === 'COLLISION_ADMIN_REVIEW' ? 'b-amber' : 'b-gray';
+      return `
+      <div style="border:1px solid var(--border); border-radius:9px; padding:8px 10px; margin-bottom:6px; background:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong>${inr(r.parsed_amount || 0)} ${r.parsed_payer ? '• ' + esc(r.parsed_payer) : ''}</strong>
+          <span class="badge ${cls}">${esc(r.match_status || '')}</span>
+        </div>
+        <div style="font-size:11.5px; color:#374151; margin-top:3px;">${esc(r.raw_title || '')}</div>
+        <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">
+          ${esc(r.app_source || 'UPI')}${r.matched_order_code ? ' • Order: <strong>' + esc(r.matched_order_code) + '</strong>' : ''} • ${fmtDateTime(r.created_at)}
+        </div>
+      </div>`;
+    }).join('');
   }
 
 
