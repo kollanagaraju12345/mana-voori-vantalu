@@ -1595,10 +1595,13 @@
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="tel" inputmode="numeric" id="frOtpInput" maxlength="6" placeholder="Enter 6-digit OTP" style="flex:1; font-weight:800; letter-spacing:2px;" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
-        <button type="button" class="btn btn-primary btn-sm" id="frSendOtpBtn" onclick="sendOtpForPurpose('REGISTER', document.getElementById('frPhone').value.trim(), 'frSendOtpBtn', 'frOtpHint')">Send OTP</button>
+        <button type="button" class="btn btn-primary btn-sm" id="frSendOtpBtn" onclick="sendOtpForPurpose('REGISTER', document.getElementById('frPhone').value.trim(), 'frSendOtpBtn', 'frOtpHint', 'SMS')">Send SMS OTP</button>
         <button type="button" class="btn btn-green btn-sm" id="frVerifyOtpBtn" onclick="verifyOtpForPurpose('REGISTER', document.getElementById('frPhone').value.trim(), document.getElementById('frOtpInput').value.trim(), 'frVerifyOtpBtn', 'frOtpStatusBadge', 'frOtpHint')">Verify</button>
       </div>
-      <div id="frOtpHint" style="font-size:11px; color:#7c2d12; margin-top:5px;">Tap Send OTP to verify your mobile number via SMS.</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
+        <span id="frOtpHint" style="font-size:11px; color:#7c2d12;">SMS OTP preferred first.</span>
+        <button type="button" id="frCallbackBtn" class="hidden" onclick="requestOtpVoiceCallback('REGISTER', document.getElementById('frPhone').value.trim(), 'frCallbackBtn', 'frOtpHint')" style="background:none; border:1px solid #fdba74; color:#9a3412; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; cursor:pointer;">📞 Request Call Back</button>
+      </div>
     </div>
 
     <button type="button" class="btn btn-green btn-block" id="frSubmitBtn" onclick="submitFullRegistration()">
@@ -2453,14 +2456,14 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="closeForgotMpinOtpModal()">✕</button>
     </div>
     <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-      Verify your registered mobile number with SMS OTP and set a new 4-digit MPIN.
+      SMS OTP is sent first. After 1 minute (60s), you can choose a voice call back if needed.
     </p>
 
     <div class="field">
       <label>Registered 10-Digit Mobile Number *</label>
       <div style="display:flex; gap:8px;">
         <input type="tel" inputmode="numeric" id="fpPhone" maxlength="10" placeholder="9876543210" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
-        <button type="button" class="btn btn-primary btn-sm" id="fpSendOtpBtn" onclick="sendOtpForPurpose('RESET_MPIN', document.getElementById('fpPhone').value.trim(), 'fpSendOtpBtn', 'fpStatusHint')">Send OTP</button>
+        <button type="button" class="btn btn-primary btn-sm" id="fpSendOtpBtn" onclick="sendOtpForPurpose('RESET_MPIN', document.getElementById('fpPhone').value.trim(), 'fpSendOtpBtn', 'fpStatusHint', 'SMS')">Send SMS OTP</button>
       </div>
     </div>
 
@@ -2470,7 +2473,10 @@
         <input type="tel" inputmode="numeric" id="fpOtpCode" maxlength="6" placeholder="6-digit OTP" style="font-weight:800; letter-spacing:2px;" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
         <button type="button" class="btn btn-dark btn-sm" id="fpVerifyOtpBtn" onclick="verifyOtpForPurpose('RESET_MPIN', document.getElementById('fpPhone').value.trim(), document.getElementById('fpOtpCode').value.trim(), 'fpVerifyOtpBtn', 'fpOtpBadge', 'fpStatusHint')">Verify OTP</button>
       </div>
-      <div style="margin-top:5px;"><span class="badge b-amber" id="fpOtpBadge">OTP Pending</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
+        <span class="badge b-amber" id="fpOtpBadge">OTP Pending</span>
+        <button type="button" id="fpCallbackBtn" class="hidden" onclick="requestOtpVoiceCallback('RESET_MPIN', document.getElementById('fpPhone').value.trim(), 'fpCallbackBtn', 'fpStatusHint')" style="background:none; border:1px solid #fdba74; color:#9a3412; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; cursor:pointer;">📞 Request Call Back</button>
+      </div>
     </div>
 
     <div id="fpNewPinFields" class="hidden" style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:12px; margin-bottom:10px;">
@@ -5058,7 +5064,7 @@
     document.getElementById('fullRegisterScreen').classList.remove('hidden');
     setTimeout(() => document.getElementById('frName')?.focus(), 60);
     if (/^\d{10}$/.test(cleanPh)) {
-      sendOtpForPurpose('REGISTER', cleanPh, 'frSendOtpBtn', 'frOtpHint');
+      sendOtpForPurpose('REGISTER', cleanPh, 'frSendOtpBtn', 'frOtpHint', 'SMS');
     }
   }
   function closeFullRegisterScreen() { document.getElementById('fullRegisterScreen')?.classList.add('hidden'); }
@@ -5504,7 +5510,7 @@
 
   function updateCartUI() {
     const totalQty = cart.items.reduce((s, i) => s + i.qty, 0);
-    const badge = document.getElementById('navCartBadge');
+    const badge = document.getElementById('navCartBadge') || {};
     if (badge) {
       if (totalQty > 0) { badge.textContent = totalQty; badge.classList.remove('hidden'); }
       else badge.classList.add('hidden');
@@ -5633,7 +5639,7 @@
 
     document.getElementById('billGrandTotal').textContent = inr(bill.grandTotal);
     const totalSaved = Number((bill.couponSavings || 0) + (bill.deliveryFeeWaived ? bill.baseDeliveryFee : 0) + (bill.platformFeeWaived ? bill.basePlatformFee : 0));
-    let savEl = document.getElementById('billTotalSavingsBanner');
+    let savEl = document.getElementById('billTotalSavingsBanner') || {};
     if (!savEl && document.getElementById('billGrandTotal')?.parentElement) {
       savEl = document.createElement('div');
       savEl.id = 'billTotalSavingsBanner';
@@ -6004,10 +6010,8 @@
     if (error) return toast(error.message);
     document.getElementById('modalStepPhone').classList.add('hidden');
     if (data && data.exists) {
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} ki ${APP_NAME} MPIN reset cheyandi.`);
-      document.getElementById('mForgotWa').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
       document.getElementById('modalStepLogin').classList.remove('hidden');
-      document.getElementById('mLoginPin').focus();
+      document.getElementById('mLoginPin')?.focus();
     } else {
       openFullRegisterScreen(phone, false);
     }
@@ -7845,36 +7849,47 @@
   }
 
   // =====================================================================
-  // 2FACTOR SMS OTP ENGINE (REGISTER + FORGOT MPIN VIA CLOUDFLARE WORKER)
+  // 2FACTOR SMS-FIRST OTP + 60s USER-CHOSEN VOICE CALLBACK ENGINE
   // =====================================================================
   const otpState = {
-    REGISTER: { phone: '', otpReqId: null, verified: false, cooldownUntil: 0, timerId: null },
-    RESET_MPIN: { phone: '', otpReqId: null, verified: false, cooldownUntil: 0, timerId: null }
+    REGISTER: { phone: '', otpReqId: null, verified: false, cooldownUntil: 0, callbackUnlockAt: 0, timerId: null },
+    RESET_MPIN: { phone: '', otpReqId: null, verified: false, cooldownUntil: 0, callbackUnlockAt: 0, timerId: null }
   };
 
   function resetOtpFlowState() {
     ['REGISTER', 'RESET_MPIN'].forEach(p => {
       if (otpState[p].timerId) clearInterval(otpState[p].timerId);
-      otpState[p] = { phone: '', otpReqId: null, verified: false, cooldownUntil: 0, timerId: null };
+      otpState[p] = { phone: '', otpReqId: null, verified: false, cooldownUntil: 0, callbackUnlockAt: 0, timerId: null };
     });
     const rBadge = document.getElementById('frOtpStatusBadge');
     if (rBadge) { rBadge.className = 'badge b-amber'; rBadge.textContent = 'Not Verified'; }
     const fBadge = document.getElementById('fpOtpBadge');
     if (fBadge) { fBadge.className = 'badge b-amber'; fBadge.textContent = 'OTP Pending'; }
     document.getElementById('fpNewPinFields')?.classList.add('hidden');
+    document.getElementById('frCallbackBtn')?.classList.add('hidden');
+    document.getElementById('fpCallbackBtn')?.classList.add('hidden');
   }
 
-  function startOtpCooldown(purpose, btnId, defaultLabel) {
+  function startOtpCooldown(purpose, btnId, callbackBtnId, defaultLabel) {
     const st = otpState[purpose];
     const btn = document.getElementById(btnId);
+    const cbBtn = document.getElementById(callbackBtnId);
     if (st.timerId) clearInterval(st.timerId);
-    st.cooldownUntil = Date.now() + 60000;
+    const now = Date.now();
+    st.cooldownUntil = now + 60000;
+    st.callbackUnlockAt = now + 60000;
+    if (cbBtn) cbBtn.classList.add('hidden');
+
     const tick = () => {
-      const rem = Math.ceil((st.cooldownUntil - Date.now()) / 1000);
+      const tNow = Date.now();
+      const rem = Math.ceil((st.cooldownUntil - tNow) / 1000);
       if (rem <= 0) {
-        clearInterval(st.timerId);
-        st.timerId = null;
         if (btn) { btn.disabled = false; btn.textContent = defaultLabel; }
+        if (cbBtn && !st.verified) cbBtn.classList.remove('hidden');
+        if (rem <= 0 && st.callbackUnlockAt <= tNow) {
+          clearInterval(st.timerId);
+          st.timerId = null;
+        }
       } else if (btn) {
         btn.disabled = true;
         btn.textContent = `Resend (${rem}s)`;
@@ -7884,43 +7899,73 @@
     st.timerId = setInterval(tick, 1000);
   }
 
-  async function sendOtpForPurpose(purpose, rawPhone, sendBtnId, hintId) {
+  async function sendOtpForPurpose(purpose, rawPhone, sendBtnId, hintId, channel = 'SMS', callbackBtnId = null) {
     const phone = String(rawPhone || '').replace(/\D/g, '').trim();
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit mobile number enter cheyandi');
     if (!OTP_WORKER_URL || OTP_WORKER_URL.includes('YOUR_SUBDOMAIN')) {
       return toast('Cloudflare Worker URL inka set cheyaledhu');
     }
     const st = otpState[purpose];
-    if (Date.now() < st.cooldownUntil) return toast('60 seconds tarvatha malli OTP pampavachu');
+    if (channel === 'SMS' && Date.now() < st.cooldownUntil) {
+      return toast('60 seconds tarvatha malli SMS OTP pampavachu');
+    }
 
     const btn = document.getElementById(sendBtnId);
     const hintEl = document.getElementById(hintId);
+    const cbId = callbackBtnId || (purpose === 'REGISTER' ? 'frCallbackBtn' : 'fpCallbackBtn');
+    const isVoice = channel === 'VOICE';
+
     if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
-    if (hintEl) hintEl.textContent = '⏳ Sending SMS OTP...';
+    if (hintEl) hintEl.textContent = isVoice ? '📞 Requesting voice call back...' : '⏳ Sending SMS OTP (SMS preferred first)...';
 
     try {
+      const payload = { action: 'SEND', purpose, phone, channel: isVoice ? 'VOICE' : 'SMS' };
+      if (isVoice && st.otpReqId && st.phone === phone) payload.otp_req_id = st.otpReqId;
+
       const resp = await fetch(OTP_WORKER_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'SEND', purpose, phone })
+        body: JSON.stringify(payload)
       });
       const resJson = await resp.json().catch(() => ({}));
       if (!resp.ok || !resJson?.success || !resJson?.otp_req_id) {
-        if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
-        if (hintEl) hintEl.textContent = '⚠️ ' + (resJson?.error || 'OTP send failed');
-        return toast(resJson?.error || 'OTP send failed');
+        if (btn) { btn.disabled = false; btn.textContent = 'Send SMS OTP'; }
+        if (hintEl) hintEl.textContent = '⚠️ ' + (resJson?.error || 'OTP request failed');
+        return toast(resJson?.error || 'OTP request failed');
       }
+
       st.phone = phone;
       st.otpReqId = resJson.otp_req_id;
       st.verified = false;
-      startOtpCooldown(purpose, sendBtnId, 'Resend OTP');
-      if (hintEl) hintEl.textContent = `✅ SMS OTP sent to +91 ${phone} (valid 5 mins)`;
-      toast('📩 SMS OTP sent!');
-    } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+      startOtpCooldown(purpose, sendBtnId, cbId, 'Resend SMS OTP');
+
+      if (isVoice) {
+        if (hintEl) hintEl.textContent = `📞 Voice call back triggered to +91 ${phone} per your choice`;
+        toast('📞 Voice call back requested!');
+      } else {
+        if (hintEl) hintEl.textContent = `✅ SMS OTP sent to +91 ${phone} (1-min window; call back option unlocks after 60s)`;
+        toast('📩 SMS OTP sent!');
+      }
+    } catch (_) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Send SMS OTP'; }
       if (hintEl) hintEl.textContent = '⚠️ Network error sending OTP';
       toast('Network error sending OTP');
     }
+  }
+
+  function requestOtpVoiceCallback(purpose, rawPhone, cbBtnId, hintId) {
+    const phone = String(rawPhone || '').replace(/\D/g, '').trim();
+    if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit mobile number enter cheyandi');
+    const st = otpState[purpose];
+    if (Date.now() < st.callbackUnlockAt) {
+      const rem = Math.ceil((st.callbackUnlockAt - Date.now()) / 1000);
+      return toast(`SMS wait (${rem}s) complete ayyaka call back raise cheyachu`);
+    }
+    const sendBtnId = purpose === 'REGISTER' ? 'frSendOtpBtn' : 'fpSendOtpBtn';
+    showAppConfirm(
+      `SMS raledha? +91 ${phone} number ki Voice Call Back raise cheyala?`,
+      () => sendOtpForPurpose(purpose, phone, sendBtnId, hintId, 'VOICE', cbBtnId)
+    );
   }
 
   async function verifyOtpForPurpose(purpose, rawPhone, rawOtp, verifyBtnId, badgeId, hintId) {
@@ -7929,7 +7974,7 @@
     const st = otpState[purpose];
 
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit mobile number enter cheyandi');
-    if (!st.otpReqId || st.phone !== phone) return toast('Mundhu Send OTP nokkandi');
+    if (!st.otpReqId || st.phone !== phone) return toast('Mundhu Send SMS OTP nokkandi');
     if (otp.length < 4) return toast('Enter valid OTP code');
 
     const btn = document.getElementById(verifyBtnId);
@@ -7950,8 +7995,10 @@
         return toast(resJson?.error || 'Invalid OTP');
       }
       st.verified = true;
+      if (st.timerId) { clearInterval(st.timerId); st.timerId = null; }
+      document.getElementById(purpose === 'REGISTER' ? 'frCallbackBtn' : 'fpCallbackBtn')?.classList.add('hidden');
       if (badge) { badge.className = 'badge b-green'; badge.textContent = '✓ Verified'; }
-      if (hintEl) hintEl.textContent = '✅ Mobile number verified via SMS OTP!';
+      if (hintEl) hintEl.textContent = '✅ Mobile number verified!';
       if (purpose === 'RESET_MPIN') {
         document.getElementById('fpNewPinFields')?.classList.remove('hidden');
         document.getElementById('fpNewPin')?.focus();
@@ -7974,7 +8021,7 @@
     document.getElementById('fpStatusHint').textContent = '';
     document.getElementById('forgotMpinOtpModal')?.classList.remove('hidden');
     if (/^\d{10}$/.test(cleanPh)) {
-      sendOtpForPurpose('RESET_MPIN', cleanPh, 'fpSendOtpBtn', 'fpStatusHint');
+      sendOtpForPurpose('RESET_MPIN', cleanPh, 'fpSendOtpBtn', 'fpStatusHint', 'SMS', 'fpCallbackBtn');
     }
   }
 
@@ -7989,7 +8036,7 @@
     const st = otpState.RESET_MPIN;
 
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit mobile number enter cheyandi');
-    if (!st.verified || !st.otpReqId || st.phone !== phone) return toast('Mundhu SMS OTP verify cheyandi');
+    if (!st.verified || !st.otpReqId || st.phone !== phone) return toast('Mundhu OTP verify cheyandi');
     if (!/^\d{4}$/.test(newPin)) return toast('New 4-digit MPIN enter cheyandi');
     if (newPin !== confPin) return toast('New MPIN & Confirm MPIN match avvaledhu');
 
