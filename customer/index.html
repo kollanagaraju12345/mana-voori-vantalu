@@ -1412,6 +1412,36 @@
       0% { opacity: 0; transform: translateX(26px); }
       100% { opacity: 1; transform: translateX(0); }
     }
+    .mvv-savings-marquee {
+      position: relative; overflow: hidden;
+      border-radius: 12px; margin-top: 10px; padding: 9px 0;
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 50%, #bbf7d0 100%);
+      border: 1.5px solid #86efac; color: #166534;
+      font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.12);
+    }
+    .mvv-savings-marquee::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
+      transform: translateX(-100%);
+      animation: mvvSavShine 3.2s ease-in-out infinite;
+    }
+    @keyframes mvvSavShine {
+      0% { transform: translateX(-100%); }
+      60%, 100% { transform: translateX(120%); }
+    }
+    .mvv-savings-track {
+      display: inline-flex; align-items: center; white-space: nowrap;
+      will-change: transform;
+      animation: mvvSavMarquee 13s linear infinite;
+    }
+    .mvv-savings-track span {
+      display: inline-flex; align-items: center; padding-right: 34px;
+    }
+    @keyframes mvvSavMarquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
     .skel-card {
       background: #fff; border: 1px solid #eef0f5; border-radius: 18px;
       margin-bottom: 14px; overflow: hidden; padding-bottom: 12px;
@@ -2159,10 +2189,6 @@
         <div class="bestseller-scroll" id="bestsellerScrollList"></div>
       </div>
 
-      <div id="hotelTopTickerWrap" class="hidden" style="margin-bottom:10px; border-radius:14px; overflow:hidden; border:1px solid #fed7aa; background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 100%); box-shadow:0 3px 10px rgba(234,88,12,0.08); position:relative;">
-        <div id="hotelTopTickerTrack" style="display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none;" onscroll="onHotelTickerScroll()"></div>
-      </div>
-
       <div class="section-hdr">
         <h3>Partner Hotels</h3>
         <span style="font-size:12px; color:var(--muted); font-weight:700;" id="hotelCountLbl"></span>
@@ -2308,6 +2334,7 @@
         <div class="bill-row hidden" id="billGstRow"><span>GST (5%)</span><strong id="billGst">₹0</strong></div>
         <div class="bill-row hidden" id="billRoundOffRow"><span>Round Off</span><strong id="billRoundOff">₹0</strong></div>
         <div class="bill-row total"><span>To Pay</span><span id="billGrandTotal">₹0</span></div>
+        <div id="billTotalSavingsBanner" class="mvv-savings-marquee hidden"></div>
       </div>
 
       <!-- Customer Login / Delivery Address Box -->
@@ -4631,6 +4658,7 @@
         if (activeCoupons.length) {
           strip.classList.remove('hidden');
           if (tag) tag.textContent = appLang === 'te' ? `${activeCoupons.length} ఆఫర్ అందుబాటులో ఉంది` : `${activeCoupons.length} Active Offer${activeCoupons.length > 1 ? 's' : ''}`;
+          const applyLbl = appLang === 'te' ? 'అప్లై' : 'APPLY';
           const chipItems = activeCoupons.map(c => {
             const benefit = c.coupon_type === 'WAIVE_PLATFORM_FEE' ? '₹0 Platform Fee'
               : c.coupon_type === 'FREE_DELIVERY' ? 'Free Delivery'
@@ -4639,7 +4667,7 @@
             const minTxt = Number(c.min_order_value || 0) > 0 ? ` (${inr(c.min_order_value)}+)` : '';
             return {
               code: c.code,
-              html: `🎟️ <strong>${esc(c.code)}</strong> • ${esc(benefit)}${esc(minTxt)}`
+              html: `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;"><span style="min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎟️ <strong>${esc(c.code)}</strong> • ${esc(benefit)}${esc(minTxt)}</span><span style="background:var(--primary); color:#fff; font-size:11px; font-weight:900; padding:4px 10px; border-radius:8px; flex-shrink:0; letter-spacing:0.4px; box-shadow:0 2px 6px rgba(234,88,12,0.28);">${esc(applyLbl)}</span></div>`
             };
           });
           strip.className = 'mvv-ticker-banner coupon-style';
@@ -4648,7 +4676,7 @@
             if (!strip.isConnected || strip.classList.contains('hidden')) return;
             const cur = chipItems[cIdx % chipItems.length];
             strip.onclick = () => quickApplyCoupon(cur.code);
-            strip.innerHTML = `<span class="mvv-ticker-slide-anim" key="${cIdx}">${cur.html}</span>`;
+            strip.innerHTML = `<span class="mvv-ticker-slide-anim" style="width:100%;">${cur.html}</span>`;
           };
           paintCouponSlide();
           if (window._mvvCouponTickerTimer) clearInterval(window._mvvCouponTickerTimer);
@@ -5299,57 +5327,6 @@
       return;
     }
     box.innerHTML = filteredHotels.map(h => buildHotelCardHtml(h)).join('');
-    renderHotelTopTicker(filteredHotels);
-  }
-
-  let hotelTickerIdx = 0;
-  let hotelTickerTimer = null;
-  function renderHotelTopTicker(filteredHotels) {
-    const wrap = document.getElementById('hotelTopTickerWrap');
-    const track = document.getElementById('hotelTopTickerTrack');
-    if (!wrap || !track) return;
-    const slides = [];
-    if (Array.isArray(promoBanners) && promoBanners.length) {
-      promoBanners.forEach(b => {
-        if (b.title || b.subtitle) {
-          slides.push({
-            badge: b.badge_text || 'OFFER',
-            title: b.title || '',
-            sub: b.subtitle || ''
-          });
-        }
-      });
-    }
-    if (!slides.length) {
-      wrap.classList.add('hidden');
-      return;
-    }
-    wrap.classList.remove('hidden');
-    track.innerHTML = slides.map((s, idx) => `
-      <div style="flex:0 0 100%; width:100%; scroll-snap-align:start; padding:10px 13px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;" onclick="handlePromoBannerTap(${idx % promoBanners.length})">
-        <div style="min-width:0; flex:1;">
-          <div style="font-size:10px; font-weight:900; color:#c2410c; letter-spacing:0.4px; text-transform:uppercase;">${esc(s.badge)}</div>
-          <div style="font-size:13.5px; font-weight:900; color:#111827; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</div>
-          ${s.sub ? `<div style="font-size:11.5px; color:#4b5563; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.sub)}</div>` : ''}
-        </div>
-        <span style="background:#ea580c; color:#fff; font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px; white-space:nowrap; flex-shrink:0;">${esc(T('Order now'))} ▸</span>
-      </div>
-    `).join('');
-    hotelTickerIdx = 0;
-    track.scrollLeft = 0;
-    if (hotelTickerTimer) clearInterval(hotelTickerTimer);
-    if (slides.length > 1) {
-      hotelTickerTimer = setInterval(() => {
-        if (document.hidden || !track.clientWidth) return;
-        hotelTickerIdx = (hotelTickerIdx + 1) % slides.length;
-        track.scrollTo({ left: hotelTickerIdx * track.clientWidth, behavior: 'smooth' });
-      }, 3400);
-    }
-  }
-  function onHotelTickerScroll() {
-    const track = document.getElementById('hotelTopTickerTrack');
-    if (!track || !track.clientWidth) return;
-    hotelTickerIdx = Math.round(track.scrollLeft / track.clientWidth);
   }
 
   function handleSearch() {
@@ -6343,9 +6320,7 @@
       microRow.classList.toggle('hidden', !showMicro);
       if (showMicro) {
         document.getElementById('billUpiMicroDiscountLabel').textContent =
-          appLang === 'te'
-            ? `తక్షణ UPI డిస్కౌంట్ (${bill.microPaiseCents} పైసలు)`
-            : `Instant UPI Discount (${bill.microPaiseCents}p)`;
+          appLang === 'te' ? 'తక్షణ UPI డిస్కౌంట్' : 'Instant UPI Discount';
         document.getElementById('billUpiMicroDiscountAmt').textContent = `-₹${bill.microPaiseDiscount.toFixed(2)}`;
       }
     }
@@ -6375,39 +6350,26 @@
     const platSaved = bill.platformFeeWaived ? Number(bill.basePlatformFee || 0) : 0;
     const microSaved = (paymentMode === 'UPI' && bill.microPaiseDiscount > 0) ? Number(bill.microPaiseDiscount || 0) : 0;
     const totalSaved = Number((couponDiscOnly + delSaved + platSaved + microSaved).toFixed(2));
-    let savEl = document.getElementById('billTotalSavingsBanner');
-    if (!savEl && document.getElementById('billGrandTotal')?.parentElement) {
-      savEl = document.createElement('div');
-      savEl.id = 'billTotalSavingsBanner';
-      savEl.className = 'bill-savings-banner hidden';
-      document.getElementById('billGrandTotal').parentElement.after(savEl);
-    }
+    const savEl = document.getElementById('billTotalSavingsBanner');
     if (savEl) {
-      savEl.className = 'mvv-ticker-banner' + (totalSaved > 0 ? '' : ' hidden');
+      if (window._mvvSavTickerTimer) { clearInterval(window._mvvSavTickerTimer); window._mvvSavTickerTimer = null; }
       if (totalSaved > 0) {
+        const savedStr = (totalSaved % 1 !== 0) ? `₹${totalSaved.toFixed(2)}` : inr(totalSaved);
         const parts = [];
         if (couponDiscOnly > 0) parts.push(appLang === 'te' ? `కూపన్ తగ్గింపు ${inr(couponDiscOnly)}` : `Coupon ${inr(couponDiscOnly)}`);
         if (delSaved > 0) parts.push(appLang === 'te' ? `డెలివరీ ఫ్రీ ${inr(delSaved)}` : `Free Delivery ${inr(delSaved)}`);
         if (platSaved > 0) parts.push(appLang === 'te' ? `ప్లాట్‌ఫారమ్ ఫీజు ఫ్రీ ${inr(platSaved)}` : `Platform Fee Free ${inr(platSaved)}`);
         if (microSaved > 0) parts.push(appLang === 'te' ? `UPI డిస్కౌంట్ ₹${microSaved.toFixed(2)}` : `UPI Discount ₹${microSaved.toFixed(2)}`);
         const mainMsg = appLang === 'te'
-          ? `🎉 ఈ ఆర్డర్‌లో మీరు ${inr(totalSaved)} ఆదా చేస్తున్నారు!`
-          : `🎉 You saved ${inr(totalSaved)} on this order!`;
-        const slides = parts.length > 1 ? [mainMsg, ...parts.map(p => `✨ ${p}`)] : [mainMsg];
-        let sIdx = 0;
-        const paintSavSlide = () => {
-          if (!savEl.isConnected || savEl.classList.contains('hidden')) return;
-          savEl.innerHTML = `<span class="mvv-ticker-slide-anim">${esc(slides[sIdx % slides.length])}</span>`;
-        };
-        paintSavSlide();
-        if (window._mvvSavTickerTimer) clearInterval(window._mvvSavTickerTimer);
-        if (slides.length > 1) {
-          window._mvvSavTickerTimer = setInterval(() => {
-            if (!savEl.isConnected || savEl.classList.contains('hidden')) return;
-            sIdx = (sIdx + 1) % slides.length;
-            paintSavSlide();
-          }, 2800);
-        }
+          ? `🎉 ఈ ఆర్డర్‌లో మీరు ${savedStr} ఆదా చేస్తున్నారు!`
+          : `🎉 You saved ${savedStr} on this order!`;
+        const extraTxt = parts.length > 1 ? `  •  ✨ ${parts.join(' + ')}` : '';
+        const chunk = `${mainMsg}${extraTxt}`;
+        savEl.className = 'mvv-savings-marquee';
+        savEl.innerHTML = `<div class="mvv-savings-track"><span>${esc(chunk)}</span><span>${esc(chunk)}</span></div>`;
+      } else {
+        savEl.className = 'mvv-savings-marquee hidden';
+        savEl.innerHTML = '';
       }
     }
 
@@ -7448,7 +7410,11 @@
     document.getElementById('payOptCOD')?.classList.toggle('selected', mode === 'COD');
     document.getElementById('payOptUPI')?.classList.toggle('selected', mode === 'UPI');
     document.getElementById('upiNoteBox')?.classList.toggle('hidden', mode !== 'UPI');
-    updateStickyCheckoutBar();
+    if (document.getElementById('tab-cart')?.classList.contains('active') && cart.items.length > 0) {
+      renderCartPage();
+    } else {
+      updateStickyCheckoutBar();
+    }
   }
 
   let pendingUpiUrl = '', upiBypassModal = false, upiPreConfirmedBypass = false, activePendingUpiOrder = null;
@@ -8133,7 +8099,7 @@
               ? `<div class="bill-row"><span>Round Off</span><strong>${roVal > 0 ? '+' : ''}₹${roVal.toFixed(2)}</strong></div>`
               : '';
             const discHtml = discP > 0
-              ? `<div class="bill-row" style="color:var(--green);"><span>${esc(appLang === 'te' ? `తక్షణ UPI డిస్కౌంట్ (${discP}p)` : `Instant UPI Discount (${discP}p)`)}</span><strong>-₹${(discP / 100).toFixed(2)}</strong></div>`
+              ? `<div class="bill-row" style="color:var(--green);"><span>${esc(appLang === 'te' ? 'తక్షణ UPI డిస్కౌంట్' : 'Instant UPI Discount')}</span><strong>-₹${(discP / 100).toFixed(2)}</strong></div>`
               : '';
             return roHtml + discHtml;
           })()}
