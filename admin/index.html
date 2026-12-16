@@ -730,6 +730,7 @@
         <form id="hotelForm" class="form-grid two">
           <div class="field"><label>Hotel Name *</label><input id="hName" required placeholder="Sri Sai Biryani" /></div>
           <div class="field"><label>Phone *</label><input id="hPhone" required maxlength="10" placeholder="9876543210" /></div>
+          <div class="field"><label>Registered Gmail (For Auto MPIN)</label><input id="hEmail" type="email" placeholder="hotel@gmail.com" /></div>
           <div class="field"><label>Area / Landmark</label><input id="hArea" placeholder="Main Road" /></div>
           <div class="field"><label>4-Digit Temp Login PIN *</label><input id="hPin" required maxlength="4" pattern="\d{4}" placeholder="1234" /></div>
           <div class="field"><label>Commission %</label><input id="hComm" type="number" step="0.5" value="5" /></div>
@@ -1443,6 +1444,17 @@
           </div>
         </div>
 
+        <div class="hs-row" onclick="openHotelSubPage('EMAIL', '✉️ Registered Gmail')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#eef2ff; border-color:#c7d2fe;">✉️</div>
+            <div>
+              <div class="hs-row-title">Registered Gmail</div>
+              <div class="hs-row-sub" id="hsRowEmailSub">Not set yet</div>
+            </div>
+          </div>
+          <div class="hs-row-right"><span class="hs-chev">›</span></div>
+        </div>
+
         <div class="hs-row" onclick="openHotelSubPage('LOCATION', '📍 Hotel Exact GPS Pin')">
           <div class="hs-row-left">
             <div class="hs-row-ico" style="background:#fdf2f8; border-color:#f9a8d4;">📍</div>
@@ -1596,6 +1608,26 @@
             </div>
           </div>
           <button type="submit" class="btn btn-green btn-block" id="hsSaveLocBtn">✓ Save Location Pin</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- LEVEL 2D-2: REGISTERED GMAIL (FULL SCREEN) -->
+    <div id="hsView-EMAIL" class="hs-subpage hidden hs-sub-anim">
+      <div class="card">
+        <div class="card-hdr">
+          <h4 style="font-weight:900;">✉️ Registered Gmail (Auto MPIN Reset)</h4>
+          <span class="badge b-blue">EMAIL</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          When the hotel partner taps Forgot MPIN in their app, the 4-digit temporary MPIN is sent automatically to this Gmail address.
+        </p>
+        <form id="hsFormEmail" class="form-grid" onsubmit="saveHotelSettingsSection(event, 'EMAIL')">
+          <div class="field">
+            <label>Hotel Registered Gmail *</label>
+            <input type="email" id="hsEmail" placeholder="yourhotel@gmail.com" required />
+          </div>
+          <button type="submit" class="btn btn-green btn-block" id="hsSaveEmailBtn">✓ Save Registered Gmail</button>
         </form>
       </div>
     </div>
@@ -2910,6 +2942,9 @@
     document.getElementById('hsRewardSplit').value = loy.reward_split;
     document.getElementById('hsZeroCommOnReward').checked = Boolean(loy.zero_comm_on_reward);
 
+    const emVal = (h.email || '').trim();
+    const emInp = document.getElementById('hsEmail'); if (emInp) emInp.value = emVal;
+    const emSub = document.getElementById('hsRowEmailSub'); if (emSub) emSub.textContent = emVal || 'Tap to add Gmail for auto MPIN reset';
     document.getElementById('hsLocUrl').value = h.location_url || '';
     toggleHsGstFields();
     toggleHsStampFields();
@@ -3031,7 +3066,7 @@
     const hotel = cachedHotels.find(x => x.id === hotelId);
     if (!hotel) return;
 
-    const btnMap = { PRICING: 'hsSavePricingBtn', GST: 'hsSaveGstBtn', LOYALTY: 'hsSaveLoyaltyBtn', LOCATION: 'hsSaveLocBtn' };
+    const btnMap = { PRICING: 'hsSavePricingBtn', GST: 'hsSaveGstBtn', LOYALTY: 'hsSaveLoyaltyBtn', EMAIL: 'hsSaveEmailBtn', LOCATION: 'hsSaveLocBtn' };
     const btn = document.getElementById(btnMap[sectionKey]);
     const origTxt = btn ? btn.textContent : 'Save';
     if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
@@ -3077,6 +3112,13 @@
       localLoy[hotelId] = loyCfg;
       saveJsonLS(LS_HOTEL_LOYALTY, localLoy);
       patch = { ...loyCfg };
+    } else if (sectionKey === 'EMAIL') {
+      const emClean = (document.getElementById('hsEmail')?.value || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emClean)) {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+        return toast('Enter a valid Gmail address');
+      }
+      patch = { email: emClean };
     } else if (sectionKey === 'LOCATION') {
       patch = { location_url: (document.getElementById('hsLocUrl')?.value || '').trim() || null };
     }
@@ -3241,7 +3283,7 @@
     const hNameVal = document.getElementById('hName').value.trim();
     const gstNo = (document.getElementById('hGstNo').value || '').trim().toUpperCase();
     const { data, error } = await db.from('hotels').insert([{
-      name: hNameVal, phone: document.getElementById('hPhone').value.trim(), area: document.getElementById('hArea').value.trim(),
+      name: hNameVal, phone: document.getElementById('hPhone').value.trim(), email: (document.getElementById('hEmail')?.value || '').trim().toLowerCase() || null, area: document.getElementById('hArea').value.trim(),
       login_pin: document.getElementById('hPin').value.trim(), force_pin_change: true, approval_status: 'APPROVED',
       is_open: false, settings_configured: false, min_order_value: 199,
       commission_pct: Number(document.getElementById('hComm').value || 5), gst_number: gstNo || null,
