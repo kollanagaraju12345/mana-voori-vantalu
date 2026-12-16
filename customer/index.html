@@ -1730,11 +1730,95 @@
     .btn { border-radius: 12px; }
 
 
+
+    /* ===== ORDER DELIVERED CELEBRATION BURST (2-SEC AUTO-FADE) ===== */
+    #mvvDeliveredCelebrateOverlay {
+      position: fixed; inset: 0; z-index: 260;
+      pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #mvvDeliveredCelebrateOverlay.show {
+      opacity: 1; visibility: visible;
+    }
+    #mvvDeliveredCelebrateOverlay.fade-out {
+      opacity: 0;
+    }
+    .mvv-celeb-burst-layer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .mvv-celeb-piece {
+      position: absolute; top: 50%; left: 50%;
+      width: 9px; height: 9px; border-radius: 2px;
+      opacity: 0;
+      animation: mvvConfettiFly 1.45s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+    }
+    .mvv-celeb-piece.circle { border-radius: 50%; width: 8px; height: 8px; }
+    .mvv-celeb-piece.strip { width: 6px; height: 14px; border-radius: 3px; }
+    @keyframes mvvConfettiFly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.05) rotate(var(--rot));
+      }
+    }
+    .mvv-celeb-card {
+      position: relative; z-index: 2;
+      background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%);
+      border: 2px solid #fdba74;
+      border-radius: 22px;
+      padding: 18px 24px;
+      text-align: center;
+      max-width: 310px; width: 90%;
+      box-shadow: 0 18px 44px rgba(17, 24, 39, 0.24), 0 0 0 6px rgba(234, 88, 12, 0.12);
+      transform: scale(0.75) translateY(14px);
+      animation: mvvCelebPopIn 0.38s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+    @keyframes mvvCelebPopIn {
+      0% { opacity: 0; transform: scale(0.72) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .mvv-celeb-emoji {
+      font-size: 40px; line-height: 1; margin-bottom: 6px;
+      display: inline-block;
+      animation: mvvCelebBounce 0.65s ease both;
+    }
+    @keyframes mvvCelebBounce {
+      0% { transform: scale(0.5); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .mvv-celeb-title {
+      font-size: 18px; font-weight: 900; color: #15803d; letter-spacing: -0.2px;
+      margin-bottom: 3px;
+    }
+    .mvv-celeb-sub {
+      font-size: 13.5px; font-weight: 800; color: #c2410c; line-height: 1.35;
+    }
+
 </style>
 </head>
 <body>
 
 <div id="toast"></div>
+
+<!-- ORDER DELIVERED 2-SECOND CELEBRATION BURST POPUP -->
+<div id="mvvDeliveredCelebrateOverlay" aria-live="polite" aria-hidden="true">
+  <div class="mvv-celeb-burst-layer" id="mvvCelebBurstLayer"></div>
+  <div class="mvv-celeb-card">
+    <div class="mvv-celeb-emoji">🍲🎉</div>
+    <div class="mvv-celeb-title" id="mvvCelebTitle">Order Delivered!</div>
+    <div class="mvv-celeb-sub" id="mvvCelebSub">Happy Eating! Enjoy your hot meal ✨</div>
+  </div>
+</div>
 
 <!-- LIVE PUSH NOTIFICATION BANNER -->
 <div id="mvvPushBanner" role="alert" aria-live="polite" onclick="dismissPushBanner()">
@@ -5029,6 +5113,77 @@
     } catch (_) {}
   }
 
+  const LS_CELEB_ORDERS = 'mvv_celebrated_orders';
+  let celebHideTimer = null;
+  let celebCleanTimer = null;
+  function getCelebratedOrderIds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LS_CELEB_ORDERS) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function markOrderCelebrated(orderId) {
+    if (!orderId) return;
+    try {
+      const arr = getCelebratedOrderIds();
+      if (!arr.includes(String(orderId))) {
+        arr.unshift(String(orderId));
+        localStorage.setItem(LS_CELEB_ORDERS, JSON.stringify(arr.slice(0, 50)));
+      }
+    } catch (_) {}
+  }
+  function triggerDeliveredCelebration(orderObj) {
+    const oid = orderObj?.id ? String(orderObj.id) : '';
+    if (!oid) return;
+    if (getCelebratedOrderIds().includes(oid)) return;
+    markOrderCelebrated(oid);
+
+    const overlay = document.getElementById('mvvDeliveredCelebrateOverlay');
+    const burst = document.getElementById('mvvCelebBurstLayer');
+    const titleEl = document.getElementById('mvvCelebTitle');
+    const subEl = document.getElementById('mvvCelebSub');
+    if (!overlay || !burst) return;
+
+    if (celebHideTimer) clearTimeout(celebHideTimer);
+    if (celebCleanTimer) clearTimeout(celebCleanTimer);
+
+    if (titleEl) titleEl.textContent = appLang === 'te' ? 'ఆర్డర్ డెలివరీ అయింది!' : 'Order Delivered!';
+    if (subEl) subEl.textContent = appLang === 'te' ? 'హ్యాపీ ఈటింగ్! వేడి వేడి భోజనం ఆస్వాదించండి ✨' : 'Happy Eating! Enjoy your hot meal ✨';
+
+    const colors = ['#ea580c', '#16a34a', '#f59e0b', '#2563eb', '#ec4899', '#facc15', '#10b981'];
+    const shapes = ['', 'circle', 'strip'];
+    burst.innerHTML = '';
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('span');
+      const angle = (Math.PI * 2 * i) / 28 + (Math.random() * 0.25 - 0.125);
+      const dist = 95 + Math.random() * 145;
+      const tx = Math.round(Math.cos(angle) * dist);
+      const ty = Math.round(Math.sin(angle) * dist - 20);
+      const rot = Math.round((Math.random() - 0.5) * 540);
+      p.className = 'mvv-celeb-piece ' + shapes[i % shapes.length];
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--tx', tx + 'px');
+      p.style.setProperty('--ty', ty + 'px');
+      p.style.setProperty('--rot', rot + 'deg');
+      p.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
+      burst.appendChild(p);
+    }
+
+    overlay.classList.remove('fade-out');
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    // Auto-fade out after 2.1 seconds
+    celebHideTimer = setTimeout(() => {
+      overlay.classList.add('fade-out');
+      celebCleanTimer = setTimeout(() => {
+        overlay.classList.remove('show', 'fade-out');
+        overlay.setAttribute('aria-hidden', 'true');
+        burst.innerHTML = '';
+      }, 360);
+    }, 2100);
+  }
+
   let lastOrderStatus = {};
   let lastOrderArrived = {};
   let pollTickCount = 0;
@@ -5048,7 +5203,14 @@
     let changed = false;
     data.forEach(o => {
       const prev = lastOrderStatus[o.id];
-      if (prev !== undefined && prev !== o.status) { changed = true; toast(`Order ${o.order_code}: ${o.status}`); }
+      if (prev !== undefined && prev !== o.status) {
+        changed = true;
+        if (o.status === 'DELIVERED') {
+          triggerDeliveredCelebration(o);
+        } else {
+          toast(`Order ${o.order_code}: ${o.status}`);
+        }
+      }
       lastOrderStatus[o.id] = o.status;
       const prevArr = lastOrderArrived[o.id];
       const hasArr = Boolean(o.arrived_at);
@@ -7914,6 +8076,14 @@
     if (!document.getElementById('liveOrderDetailModal')?.classList.contains('hidden')) {
       renderLiveOrderDetailModal();
     }
+    const nowMs = Date.now();
+    const recentlyDelivered = cachedMyOrders.find(o => {
+      if (o.status !== 'DELIVERED') return false;
+      const refIso = o.delivered_at || o.updated_at || o.created_at;
+      const ts = refIso ? new Date(refIso).getTime() : 0;
+      return ts > 0 && (nowMs - ts) <= 5 * 60 * 1000 && !getCelebratedOrderIds().includes(String(o.id));
+    });
+    if (recentlyDelivered) triggerDeliveredCelebration(recentlyDelivered);
   }
 
 
