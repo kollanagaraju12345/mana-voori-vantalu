@@ -256,6 +256,36 @@
       <div id="customersList"></div>
     </section>
 
+    <!-- DEDICATED SECTION: MVV WALLET & 6-STAMP SHARE CONTROL -->
+    <section id="tab-wallet6stamp" class="tab-view">
+      <div class="section-title"><span>🎟️ MVV Wallet &amp; 6-Stamp Share</span></div>
+
+      <div class="card" style="background:linear-gradient(135deg, #1c100a 0%, #6b240b 52%, #c2410c 100%); color:#fff; border:1.5px solid rgba(251,191,36,0.55);">
+        <div class="hs-premium-crown-badge">👑 WALLET &amp; LOYALTY RULEBOOK</div>
+        <div style="font-size:16px; font-weight:900; margin-bottom:4px;">33% Per-Order Wallet Cap &amp; Custom Share %</div>
+        <div style="font-size:12px; color:#fed7aa; line-height:1.45;">
+          • Customers can redeem up to <strong>33%</strong> of their MVV Wallet balance per order (post-tax; GST stays 100% intact).<br/>
+          • Configure agreed <strong>Hotel / MVV share %</strong> per hotel first, then activate <strong>6-Stamp Loyalty</strong> (or 3/4 stamps).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <strong style="font-size:14.5px;">1. Hotel 6-Stamp &amp; Share % Quick Config</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadHotels().then(renderWallet6StampSection)">↻ Refresh</button>
+        </div>
+        <div id="w6sHotelsBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <strong style="font-size:14.5px;">2. Customer MVV Wallet Credit / Refund</strong>
+        </div>
+        <input type="text" id="w6sCustSearch" placeholder="Search customer by name or phone..." oninput="renderWallet6StampCustomers()" style="margin-bottom:10px;" />
+        <div id="w6sCustomersBox"></div>
+      </div>
+    </section>
+
     <!-- TAB 4: SETTLEMENT TALLY -->
     <section id="tab-settlement" class="tab-view">
       <div class="section-title"><span>💰 Settlement Tally</span></div>
@@ -263,10 +293,11 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" style="grid-template-columns: repeat(5, 1fr);">
     <button class="nav-btn active" onclick="switchTab('hotels', this)"><span class="ico">🍽️</span>Hotels</button>
     <button class="nav-btn" onclick="switchTab('orders', this)"><span class="ico">📦</span>Orders</button>
     <button class="nav-btn" onclick="switchTab('customers', this)"><span class="ico">💰</span>Wallet</button>
+    <button class="nav-btn" onclick="switchTab('wallet6stamp', this)"><span class="ico">🎟️</span>6-Stamp</button>
     <button class="nav-btn" onclick="switchTab('settlement', this)"><span class="ico">📊</span>Tally</button>
   </nav>
 </div>
@@ -734,6 +765,53 @@
     const walletRedeemed = delivered.reduce((s, o) => s + Number(o.wallet_used || 0), 0);
     box.innerHTML = `<div class="card"><strong>Wallet Redeemed Today (Max 33% / Order):</strong> <strong style="color:var(--green);">${inr(walletRedeemed)}</strong></div>`;
   }
+
+
+  function renderWallet6StampSection() {
+    const hBox = document.getElementById('w6sHotelsBox');
+    if (hBox) {
+      hBox.innerHTML = cachedHotels.length ? cachedHotels.map(h => {
+        const loy = getHotelLoyaltyCfg(h);
+        return `<div style="padding:10px 12px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:14px;">🍽️ ${esc(h.name)}</strong>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">
+              Share: <strong>${loy.share_configured ? `${loy.hotel_share_pct}% Hotel / ${loy.mvv_share_pct}% MVV` : 'Not Set'}</strong> •
+              Stamps: <strong>${loy.stamp_enabled ? `ON (${loy.stamp_target})` : 'OFF'}</strong>
+            </div>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" onclick="openHotelConfigModal('${h.id}')">Set Share &amp; Stamps ▸</button>
+        </div>`;
+      }).join('') : `<div class="empty-msg">No hotels loaded.</div>`;
+    }
+    renderWallet6StampCustomers();
+  }
+
+  function renderWallet6StampCustomers() {
+    const cBox = document.getElementById('w6sCustomersBox');
+    if (!cBox) return;
+    const q = (document.getElementById('w6sCustSearch')?.value || '').trim().toLowerCase();
+    const list = q
+      ? cachedCustomers.filter(c => String(c.phone || '').includes(q) || (c.name || '').toLowerCase().includes(q))
+      : cachedCustomers.slice(0, 15);
+    cBox.innerHTML = list.length ? list.map(c => {
+      const bal = Number(c.wallet_balance || 0);
+      const maxPerOrder = Number((bal * 0.33).toFixed(2));
+      return `<div style="padding:10px 12px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; background:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:14px;">${esc(c.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${esc(c.phone || '')})</span>
+          <div style="font-size:11.5px; color:var(--green); font-weight:700; margin-top:2px;">Wallet: ${inr(bal)} • Max/Order (33%): ${inr(maxPerOrder)}</div>
+        </div>
+        <button type="button" class="btn btn-green btn-sm" onclick="openAdminWalletModal('${c.id}')">💰 Credit / Refund</button>
+      </div>`;
+    }).join('') : `<div class="empty-msg">No customers found.</div>`;
+  }
+
+  // Hook into refreshAll & switchTab
+  const _origRefreshAll = refreshAll;
+  refreshAll = async function() { await _origRefreshAll(); renderWallet6StampSection(); };
+  const _origSwitchTab = switchTab;
+  switchTab = function(tab, btn) { _origSwitchTab(tab, btn); if (tab === 'wallet6stamp') renderWallet6StampSection(); };
 
   initAuth();
 </script>
