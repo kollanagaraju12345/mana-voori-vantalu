@@ -2610,6 +2610,20 @@
         </div>
       </div>
 
+      <!-- MVV Wallet Redeem Box -->
+      <div class="card hidden" id="cartWalletCard" style="border:1.5px solid #86efac; background:linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);">
+        <label style="display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer; margin:0;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+            <input type="checkbox" id="chkUseWallet" onchange="toggleUseMvvWallet(this.checked)" style="width:20px; height:20px; accent-color:var(--green); flex-shrink:0; cursor:pointer;" />
+            <div style="min-width:0;">
+              <div style="font-size:13.5px; font-weight:800; color:#166534;">💰 Use MVV Wallet Balance</div>
+              <div style="font-size:11.5px; color:#15803d; margin-top:2px;" id="cartWalletAvailSub">Available: ₹0 (Rewards &amp; Refunds)</div>
+            </div>
+          </div>
+          <span class="badge b-green" id="cartWalletUseBadge" style="font-size:11.5px; padding:4px 9px; flex-shrink:0;">₹0</span>
+        </label>
+      </div>
+
       <!-- Bill Details -->
       <div class="card">
         <h4 style="font-size:14px; font-weight:800; margin-bottom:8px;">Bill Summary</h4>
@@ -2621,6 +2635,7 @@
         <div class="bill-row hidden" id="billTipRow"><span>Rider Tip (100% to Rider)</span><strong id="billTipAmt">₹0</strong></div>
         <div class="bill-row hidden" id="billGstRow"><span>GST (5%)</span><strong id="billGst">₹0</strong></div>
         <div class="bill-row hidden" id="billRoundOffRow"><span>Round Off</span><strong id="billRoundOff">₹0</strong></div>
+        <div class="bill-row hidden" id="billWalletRow" style="color:var(--green); font-weight:700;"><span>💰 MVV Wallet Applied</span><strong id="billWalletAmt" style="color:var(--green);">-₹0</strong></div>
         <div class="bill-row total"><span>To Pay</span><span id="billGrandTotal">₹0</span></div>
         <div id="billTotalSavingsBanner" class="mvv-savings-marquee hidden"></div>
       </div>
@@ -3143,6 +3158,16 @@
         <span class="acct-rew-badge" id="acctRewLiveBadge">View ▸</span>
       </div>
 
+      <!-- MVV Wallet Card inside My Account -->
+      <div class="acct-rewards-banner" style="background:linear-gradient(135deg, #ecfdf5 0%, #dcfce7 55%, #bbf7d0 100%); border-color:#16a34a; margin-top:-4px;" onclick="showSettingsSubView('WALLET')">
+        <div class="acct-rew-ico" style="background:linear-gradient(135deg, #16a34a 0%, #15803d 100%);">💰</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:14.5px; font-weight:900; color:#14532d; line-height:1.2;">MVV Wallet</div>
+          <div style="font-size:11.5px; color:#166534; font-weight:600; margin-top:2px;">Rewards, Cashback &amp; Instant Refunds</div>
+        </div>
+        <span class="acct-rew-badge" id="acctWalletBalBadge" style="background:#14532d;">₹0 ▸</span>
+      </div>
+
       <!-- Group 1: Preferences -->
       <div class="account-group-lbl">Preferences</div>
       <div class="account-group-card">
@@ -3266,6 +3291,22 @@
           <span class="acct-chev" style="color:var(--red); background:#fee2e2;">›</span>
         </div>
       </div>
+    </div>
+
+    <!-- SUB-VIEW: MVV WALLET (CLOSED-LOOP REWARDS & REFUNDS) -->
+    <div id="settingsSub-WALLET" class="hidden acct-subview-anim">
+      <div class="card" style="background:linear-gradient(135deg, #064e3b 0%, #15803d 100%); color:#fff; border:none; border-radius:18px; padding:18px 16px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:12px; font-weight:800; color:#bbf7d0; letter-spacing:0.5px; text-transform:uppercase;">💰 MVV Wallet Balance</span>
+          <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.28); padding:4px 10px;" onclick="loadCustomerWallet(true)">↻ Refresh</button>
+        </div>
+        <div id="walletSubBigBal" style="font-size:32px; font-weight:900; margin:6px 0 4px; letter-spacing:-0.5px;">₹0</div>
+        <div style="font-size:11.5px; color:#dcfce7; line-height:1.4;">
+          Usable on Mana Voori Vantalu orders. Credits come from rewards, cashback &amp; refunds (non-withdrawable).
+        </div>
+      </div>
+      <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; margin:0 0 8px 4px;">Wallet Transactions</div>
+      <div id="walletTxList"></div>
     </div>
 
     <!-- SUB-VIEW 0: COUPONS & REWARDS (HOTEL-WISE 6 STAMPS + SCRATCH CARDS + ACTIVE COUPONS) -->
@@ -3545,6 +3586,65 @@
   };
   let activeCoupons = [];
   let appliedCoupon = null;
+  let customerWalletBalance = 0;
+  let customerWalletTxs = [];
+  let useMvvWallet = false;
+
+  async function loadCustomerWallet(showToast = false) {
+    if (!customer?.id) {
+      customerWalletBalance = 0;
+      customerWalletTxs = [];
+      useMvvWallet = false;
+      syncWalletBadges();
+      return;
+    }
+    try {
+      const { data, error } = await db.rpc('get_customer_wallet', { p_customer_id: customer.id });
+      if (!error && data) {
+        customerWalletBalance = Math.max(0, Number(data.balance || 0));
+        customerWalletTxs = Array.isArray(data.transactions) ? data.transactions : [];
+        if (customerWalletBalance <= 0) useMvvWallet = false;
+        syncWalletBadges();
+        if (activeAccountSubView === 'WALLET') renderCustomerWalletView();
+        if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
+        if (showToast) toast('Wallet refreshed ✓');
+      }
+    } catch (_) {}
+  }
+
+  function syncWalletBadges() {
+    const b = document.getElementById('acctWalletBalBadge');
+    if (b) b.textContent = `${inr(customerWalletBalance)} ▸`;
+    const big = document.getElementById('walletSubBigBal');
+    if (big) big.textContent = inr(customerWalletBalance);
+  }
+
+  function renderCustomerWalletView() {
+    syncWalletBadges();
+    const box = document.getElementById('walletTxList');
+    if (!box) return;
+    if (!customerWalletTxs.length) {
+      box.innerHTML = `<div class="card empty-box" style="padding:26px 14px;"><div style="font-size:32px; margin-bottom:6px;">💰</div><strong style="color:var(--dark);">No wallet transactions yet</strong><p style="font-size:12px; margin-top:4px;">Rewards, cashback &amp; refunds credited to your MVV Wallet will appear here.</p></div>`;
+      return;
+    }
+    box.innerHTML = customerWalletTxs.map(tx => {
+      const isCr = String(tx.tx_type || '').toUpperCase() === 'CREDIT';
+      return `<div class="card" style="padding:12px 13px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:13.5px; font-weight:800; color:var(--dark);">${esc(tx.reason || (isCr ? 'Wallet Credit' : 'Order Payment'))}</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${fmtDateTime(tx.created_at)}</div>
+        </div>
+        <div style="font-size:15px; font-weight:900; color:${isCr ? 'var(--green)' : 'var(--red)'}; white-space:nowrap;">
+          ${isCr ? '+' : '-'}${inr(tx.amount)}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function toggleUseMvvWallet(checked) {
+    useMvvWallet = Boolean(checked) && customerWalletBalance > 0;
+    renderCartPage();
+  }
 
   function isHotelReadyForOrders(h) {
     if (!h || h.is_blocked) return false;
@@ -4635,6 +4735,9 @@
   function clearAccountCartAndSession() {
     cart = { hotel_id: null, hotel_name: '', items: [] };
     appliedCoupon = null;
+    useMvvWallet = false;
+    customerWalletBalance = 0;
+    customerWalletTxs = [];
     riderTip = 0;
     selectedAddrIndex = 0;
     checkoutPhoneState = null;
@@ -4699,6 +4802,7 @@
     }
     updateAuthUI();
     updateCartUI();
+    if (customer?.id) loadCustomerWallet();
   }
 
   function forceLogoutBlockedCustomer(msg) {
@@ -6656,12 +6760,20 @@
       grandTotal = roundedRupeeTotal;
     }
 
+    const preWalletTotal = grandTotal;
+    let walletUsed = 0;
+    if (customer?.id && useMvvWallet && customerWalletBalance > 0 && preWalletTotal > 0) {
+      walletUsed = Number(Math.min(customerWalletBalance, preWalletTotal).toFixed(2));
+      grandTotal = Math.max(0, Number((preWalletTotal - walletUsed).toFixed(2)));
+    }
+
     return {
       subtotal, baseDeliveryFee, baseDeliveryGst, deliveryFee, basePlatformFee, platformFee,
       platformFeeWaived, deliveryFeeWaived, flatDiscount, couponSavings,
       fracPaise, hasSub50Paise,
       microPaiseCents, microPaiseDiscount,
-      tip, foodGst, deliveryGst, totalGst, rawTotal, roundOff, roundedRupeeTotal, grandTotal,
+      tip, foodGst, deliveryGst, totalGst, rawTotal, roundOff, roundedRupeeTotal,
+      preWalletTotal, walletUsed, grandTotal,
       slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value
     };
   }
@@ -6783,6 +6895,29 @@
         document.getElementById('billCouponAmt').textContent = `-${inr(bill.flatDiscount)}`;
       } else {
         coupRow.classList.add('hidden');
+      }
+    }
+    const wCard = document.getElementById('cartWalletCard');
+    const wRow = document.getElementById('billWalletRow');
+    if (wCard) {
+      if (customer?.id && customerWalletBalance > 0) {
+        wCard.classList.remove('hidden');
+        const chk = document.getElementById('chkUseWallet');
+        if (chk) chk.checked = useMvvWallet;
+        const sub = document.getElementById('cartWalletAvailSub');
+        if (sub) sub.textContent = `Available: ${inr(customerWalletBalance)} (Rewards & Refunds)`;
+        const bdg = document.getElementById('cartWalletUseBadge');
+        if (bdg) bdg.textContent = bill.walletUsed > 0 ? `-${inr(bill.walletUsed)}` : inr(customerWalletBalance);
+      } else {
+        wCard.classList.add('hidden');
+      }
+    }
+    if (wRow) {
+      if (bill.walletUsed > 0) {
+        wRow.classList.remove('hidden');
+        document.getElementById('billWalletAmt').textContent = `-${inr(bill.walletUsed)}`;
+      } else {
+        wRow.classList.add('hidden');
       }
     }
     const microRow = document.getElementById('billUpiMicroDiscountRow');
@@ -7836,7 +7971,7 @@
   }
   function showSettingsSubView(viewName) {
     activeAccountSubView = viewName;
-    ['MENU', 'REWARDS', 'PROFILE', 'ADDRESSES', 'DELETE'].forEach(v => {
+    ['MENU', 'WALLET', 'REWARDS', 'PROFILE', 'ADDRESSES', 'DELETE'].forEach(v => {
       const el = document.getElementById('settingsSub-' + v);
       if (!el) return;
       if (v === viewName) {
@@ -7851,6 +7986,7 @@
     const titleEl = document.getElementById('setModalTitle');
     const titles = {
       MENU: 'My Account',
+      WALLET: '💰 MVV Wallet',
       REWARDS: '🎟️ Coupons & Rewards',
       PROFILE: '👤 Profile',
       ADDRESSES: '📍 Addresses',
@@ -7860,6 +7996,9 @@
     if (viewName === 'ADDRESSES') {
       document.getElementById('newAddrFormBox')?.classList.add('hidden');
       renderSettingsAddresses();
+    } else if (viewName === 'WALLET') {
+      renderCustomerWalletView();
+      loadCustomerWallet();
     } else if (viewName === 'REWARDS') {
       renderRewardsHub();
     } else if (viewName === 'MENU') {
@@ -7881,6 +8020,7 @@
     syncDietFilterButtons();
     renderSettingsAddresses();
     renderAccountHeroStats();
+    loadCustomerWallet();
     showSettingsSubView('MENU');
 
     const modal = document.getElementById('settingsModal');
@@ -8513,6 +8653,25 @@
         if (!rpcRes || !rpcRes.success) throw new Error(rpcRes?.error || 'Order verification failed');
         orderCode = rpcRes.order_code;
         verifiedTotal = rpcRes.customer_total;
+        if (bill.walletUsed > 0 && rpcRes.order_id && customer?.id) {
+          try {
+            const { data: wRes } = await db.rpc('mvv_wallet_adjust', {
+              p_customer_id: customer.id,
+              p_amount: bill.walletUsed,
+              p_tx_type: 'DEBIT',
+              p_reason: `Used on Order ${orderCode}`,
+              p_order_id: rpcRes.order_id
+            });
+            if (wRes?.success) {
+              customerWalletBalance = Number(wRes.new_balance || 0);
+              useMvvWallet = false;
+              syncWalletBadges();
+              if (verifiedTotal != null) {
+                verifiedTotal = Math.max(0, Number((Number(verifiedTotal) - bill.walletUsed).toFixed(2)));
+              }
+            }
+          } catch (_) {}
+        }
         const serverMicroCents = rpcRes.upi_micro_discount != null
           ? Math.round(Number(rpcRes.upi_micro_discount) * 100)
           : lockedMicroCents;
