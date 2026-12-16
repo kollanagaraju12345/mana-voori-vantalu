@@ -559,7 +559,7 @@
     </div>
 
     <div class="login-footer">
-      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="mpinReset">🔑 MPIN Reset (WhatsApp)</a>
+      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="mpinReset">🔑 Forgot MPIN? Auto Reset</a>
       <div>
         <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy', t('privacyDocTitle'))" data-i18n="privacy">Privacy</span> •
         <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('partner_terms', t('termsDocTitle'))" data-i18n="terms">Terms</span>
@@ -587,6 +587,10 @@
           <span class="phone-prefix">+91</span>
           <input type="tel" inputmode="numeric" id="regPhone" maxlength="10" placeholder="9876543210" required />
         </div>
+      </div>
+      <div class="field">
+        <label data-i18n="lblEmail">Registered Gmail (For Auto MPIN Reset) *</label>
+        <input type="email" id="regEmail" maxlength="100" placeholder="yourname@gmail.com" required />
       </div>
       <div class="field">
         <label data-i18n="lblSetPin">Set 4-Digit MPIN *</label>
@@ -717,12 +721,12 @@
   </div>
 </section>
 
-<!-- 4B. IN-APP MPIN RESET MODAL -->
+<!-- 4B. IN-APP AUTO MPIN RESET MODAL -->
 <div id="mpinResetModal" class="modal-bg hidden" style="z-index:125;" onclick="if(event.target===this) closeMpinResetModal()">
   <div class="modal-card">
-    <div class="brand-pill" data-i18n="mrBadge">🔑 MPIN Reset Request</div>
+    <div class="brand-pill" data-i18n="mrBadge">⚡ Instant Auto MPIN Reset</div>
     <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" data-i18n="mrTitle">Reset Rider MPIN</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" data-i18n="mrSub">Enter your registered 10-digit mobile number to send a WhatsApp reset request.</p>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px; line-height:1.45;" data-i18n="mrSub">Enter your registered 10-digit mobile number. A temporary 4-digit MPIN will be sent to your registered Gmail automatically.</p>
     <form id="mpinResetForm">
       <div class="field">
         <label data-i18n="lblMobile">Registered Mobile Number *</label>
@@ -732,9 +736,17 @@
         </div>
       </div>
       <p id="mrErr" style="color:var(--red); font-size:12px; font-weight:700; margin-bottom:8px; display:none;"></p>
-      <button type="submit" class="btn btn-green btn-block" id="mrSendBtn" data-i18n="mrSend">📲 Send Reset Request (WhatsApp)</button>
+      <button type="submit" class="btn btn-primary btn-block" id="mrSendBtn" data-i18n="mrSend">⚡ Send Temporary MPIN</button>
       <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeMpinResetModal()" data-i18n="cancel">Cancel</button>
     </form>
+    <div id="mrSuccessBox" class="hidden" style="text-align:center;">
+      <div style="font-size:40px; margin-bottom:6px;">✅</div>
+      <div style="font-size:15.5px; font-weight:800; color:var(--green); margin-bottom:6px;" data-i18n="mrSentTitle">Temporary MPIN Sent Automatically!</div>
+      <p id="mrSuccessDesc" style="font-size:12.5px; color:#334155; line-height:1.5; background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:10px 12px; margin-bottom:14px;" data-i18n="mrSentDesc">
+        A 4-digit temporary MPIN has been sent to your registered Gmail. Please check your Gmail Inbox or Spam folder, login with it, and set your new private MPIN.
+      </p>
+      <button type="button" class="btn btn-green btn-block" onclick="closeMpinResetModal()" data-i18n="mrDoneBtn">Got It — Enter Temp MPIN ✓</button>
+    </div>
   </div>
 </div>
 
@@ -761,7 +773,7 @@
       <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" style="margin-top:8px;" onclick="closeChangePinModal()" data-i18n="cancel">Cancel</button>
       <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
       <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px solid #f3f4f6;">
-        <a href="#" onclick="forgotRiderPin(event)" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="cpSupportReset">🔑 Forgot MPIN? Support (WhatsApp: 9346930149)</a>
+        <a href="#" onclick="forgotRiderPin(event)" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="cpSupportReset">⚡ Forgot MPIN? Get Auto Temporary MPIN</a>
       </div>
     </form>
   </div>
@@ -795,6 +807,34 @@
       <button type="button" class="btn btn-outline" id="rcCancelBtn" onclick="closeRiderConfirm(false)">Cancel</button>
       <button type="button" class="btn btn-green" id="rcOkBtn" onclick="closeRiderConfirm(true)">Confirm ✓</button>
     </div>
+  </div>
+</div>
+
+<!-- EDIT RIDER PROFILE MODAL -->
+<div id="riderProfileModal" class="modal-bg hidden" style="z-index:126;" onclick="if(event.target===this) closeRiderProfileModal()">
+  <div class="modal-card">
+    <div class="brand-pill" data-i18n="epBadge">👤 Rider Profile</div>
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" data-i18n="epTitle">Edit Rider Profile</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.45;" data-i18n="epSub">Update your name, registered Gmail (for auto MPIN reset), and mobile number.</p>
+    <form id="riderProfileForm" onsubmit="saveRiderProfileDetails(event)">
+      <div class="field">
+        <label data-i18n="lblFullName">Full Name (As per Aadhaar) *</label>
+        <input type="text" id="epRiderName" maxlength="60" required />
+      </div>
+      <div class="field">
+        <label data-i18n="lblEmail">Registered Gmail (For Auto MPIN Reset) *</label>
+        <input type="email" id="epRiderEmail" maxlength="100" placeholder="yourname@gmail.com" required />
+      </div>
+      <div class="field">
+        <label data-i18n="lblMobile">Registered Mobile Number *</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" inputmode="numeric" id="epRiderPhone" maxlength="10" required />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-green btn-block" id="epRiderSaveBtn" style="margin-top:6px;" data-i18n="epSaveBtn">✓ Save Rider Profile</button>
+      <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeRiderProfileModal()" data-i18n="cancel">Cancel</button>
+    </form>
   </div>
 </div>
 
@@ -899,6 +939,19 @@
     <!-- TAB 3: SETTINGS -->
     <section id="tab-settings" class="tab-view">
       <h3 style="font-size:16px; font-weight:800; margin-bottom:12px;" data-i18n="setHeading">⚙️ Rider Settings</h3>
+
+      <div class="settings-item" onclick="openRiderProfileModal()">
+        <div class="settings-item-left">
+          <div class="settings-ico" style="background:#eef2ff; border-color:#c7d2fe;">👤</div>
+          <div>
+            <div class="settings-title" data-i18n="epTitle">Edit Rider Profile</div>
+            <div class="settings-sub" id="setRiderProfileSub">Name • Registered Gmail • Mobile</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
 
       <div class="settings-item" id="riderRatingBtn" onclick="openRiderRatingsModal()">
         <div class="settings-item-left">
@@ -1056,7 +1109,7 @@
     try { db.rpc('mvv_logout'); } catch (_) {}
     setRiderToken('');
     persistRiderSession(null);
-    ['changePinModal', 'fullAddressModal', 'riderConfirmModal', 'riderRatingsModal', 'mpinResetModal'].forEach(id => {
+    ['changePinModal', 'fullAddressModal', 'riderConfirmModal', 'riderRatingsModal', 'mpinResetModal', 'riderProfileModal'].forEach(id => {
       document.getElementById(id)?.classList.add('hidden');
     });
     showScreen('loginView');
@@ -1100,7 +1153,7 @@
       newPartner: '🛵 New Delivery Partner?',
       insPromo: 'Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!',
       joinRider: 'Join as Rider',
-      mpinReset: '🔑 MPIN Reset (WhatsApp)',
+      mpinReset: '🔑 Forgot MPIN? Auto Reset',
       privacy: 'Privacy',
       terms: 'Terms',
       err10: 'Please enter an exact 10-digit mobile number.',
@@ -1170,11 +1223,25 @@
       cpSame: 'Please set a new private 4-digit MPIN different from the temporary one.',
       cpWrong: 'Current / Temporary MPIN is wrong.',
       cpUpdated: '🎉 Private MPIN updated successfully!',
-      cpSupportReset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
-      mrBadge: '🔑 MPIN Reset Request',
+      cpSupportReset: '⚡ Forgot MPIN? Get Auto Temporary MPIN',
+      mrBadge: '⚡ Instant Auto MPIN Reset',
       mrTitle: 'Reset Rider MPIN',
-      mrSub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request.',
-      mrSend: '📲 Send Reset Request (WhatsApp)',
+      mrSub: 'Enter your registered 10-digit mobile number. A temporary 4-digit MPIN will be sent to your registered Gmail automatically.',
+      mrSend: '⚡ Send Temporary MPIN',
+      mrSending: '⏳ Sending Temporary MPIN...',
+      mrSentTitle: 'Temporary MPIN Sent Automatically!',
+      mrSentDesc: 'A 4-digit temporary MPIN has been sent to your registered Gmail. Please check your Gmail Inbox or Spam folder, login with it, and set your new private MPIN.',
+      mrSentToMail: 'Temporary 4-digit MPIN sent to {mail}! Please check your Gmail Inbox or Spam folder, login with the temporary MPIN, and set your own private 4-digit MPIN.',
+      mrDoneBtn: 'Got It — Enter Temp MPIN ✓',
+      mrFail: 'Could not send temporary MPIN. Please try again.',
+      lblEmail: 'Registered Gmail (For Auto MPIN Reset) *',
+      errEmail: 'Please enter a valid Gmail / email address.',
+      epBadge: '👤 Rider Profile',
+      epTitle: 'Edit Rider Profile',
+      epSub: 'Update your name, registered Gmail (for auto MPIN reset), and mobile number.',
+      epSaveBtn: '✓ Save Rider Profile',
+      epSaving: 'Saving...',
+      epSavedToast: 'Rider profile updated ✓',
       ratingsTitle: '⭐ My Delivery Ratings',
       overallRating: 'Overall Rider Rating',
       ratingNew: 'New',
@@ -1236,6 +1303,8 @@
       locationArrivedBtn: '📍 Location Arrived (Notify Customer)',
       arrivedAtLocation: '📍 ARRIVED AT LOCATION',
       arrivedToast: '📍 Location Arrived! Customer notified ✓',
+      tooFarToArrive: '📍 You are {dist} away from customer. Move within 300 m to mark Location Arrived!',
+      gettingGpsForArrive: '📡 Checking distance to customer (300 m limit)...',
       deliveredCod: '✅ Cash {amt} Collected & Delivered',
       deliveredUpi: '✅ UPI Verified & Delivered',
       parcelCheck: '🛍️ Parcel Check: {items}',
@@ -1324,7 +1393,7 @@
       newPartner: '🛵 కొత్త డెలివరీ పార్టనరా?',
       insPromo: '50 ఆర్డర్లు పూర్తి చేస్తే ₹5–10 లక్షల ప్రమాద బీమా!',
       joinRider: 'రైడర్‌గా చేరండి',
-      mpinReset: '🔑 ఎంపిన్ రీసెట్ (వాట్సాప్)',
+      mpinReset: '🔑 ఎంపిన్ మర్చిపోయారా? ఆటో రీసెట్',
       privacy: 'గోప్యత',
       terms: 'నిబంధనలు',
       err10: 'సరిగ్గా 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.',
@@ -1394,11 +1463,25 @@
       cpSame: 'తాత్కాలిక ఎంపిన్ కాకుండా కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ పెట్టండి.',
       cpWrong: 'ప్రస్తుత / తాత్కాలిక ఎంపిన్ తప్పు.',
       cpUpdated: '🎉 ప్రైవేట్ ఎంపిన్ విజయవంతంగా అప్‌డేట్ అయింది!',
-      cpSupportReset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
-      mrBadge: '🔑 ఎంపిన్ రీసెట్ అభ్యర్థన',
+      cpSupportReset: '⚡ ఎంపిన్ మర్చిపోయారా? ఆటో టెంపరరీ ఎంపిన్ పొందండి',
+      mrBadge: '⚡ ఆటో ఎంపిన్ రీసెట్',
       mrTitle: 'రైడర్ ఎంపిన్ రీసెట్',
-      mrSub: 'వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.',
-      mrSend: '📲 రీసెట్ అభ్యర్థన పంపండి (వాట్సాప్)',
+      mrSub: 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి. మీ రిజిస్టర్డ్ జీమెయిల్‌కు 4 అంకెల తాత్కాలిక ఎంపిన్ ఆటోమేటిక్‌గా పంపబడుతుంది.',
+      mrSend: '⚡ తాత్కాలిక ఎంపిన్ పంపండి',
+      mrSending: '⏳ తాత్కాలిక ఎంపిన్ పంపుతోంది...',
+      mrSentTitle: 'తాత్కాలిక ఎంపిన్ ఆటోమేటిక్‌గా పంపబడింది!',
+      mrSentDesc: 'మీ రిజిస్టర్డ్ జీమెయిల్‌కు 4 అంకెల తాత్కాలిక ఎంపిన్ పంపబడింది. దయచేసి మీ జీమెయిల్ Inbox లేదా Spam ఫోల్డర్ చెక్ చేసి, దానితో లాగిన్ అయి కొత్త ప్రైవేట్ ఎంపిన్ సెట్ చేసుకోండి.',
+      mrSentToMail: '{mail} మెయిల్‌కు 4 అంకెల తాత్కాలిక ఎంపిన్ పంపబడింది! దయచేసి మీ జీమెయిల్ Inbox లేదా Spam ఫోల్డర్ చెక్ చేసి, తాత్కాలిక ఎంపిన్‌తో లాగిన్ అయి కొత్త ప్రైవేట్ ఎంపిన్ సెట్ చేసుకోండి.',
+      mrDoneBtn: 'సరే — టెంప్ ఎంపిన్ ఎంటర్ చేయండి ✓',
+      mrFail: 'తాత్కాలిక ఎంపిన్ పంపడం విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.',
+      lblEmail: 'రిజిస్టర్డ్ జీమెయిల్ (ఆటో ఎంపిన్ రీసెట్ కోసం) *',
+      errEmail: 'సరైన జీమెయిల్ / ఈమెయిల్ అడ్రస్ నమోదు చేయండి.',
+      epBadge: '👤 రైడర్ ప్రొఫైల్',
+      epTitle: 'రైడర్ ప్రొఫైల్ సవరించండి',
+      epSub: 'మీ పేరు, రిజిస్టర్డ్ జీమెయిల్ (ఆటో ఎంపిన్ రీసెట్ కోసం) మరియు మొబైల్ నంబర్ అప్‌డేట్ చేయండి.',
+      epSaveBtn: '✓ రైడర్ ప్రొఫైల్ సేవ్ చేయండి',
+      epSaving: 'సేవ్ అవుతోంది...',
+      epSavedToast: 'రైడర్ ప్రొఫైల్ అప్‌డేట్ అయ్యింది ✓',
       ratingsTitle: '⭐ నా డెలివరీ రేటింగ్‌లు',
       overallRating: 'మొత్తం రైడర్ రేటింగ్',
       ratingNew: 'కొత్త',
@@ -1460,6 +1543,8 @@
       locationArrivedBtn: '📍 లొకేషన్‌కు చేరుకున్నాను (కస్టమర్‌కు తెలియజేయండి)',
       arrivedAtLocation: '📍 లొకేషన్‌కు చేరుకున్నారు',
       arrivedToast: '📍 లొకేషన్‌కు చేరుకున్నారు! కస్టమర్‌కు తెలియజేయబడింది ✓',
+      tooFarToArrive: '📍 మీరు కస్టమర్ నుండి {dist} దూరంలో ఉన్నారు. లొకేషన్ చేరుకున్నట్లు మార్క్ చేయడానికి 300 మీ లోపలికి వెళ్లాలి!',
+      gettingGpsForArrive: '📡 కస్టమర్ దూరం చెక్ చేస్తున్నాం (300 మీ పరిమితి)...',
       deliveredCod: '✅ {amt} క్యాష్ వసూలు చేశాను & డెలివరీ అయింది',
       deliveredUpi: '✅ యూపీఐ ధృవీకరించాను & డెలివరీ అయింది',
       parcelCheck: '🛍️ పార్సిల్ చెక్: {items}',
@@ -1800,6 +1885,7 @@
     el.textContent = currentRider
       ? `${t('appName')} • ${inr(currentRider.per_order_payout)} / ${t('perOrder')}`
       : t('appName');
+    syncRiderProfileSub();
   }
 
   function renderDutyText() {
@@ -1996,14 +2082,7 @@
     if (e.target.value.length === 10) pinInputs[0].focus();
   });
 
-  // LEVEL 4: No unauthenticated delivery_boys lookup (prevents phone enumeration)
-  function sendRiderResetWhatsApp(ph) {
-    const riderName = (currentRider?.phone && String(currentRider.phone).replace(/\D/g, '').slice(-10) === ph) ? (currentRider.name || '') : '';
-    const namePart = riderName ? ` (${riderName})` : '';
-    const msg = encodeURIComponent(`Hi Admin, na Rider number ${ph}${namePart} ki ${APP_NAME} MPIN reset cheyandi.`);
-    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
-  }
-
+  let mrRequestInFlight = false;
   function closeMpinResetModal() {
     document.getElementById('mpinResetModal')?.classList.add('hidden');
   }
@@ -2012,37 +2091,128 @@
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
   });
 
-  document.getElementById('mpinResetForm')?.addEventListener('submit', (e) => {
+  document.getElementById('mpinResetForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (mrRequestInFlight) return;
     const ph = (document.getElementById('mrPhoneInput').value || '').replace(/\D/g, '').slice(0, 10);
     const errEl = document.getElementById('mrErr');
+    const btn = document.getElementById('mrSendBtn');
     if (!/^\d{10}$/.test(ph)) {
       errEl.textContent = t('err10');
       errEl.style.display = 'block';
       return;
     }
     errEl.style.display = 'none';
-    const phInput = document.getElementById('riderPhoneInput');
-    if (phInput) phInput.value = ph;
-    closeMpinResetModal();
-    sendRiderResetWhatsApp(ph);
+    mrRequestInFlight = true;
+    btn.disabled = true;
+    btn.textContent = t('mrSending');
+
+    try {
+      const { data: res, error } = await db.rpc('rider_request_auto_mpin_reset', { p_phone: ph });
+      if (error || !res || !res.success) {
+        errEl.textContent = res?.error || error?.message || t('mrFail');
+        errEl.style.display = 'block';
+        return;
+      }
+      const phInput = document.getElementById('riderPhoneInput');
+      if (phInput) phInput.value = ph;
+      const descEl = document.getElementById('mrSuccessDesc');
+      if (descEl) {
+        descEl.textContent = res.masked_email
+          ? t('mrSentToMail', { mail: res.masked_email })
+          : t('mrSentDesc');
+      }
+      document.getElementById('mpinResetForm').classList.add('hidden');
+      document.getElementById('mrSuccessBox').classList.remove('hidden');
+      toast(t('mrSentTitle'));
+    } catch (err) {
+      errEl.textContent = err?.message || t('mrFail');
+      errEl.style.display = 'block';
+    } finally {
+      mrRequestInFlight = false;
+      btn.disabled = false;
+      btn.textContent = t('mrSend');
+    }
   });
 
   function forgotRiderPin(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
+    closeChangePinModal();
     const phInput = document.getElementById('riderPhoneInput');
     const inputPh = (phInput?.value || '').replace(/\D/g, '').slice(0, 10);
     const ph = currentRider?.phone ? String(currentRider.phone).replace(/\D/g, '').slice(-10) : inputPh;
-    if (/^\d{10}$/.test(ph)) {
-      sendRiderResetWhatsApp(ph);
-      return;
-    }
     const mrInput = document.getElementById('mrPhoneInput');
     const mrErr = document.getElementById('mrErr');
-    if (mrInput) mrInput.value = inputPh;
+    if (mrInput) mrInput.value = ph;
     if (mrErr) mrErr.style.display = 'none';
+    document.getElementById('mpinResetForm')?.classList.remove('hidden');
+    document.getElementById('mrSuccessBox')?.classList.add('hidden');
     document.getElementById('mpinResetModal').classList.remove('hidden');
     setTimeout(() => mrInput?.focus(), 60);
+  }
+
+  function syncRiderProfileSub() {
+    const sub = document.getElementById('setRiderProfileSub');
+    if (!sub || !currentRider) return;
+    const parts = [
+      currentRider.email || (rdrLang === 'te' ? 'జీమెయిల్ లేదు' : 'No Gmail added'),
+      currentRider.phone ? `+91 ${String(currentRider.phone).replace(/\D/g, '').slice(-10)}` : ''
+    ].filter(Boolean);
+    sub.textContent = parts.join(' • ');
+  }
+
+  function openRiderProfileModal() {
+    if (!currentRider) return;
+    document.getElementById('epRiderName').value = currentRider.name || '';
+    document.getElementById('epRiderEmail').value = currentRider.email || '';
+    document.getElementById('epRiderPhone').value = String(currentRider.phone || '').replace(/\D/g, '').slice(-10);
+    document.getElementById('riderProfileModal').classList.remove('hidden');
+  }
+
+  function closeRiderProfileModal() {
+    document.getElementById('riderProfileModal')?.classList.add('hidden');
+  }
+
+  async function saveRiderProfileDetails(e) {
+    e.preventDefault();
+    if (!currentRider?.id) return;
+    const name = (document.getElementById('epRiderName')?.value || '').trim().slice(0, 60);
+    const email = (document.getElementById('epRiderEmail')?.value || '').trim().toLowerCase().slice(0, 100);
+    const phone = (document.getElementById('epRiderPhone')?.value || '').replace(/\D/g, '').slice(0, 10);
+
+    if (!name) return toast(t('regFailed'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toast(t('errEmail'));
+    if (!/^\d{10}$/.test(phone)) return toast(t('err10'));
+
+    const btn = document.getElementById('epRiderSaveBtn');
+    const orig = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = t('epSaving'); }
+
+    try {
+      const { data: ok, error } = await db.rpc('rider_update_profile_v2', {
+        p_rider_id: currentRider.id,
+        p_name: name,
+        p_email: email,
+        p_phone: phone
+      });
+      if (error) throw error;
+      if (ok === false) throw new Error('Profile not found');
+
+      const { data: freshMe } = await db.rpc('rider_me');
+      if (freshMe && freshMe.id) {
+        persistRiderSession({ ...freshMe, email: freshMe.email || email });
+      } else {
+        persistRiderSession({ ...currentRider, name, email, phone });
+      }
+      renderHeaderSub();
+      syncRiderProfileSub();
+      toast(t('epSavedToast'));
+      closeRiderProfileModal();
+    } catch (err) {
+      toast(t('error') + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = orig; }
+    }
   }
 
   async function routeRiderState(rider) {
@@ -2188,6 +2358,7 @@
     e.preventDefault();
     const name = document.getElementById('regName').value.trim().slice(0, 60);
     const phone = document.getElementById('regPhone').value.replace(/\D/g, '').trim();
+    const email = (document.getElementById('regEmail')?.value || '').trim().toLowerCase().slice(0, 100);
     const pin = document.getElementById('regPin').value.trim();
     const pin2 = document.getElementById('regPinConfirm').value.trim();
     const errEl = document.getElementById('regErr');
@@ -2206,6 +2377,11 @@
       errEl.style.display = 'block';
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      errEl.textContent = t('errEmail');
+      errEl.style.display = 'block';
+      return;
+    }
     if (!/^\d{4}$/.test(pin) || pin !== pin2) {
       errEl.textContent = t('pinMismatch');
       errEl.style.display = 'block';
@@ -2214,11 +2390,29 @@
 
     btn.disabled = true;
     btn.textContent = t('creating');
-    const { data: res, error } = await db.rpc('register_rider_self_v2', {
+    let { data: res, error } = await db.rpc('register_rider_self_v2', {
       p_name: name,
       p_phone: phone,
-      p_pin: pin
+      p_pin: pin,
+      p_email: email
     });
+    if (error && /p_email|function register_rider_self_v2/i.test(error.message || '')) {
+      ({ data: res, error } = await db.rpc('register_rider_self_v2', {
+        p_name: name,
+        p_phone: phone,
+        p_pin: pin
+      }));
+    }
+    if (!error && res?.success && email) {
+      try {
+        await db.rpc('rider_update_profile_v2', {
+          p_rider_id: res.rider_id,
+          p_name: name,
+          p_email: email,
+          p_phone: phone
+        });
+      } catch (_) {}
+    }
     btn.disabled = false;
     btn.textContent = t('regBtn');
 
@@ -2233,6 +2427,7 @@
       id: res.rider_id,
       name,
       phone,
+      email,
       kyc_status: 'KYC_INCOMPLETE',
       is_online: false,
       per_order_payout: 25
@@ -2754,12 +2949,72 @@
     }
   }
 
-  // LEVEL 4: Double-tap lock on markLocationArrived
+  function extractCustomerCoordsFromOrder(orderObj) {
+    const urlStr = String(orderObj?.location_url || '');
+    if (!urlStr) return null;
+    const bang = urlStr.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+    if (bang) {
+      const lat = parseFloat(bang[1]), lng = parseFloat(bang[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+    }
+    const m = urlStr.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (!m) return null;
+    const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+    if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+    return { lat, lng };
+  }
+
+  function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function fmtMetersOrKm(meters) {
+    if (meters < 1000) return `${Math.round(meters)} m`;
+    return `${(meters / 1000).toFixed(2)} km`;
+  }
+
+  function getRiderCurrentPositionPromise() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve(null);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
+      );
+    });
+  }
+
+  // LEVEL 4: Double-tap lock on markLocationArrived + 300m customer proximity check
   async function markLocationArrived(orderId) {
     const key = 'arrived_' + orderId;
     if (orderActionInFlight.has(key)) return;
     orderActionInFlight.add(key);
     try {
+      const ord = activeOrders.find(x => String(x.id) === String(orderId));
+      const custCoords = extractCustomerCoordsFromOrder(ord);
+      if (custCoords) {
+        toast(t('gettingGpsForArrive'));
+        const riderPos = await getRiderCurrentPositionPromise();
+        if (!riderPos) {
+          return toast(t('liveGpsPermHint'));
+        }
+        const distM = calcDistanceMeters(riderPos.lat, riderPos.lng, custCoords.lat, custCoords.lng);
+        if (distM > 300) {
+          return toast(t('tooFarToArrive', { dist: fmtMetersOrKm(distM) }), 4200);
+        }
+        try {
+          await db.rpc('rider_update_live_location', {
+            p_lat: Number(riderPos.lat.toFixed(6)),
+            p_lng: Number(riderPos.lng.toFixed(6))
+          });
+        } catch (_) {}
+      }
+
       const { data: ok, error } = await db.rpc('rider_mark_arrived', { p_order_id: String(orderId) });
       if (error || !ok) {
         if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
