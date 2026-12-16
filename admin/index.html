@@ -1548,14 +1548,25 @@
           <span class="badge b-amber">1 YR STAMP • 15D CLAIM</span>
         </div>
         <form id="hsFormLoyalty" class="form-grid two" onsubmit="saveHotelSettingsSection(event, 'LOYALTY')">
-          <div class="field" style="grid-column: 1 / -1;">
-            <label>Stamp Program Status</label>
-            <select id="hsStampEnabled" onchange="toggleHsStampFields()">
-              <option value="true">ON — Active (6 Stamps → Scratch Reward)</option>
-              <option value="false">OFF — Paused for this Hotel</option>
-            </select>
+          <div class="field">
+            <label>Hotel Share % (Agreed with Hotel) *</label>
+            <input type="number" id="hsHotelSharePct" min="0" max="100" step="1" value="50" oninput="onHsSharePctChange()" required />
           </div>
-          <div class="field"><label>Stamps Required for Reward</label><input type="number" id="hsStampTarget" min="2" max="20" step="1" value="6" /></div>
+          <div class="field">
+            <label>MVV Share % (Auto Remaining)</label>
+            <input type="text" id="hsMvvSharePctDisplay" value="50%" readonly style="background:#f8fafc; font-weight:800; color:#9a3412;" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Stamp Program Status (Unlocks After Share % Set)</label>
+            <select id="hsStampEnabled" onchange="toggleHsStampFields()" disabled>
+              <option value="false">🔒 OFF — Set &amp; Confirm Share % First</option>
+              <option value="true">ON — Active (6 Stamps → Scratch Reward)</option>
+            </select>
+            <div id="hsShareLockHint" style="font-size:11px; color:#b45309; font-weight:700; margin-top:4px;">
+              Set Hotel / MVV share % above to unlock Stamp activation.
+            </div>
+          </div>
+          <div class="field"><label>Stamps Required for Reward (3, 4 or 6)</label><input type="number" id="hsStampTarget" min="2" max="20" step="1" value="6" /></div>
           <div class="field"><label>Min Order for Stamp (₹)</label><input type="number" id="hsStampMinOrder" min="1" step="1" value="199" /></div>
           <div class="field"><label>Stamp Validity (Days)</label><input type="number" id="hsStampValidityDays" min="7" max="730" step="1" value="365" /></div>
           <div class="field"><label>Reward Claim Window (Days)</label><input type="number" id="hsRewardClaimDays" min="1" max="90" step="1" value="15" /></div>
@@ -1586,6 +1597,31 @@
             <button type="submit" class="btn btn-green btn-block" id="hsSaveLoyaltyBtn">✓ Save Loyalty Rules</button>
           </div>
         </form>
+      </div>
+
+      <div class="card" style="border:1.5px solid #86efac; background:linear-gradient(180deg, #f0fdf4 0%, #ffffff 40%);">
+        <div class="card-hdr">
+          <strong style="font-size:14px; color:#166534;">💰 MVV Wallet (33% Per-Order Cap)</strong>
+          <span class="badge b-green">POST-TAX</span>
+        </div>
+        <p style="font-size:12px; color:#14532d; line-height:1.45; margin-bottom:10px;">
+          When customers scratch &amp; win wallet balance, they can redeem up to <strong>33%</strong> per order after tax (GST stays 100% intact).
+        </p>
+        <div class="form-grid two">
+          <div class="field">
+            <label>Search Customer (Phone / Name)</label>
+            <input type="text" id="hsWalletCustSearch" placeholder="e.g. 98765 or Ravi" oninput="renderHsWalletCustomerList()" />
+          </div>
+          <div class="field">
+            <label>Credit Amount (₹)</label>
+            <input type="number" id="hsWalletCreditAmt" min="1" max="50000" step="0.5" placeholder="e.g. 100" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Credit Reason / Tag</label>
+            <input type="text" id="hsWalletCreditReason" maxlength="120" placeholder="6-Stamp Scratch Reward / Cashback / Refund" />
+          </div>
+        </div>
+        <div id="hsWalletCustResults" style="margin-top:8px;"></div>
       </div>
     </div>
 
@@ -1840,8 +1876,16 @@
   function getHotelLoyaltyCfg(h) {
     const localMap = loadJsonLS(LS_HOTEL_LOYALTY, {});
     const saved = (h && h.id && localMap[h.id]) ? localMap[h.id] : {};
+    const hPctRaw = saved.hotel_share_pct !== undefined ? Number(saved.hotel_share_pct) : (h?.hotel_share_pct !== undefined && h?.hotel_share_pct !== null ? Number(h.hotel_share_pct) : 50);
+    const hPct = Math.max(0, Math.min(100, Number.isFinite(hPctRaw) ? hPctRaw : 50));
+    const mPct = Number((100 - hPct).toFixed(2));
+    const shareConfigured = saved.share_configured !== undefined ? Boolean(saved.share_configured) : Boolean(h?.share_configured || (h && h.hotel_share_pct != null));
+    const rawEnabled = h?.stamp_enabled !== undefined ? Boolean(h.stamp_enabled) : (saved.stamp_enabled !== undefined ? Boolean(saved.stamp_enabled) : false);
     return {
-      stamp_enabled: h?.stamp_enabled !== undefined ? Boolean(h.stamp_enabled) : (saved.stamp_enabled !== undefined ? Boolean(saved.stamp_enabled) : true),
+      share_configured: shareConfigured,
+      hotel_share_pct: hPct,
+      mvv_share_pct: mPct,
+      stamp_enabled: shareConfigured ? rawEnabled : false,
       stamp_target: Number(h?.stamp_target || saved.stamp_target || 6),
       stamp_min_order: Number(h?.stamp_min_order || saved.stamp_min_order || h?.min_order_value || 199),
       stamp_validity_days: Number(h?.stamp_validity_days || saved.stamp_validity_days || 365),
@@ -2932,7 +2976,17 @@
     document.getElementById('hsCommGst').value = h.commission_gst_pct ?? 18;
     document.getElementById('hsGstNo').value = h.gst_number || gstNos[h.id] || '';
 
-    document.getElementById('hsStampEnabled').value = String(loy.stamp_enabled);
+    const hPctInp = document.getElementById('hsHotelSharePct');
+    if (hPctInp) hPctInp.value = loy.hotel_share_pct;
+    const mPctDisp = document.getElementById('hsMvvSharePctDisplay');
+    if (mPctDisp) mPctDisp.value = `${loy.mvv_share_pct}%`;
+    const stSel = document.getElementById('hsStampEnabled');
+    if (stSel) {
+      stSel.disabled = !loy.share_configured;
+      stSel.value = loy.share_configured ? String(loy.stamp_enabled) : 'false';
+    }
+    const hintEl = document.getElementById('hsShareLockHint');
+    if (hintEl) hintEl.style.display = loy.share_configured ? 'none' : 'block';
     document.getElementById('hsStampTarget').value = loy.stamp_target;
     document.getElementById('hsStampMinOrder').value = loy.stamp_min_order;
     document.getElementById('hsStampValidityDays').value = loy.stamp_validity_days;
@@ -3007,6 +3061,65 @@
       document.getElementById('mHotelId').value = h.id;
       document.getElementById('menuManagerTitle').textContent = `📋 Add Item — ${h.name}`;
       loadMenuItems(h.id);
+
+  function onHsSharePctChange() {
+    const rawH = Number(document.getElementById('hsHotelSharePct')?.value);
+    const okPct = Number.isFinite(rawH) && rawH >= 0 && rawH <= 100;
+    const hPct = okPct ? Number(rawH.toFixed(2)) : 50;
+    const mPct = Number((100 - hPct).toFixed(2));
+    const disp = document.getElementById('hsMvvSharePctDisplay');
+    if (disp) disp.value = `${mPct}%`;
+    const stSel = document.getElementById('hsStampEnabled');
+    if (stSel) stSel.disabled = !okPct;
+    const hintEl = document.getElementById('hsShareLockHint');
+    if (hintEl) hintEl.style.display = okPct ? 'none' : 'block';
+  }
+
+  function renderHsWalletCustomerList() {
+    const box = document.getElementById('hsWalletCustResults');
+    if (!box) return;
+    const q = (document.getElementById('hsWalletCustSearch')?.value || '').trim().toLowerCase();
+    const list = q
+      ? cachedCustomers.filter(c => String(c.phone || '').includes(q) || (c.name || '').toLowerCase().includes(q)).slice(0, 6)
+      : cachedCustomers.slice(0, 4);
+    if (!list.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:10px;">Search customer by phone or name to credit wallet.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(c => {
+      const bal = Number(c.wallet_balance || 0);
+      const cap33 = Number((bal * 0.33).toFixed(2));
+      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border:1px solid #bbf7d0; border-radius:10px; margin-bottom:6px; background:#fff; flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:13px;">${esc(c.name || 'Customer')}</strong> <span style="font-size:11.5px; color:var(--muted);">(${esc(maskPhoneLast5(c.phone))})</span>
+          <div style="font-size:11px; color:#15803d; font-weight:700;">Wallet: ${inr(bal)} • Max/Order (33%): ${inr(cap33)}</div>
+        </div>
+        <button type="button" class="btn btn-green btn-sm" onclick="creditWalletFromHotelSubpage('${c.id}')">+ Credit Wallet</button>
+      </div>`;
+    }).join('');
+  }
+
+  async function creditWalletFromHotelSubpage(custId) {
+    if (!(await requireAdminSession())) return;
+    const amt = Number(document.getElementById('hsWalletCreditAmt')?.value || 0);
+    const reasonRaw = (document.getElementById('hsWalletCreditReason')?.value || '').trim() || '6-Stamp Scratch Reward';
+    if (!Number.isFinite(amt) || amt <= 0) return toast('Enter valid credit amount (₹)');
+    const h = cachedHotels.find(x => x.id === activeHotelSettingsId);
+    const loy = getHotelLoyaltyCfg(h);
+    const reason = h ? `${reasonRaw} (${h.name} • ${loy.hotel_share_pct}%/${loy.mvv_share_pct}%)` : reasonRaw;
+    const { data: res, error } = await db.rpc('mvv_wallet_adjust', {
+      p_customer_id: custId, p_amount: amt, p_tx_type: 'CREDIT', p_reason: reason, p_order_id: null
+    });
+    if (error || !res?.success) return toast('Wallet credit failed: ' + (res?.error || error?.message || 'error'));
+    const cust = cachedCustomers.find(c => c.id === custId);
+    if (cust) cust.wallet_balance = Number(res.new_balance || 0);
+    toast(`💰 Credited ${inr(amt)}! New Wallet: ${inr(res.new_balance || 0)} ✓`);
+    renderHsWalletCustomerList();
+  }
+
+    if (pageKey === 'LOYALTY') {
+      if (!cachedCustomers.length) loadCustomers().then(renderHsWalletCustomerList);
+      else renderHsWalletCustomerList();
     } else if (pageKey === 'REVIEWS' && h) {
       renderHotelReviewsSubPage(h.id);
     } else if (pageKey === 'PIN' && h) {
@@ -3097,7 +3210,17 @@
         gst_number: gstNoToSave || null
       };
     } else if (sectionKey === 'LOYALTY') {
+      const hPctVal = Number(document.getElementById('hsHotelSharePct')?.value);
+      if (!Number.isFinite(hPctVal) || hPctVal < 0 || hPctVal > 100) {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+        return toast('Enter valid Hotel Share % (0 to 100)');
+      }
+      const hPctClean = Number(hPctVal.toFixed(2));
+      const mPctClean = Number((100 - hPctClean).toFixed(2));
       loyCfg = {
+        share_configured: true,
+        hotel_share_pct: hPctClean,
+        mvv_share_pct: mPctClean,
         stamp_enabled: document.getElementById('hsStampEnabled').value === 'true',
         stamp_target: Math.max(2, Number(document.getElementById('hsStampTarget').value || 6)),
         stamp_min_order: Math.max(1, Number(document.getElementById('hsStampMinOrder').value || 199)),
