@@ -85,7 +85,7 @@
       border: none !important; border-radius: 0 !important; background: transparent !important;
       font-size: 16px; font-weight: 700; letter-spacing: 0.5px; padding: 12px; box-shadow: none !important;
     }
-    .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .pin-box {
       height: 52px; text-align: center; font-size: 22px !important; font-weight: 800;
       border: 1.5px solid #cbd5e1 !important; border-radius: 12px !important; background: #f8fafc !important;
@@ -611,6 +611,71 @@
     .hs-row.danger .hs-row-ico { background: #fee2e2 !important; border-color: #fecaca !important; }
     .hs-row.danger .hs-row-title { color: var(--red) !important; }
 
+
+    /* ===== GOLDEN VIP 7TH-ORDER LOYALTY REWARD THEME ===== */
+    .card.golden-vip-order {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, #fffdf5 0%, #fef9e7 48%, #fef3c7 100%);
+      border: 2px solid #d97706;
+      box-shadow: 0 10px 26px rgba(217, 119, 6, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .card.golden-vip-order::before {
+      content: "";
+      position: absolute; top: -45px; right: -45px;
+      width: 130px; height: 130px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.24) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .card.golden-vip-order.new-ring {
+      border: 2.5px solid #b45309;
+      animation: goldenGlow 1.5s infinite alternate;
+    }
+    @keyframes goldenGlow {
+      from { box-shadow: 0 6px 18px rgba(217, 119, 6, 0.25); }
+      to { box-shadow: 0 10px 30px rgba(245, 158, 11, 0.52); }
+    }
+    .golden-vip-ribbon {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: linear-gradient(135deg, #92400e 0%, #b45309 45%, #d97706 100%);
+      color: #fffbeb;
+      margin: -15px -15px 12px -15px;
+      padding: 8px 14px;
+      font-size: 11px; font-weight: 900; letter-spacing: 0.45px;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #fbbf24;
+    }
+    .golden-vip-ribbon .gv-zero-chip {
+      background: #16a34a; color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 900; letter-spacing: 0.3px;
+    }
+    .card.golden-vip-order .items-list {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: #fde68a;
+    }
+    .golden-vip-detail-box {
+      position: relative; z-index: 2;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px dashed #f59e0b;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin: 8px 0 10px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .golden-vip-claim-txt {
+      font-size: 12.5px; font-weight: 800; color: #78350f; line-height: 1.35;
+    }
+    .golden-vip-split-txt {
+      font-size: 11.5px; font-weight: 700; color: #92400e; line-height: 1.4;
+    }
+    .golden-vip-zero-line {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 900; color: #15803d; margin-top: 1px;
+    }
+
   </style>
 </head>
 <body>
@@ -676,7 +741,7 @@
     </div>
 
     <div class="login-footer">
-      <a href="#" data-i18n="forgot_pin" onclick="forgotHotelPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 MPIN Reset (WhatsApp)</a>
+      <a href="#" data-i18n="forgot_pin" onclick="forgotHotelPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 Forgot MPIN? Auto Reset</a>
       <div>
         <span class="inapp-link" data-i18n="privacy" onclick="openInAppDoc('privacy', t('doc_privacy_title'))" style="color:var(--muted);">Privacy</span> •
         <span class="inapp-link" data-i18n="terms" onclick="openInAppDoc('hotel_terms', t('doc_terms_title'))" style="color:var(--muted);">Terms</span>
@@ -699,6 +764,10 @@
           <span class="phone-prefix">+91</span>
           <input type="tel" inputmode="numeric" id="regHPhone" maxlength="10" placeholder="9876543210" required />
         </div>
+      </div>
+      <div class="field">
+        <label data-i18n="lbl_owner_email">Registered Gmail (For Auto MPIN Reset) *</label>
+        <input type="email" id="regHEmail" maxlength="100" placeholder="yourhotel@gmail.com" required />
       </div>
       <div class="field">
         <label data-i18n="lbl_hotel_name">Hotel / Restaurant Name *</label>
@@ -797,12 +866,13 @@
   </div>
 </section>
 
-<!-- 4B. IN-APP MPIN RESET MODAL -->
+<!-- 4B. IN-APP AUTO MPIN RESET MODAL -->
 <div id="mpinResetModal" class="modal-bg hidden" style="z-index:125;" onclick="if(event.target===this) closeMpinResetModal()">
   <div class="modal-card">
-    <div class="brand-pill" data-i18n="mr_badge">🔑 MPIN Reset Request</div>
-    <h3 style="font-size:18px; font-weight:800; margin-bottom:5px;" data-i18n="mr_title">Reset Hotel Kitchen MPIN</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:14px;" data-i18n="mr_sub">Enter your registered 10-digit mobile number to send a WhatsApp reset request.</p>
+    <div class="brand-pill" data-i18n="mr_badge">⚡ Instant Auto MPIN Reset</div>
+    <h3 style="font-size:18px; font-weight:900; margin-bottom:5px;" data-i18n="mr_title">Reset Hotel Kitchen MPIN</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px; line-height:1.45;" data-i18n="mr_sub">Enter your registered 10-digit mobile number. A temporary 4-digit MPIN will be generated and sent to you automatically.</p>
+
     <form id="mpinResetForm">
       <div class="field">
         <label data-i18n="lbl_reg_mobile">Registered Mobile Number *</label>
@@ -812,9 +882,18 @@
         </div>
       </div>
       <p id="mrErr" style="color:var(--red); font-size:12px; font-weight:700; margin-bottom:8px; display:none;"></p>
-      <button type="submit" class="btn btn-green btn-block" id="mrSendBtn" data-i18n="mr_send">📲 Send Reset Request (WhatsApp)</button>
+      <button type="submit" class="btn btn-primary btn-block" id="mrSendBtn" data-i18n="mr_send">⚡ Send Temporary MPIN</button>
       <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeMpinResetModal()" data-i18n="btn_cancel">Cancel</button>
     </form>
+
+    <div id="mrSuccessBox" class="hidden" style="text-align:center;">
+      <div style="font-size:40px; margin-bottom:6px;">✅</div>
+      <div style="font-size:15.5px; font-weight:900; color:var(--green); margin-bottom:6px;" data-i18n="mr_sent_title">Temporary MPIN Sent Automatically!</div>
+      <p id="mrSuccessDesc" style="font-size:12.5px; color:#334155; line-height:1.5; background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:10px 12px; margin-bottom:14px;" data-i18n="mr_sent_desc">
+        A 4-digit temporary MPIN has been triggered for your registered mobile number. Use it to login and set your new private MPIN.
+      </p>
+      <button type="button" class="btn btn-green btn-block" onclick="closeMpinResetModal()" data-i18n="mr_done_btn">Got It — Enter Temp MPIN ✓</button>
+    </div>
   </div>
 </div>
 
@@ -841,7 +920,7 @@
       <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" data-i18n="btn_cancel" style="margin-top:8px;" onclick="closeChangePinModal()">Cancel</button>
       <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
       <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px solid #f1f5f9;">
-        <a href="#" onclick="forgotHotelPin(event)" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="cp_support_reset">🔑 Forgot MPIN? Support (WhatsApp: 9346930149)</a>
+        <a href="#" onclick="forgotHotelPin(event)" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="cp_support_reset">⚡ Forgot MPIN? Get Auto Temporary MPIN</a>
       </div>
     </form>
   </div>
@@ -1382,9 +1461,9 @@
       login_title: 'Hotel Kitchen Login', login_sub: 'Login with your registered 10-digit mobile number & 4-digit MPIN.',
       lbl_reg_mobile: 'Registered Mobile Number *', lbl_kitchen_pin: '4-Digit Kitchen MPIN *', btn_open_dash: 'Open Kitchen Dashboard →',
       cta_title: '🍽️ Own a Restaurant / Hotel?', cta_sub: 'Join Mana Voori Vantalu and grow your local orders!', btn_register_hotel: 'Register as Hotel?',
-      forgot_pin: '🔑 MPIN Reset (WhatsApp)', privacy: 'Privacy', terms: 'Terms',
+      forgot_pin: '🔑 Forgot MPIN? Auto Reset', privacy: 'Privacy', terms: 'Terms',
       reg1_badge: '🍽️ Step 1 of 2 • Register as Hotel', reg1_title: 'Hotel Partner Registration', reg1_sub: 'Enter your hotel details, FSSAI license & live kitchen location.',
-      lbl_owner_mobile: 'Owner Mobile Number *', lbl_hotel_name: 'Hotel / Restaurant Name *', lbl_owner_name: 'Owner Full Name *',
+      lbl_owner_mobile: 'Owner Mobile Number *', lbl_owner_email: 'Registered Gmail (For Auto MPIN Reset) *', err_email: 'Enter a valid Gmail / email address.', mr_sent_to_mail: 'Temporary 4-digit MPIN sent to {mail}! Open your Gmail, login with the temporary MPIN, and set your own private 4-digit MPIN.', lbl_hotel_name: 'Hotel / Restaurant Name *', lbl_owner_name: 'Owner Full Name *',
       lbl_fssai: 'Hotel FSSAI License Number (14 Digits) *', lbl_area: 'Area / Landmark *', lbl_location: 'Location Live (Map Link or GPS) *',
       ph_loc: 'Paste Google Map link or tap Map →', btn_map: '📍 Map', btn_next_pin: 'Next for MPIN Set →', back_login: '← Back to Hotel Login',
       reg2_badge: '🔑 Step 2 of 2 • Set Kitchen MPIN', reg2_title: 'Set Your 4-Digit MPIN', reg2_sub: 'Set your own private 4-digit MPIN for kitchen dashboard login.',
@@ -1397,13 +1476,20 @@
       cp_badge: '🔑 Private MPIN Security', cp_title_default: 'Set New Kitchen MPIN', cp_title_forced: '⚠️ Set Your Private Kitchen MPIN', cp_title_change: '🔑 Change Kitchen MPIN',
       cp_desc: 'Enter your temporary / current 4-digit MPIN and set your own private 4-digit MPIN.',
       lbl_cp_old: 'Current / Temporary 4-Digit MPIN *', lbl_cp_new: 'New Private 4-Digit MPIN *', lbl_cp_conf: 'Re-enter New 4-Digit MPIN *',
-      btn_cp_save: 'Confirm New MPIN ✓', cp_support_reset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
-      mr_badge: '🔑 MPIN Reset Request', mr_title: 'Reset Hotel Kitchen MPIN', mr_sub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request.', mr_send: '📲 Send Reset Request (WhatsApp)',
+      btn_cp_save: 'Confirm New MPIN ✓', cp_support_reset: '⚡ Forgot MPIN? Get Auto Temporary MPIN',
+      mr_badge: '⚡ Instant Auto MPIN Reset', mr_title: 'Reset Hotel Kitchen MPIN', mr_sub: 'Enter your registered 10-digit mobile number. A temporary 4-digit MPIN will be generated and sent to you automatically.', mr_send: '⚡ Send Temporary MPIN', mr_sending: '⏳ Sending Temporary MPIN...', mr_sent_title: 'Temporary MPIN Sent Automatically!', mr_sent_desc: 'A 4-digit temporary MPIN has been sent automatically to your registered number. Login with it and set your own private MPIN.', mr_done_btn: 'Got It — Enter Temp MPIN ✓', mr_fail: 'Could not send temporary MPIN. Please try again.',
       btn_cancel: 'Cancel',
       btn_back: '← Back', btn_back_profile: '← Profile', profile_hub_title: 'Hotel Profile & Settings',
       grp_account: 'Account', logout_sub: 'Sign out from this Kitchen Panel',
       logout_confirm_title: 'Confirm Logout', logout_confirm_msg: 'Are you sure you want to logout from the Kitchen Panel?',
       loy_pass_title: '6-Stamp Loyalty & Split Pass',
+      gv_ribbon: '👑 GOLDEN LOYALTY ORDER • 7TH ORDER REWARD',
+      gv_zero_chip: '✨ 0% COMMISSION',
+      gv_claimed_by: '🎁 {name} claimed their 6-Stamp Loyalty Reward!',
+      gv_zero_from_app: '✅ Zero Commission from Mana Voori Vantalu on this order',
+      gv_split_detail: 'Reward Share: Your Share {h} • MVV Share {p}',
+      gv_tally_title: '👑 {n} Golden Loyalty Reward Order(s) Delivered',
+
       word_open: 'OPEN', word_closed: 'CLOSED', word_on: 'ON', word_off: 'OFF',
       word_active: 'ACTIVE', word_paused: 'PAUSED', word_stamps: 'Stamps', word_orders: 'Orders', word_days: 'Days',
       word_discount: 'Discount', word_comm: 'Comm',
@@ -1504,9 +1590,9 @@
       login_title: 'హోటల్ కిచెన్ లాగిన్', login_sub: 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ & 4 అంకెల ఎంపిన్ తో లాగిన్ అవ్వండి.',
       lbl_reg_mobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్ *', lbl_kitchen_pin: '4 అంకెల కిచెన్ ఎంపిన్ *', btn_open_dash: 'కిచెన్ డాష్‌బోర్డ్ తెరవండి →',
       cta_title: '🍽️ మీకు రెస్టారెంట్ / హోటల్ ఉందా?', cta_sub: 'మన ఊరి వంటలు లో చేరి లోకల్ ఆర్డర్లు పెంచుకోండి!', btn_register_hotel: 'హోటల్ రిజిస్టర్',
-      forgot_pin: '🔑 ఎంపిన్ రీసెట్ (వాట్సాప్)', privacy: 'గోప్యత', terms: 'నిబంధనలు',
+      forgot_pin: '🔑 ఎంపిన్ మర్చిపోయారా? ఆటో రీసెట్', privacy: 'గోప్యత', terms: 'నిబంధనలు',
       reg1_badge: '🍽️ దశ 1 / 2 • హోటల్ రిజిస్ట్రేషన్', reg1_title: 'హోటల్ పార్టనర్ రిజిస్ట్రేషన్', reg1_sub: 'మీ హోటల్ వివరాలు, ఎఫ్ఎస్ఎస్ఏఐ లైసెన్స్ & లైవ్ కిచెన్ లొకేషన్ నమోదు చేయండి.',
-      lbl_owner_mobile: 'ఓనర్ మొబైల్ నంబర్ *', lbl_hotel_name: 'హోటల్ / రెస్టారెంట్ పేరు *', lbl_owner_name: 'ఓనర్ పూర్తి పేరు *',
+      lbl_owner_mobile: 'ఓనర్ మొబైల్ నంబర్ *', lbl_owner_email: 'రిజిస్టర్డ్ జీమెయిల్ (ఆటో ఎంపిన్ రీసెట్ కోసం) *', err_email: 'సరైన జీమెయిల్ / ఈమెయిల్ అడ్రస్ నమోదు చేయండి.', mr_sent_to_mail: '{mail} మెయిల్‌కు 4 అంకెల తాత్కాలిక ఎంపిన్ పంపబడింది! మీ జీమెయిల్ ఓపెన్ చేసి తాత్కాలిక ఎంపిన్‌తో లాగిన్ అయి కొత్త ప్రైవేట్ ఎంపిన్ సెట్ చేసుకోండి.', lbl_hotel_name: 'హోటల్ / రెస్టారెంట్ పేరు *', lbl_owner_name: 'ఓనర్ పూర్తి పేరు *',
       lbl_fssai: 'హోటల్ ఎఫ్ఎస్ఎస్ఏఐ లైసెన్స్ నంబర్ (14 అంకెలు) *', lbl_area: 'ప్రాంతం / ల్యాండ్‌మార్క్ *', lbl_location: 'లైవ్ లొకేషన్ (మ్యాప్ లింక్ లేదా జీపీఎస్) *',
       ph_loc: 'గూగుల్ మ్యాప్ లింక్ పేస్ట్ చేయండి లేదా మ్యాప్ నొక్కండి →', btn_map: '📍 మ్యాప్', btn_next_pin: 'తదుపరి: ఎంపిన్ సెట్ చేయండి →', back_login: '← హోటల్ లాగిన్‌కు తిరిగి వెళ్ళండి',
       reg2_badge: '🔑 దశ 2 / 2 • కిచెన్ ఎంపిన్ సెట్', reg2_title: 'మీ 4 అంకెల ఎంపిన్ సెట్ చేయండి', reg2_sub: 'కిచెన్ డాష్‌బోర్డ్ లాగిన్ కోసం మీ సొంత ప్రైవేట్ 4 అంకెల ఎంపిన్ సెట్ చేసుకోండి.',
@@ -1519,13 +1605,20 @@
       cp_badge: '🔑 ప్రైవేట్ ఎంపిన్ భద్రత', cp_title_default: 'కొత్త కిచెన్ ఎంపిన్ సెట్ చేయండి', cp_title_forced: '⚠️ మీ ప్రైవేట్ కిచెన్ ఎంపిన్ సెట్ చేయండి', cp_title_change: '🔑 కిచెన్ ఎంపిన్ మార్చండి',
       cp_desc: 'మీ తాత్కాలిక / ప్రస్తుత 4 అంకెల ఎంపిన్ ఇచ్చి, మీ సొంత ప్రైవేట్ 4 అంకెల ఎంపిన్ సెట్ చేసుకోండి.',
       lbl_cp_old: 'ప్రస్తుత / తాత్కాలిక 4 అంకెల ఎంపిన్ *', lbl_cp_new: 'కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ *', lbl_cp_conf: 'కొత్త 4 అంకెల ఎంపిన్ మళ్లీ నమోదు చేయండి *',
-      btn_cp_save: 'కొత్త ఎంపిన్ నిర్ధారించండి ✓', cp_support_reset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
-      mr_badge: '🔑 ఎంపిన్ రీసెట్ అభ్యర్థన', mr_title: 'హోటల్ కిచెన్ ఎంపిన్ రీసెట్', mr_sub: 'వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.', mr_send: '📲 రీసెట్ అభ్యర్థన పంపండి (వాట్సాప్)',
+      btn_cp_save: 'కొత్త ఎంపిన్ నిర్ధారించండి ✓', cp_support_reset: '⚡ ఎంపిన్ మర్చిపోయారా? ఆటో టెంపరరీ ఎంపిన్ పొందండి',
+      mr_badge: '⚡ ఆటో ఎంపిన్ రీసెట్', mr_title: 'హోటల్ కిచెన్ ఎంపిన్ రీసెట్', mr_sub: 'మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి. మీకు 4 అంకెల తాత్కాలిక ఎంపిన్ ఆటోమేటిక్‌గా పంపబడుతుంది.', mr_send: '⚡ తాత్కాలిక ఎంపిన్ పంపండి', mr_sending: '⏳ తాత్కాలిక ఎంపిన్ పంపుతోంది...', mr_sent_title: 'తాత్కాలిక ఎంపిన్ ఆటోమేటిక్‌గా పంపబడింది!', mr_sent_desc: 'మీ రిజిస్టర్డ్ నంబర్‌కు 4 అంకెల తాత్కాలిక ఎంపిన్ ఆటోమేటిక్‌గా పంపబడింది. దానితో లాగిన్ అయి మీ కొత్త ప్రైవేట్ ఎంపిన్ సెట్ చేసుకోండి.', mr_done_btn: 'సరే — టెంప్ ఎంపిన్ ఎంటర్ చేయండి ✓', mr_fail: 'తాత్కాలిక ఎంపిన్ పంపడం విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.',
       btn_cancel: 'రద్దు చేయండి',
       btn_back: '← వెనక్కి', btn_back_profile: '← ప్రొఫైల్', profile_hub_title: 'హోటల్ ప్రొఫైల్ & సెట్టింగ్స్',
       grp_account: 'ఖాతా', logout_sub: 'ఈ కిచెన్ ప్యానెల్ నుండి లాగౌట్ అవ్వండి',
       logout_confirm_title: 'లాగౌట్ నిర్ధారించండి', logout_confirm_msg: 'కిచెన్ ప్యానెల్ నుండి లాగౌట్ అవ్వాలనుకుంటున్నారా?',
       loy_pass_title: '6-స్టాంప్ లాయల్టీ & స్ప్లిట్ పాస్',
+      gv_ribbon: '👑 గోల్డెన్ లాయల్టీ ఆర్డర్ • 7వ ఆర్డర్ రివార్డ్',
+      gv_zero_chip: '✨ 0% కమిషన్',
+      gv_claimed_by: '🎁 {name} గారు 6-స్టాంప్ లాయల్టీ రివార్డ్ క్లెయిమ్ చేశారు!',
+      gv_zero_from_app: '✅ మన ఊరి వంటలు యాప్ నుండి ఈ ఆర్డర్‌పై 0% కమిషన్',
+      gv_split_detail: 'రివార్డ్ వాటా: మీ వాటా {h} • యాప్ వాటా {p}',
+      gv_tally_title: '👑 {n} గోల్డెన్ లాయల్టీ రివార్డ్ ఆర్డర్(లు) డెలివరీ అయ్యాయి',
+
       word_open: 'ఓపెన్', word_closed: 'క్లోజ్', word_on: 'ఆన్', word_off: 'ఆఫ్',
       word_active: 'యాక్టివ్', word_paused: 'ఆపివేయబడింది', word_stamps: 'స్టాంపులు', word_orders: 'ఆర్డర్లు', word_days: 'రోజులు',
       word_discount: 'తగ్గింపు', word_comm: 'కమిషన్',
@@ -1786,24 +1879,46 @@
     return LANG === 'te' ? `50% తగ్గింపు (గరిష్టంగా ₹${cap})` : `50% OFF (Up to ₹${cap})`;
   }
 
-  function buildRewardOrderBannerHtml(o) {
-    const hasCoupon = Boolean(o.coupon_code) || Number(o.coupon_discount || 0) > 0 || Boolean(o.is_reward_order);
-    if (!hasCoupon) return '';
+  // STRICT 7TH-ORDER LOYALTY REWARD CHECK (Excludes normal coupons like TRAIL, rounding & CANCELLED orders)
+  function isLoyaltyRewardOrder(o) {
+    if (!o || o.status === 'CANCELLED') return false;
+    if (o.is_reward_order === true || Boolean(o.reward_id) || Boolean(o.loyalty_reward_id)) return true;
+    const code = String(o.coupon_code || '').trim().toUpperCase();
+    if (/^(MVV[-_]?STAMP|STAMP|LOYALTY|REWARD|MVV[-_]?RWD)/.test(code)) return true;
+    return false;
+  }
+
+  function buildGoldenVipRibbonHtml(o) {
+    if (!isLoyaltyRewardOrder(o)) return '';
     const loy = getHotelLoyaltyInfo(currentHotel);
-    const commAmt = Number(o.shop_commission_amt || 0);
-    const isZeroComm = commAmt === 0 || Boolean(o.is_reward_order && loy.zero_comm_on_reward);
-    const discAmt = Number(o.coupon_discount || 0);
-    const codeTxt = o.coupon_code ? ` (${esc(o.coupon_code)})` : '';
-    const splitTxt = getSplitLabel(loy.reward_split);
+    const showZero = Number(o.shop_commission_amt || 0) === 0 || Boolean(loy.zero_comm_on_reward);
     return `
-      <div class="reward-order-banner">
-        <div class="reward-order-top">
-          <span>${esc(t('reward_ord_title'))}${codeTxt}</span>
-          ${isZeroComm ? `<span class="reward-zero-pill">${esc(t('reward_zero_comm'))}</span>` : ''}
-        </div>
-        <div class="reward-order-sub">
-          ${discAmt > 0 ? `${t('word_discount')}: -${inr(discAmt)} • ` : ''}${esc(splitTxt)}${isZeroComm ? (LANG === 'te' ? ' • ఈ ఆర్డర్‌పై 0% కమిషన్' : ' • 0% platform commission applied') : ''}
-        </div>
+      <div class="golden-vip-ribbon">
+        <span>${esc(t('gv_ribbon'))}</span>
+        ${showZero ? `<span class="gv-zero-chip">${esc(t('gv_zero_chip'))}</span>` : ''}
+      </div>`;
+  }
+
+  function buildRewardOrderBannerHtml(o) {
+    if (!isLoyaltyRewardOrder(o)) return '';
+    const loy = getHotelLoyaltyInfo(currentHotel);
+    const discAmt = Number(o.coupon_discount || 0);
+    const custNameDisp = esc(displayEntityName(o.customer_name || t('word_customer')));
+    const splitTxt = getSplitLabel(loy.reward_split);
+    let shareLine = splitTxt;
+    if (discAmt > 0) {
+      let hShare = 0, pShare = 0;
+      if (loy.reward_split === 'HOTEL_100') { hShare = discAmt; pShare = 0; }
+      else if (loy.reward_split === 'PLATFORM_100') { hShare = 0; pShare = discAmt; }
+      else { hShare = Number((discAmt / 2).toFixed(2)); pShare = Number((discAmt - hShare).toFixed(2)); }
+      shareLine = `${splitTxt} • ${t('gv_split_detail', { h: inr(hShare), p: inr(pShare) })}`;
+    }
+    const showZero = Number(o.shop_commission_amt || 0) === 0 || Boolean(loy.zero_comm_on_reward);
+    return `
+      <div class="golden-vip-detail-box">
+        <div class="golden-vip-claim-txt">${t('gv_claimed_by', { name: custNameDisp })}</div>
+        <div class="golden-vip-split-txt">${esc(shareLine)}</div>
+        ${showZero ? `<div class="golden-vip-zero-line">${esc(t('gv_zero_from_app'))}</div>` : ''}
       </div>`;
   }
 
@@ -1876,30 +1991,65 @@
     if (e.target.value.length === 10) loginPinBoxes[0].focus();
   });
 
-  function sendHotelResetWhatsApp(ph) {
-    const hotelName = (currentHotel?.phone && String(currentHotel.phone).replace(/\D/g, '').slice(-10) === ph) ? (currentHotel.name || '') : '';
-    const msg = encodeURIComponent(`Hi Admin, na Hotel Partner number ${ph}${hotelName ? ` (${hotelName})` : ''} ki ${APP_NAME} MPIN reset cheyandi.`);
-    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+  let mrRequestInFlight = false;
+  function closeMpinResetModal() {
+    document.getElementById('mpinResetModal')?.classList.add('hidden');
   }
-  function closeMpinResetModal() { document.getElementById('mpinResetModal')?.classList.add('hidden'); }
-  document.getElementById('mrPhoneInput')?.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
-  document.getElementById('mpinResetForm')?.addEventListener('submit', (e) => {
+  document.getElementById('mrPhoneInput')?.addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
+  document.getElementById('mpinResetForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (mrRequestInFlight) return;
     const ph = (document.getElementById('mrPhoneInput').value || '').replace(/\D/g, '').slice(0, 10);
     const errEl = document.getElementById('mrErr');
+    const btn = document.getElementById('mrSendBtn');
     if (!/^\d{10}$/.test(ph)) { errEl.textContent = t('err_phone10'); errEl.style.display = 'block'; return; }
+
     errEl.style.display = 'none';
-    const phInput = document.getElementById('hotelPhoneInput'); if (phInput) phInput.value = ph;
-    closeMpinResetModal(); sendHotelResetWhatsApp(ph);
+    mrRequestInFlight = true;
+    btn.disabled = true;
+    btn.textContent = t('mr_sending');
+
+    try {
+      const { data: res, error } = await db.rpc('hotel_request_auto_mpin_reset', { p_phone: ph });
+      if (error || !res || !res.success) {
+        errEl.textContent = res?.error || error?.message || t('mr_fail');
+        errEl.style.display = 'block';
+        return;
+      }
+      const phInput = document.getElementById('hotelPhoneInput');
+      if (phInput) phInput.value = ph;
+      const descEl = document.getElementById('mrSuccessDesc');
+      if (descEl) {
+        descEl.textContent = res.masked_email
+          ? t('mr_sent_to_mail', { mail: res.masked_email })
+          : t('mr_sent_desc');
+      }
+      document.getElementById('mpinResetForm').classList.add('hidden');
+      document.getElementById('mrSuccessBox').classList.remove('hidden');
+      toast(t('mr_sent_title'));
+    } catch (err) {
+      errEl.textContent = err?.message || t('mr_fail');
+      errEl.style.display = 'block';
+    } finally {
+      mrRequestInFlight = false;
+      btn.disabled = false;
+      btn.textContent = t('mr_send');
+    }
   });
+
   function forgotHotelPin(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
+    closeChangePinModal();
     const inputPh = (document.getElementById('hotelPhoneInput')?.value || '').replace(/\D/g, '').slice(0, 10);
     const ph = currentHotel?.phone ? String(currentHotel.phone).replace(/\D/g, '').slice(-10) : inputPh;
-    if (/^\d{10}$/.test(ph)) { sendHotelResetWhatsApp(ph); return; }
-    document.getElementById('mrPhoneInput').value = inputPh;
+    document.getElementById('mrPhoneInput').value = ph;
     document.getElementById('mrErr').style.display = 'none';
+    document.getElementById('mpinResetForm').classList.remove('hidden');
+    document.getElementById('mrSuccessBox').classList.add('hidden');
     document.getElementById('mpinResetModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('mrPhoneInput')?.focus(), 80);
   }
 
   function routeHotelState(hotel) {
@@ -1956,6 +2106,7 @@
   document.getElementById('hotelRegStep1Form').addEventListener('submit', (e) => {
     e.preventDefault();
     const phone = document.getElementById('regHPhone').value.replace(/\D/g, '');
+    const email = (document.getElementById('regHEmail')?.value || '').trim().toLowerCase().slice(0, 100);
     const name = document.getElementById('regHName').value.trim().slice(0, 80);
     const owner = document.getElementById('regHOwner').value.trim().slice(0, 60);
     const fssai = document.getElementById('regHFssai').value.replace(/\D/g, '');
@@ -1963,9 +2114,10 @@
     const loc = sanitizeSafeUrl(document.getElementById('regHLoc').value.trim());
     const errEl = document.getElementById('reg1Err'); errEl.style.display = 'none';
     if (!/^\d{10}$/.test(phone)) { errEl.textContent = t('err_phone10'); errEl.style.display = 'block'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { errEl.textContent = t('err_email'); errEl.style.display = 'block'; return; }
     if (!/^\d{14}$/.test(fssai)) { errEl.textContent = t('err_fssai14'); errEl.style.display = 'block'; return; }
     if (!loc) { errEl.textContent = t('err_invalid_loc'); errEl.style.display = 'block'; return; }
-    pendingRegData = { phone, name, owner, fssai, area, loc };
+    pendingRegData = { phone, email, name, owner, fssai, area, loc };
     regPin1Boxes.forEach(b => b.value = ''); regPin2Boxes.forEach(b => b.value = '');
     showScreen('regStep2View'); regPin1Boxes[0].focus();
   });
@@ -2010,10 +2162,20 @@
     if (!document.getElementById('regHotelTermsCheck')?.checked) { errEl.textContent = t('err_terms_required'); errEl.style.display = 'block'; return toast(t('err_terms_required')); }
     if (!/^\d{4}$/.test(pin1) || pin1 !== pin2) { errEl.textContent = t('err_pin_mismatch'); errEl.style.display = 'block'; return; }
     btn.disabled = true; btn.textContent = t('submitting');
-    const { data: res, error } = await db.rpc('register_hotel_self_v2', {
+    let { data: res, error } = await db.rpc('register_hotel_self_v2', {
       p_phone: pendingRegData.phone, p_hotel_name: pendingRegData.name, p_owner_name: pendingRegData.owner,
-      p_fssai_number: pendingRegData.fssai, p_location_url: pendingRegData.loc, p_area: pendingRegData.area, p_pin: pin1
+      p_fssai_number: pendingRegData.fssai, p_location_url: pendingRegData.loc, p_area: pendingRegData.area, p_pin: pin1,
+      p_email: pendingRegData.email
     });
+    if (error && /p_email|function register_hotel_self_v2/i.test(error.message || '')) {
+      ({ data: res, error } = await db.rpc('register_hotel_self_v2', {
+        p_phone: pendingRegData.phone, p_hotel_name: pendingRegData.name, p_owner_name: pendingRegData.owner,
+        p_fssai_number: pendingRegData.fssai, p_location_url: pendingRegData.loc, p_area: pendingRegData.area, p_pin: pin1
+      }));
+    }
+    if (!error && res?.success && pendingRegData.email) {
+      try { await db.from('hotels').update({ email: pendingRegData.email }).eq('id', res.hotel_id); } catch (_) {}
+    }
     btn.disabled = false; btn.textContent = t('btn_submit_app');
     if (error || !res || !res.success) { errEl.textContent = res?.error || error?.message || t('reg_failed'); errEl.style.display = 'block'; return; }
     setHotelToken(res.token);
@@ -2305,7 +2467,9 @@
     else if (o.status === 'READY') actionHtml = `<div style="margin-top:10px; text-align:center; font-size:13px; font-weight:800; color:var(--green);">${t('food_ready')}</div>`;
     else if (o.status === 'PICKED_UP') actionHtml = `<div style="margin-top:10px; text-align:center; font-size:13px; font-weight:800; color:var(--blue);">${t('picked_up')}</div>`;
 
-    return `<div class="card ${isNew ? 'new-ring' : ''}">
+    const isGold = isLoyaltyRewardOrder(o);
+    return `<div class="card ${isNew ? 'new-ring' : ''} ${isGold ? 'golden-vip-order' : ''}">
+      ${isGold ? buildGoldenVipRibbonHtml(o) : ''}
       <div class="card-hdr">
         <div><strong style="font-size:16px;">${esc(o.order_code)}</strong><span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span></div>
         <span class="badge ${isNew ? 'b-orange' : 'b-blue'}">${statusName(o.status)}</span>
@@ -2637,7 +2801,7 @@
     const foodSales = delivered.reduce((s, o) => s + Number(o.food_subtotal || 0), 0);
     const commDed = delivered.reduce((s, o) => s + Number(o.shop_commission_amt || 0) + Number(o.commission_gst || 0), 0);
     const netPayout = delivered.reduce((s, o) => s + Number(o.hotel_payout || 0), 0);
-    const rewardDelivered = delivered.filter(o => Boolean(o.coupon_code) || Number(o.coupon_discount || 0) > 0 || Boolean(o.is_reward_order));
+    const rewardDelivered = delivered.filter(o => isLoyaltyRewardOrder(o));
 
     document.getElementById('eOrdersCount').textContent = delivered.length;
     document.getElementById('eFoodSales').textContent = inr(foodSales);
@@ -2653,7 +2817,7 @@
       if (rewardDelivered.length > 0) {
         const loy = getHotelLoyaltyInfo(currentHotel);
         rewBanner.classList.remove('hidden');
-        rewBanner.innerHTML = `<div class="reward-order-top"><span>🎟️ ${esc(t('rew_delivered_banner', { n: rewardDelivered.length }))}</span>${loy.zero_comm_on_reward ? `<span class="reward-zero-pill">${esc(t('reward_zero_comm'))}</span>` : ''}</div><div class="reward-order-sub">${esc(getSplitLabel(loy.reward_split))} — ${esc(t('rew_settled_note'))}</div>`;
+        rewBanner.innerHTML = `<div class="reward-order-top"><span>${esc(t('gv_tally_title', { n: rewardDelivered.length }))}</span>${loy.zero_comm_on_reward ? `<span class="reward-zero-pill">${esc(t('gv_zero_chip'))}</span>` : ''}</div><div class="reward-order-sub">${esc(getSplitLabel(loy.reward_split))} — ${esc(t('rew_settled_note'))}</div>`;
       } else rewBanner.classList.add('hidden');
     }
 
@@ -2661,19 +2825,23 @@
     const box = document.getElementById('historyOrdersList');
     if (!past.length) { box.innerHTML = `<div class="card empty-msg">${t('history_empty')}</div>`; return; }
 
-    box.innerHTML = past.map(o => `
-      <div class="card">
+    box.innerHTML = past.map(o => {
+      const isGold = isLoyaltyRewardOrder(o);
+      return `
+      <div class="card ${isGold ? 'golden-vip-order' : ''}">
+        ${isGold ? buildGoldenVipRibbonHtml(o) : ''}
         <div class="card-hdr">
           <div><strong>${esc(o.order_code)}</strong><span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span></div>
           <span class="badge ${o.status === 'DELIVERED' ? 'b-green' : 'b-red'}">${statusName(o.status)}</span>
         </div>
-        ${buildRewardOrderBannerHtml(o)}
+        ${buildRewardOrderBannerHtml(o)}`
         <div style="font-size:13px; color:#334155; margin-bottom:6px;">${(o.order_items || []).map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ')}</div>
         <div style="font-size:13px; display:flex; justify-content:space-between;">
           <span>${t('food_rate')}<strong>${inr(o.food_subtotal)}</strong></span>
           <span>${t('net_payout')}<strong style="color:var(--green);">${o.status === 'DELIVERED' ? inr(o.hotel_payout) : '₹0'}</strong></span>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   }
 
   // TAX & GST BILLS (WEEKLY + MONTHLY PDF)
