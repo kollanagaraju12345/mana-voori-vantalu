@@ -4353,6 +4353,7 @@
       localStorage.removeItem('kfd_cart_owner');
       localStorage.removeItem('mvv_selected_addr_idx');
       localStorage.removeItem(LS_UPI_HOLD);
+      clearLockedUpiMicroCents();
     } catch (e) {}
     ['chkAddress', 'chkPincode', 'chkLocUrl', 'chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone', 'chkCouponInput', 'chkPhone', 'chkLoginMpin'].forEach(id => {
       const el = document.getElementById(id);
@@ -4618,7 +4619,7 @@
     const payVal = document.getElementById('stickyPayModeVal');
     if (payVal) payVal.textContent = paymentMode === 'UPI' ? T('📲 UPI') : T('💵 COD');
     const totEl = document.getElementById('stickyGrandTotal');
-    if (totEl) totEl.textContent = inr(bill.grandTotal);
+    if (totEl) totEl.textContent = (bill.grandTotal % 1 !== 0) ? `₹${bill.grandTotal.toFixed(2)}` : inr(bill.grandTotal);
     const lblEl = document.getElementById('stickyPlaceLabel');
     if (lblEl) lblEl.textContent = paymentMode === 'UPI' ? T('Pay via UPI ▸') : T('Place Order ▸');
     const sBtn = document.getElementById('stickyPlaceOrderBtn');
@@ -6066,6 +6067,7 @@
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
       appliedCoupon = null;
+      clearLockedUpiMicroCents();
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
       document.getElementById('receiverEditBox')?.classList.add('hidden');
@@ -6260,6 +6262,24 @@
     return `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(APP_NAME)}&am=${encodeURIComponent(safeAmt)}&cu=INR&tn=${encodeURIComponent(cleanCode)}`;
   }
 
+  const LS_LOCKED_UPI_PAISE = 'mvv_locked_upi_paise';
+  function getLockedUpiMicroCents() {
+    try {
+      const saved = parseInt(localStorage.getItem(LS_LOCKED_UPI_PAISE) || '', 10);
+      if (Number.isInteger(saved) && saved >= 1 && saved <= 10) return saved;
+      const fresh = Math.floor(Math.random() * 10) + 1; // 1 to 10 paise locked for this checkout session
+      localStorage.setItem(LS_LOCKED_UPI_PAISE, String(fresh));
+      return fresh;
+    } catch (_) {
+      if (!window._mvvLockedUpiPaise) window._mvvLockedUpiPaise = Math.floor(Math.random() * 10) + 1;
+      return window._mvvLockedUpiPaise;
+    }
+  }
+  function clearLockedUpiMicroCents() {
+    try { localStorage.removeItem(LS_LOCKED_UPI_PAISE); } catch (_) {}
+    window._mvvLockedUpiPaise = null;
+  }
+
   function getBillBreakdown() {
     sanitizeCartState();
     const hCfg = getActiveHotelSettings(cart.hotel_id);
@@ -6327,16 +6347,11 @@
     let grandTotal = rawTotal;
 
     if (paymentMode === 'UPI') {
-      // UPI: No round-off; always apply 1 to 10 paise Instant UPI Discount at the end
+      // UPI: No round-off; lock ONE standard 1..10 paise Instant UPI Discount for this checkout session
       roundOff = 0;
       roundedRupeeTotal = rawTotal;
       if (subtotal > 0) {
-        const seedStr = `${cart.hotel_id || ''}:${cart.items.map(i => `${i.menu_item_id}:${i.qty}`).join(',')}:${Math.round(rawTotal * 100)}:${appliedCoupon?.code || ''}`;
-        let hash = 0;
-        for (let idx = 0; idx < seedStr.length; idx++) {
-          hash = (hash * 31 + seedStr.charCodeAt(idx)) % 100000;
-        }
-        microPaiseCents = (hash % 10) + 1; // 1 to 10 paise
+        microPaiseCents = getLockedUpiMicroCents();
         microPaiseDiscount = Number((microPaiseCents / 100).toFixed(2));
       }
       grandTotal = Math.max(0.01, Number((rawTotal - microPaiseDiscount).toFixed(2)));
@@ -6348,7 +6363,7 @@
     }
 
     return {
-      subtotal, baseDeliveryFee, deliveryFee, basePlatformFee, platformFee,
+      subtotal, baseDeliveryFee, baseDeliveryGst, deliveryFee, basePlatformFee, platformFee,
       platformFeeWaived, deliveryFeeWaived, flatDiscount, couponSavings,
       fracPaise, hasSub50Paise,
       microPaiseCents, microPaiseDiscount,
@@ -7891,20 +7906,29 @@
           try { await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: isExpiredPending ? 'UPI Order ID Session Expired' : 'Cart/Details Updated Before Payment' }); } catch (_) {}
           clearPendingUpiOrderState();
         }
+        const lockedMicroCents = paymentMode === 'UPI' ? getLockedUpiMicroCents() : 0;
         const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure_v3', {
           p_hotel_id: hotel.id, p_address: orderAddressWithNote, p_location_url: locUrl || '',
           p_payment_mode: paymentMode, p_rider_tip: bill.tip, p_items: secureItems,
-          p_coupon_code: appliedCoupon?.code || null
+          p_coupon_code: appliedCoupon?.code || null,
+          p_upi_micro_cents: lockedMicroCents
         });
         if (ordErr) throw ordErr;
         if (!rpcRes || !rpcRes.success) throw new Error(rpcRes?.error || 'Order verification failed');
         orderCode = rpcRes.order_code;
         verifiedTotal = rpcRes.customer_total;
+        const serverMicroCents = rpcRes.upi_micro_discount != null
+          ? Math.round(Number(rpcRes.upi_micro_discount) * 100)
+          : lockedMicroCents;
+        if (paymentMode === 'UPI' && serverMicroCents >= 1 && serverMicroCents <= 10) {
+          try { localStorage.setItem(LS_LOCKED_UPI_PAISE, String(serverMicroCents)); } catch (_) {}
+        }
 
         if (paymentMode === 'UPI' && rpcRes.order_id) {
           const payAmt = verifiedTotal != null ? Number(verifiedTotal) : bill.grandTotal;
           activePendingUpiOrder = {
             order_id: rpcRes.order_id, order_code: orderCode, amount: payAmt,
+            micro_cents: serverMicroCents,
             hotel_id: hotel.id, hotel_name: hotel.name, items: cart.items.map(i => ({ ...i })),
             sig: currentSig, created_at: Date.now()
           };
@@ -7917,17 +7941,18 @@
         const payAmt = verifiedTotal != null
           ? Number(verifiedTotal)
           : (bill.microPaiseDiscount > 0
-              ? Number(Math.max(1, bill.roundedRupeeTotal - bill.microPaiseDiscount).toFixed(2))
+              ? Number(Math.max(0.01, bill.rawTotal - bill.microPaiseDiscount).toFixed(2))
               : bill.grandTotal);
         if (activePendingUpiOrder) activePendingUpiOrder.amount = payAmt;
         pendingUpiUrl = buildLockedUpiIntentUrl(orderCode, payAmt);
         const amtEl = document.getElementById('upiModalAmt');
         if (amtEl) amtEl.textContent = (payAmt % 1 !== 0) ? `₹${payAmt.toFixed(2)}` : inr(payAmt);
         const badgeEl = document.getElementById('upiAutoDetectBadge');
-        if (badgeEl && bill.microPaiseCents > 0) {
+        const finalCents = activePendingUpiOrder?.micro_cents || bill.microPaiseCents || 0;
+        if (badgeEl && finalCents > 0) {
           badgeEl.textContent = appLang === 'te'
-            ? `⚡ ${bill.microPaiseCents}p తక్షణ తగ్గింపు • యూనిక్ UPI మొత్తం`
-            : `⚡ ${bill.microPaiseCents}p Instant Discount • Unique UPI Amount`;
+            ? `⚡ తక్షణ UPI డిస్కౌంట్ (-₹${(finalCents / 100).toFixed(2)}) • లాక్ చేసిన మొత్తం`
+            : `⚡ Instant UPI Discount (-₹${(finalCents / 100).toFixed(2)}) • Locked Amount`;
         }
         renderDynamicUpiQr(pendingUpiUrl);
         document.getElementById('upiPayModal').classList.remove('hidden');
@@ -7940,6 +7965,7 @@
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
       appliedCoupon = null;
+      clearLockedUpiMicroCents();
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
       document.getElementById('receiverEditBox')?.classList.add('hidden');
