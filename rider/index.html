@@ -2989,32 +2989,12 @@
     });
   }
 
-  // LEVEL 4: Double-tap lock on markLocationArrived + 300m customer proximity check
+  // LEVEL 4: Double-tap lock on markLocationArrived (300m GPS proximity check removed for testing)
   async function markLocationArrived(orderId) {
     const key = 'arrived_' + orderId;
     if (orderActionInFlight.has(key)) return;
     orderActionInFlight.add(key);
     try {
-      const ord = activeOrders.find(x => String(x.id) === String(orderId));
-      const custCoords = extractCustomerCoordsFromOrder(ord);
-      if (custCoords) {
-        toast(t('gettingGpsForArrive'));
-        const riderPos = await getRiderCurrentPositionPromise();
-        if (!riderPos) {
-          return toast(t('liveGpsPermHint'));
-        }
-        const distM = calcDistanceMeters(riderPos.lat, riderPos.lng, custCoords.lat, custCoords.lng);
-        if (distM > 300) {
-          return toast(t('tooFarToArrive', { dist: fmtMetersOrKm(distM) }), 4200);
-        }
-        try {
-          await db.rpc('rider_update_live_location', {
-            p_lat: Number(riderPos.lat.toFixed(6)),
-            p_lng: Number(riderPos.lng.toFixed(6))
-          });
-        } catch (_) {}
-      }
-
       const { data: ok, error } = await db.rpc('rider_mark_arrived', { p_order_id: String(orderId) });
       if (error || !ok) {
         if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
