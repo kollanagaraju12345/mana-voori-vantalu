@@ -7681,10 +7681,21 @@
     const stampsPane = document.getElementById('rewardsStampsPane');
     const couponsPane = document.getElementById('rewardsCouponsPane');
     if (stampsPane) {
-      if (!sum.cards.length) {
-        stampsPane.innerHTML = `<div class="card empty-box"><div style="font-size:32px; margin-bottom:6px;">🎟️</div><p style="font-size:13px;">Hotels loading...</p></div>`;
+      const earnedCards = sum.cards.filter(c => c.currentProgress > 0 || c.canScratch);
+      if (!earnedCards.length) {
+        const emptyTitle = appLang === 'te' ? 'ఇంకా స్టాంప్ కార్డులు లేవు' : 'No Stamp Cards Yet';
+        const emptySub = appLang === 'te'
+          ? `ఏదైనా హోటల్‌లో ₹${STAMP_MIN_ORDER}+ ఆర్డర్ డెలివరీ అయ్యాక ఆ హోటల్ స్టాంప్ కార్డ్ ఇక్కడ కనిపిస్తుంది.`
+          : `Complete a ₹${STAMP_MIN_ORDER}+ order at any hotel and its stamp card will appear right here.`;
+        const browseLbl = appLang === 'te' ? 'హోటళ్లు చూడండి' : 'Browse Hotels';
+        stampsPane.innerHTML = `<div class="card empty-box" style="padding:28px 16px;">
+          <div style="font-size:36px; margin-bottom:8px;">🎟️</div>
+          <strong style="font-size:15px; color:var(--dark); display:block; margin-bottom:4px;">${esc(emptyTitle)}</strong>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px; line-height:1.45;">${esc(emptySub)}</p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeSettingsModal(); switchTab('home');">${esc(browseLbl)}</button>
+        </div>`;
       } else {
-        stampsPane.innerHTML = sum.cards.map(c => {
+        stampsPane.innerHTML = earnedCards.map(c => {
           const pct = Math.min(100, Math.round((c.currentProgress / STAMP_REQUIRED_COUNT) * 100));
           const slotsHtml = Array.from({ length: STAMP_REQUIRED_COUNT }, (_, idx) => {
             const num = idx + 1;
