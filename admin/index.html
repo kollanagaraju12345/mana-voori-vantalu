@@ -416,6 +416,132 @@
     }
     .sup-composer { display: flex; gap: 8px; align-items: center; }
     .sup-composer input { flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; }
+  
+    /* ===== FULL-SCREEN SLIDE-IN HOTEL SETTINGS HUB (2-LEVEL DRILL-DOWN) ===== */
+    .hs-backdrop {
+      position: fixed; inset: 0; z-index: 86;
+      background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(3px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .hs-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .hs-fullscreen {
+      position: fixed; inset: 0; z-index: 88;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateX(100%) scale(0.985);
+      opacity: 0.35;
+      border-radius: 22px 0 0 22px;
+      box-shadow: -14px 0 38px rgba(15, 23, 42, 0.24);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, border-radius 0.34s ease;
+      will-change: transform, opacity;
+    }
+    .hs-fullscreen.open {
+      transform: translateX(0) scale(1);
+      opacity: 1;
+      border-radius: 0;
+    }
+    .hs-top-bar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
+    }
+    .hs-top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .hs-top-title {
+      font-size: 16.5px; font-weight: 900; color: var(--dark); letter-spacing: -0.2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hs-body {
+      flex: 1; overflow-y: auto; padding: 14px 14px 32px;
+      max-width: 680px; width: 100%; margin: 0 auto;
+    }
+    .hs-sub-anim {
+      animation: hsSubSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes hsSubSlideIn {
+      0% { opacity: 0; transform: translateX(24px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Premium Hotel Hero Card inside Full-Screen Settings */
+    .hs-hero-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #1c100a 0%, #6b240b 52%, #c2410c 100%);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 22px; padding: 18px 16px 14px; margin-bottom: 14px;
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(124, 45, 18, 0.24);
+    }
+    .hs-hero-card::before {
+      content: ""; position: absolute; top: -40px; right: -30px;
+      width: 145px; height: 145px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hs-hero-top {
+      position: relative; z-index: 2;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .hs-hero-name { font-size: 19px; font-weight: 900; color: #fff; line-height: 1.2; }
+    .hs-hero-sub { font-size: 12px; color: #fed7aa; font-weight: 600; margin-top: 3px; }
+    .hs-hero-sub a { color: #fef3c7; text-decoration: underline; }
+    .hs-hero-stats {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .hs-hero-stat {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px; padding: 8px 6px; text-align: center;
+    }
+    .hs-hero-stat-val { font-size: 15px; font-weight: 900; color: #ffffff; }
+    .hs-hero-stat-lbl { font-size: 10px; font-weight: 700; color: #fed7aa; margin-top: 2px; }
+
+    .hs-group-lbl {
+      font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;
+      letter-spacing: 0.7px; margin: 14px 0 7px 6px;
+    }
+    .hs-group-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px;
+      overflow: hidden; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+    }
+    .hs-row {
+      padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.12s ease;
+    }
+    .hs-row:last-child { border-bottom: none; }
+    .hs-row:active { background: #f8fafc; }
+    .hs-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .hs-row-ico {
+      width: 40px; height: 40px; border-radius: 12px; background: #fff7ed;
+      border: 1px solid #fed7aa; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .hs-row.danger .hs-row-ico { background: #fee2e2; border-color: #fecaca; }
+    .hs-row.danger .hs-row-title { color: var(--red); }
+    .hs-row-title { font-size: 14px; font-weight: 800; color: var(--dark); line-height: 1.2; }
+    .hs-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .hs-row-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .hs-chev {
+      width: 26px; height: 26px; border-radius: 50%; background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; color: #64748b; font-weight: 800;
+    }
+
+    /* Clean Hotel List Card Action Footer */
+    .hotel-card-actions {
+      display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e2e8f0;
+    }
+    .hotel-card-actions.single { grid-template-columns: 1fr; }
+
   </style>
 </head>
 <body>
@@ -592,7 +718,7 @@
       </div>
     </section>
 
-    <!-- 3. HOTELS TAB (CONSOLIDATED HOTEL SETTINGS + CLEAN CARD) -->
+    <!-- 3. HOTELS TAB (ULTRA-CLEAN CARDS -> FULL-SCREEN SETTINGS HUB) -->
     <section id="tab-hotels" class="tab-view">
       <div class="section-title">
         <span>Partner Hotels &amp; Approvals</span>
@@ -618,50 +744,6 @@
           </div>
           <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-green btn-block">Save Hotel</button></div>
         </form>
-      </div>
-
-      <div id="menuManagerBox" class="card hidden collapse-reveal" style="border:2px solid var(--primary);">
-        <div class="card-hdr">
-          <h4 id="menuManagerTitle" style="font-weight:800;">Menu Items</h4>
-          <button class="btn btn-outline btn-sm" onclick="closeMenuManager()">✕ Close</button>
-        </div>
-        <form id="menuForm" class="form-grid two" style="margin-bottom:14px;">
-          <input type="hidden" id="mHotelId" />
-          <div class="field"><label>Item Name *</label><input id="mName" required placeholder="Chicken Dum Biryani" /></div>
-          <div class="field"><label>Hotel Rate (₹) *</label><input id="mPrice" type="number" step="1" required placeholder="180" /></div>
-          <div class="field">
-            <label>Category *</label>
-            <select id="mCat" onchange="toggleCustomMenuCat()">
-              <option value="Biryani">Biryani</option>
-              <option value="Meals">Meals</option>
-              <option value="Rice">Rice</option>
-              <option value="Curries">Curries</option>
-              <option value="Starters">Starters</option>
-              <option value="Tiffins">Tiffins</option>
-              <option value="Fast Food">Fast Food</option>
-              <option value="Chinese">Chinese</option>
-              <option value="Breads">Breads</option>
-              <option value="Snacks">Snacks</option>
-              <option value="Soups">Soups</option>
-              <option value="Main Course">Main Course</option>
-              <option value="Beverages">Beverages</option>
-              <option value="Desserts">Desserts</option>
-              <option value="__CUSTOM__">+ Custom Category...</option>
-            </select>
-            <input id="mCatCustom" class="hidden" placeholder="Type custom category..." style="margin-top:6px;" />
-          </div>
-          <div class="field">
-            <label>Type</label>
-            <select id="mVeg"><option value="false">Non-Veg</option><option value="true">Veg</option></select>
-          </div>
-          <div class="field" style="grid-column: 1 / -1;">
-            <label>📷 Dish Photo (Optional — shown in Customer Menu &amp; Hotel Slider)</label>
-            <input type="file" id="mPhotoFile" accept="image/*" />
-          </div>
-          <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-primary btn-block" id="mAddBtn">+ Add Menu Item</button></div>
-        </form>
-        <input type="file" id="admEditItemPhotoInput" accept="image/*" class="hidden" onchange="handleAdminEditItemPhoto(event)" />
-        <div id="menuItemsList"></div>
       </div>
 
       <div id="pendingHotelsSection"></div>
@@ -1237,42 +1319,197 @@
   </nav>
 </div>
 
-<!-- CONSOLIDATED HOTEL SETTINGS MODAL (PRICING + GST + 6-STAMP LOYALTY + COST SPLIT) -->
-<div id="hotelSettingsModal" class="modal-bg hidden" onclick="if(event.target===this) closeHotelSettingsModal()">
-  <div class="modal-card">
-    <div class="card-hdr">
-      <h4 id="hsModalTitle" style="font-weight:900;">⚙️ Hotel Settings</h4>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelSettingsModal()">✕</button>
+<!-- FULL-SCREEN SLIDE-IN HOTEL SETTINGS HUB (2-LEVEL DRILL-DOWN) -->
+<div id="hotelSettingsBackdrop" class="hs-backdrop hidden" onclick="closeHotelSettingsModal()"></div>
+<div id="hotelSettingsFullscreen" class="hs-fullscreen hidden">
+  <div class="hs-top-bar">
+    <div class="hs-top-left">
+      <button type="button" class="btn btn-outline btn-sm" id="hsTopBackBtn" onclick="handleHotelSettingsBack()">← Hotels</button>
+      <div class="hs-top-title" id="hsTopTitle">Hotel Settings</div>
     </div>
-    <p id="hsModalSub" style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-      Configure order minimum, pricing slabs, GST, and the 6-stamp loyalty reward rules for this hotel.
-    </p>
-    <form id="hotelSettingsForm" class="form-grid">
-      <input type="hidden" id="hsHotelId" />
+    <span class="badge b-green" id="hsTopStatusBadge">OPEN</span>
+  </div>
 
-      <!-- Section 1: Order Minimum, Delivery Slab & Commission -->
-      <div class="hs-section-box">
-        <div class="hs-section-title">
-          <span>💰 Order Slab &amp; Commission</span>
+  <div class="hs-body" id="hsBodyScroll">
+    <input type="hidden" id="hsHotelId" />
+
+    <!-- LEVEL 1: HOTEL SETTINGS HUB MENU -->
+    <div id="hsView-HUB" class="hs-sub-anim">
+      <div class="hs-hero-card">
+        <div class="hs-hero-top">
+          <div style="min-width:0; flex:1;">
+            <div class="hs-hero-name" id="hsHeroName">Hotel Name</div>
+            <div class="hs-hero-sub" id="hsHeroSub">Area • Phone</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="hsHeroOpenToggleBtn" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.32); backdrop-filter:blur(4px);" onclick="toggleActiveHotelOpenFromHub()">Close Shop</button>
+        </div>
+        <div class="hs-hero-stats">
+          <div class="hs-hero-stat">
+            <div class="hs-hero-stat-val" id="hsStatRating">⭐ New</div>
+            <div class="hs-hero-stat-lbl">Rating</div>
+          </div>
+          <div class="hs-hero-stat">
+            <div class="hs-hero-stat-val" id="hsStatMinOrder">₹199</div>
+            <div class="hs-hero-stat-lbl">Min Order</div>
+          </div>
+          <div class="hs-hero-stat">
+            <div class="hs-hero-stat-val" id="hsStatStamps">6 Stamps</div>
+            <div class="hs-hero-stat-lbl">Loyalty</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hsSetupWarnBanner" class="hidden" style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:14px; padding:11px 13px; margin-bottom:12px; font-size:12.5px; color:#92400e; font-weight:700;">
+        ⚠️ Setup Pending — Open <strong>Order Slab &amp; Commission</strong> and save to activate this hotel for customer orders.
+      </div>
+
+      <div class="hs-group-lbl">Operations &amp; Menu</div>
+      <div class="hs-group-card">
+        <div class="hs-row" onclick="openHotelSubPage('MENU', '📋 Manage Menu')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico">📋</div>
+            <div>
+              <div class="hs-row-title">Manage Menu</div>
+              <div class="hs-row-sub">Add dishes, update prices, photos &amp; stock</div>
+            </div>
+          </div>
+          <div class="hs-row-right"><span class="hs-chev">›</span></div>
+        </div>
+
+        <div class="hs-row" onclick="openHotelSubPage('REVIEWS', '⭐ Reviews &amp; Ratings')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#fefce8; border-color:#fde047;">⭐</div>
+            <div>
+              <div class="hs-row-title">Reviews &amp; Ratings</div>
+              <div class="hs-row-sub">View customer feedback &amp; food complaints</div>
+            </div>
+          </div>
+          <div class="hs-row-right">
+            <span class="badge b-amber" id="hsMenuReviewsBadge">0</span>
+            <span class="hs-chev">›</span>
+          </div>
+        </div>
+
+        <div class="hs-row" onclick="openHotelSubPage('PIN', '🔑 Reset Login PIN')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#eff6ff; border-color:#bfdbfe;">🔑</div>
+            <div>
+              <div class="hs-row-title">Reset Login PIN</div>
+              <div class="hs-row-sub">Generate temporary 4-digit PIN &amp; send on WhatsApp</div>
+            </div>
+          </div>
+          <div class="hs-row-right"><span class="hs-chev">›</span></div>
+        </div>
+      </div>
+
+      <div class="hs-group-lbl">Pricing, Tax &amp; Loyalty</div>
+      <div class="hs-group-card">
+        <div class="hs-row" onclick="openHotelSubPage('PRICING', '💰 Order Slab &amp; Commission')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#eff6ff; border-color:#93c5fd;">💰</div>
+            <div>
+              <div class="hs-row-title">Order Slab &amp; Commission</div>
+              <div class="hs-row-sub" id="hsRowPricingSub">Min order, delivery fees, rider payout &amp; comm %</div>
+            </div>
+          </div>
+          <div class="hs-row-right"><span class="hs-chev">›</span></div>
+        </div>
+
+        <div class="hs-row" onclick="openHotelSubPage('GST', '🧾 GST Billing Rules')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#f0fdf4; border-color:#86efac;">🧾</div>
+            <div>
+              <div class="hs-row-title">GST Billing Rules</div>
+              <div class="hs-row-sub" id="hsRowGstSub">Food GST, delivery GST, commission GST &amp; GSTIN</div>
+            </div>
+          </div>
+          <div class="hs-row-right">
+            <span class="badge b-gray" id="hsMenuGstBadge">OFF</span>
+            <span class="hs-chev">›</span>
+          </div>
+        </div>
+
+        <div class="hs-row" onclick="openHotelSubPage('LOYALTY', '🎟️ 6-Stamp Loyalty &amp; Split')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#fffbeb; border-color:#fcd34d;">🎟️</div>
+            <div>
+              <div class="hs-row-title">6-Stamp Loyalty &amp; Reward Split</div>
+              <div class="hs-row-sub" id="hsRowLoyaltySub">6 stamps, 1-yr validity, 15d claim &amp; 50/50 split</div>
+            </div>
+          </div>
+          <div class="hs-row-right">
+            <span class="badge b-amber" id="hsMenuLoyaltyBadge">ON</span>
+            <span class="hs-chev">›</span>
+          </div>
+        </div>
+
+        <div class="hs-row" onclick="openHotelSubPage('LOCATION', '📍 Hotel Exact GPS Pin')">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#fdf2f8; border-color:#f9a8d4;">📍</div>
+            <div>
+              <div class="hs-row-title">Hotel Exact GPS Pin</div>
+              <div class="hs-row-sub">Set exact map pin for live distance &amp; 2 km radius</div>
+            </div>
+          </div>
+          <div class="hs-row-right"><span class="hs-chev">›</span></div>
+        </div>
+      </div>
+
+      <div class="hs-group-lbl">Account Controls</div>
+      <div class="hs-group-card">
+        <div class="hs-row" id="hsBlockRow" onclick="triggerHubBlockToggle()">
+          <div class="hs-row-left">
+            <div class="hs-row-ico" style="background:#fffbeb; border-color:#fcd34d;" id="hsBlockIco">🚫</div>
+            <div>
+              <div class="hs-row-title" id="hsBlockTitle">Block Hotel</div>
+              <div class="hs-row-sub" id="hsBlockSub">Pause all orders &amp; hide hotel from customers</div>
+            </div>
+          </div>
+          <div class="hs-row-right"><span class="hs-chev">›</span></div>
+        </div>
+
+        <div class="hs-row danger" onclick="triggerHubDeleteHotel()">
+          <div class="hs-row-left">
+            <div class="hs-row-ico">🗑️</div>
+            <div>
+              <div class="hs-row-title">Delete Hotel Permanently</div>
+              <div class="hs-row-sub">Remove hotel &amp; its menu items from the platform</div>
+            </div>
+          </div>
+          <div class="hs-row-right"><span class="hs-chev" style="color:var(--red); background:#fee2e2;">›</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL 2A: PRICING & COMMISSION -->
+    <div id="hsView-PRICING" class="hs-subpage hidden hs-sub-anim">
+      <div class="card">
+        <div class="card-hdr">
+          <h4 style="font-weight:900;">💰 Order Slab &amp; Commission</h4>
           <span class="badge b-blue">PRICING</span>
         </div>
-        <div class="form-grid two">
+        <form id="hsFormPricing" class="form-grid two" onsubmit="saveHotelSettingsSection(event, 'PRICING')">
           <div class="field"><label>Min Order Value (₹) *</label><input type="number" id="hsMinOrder" step="1" min="0" required placeholder="199" /></div>
           <div class="field"><label>Slab Threshold (₹) *</label><input type="number" id="hsSlab" step="1" min="0" required placeholder="200" /></div>
           <div class="field"><label>Delivery Fee Below Slab (₹) *</label><input type="number" id="hsFeeBelow" step="1" min="0" required placeholder="20" /></div>
           <div class="field"><label>Delivery Fee At/Above Slab (₹) *</label><input type="number" id="hsFeeAbove" step="1" min="0" required placeholder="15" /></div>
           <div class="field"><label>Rider Payout Per Order (₹) *</label><input type="number" id="hsRiderPay" step="1" min="0" required placeholder="25" /></div>
           <div class="field"><label>Hotel Commission % *</label><input type="number" id="hsCommPct" step="0.5" min="0" required placeholder="5" /></div>
-        </div>
+          <div style="grid-column: 1 / -1; margin-top:4px;">
+            <button type="submit" class="btn btn-green btn-block" id="hsSavePricingBtn">✓ Save Pricing &amp; Commission</button>
+          </div>
+        </form>
       </div>
+    </div>
 
-      <!-- Section 2: GST Billing -->
-      <div class="hs-section-box">
-        <div class="hs-section-title">
-          <span>🧾 GST Billing Rules</span>
+    <!-- LEVEL 2B: GST BILLING RULES -->
+    <div id="hsView-GST" class="hs-subpage hidden hs-sub-anim">
+      <div class="card">
+        <div class="card-hdr">
+          <h4 style="font-weight:900;">🧾 GST Billing Rules</h4>
           <span class="badge b-green">TAX</span>
         </div>
-        <div class="form-grid two">
+        <form id="hsFormGst" class="form-grid two" onsubmit="saveHotelSettingsSection(event, 'GST')">
           <div class="field" style="grid-column: 1 / -1;">
             <label>GST Billing Mode *</label>
             <select id="hsGstEnabled" onchange="toggleHsGstFields()">
@@ -1283,45 +1520,35 @@
           <div class="field hs-gst-field"><label>Food GST %</label><input type="number" id="hsFoodGst" step="0.5" min="0" placeholder="5" /></div>
           <div class="field hs-gst-field"><label>Delivery Fee GST %</label><input type="number" id="hsDelGst" step="0.5" min="0" placeholder="5" /></div>
           <div class="field hs-gst-field"><label>Commission GST % (Hotel)</label><input type="number" id="hsCommGst" step="0.5" min="0" placeholder="18" /></div>
-          <div class="field hs-gst-field"><label>Hotel GSTIN (Optional)</label><input type="text" id="hsGstNo" placeholder="37ABCDE1234F1Z5" /></div>
-        </div>
+          <div class="field hs-gst-field"><label>Hotel GSTIN (Optional)</label><input type="text" id="hsGstNo" placeholder="37ABCDE1234F1Z5" style="text-transform:uppercase;" /></div>
+          <div style="grid-column: 1 / -1; margin-top:4px;">
+            <button type="submit" class="btn btn-green btn-block" id="hsSaveGstBtn">✓ Save GST Rules</button>
+          </div>
+        </form>
       </div>
+    </div>
 
-      <!-- Section 3: 6-Stamp Loyalty Program & Reward Split -->
-      <div class="hs-section-box loyalty-box">
-        <div class="hs-section-title">
-          <span style="color:#92400e;">🎟️ 6-Stamp Loyalty &amp; Reward Split</span>
+    <!-- LEVEL 2C: 6-STAMP LOYALTY & REWARD SPLIT -->
+    <div id="hsView-LOYALTY" class="hs-subpage hidden hs-sub-anim">
+      <div class="card" style="border:1.5px solid #f59e0b; background:linear-gradient(180deg, #fffbeb 0%, #ffffff 35%);">
+        <div class="card-hdr">
+          <h4 style="font-weight:900; color:#92400e;">🎟️ 6-Stamp Loyalty &amp; Reward Split</h4>
           <span class="badge b-amber">1 YR STAMP • 15D CLAIM</span>
         </div>
-        <div class="form-grid two">
-          <div class="field">
+        <form id="hsFormLoyalty" class="form-grid two" onsubmit="saveHotelSettingsSection(event, 'LOYALTY')">
+          <div class="field" style="grid-column: 1 / -1;">
             <label>Stamp Program Status</label>
             <select id="hsStampEnabled" onchange="toggleHsStampFields()">
               <option value="true">ON — Active (6 Stamps → Scratch Reward)</option>
               <option value="false">OFF — Paused for this Hotel</option>
             </select>
           </div>
+          <div class="field"><label>Stamps Required for Reward</label><input type="number" id="hsStampTarget" min="2" max="20" step="1" value="6" /></div>
+          <div class="field"><label>Min Order for Stamp (₹)</label><input type="number" id="hsStampMinOrder" min="1" step="1" value="199" /></div>
+          <div class="field"><label>Stamp Validity (Days)</label><input type="number" id="hsStampValidityDays" min="7" max="730" step="1" value="365" /></div>
+          <div class="field"><label>Reward Claim Window (Days)</label><input type="number" id="hsRewardClaimDays" min="1" max="90" step="1" value="15" /></div>
+          <div class="field"><label>Reward Discount Cap (₹)</label><input type="number" id="hsRewardCap" min="0" step="1" value="75" /></div>
           <div class="field">
-            <label>Stamps Required for Reward</label>
-            <input type="number" id="hsStampTarget" min="2" max="20" step="1" value="6" />
-          </div>
-          <div class="field">
-            <label>Min Order for Stamp (₹)</label>
-            <input type="number" id="hsStampMinOrder" min="1" step="1" value="199" />
-          </div>
-          <div class="field">
-            <label>Stamp Validity (Days)</label>
-            <input type="number" id="hsStampValidityDays" min="7" max="730" step="1" value="365" />
-          </div>
-          <div class="field">
-            <label>Reward Claim Window (Days)</label>
-            <input type="number" id="hsRewardClaimDays" min="1" max="90" step="1" value="15" />
-          </div>
-          <div class="field">
-            <label>Reward Discount Cap (₹)</label>
-            <input type="number" id="hsRewardCap" min="0" step="1" value="75" />
-          </div>
-          <div class="field" style="grid-column: 1 / -1;">
             <label>Reward Offer Type</label>
             <select id="hsRewardType">
               <option value="DISCOUNT_50">50% OFF on Next Order (Up to Cap)</option>
@@ -1338,27 +1565,118 @@
             </select>
           </div>
           <div class="field" style="grid-column: 1 / -1;">
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#fff; padding:9px 11px; border-radius:10px; border:1px solid #fcd34d;">
-              <input type="checkbox" id="hsZeroCommOnReward" checked style="width:18px; height:18px; accent-color:#16a34a;" />
+            <label style="display:flex; align-items:center; gap:9px; cursor:pointer; background:#fff; padding:10px 12px; border-radius:11px; border:1px solid #fcd34d;">
+              <input type="checkbox" id="hsZeroCommOnReward" checked style="width:18px; height:18px; accent-color:#16a34a; flex-shrink:0;" />
               <span><strong>Zero Commission on Reward Orders</strong> (0% commission when a stamp reward coupon is redeemed)</span>
             </label>
           </div>
-        </div>
-      </div>
-
-      <!-- Section 4: Location Pin -->
-      <div class="hs-section-box" style="margin-bottom:4px;">
-        <div class="field" style="margin-bottom:0;">
-          <label>Hotel Exact GPS Pin / Map Link (Used for Live Distance &amp; 2 km Center)</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="hsLocUrl" placeholder="https://maps.google.com/?q=18.574213,83.358016" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="openAdminMapPicker('hsLocUrl', document.getElementById('hsModalTitle').textContent)">🗺️ Pin</button>
+          <div style="grid-column: 1 / -1; margin-top:4px;">
+            <button type="submit" class="btn btn-green btn-block" id="hsSaveLoyaltyBtn">✓ Save Loyalty Rules</button>
           </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- LEVEL 2D: HOTEL GPS LOCATION PIN -->
+    <div id="hsView-LOCATION" class="hs-subpage hidden hs-sub-anim">
+      <div class="card">
+        <div class="card-hdr">
+          <h4 style="font-weight:900;">📍 Hotel Exact GPS Pin</h4>
+          <span class="badge b-blue">2 KM ZONE</span>
         </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          Used to calculate live distance, delivery ETA, and the 2 km service radius in the Customer App.
+        </p>
+        <form id="hsFormLocation" class="form-grid" onsubmit="saveHotelSettingsSection(event, 'LOCATION')">
+          <div class="field">
+            <label>Google Maps Link / Coordinates</label>
+            <div style="display:flex; gap:7px;">
+              <input type="text" id="hsLocUrl" placeholder="https://maps.google.com/?q=18.574213,83.358016" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAdminMapPicker('hsLocUrl', document.getElementById('hsHeroName').textContent)">🗺️ Pin</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-green btn-block" id="hsSaveLocBtn">✓ Save Location Pin</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- LEVEL 2E: MANAGE MENU (FULL SCREEN) -->
+    <div id="hsView-MENU" class="hs-subpage hidden hs-sub-anim">
+      <div class="card" style="border:1.5px solid #fed7aa;">
+        <div class="card-hdr">
+          <h4 id="menuManagerTitle" style="font-weight:900;">📋 Add Menu Item</h4>
+          <span class="badge b-orange">HOTEL RATE</span>
+        </div>
+        <form id="menuForm" class="form-grid two">
+          <input type="hidden" id="mHotelId" />
+          <div class="field"><label>Item Name *</label><input id="mName" required placeholder="Chicken Dum Biryani" /></div>
+          <div class="field"><label>Hotel Rate (₹) *</label><input id="mPrice" type="number" step="1" required placeholder="180" /></div>
+          <div class="field">
+            <label>Category *</label>
+            <select id="mCat" onchange="toggleCustomMenuCat()">
+              <option value="Biryani">Biryani</option>
+              <option value="Meals">Meals</option>
+              <option value="Rice">Rice</option>
+              <option value="Curries">Curries</option>
+              <option value="Starters">Starters</option>
+              <option value="Tiffins">Tiffins</option>
+              <option value="Fast Food">Fast Food</option>
+              <option value="Chinese">Chinese</option>
+              <option value="Breads">Breads</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Soups">Soups</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Desserts">Desserts</option>
+              <option value="__CUSTOM__">+ Custom Category...</option>
+            </select>
+            <input id="mCatCustom" class="hidden" placeholder="Type custom category..." style="margin-top:6px;" />
+          </div>
+          <div class="field">
+            <label>Type</label>
+            <select id="mVeg"><option value="false">Non-Veg</option><option value="true">Veg</option></select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>📷 Dish Photo (Optional)</label>
+            <input type="file" id="mPhotoFile" accept="image/*" />
+          </div>
+          <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-primary btn-block" id="mAddBtn">+ Add Menu Item</button></div>
+        </form>
+        <input type="file" id="admEditItemPhotoInput" accept="image/*" class="hidden" onchange="handleAdminEditItemPhoto(event)" />
       </div>
 
-      <button type="submit" class="btn btn-green btn-block" id="hsSaveBtn" style="padding:12px; font-size:14px;">✓ Save All Hotel Settings</button>
-    </form>
+      <div class="card">
+        <div class="card-hdr">
+          <h4 style="font-weight:900;">Current Menu Items</h4>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadMenuItems(document.getElementById('hsHotelId').value)">↻ Refresh</button>
+        </div>
+        <div id="menuItemsList"></div>
+      </div>
+    </div>
+
+    <!-- LEVEL 2F: REVIEWS & RATINGS (FULL SCREEN) -->
+    <div id="hsView-REVIEWS" class="hs-subpage hidden hs-sub-anim">
+      <div id="hsReviewsList"></div>
+    </div>
+
+    <!-- LEVEL 2G: RESET LOGIN PIN (FULL SCREEN) -->
+    <div id="hsView-PIN" class="hs-subpage hidden hs-sub-anim">
+      <div class="card">
+        <div class="card-hdr">
+          <h4 style="font-weight:900;">🔑 Reset Hotel Login PIN</h4>
+          <span class="badge b-blue">TEMP PIN</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+          Leave blank to auto-generate a random 4-digit PIN, or type a custom 4-digit PIN. The partner will be prompted to set their own private PIN on next login.
+        </p>
+        <div class="field" style="margin-bottom:12px;">
+          <label>New 4-Digit Temp PIN (Optional)</label>
+          <input type="text" inputmode="numeric" id="hsPinInput" maxlength="4" placeholder="Auto / 4-digit PIN" style="font-size:18px; font-weight:800; letter-spacing:4px; text-align:center;" />
+        </div>
+        <button type="button" class="btn btn-blue btn-block" onclick="resetActiveHotelPinFromHub()">🔑 Generate &amp; Reset PIN</button>
+        <div id="hsTempPinHolder" style="margin-top:10px;"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2485,7 +2803,10 @@
     loadCustomers();
   }
 
-  // 4. HOTELS TAB (CONSOLIDATED SETTINGS MODAL + STAMP/REWARD/SPLIT)
+  // 4. HOTELS TAB (ULTRA-CLEAN CARDS + 2-LEVEL FULL-SCREEN SETTINGS HUB)
+  let activeHotelSettingsId = null;
+  let activeHotelSubPage = 'HUB';
+
   function setHotelSubTab(sub, btn) {
     hotelSubTab = sub;
     document.querySelectorAll('#hotelSubTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
@@ -2503,26 +2824,69 @@
   }
 
   function toggleHsGstFields() {
-    const isOn = document.getElementById('hsGstEnabled').value === 'true';
+    const isOn = document.getElementById('hsGstEnabled')?.value === 'true';
     document.querySelectorAll('.hs-gst-field').forEach(el => { el.style.opacity = isOn ? '1' : '0.5'; });
   }
   function toggleHsStampFields() {
-    const isOn = document.getElementById('hsStampEnabled').value === 'true';
-    const box = document.querySelector('.hs-section-box.loyalty-box');
-    if (box) box.style.opacity = isOn ? '1' : '0.72';
+    const isOn = document.getElementById('hsStampEnabled')?.value === 'true';
+    const form = document.getElementById('hsFormLoyalty');
+    if (form) form.querySelectorAll('.field:not(:first-child)').forEach(el => { el.style.opacity = isOn ? '1' : '0.6'; });
   }
 
-  function openHotelSettingsModal(hotelId) {
-    const h = cachedHotels.find(x => x.id === hotelId);
+  function syncHotelHubHeaderAndRows(h) {
     if (!h) return;
-    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    const stats = getHotelRatingStats(h.id);
     const loy = getHotelLoyaltyCfg(h);
-    document.getElementById('hsHotelId').value = h.id;
-    document.getElementById('hsModalTitle').textContent = `⚙️ ${h.name} — Settings`;
-    document.getElementById('hsModalSub').textContent = isHotelConfigured(h)
-      ? 'Manage order minimum, delivery slab, GST, and 6-stamp loyalty rules for this hotel.'
-      : '⚠️ Setup pending. Save settings below to activate this hotel and allow customer orders.';
+    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+    const needsSetup = !h.is_blocked && h.approval_status === 'APPROVED' && !isHotelConfigured(h);
+    const splitShort = { SPLIT_50_50: '50/50 Split', HOTEL_100: '100% Hotel', PLATFORM_100: '100% MVV' };
 
+    document.getElementById('hsHotelId').value = h.id;
+    document.getElementById('hsHeroName').textContent = h.name || 'Hotel';
+    document.getElementById('hsHeroSub').innerHTML = `${esc(h.area || 'Bobbili')} • <a href="tel:${esc(h.phone)}">📞 ${esc(h.phone)}</a>${h.fssai_number ? ` • FSSAI: ${esc(h.fssai_number)}` : ''}`;
+    document.getElementById('hsStatRating').textContent = stats.count ? `⭐ ${stats.avg.toFixed(1)} (${stats.count})` : '⭐ New';
+    document.getElementById('hsStatMinOrder').textContent = `₹${h.min_order_value ?? 199}`;
+    document.getElementById('hsStatStamps').textContent = loy.stamp_enabled ? `${loy.stamp_target} Stamps` : 'OFF';
+
+    const topBadge = document.getElementById('hsTopStatusBadge');
+    if (topBadge) {
+      if (h.is_blocked) { topBadge.className = 'badge b-red'; topBadge.textContent = 'BLOCKED'; }
+      else if (needsSetup) { topBadge.className = 'badge b-amber'; topBadge.textContent = 'SETUP'; }
+      else { topBadge.className = 'badge ' + (h.is_open ? 'b-green' : 'b-red'); topBadge.textContent = h.is_open ? 'OPEN' : 'CLOSED'; }
+    }
+
+    const toggleBtn = document.getElementById('hsHeroOpenToggleBtn');
+    if (toggleBtn) {
+      if (h.is_blocked || needsSetup) toggleBtn.classList.add('hidden');
+      else {
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.textContent = h.is_open ? '🔴 Close Shop' : '🟢 Open Shop';
+      }
+    }
+
+    document.getElementById('hsSetupWarnBanner')?.classList.toggle('hidden', !needsSetup);
+    document.getElementById('hsMenuReviewsBadge').textContent = String(stats.count);
+
+    document.getElementById('hsRowPricingSub').textContent = `Min ₹${h.min_order_value ?? 199} • Fee ₹${h.fee_below_slab ?? 20}/₹${h.fee_above_slab ?? 15} • Comm ${h.commission_pct ?? 5}%`;
+    const gstB = document.getElementById('hsMenuGstBadge');
+    if (gstB) {
+      gstB.className = 'badge ' + (h.gst_enabled ? 'b-green' : 'b-gray');
+      gstB.textContent = h.gst_enabled ? `ON (${h.food_gst_pct || 5}%)` : 'OFF';
+    }
+    const loyB = document.getElementById('hsMenuLoyaltyBadge');
+    if (loyB) {
+      loyB.className = 'badge ' + (loy.stamp_enabled ? 'b-amber' : 'b-gray');
+      loyB.textContent = loy.stamp_enabled ? 'ON' : 'OFF';
+    }
+    document.getElementById('hsRowLoyaltySub').textContent = loy.stamp_enabled
+      ? `${loy.stamp_target} stamps (₹${loy.stamp_min_order}+) • ${loy.stamp_validity_days}d • ${splitShort[loy.reward_split] || '50/50'}`
+      : 'Stamp program is currently paused for this hotel';
+
+    document.getElementById('hsBlockTitle').textContent = h.is_blocked ? 'Unblock Hotel' : 'Block Hotel';
+    document.getElementById('hsBlockSub').textContent = h.is_blocked ? 'Restore hotel visibility & allow orders again' : 'Pause all orders & hide hotel from customers';
+    document.getElementById('hsBlockIco').textContent = h.is_blocked ? '✅' : '🚫';
+
+    // Populate manual form fields
     document.getElementById('hsMinOrder').value = h.min_order_value ?? 199;
     document.getElementById('hsSlab').value = h.slab_threshold ?? 200;
     document.getElementById('hsFeeBelow').value = h.fee_below_slab ?? 20;
@@ -2549,79 +2913,220 @@
     document.getElementById('hsLocUrl').value = h.location_url || '';
     toggleHsGstFields();
     toggleHsStampFields();
-    document.getElementById('hotelSettingsModal').classList.remove('hidden');
   }
 
-  function closeHotelSettingsModal() { document.getElementById('hotelSettingsModal').classList.add('hidden'); }
+  function openHotelSettingsModal(hotelId, startSubPage = 'HUB') {
+    const h = cachedHotels.find(x => x.id === hotelId);
+    if (!h) return;
+    activeHotelSettingsId = hotelId;
+    syncHotelHubHeaderAndRows(h);
 
-  document.getElementById('hotelSettingsForm').addEventListener('submit', async (e) => {
+    const backdrop = document.getElementById('hotelSettingsBackdrop');
+    const sheet = document.getElementById('hotelSettingsFullscreen');
+    backdrop?.classList.remove('hidden');
+    sheet?.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      backdrop?.classList.add('open');
+      sheet?.classList.add('open');
+    });
+
+    if (startSubPage && startSubPage !== 'HUB') {
+      openHotelSubPage(startSubPage, `${h.name} — Settings`);
+    } else {
+      showHotelHubHome();
+    }
+  }
+
+  function showHotelHubHome() {
+    activeHotelSubPage = 'HUB';
+    const h = cachedHotels.find(x => x.id === activeHotelSettingsId);
+    document.getElementById('hsTopBackBtn').textContent = '← Hotels';
+    document.getElementById('hsTopTitle').textContent = h ? `${h.name} — Settings` : 'Hotel Settings';
+    document.querySelectorAll('#hotelSettingsFullscreen .hs-subpage').forEach(el => el.classList.add('hidden'));
+    const hub = document.getElementById('hsView-HUB');
+    if (hub) {
+      hub.classList.remove('hidden');
+      hub.classList.remove('hs-sub-anim');
+      void hub.offsetWidth;
+      hub.classList.add('hs-sub-anim');
+    }
+    const sc = document.getElementById('hsBodyScroll');
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function openHotelSubPage(pageKey, titleText) {
+    activeHotelSubPage = pageKey;
+    const h = cachedHotels.find(x => x.id === activeHotelSettingsId);
+    document.getElementById('hsTopBackBtn').textContent = '← Back';
+    document.getElementById('hsTopTitle').textContent = titleText || (h ? h.name : 'Settings');
+    document.getElementById('hsView-HUB')?.classList.add('hidden');
+    document.querySelectorAll('#hotelSettingsFullscreen .hs-subpage').forEach(el => el.classList.add('hidden'));
+    const target = document.getElementById('hsView-' + pageKey);
+    if (target) {
+      target.classList.remove('hidden');
+      target.classList.remove('hs-sub-anim');
+      void target.offsetWidth;
+      target.classList.add('hs-sub-anim');
+    }
+    if (pageKey === 'MENU' && h) {
+      document.getElementById('mHotelId').value = h.id;
+      document.getElementById('menuManagerTitle').textContent = `📋 Add Item — ${h.name}`;
+      loadMenuItems(h.id);
+    } else if (pageKey === 'REVIEWS' && h) {
+      renderHotelReviewsSubPage(h.id);
+    } else if (pageKey === 'PIN' && h) {
+      document.getElementById('hsPinInput').value = '';
+      document.getElementById('hsTempPinHolder').innerHTML = `<div id="tmpbox-HOTEL_${h.id}">${renderTempPinBoxHtml('HOTEL_' + h.id)}</div>`;
+    }
+    const sc = document.getElementById('hsBodyScroll');
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function handleHotelSettingsBack() {
+    if (activeHotelSubPage !== 'HUB') {
+      showHotelHubHome();
+    } else {
+      closeHotelSettingsModal();
+    }
+  }
+
+  function closeHotelSettingsModal() {
+    const backdrop = document.getElementById('hotelSettingsBackdrop');
+    const sheet = document.getElementById('hotelSettingsFullscreen');
+    backdrop?.classList.remove('open');
+    sheet?.classList.remove('open');
+    setTimeout(() => {
+      backdrop?.classList.add('hidden');
+      sheet?.classList.add('hidden');
+      activeHotelSettingsId = null;
+      activeHotelSubPage = 'HUB';
+    }, 280);
+  }
+
+  function renderHotelReviewsSubPage(hotelId) {
+    const box = document.getElementById('hsReviewsList');
+    if (!box) return;
+    const rows = cachedReviews.filter(r => r.hotel_id === hotelId);
+    if (!rows.length) {
+      box.innerHTML = `<div class="card empty-msg">No customer reviews yet for this hotel.</div>`;
+      return;
+    }
+    box.innerHTML = rows.map(r => {
+      const isComp = r.review_type === 'COMPLAINT';
+      return `<div class="card" style="padding:12px; ${isComp ? 'border:1.5px solid #fca5a5; background:#fef2f2;' : ''}">
+        <div class="card-hdr" style="margin-bottom:4px;">
+          <strong>${esc(r.order_code || 'Order')} • ${esc(r.customer_name || 'Customer')}</strong>
+          <span class="badge ${isComp ? 'b-red' : 'b-green'}">${isComp ? '⚠️ COMPLAINT' : '⭐ ' + (r.food_rating || 5) + '/5'}</span>
+        </div>
+        ${r.comment ? `<div style="font-size:13px; color:#111827; line-height:1.45;">"${esc(r.comment)}"</div>` : `<div style="font-size:12px; color:var(--muted);">No written comment</div>`}
+        <div style="font-size:11px; color:var(--muted); margin-top:5px;">${fmtDateTime(r.created_at)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  async function saveHotelSettingsSection(e, sectionKey) {
     e.preventDefault();
     if (!(await requireAdminSession())) return;
-    const hotelId = document.getElementById('hsHotelId').value;
+    const hotelId = document.getElementById('hsHotelId').value || activeHotelSettingsId;
     const hotel = cachedHotels.find(x => x.id === hotelId);
-    const gstEnabled = document.getElementById('hsGstEnabled').value === 'true';
-    const gstNo = (document.getElementById('hsGstNo').value || '').trim().toUpperCase();
-    const loyCfg = {
-      stamp_enabled: document.getElementById('hsStampEnabled').value === 'true',
-      stamp_target: Math.max(2, Number(document.getElementById('hsStampTarget').value || 6)),
-      stamp_min_order: Math.max(1, Number(document.getElementById('hsStampMinOrder').value || 199)),
-      stamp_validity_days: Math.max(1, Number(document.getElementById('hsStampValidityDays').value || 365)),
-      reward_claim_days: Math.max(1, Number(document.getElementById('hsRewardClaimDays').value || 15)),
-      reward_cap: Math.max(0, Number(document.getElementById('hsRewardCap').value || 75)),
-      reward_type: document.getElementById('hsRewardType').value || 'DISCOUNT_50',
-      reward_split: document.getElementById('hsRewardSplit').value || 'SPLIT_50_50',
-      zero_comm_on_reward: Boolean(document.getElementById('hsZeroCommOnReward').checked)
-    };
+    if (!hotel) return;
 
-    const btn = document.getElementById('hsSaveBtn');
-    btn.disabled = true; btn.textContent = 'Saving...';
+    const btnMap = { PRICING: 'hsSavePricingBtn', GST: 'hsSaveGstBtn', LOYALTY: 'hsSaveLoyaltyBtn', LOCATION: 'hsSaveLocBtn' };
+    const btn = document.getElementById(btnMap[sectionKey]);
+    const origTxt = btn ? btn.textContent : 'Save';
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
 
-    const basePayload = {
-      settings_configured: true,
-      is_open: hotel && !hotel.is_blocked && hotel.approval_status === 'APPROVED' ? true : false,
-      min_order_value: Number(document.getElementById('hsMinOrder').value || 199),
-      slab_threshold: Number(document.getElementById('hsSlab').value || 200),
-      fee_below_slab: Number(document.getElementById('hsFeeBelow').value || 20),
-      fee_above_slab: Number(document.getElementById('hsFeeAbove').value || 15),
-      default_rider_payout: Number(document.getElementById('hsRiderPay').value || 25),
-      commission_pct: Number(document.getElementById('hsCommPct').value || 5),
-      gst_enabled: gstEnabled,
-      food_gst_pct: gstEnabled ? Number(document.getElementById('hsFoodGst').value || 0) : 0,
-      delivery_gst_pct: gstEnabled ? Number(document.getElementById('hsDelGst').value || 0) : 0,
-      commission_gst_pct: gstEnabled ? Number(document.getElementById('hsCommGst').value || 0) : 0,
-      gst_number: gstNo || null,
-      location_url: (document.getElementById('hsLocUrl')?.value || '').trim() || null
-    };
+    let patch = {};
+    let loyCfg = null;
+    let gstNoToSave = null;
 
-    // Save local loyalty config immediately as fallback
-    const localLoy = loadJsonLS(LS_HOTEL_LOYALTY, {});
-    localLoy[hotelId] = loyCfg;
-    saveJsonLS(LS_HOTEL_LOYALTY, localLoy);
-
-    // Attempt full update with loyalty columns if present on DB, fallback cleanly to basePayload
-    let { error } = await db.from('hotels').update({ ...basePayload, ...loyCfg }).eq('id', hotelId);
-    if (error && /column|schema cache/i.test(error.message || '')) {
-      ({ error } = await db.from('hotels').update(basePayload).eq('id', hotelId));
+    if (sectionKey === 'PRICING') {
+      patch = {
+        settings_configured: true,
+        is_open: !hotel.is_blocked && hotel.approval_status === 'APPROVED' ? true : false,
+        min_order_value: Number(document.getElementById('hsMinOrder').value || 199),
+        slab_threshold: Number(document.getElementById('hsSlab').value || 200),
+        fee_below_slab: Number(document.getElementById('hsFeeBelow').value || 20),
+        fee_above_slab: Number(document.getElementById('hsFeeAbove').value || 15),
+        default_rider_payout: Number(document.getElementById('hsRiderPay').value || 25),
+        commission_pct: Number(document.getElementById('hsCommPct').value || 5)
+      };
+    } else if (sectionKey === 'GST') {
+      const gstEnabled = document.getElementById('hsGstEnabled').value === 'true';
+      gstNoToSave = (document.getElementById('hsGstNo').value || '').trim().toUpperCase();
+      patch = {
+        gst_enabled: gstEnabled,
+        food_gst_pct: gstEnabled ? Number(document.getElementById('hsFoodGst').value || 0) : 0,
+        delivery_gst_pct: gstEnabled ? Number(document.getElementById('hsDelGst').value || 0) : 0,
+        commission_gst_pct: gstEnabled ? Number(document.getElementById('hsCommGst').value || 0) : 0,
+        gst_number: gstNoToSave || null
+      };
+    } else if (sectionKey === 'LOYALTY') {
+      loyCfg = {
+        stamp_enabled: document.getElementById('hsStampEnabled').value === 'true',
+        stamp_target: Math.max(2, Number(document.getElementById('hsStampTarget').value || 6)),
+        stamp_min_order: Math.max(1, Number(document.getElementById('hsStampMinOrder').value || 199)),
+        stamp_validity_days: Math.max(1, Number(document.getElementById('hsStampValidityDays').value || 365)),
+        reward_claim_days: Math.max(1, Number(document.getElementById('hsRewardClaimDays').value || 15)),
+        reward_cap: Math.max(0, Number(document.getElementById('hsRewardCap').value || 75)),
+        reward_type: document.getElementById('hsRewardType').value || 'DISCOUNT_50',
+        reward_split: document.getElementById('hsRewardSplit').value || 'SPLIT_50_50',
+        zero_comm_on_reward: Boolean(document.getElementById('hsZeroCommOnReward').checked)
+      };
+      const localLoy = loadJsonLS(LS_HOTEL_LOYALTY, {});
+      localLoy[hotelId] = loyCfg;
+      saveJsonLS(LS_HOTEL_LOYALTY, localLoy);
+      patch = { ...loyCfg };
+    } else if (sectionKey === 'LOCATION') {
+      patch = { location_url: (document.getElementById('hsLocUrl')?.value || '').trim() || null };
     }
 
-    btn.disabled = false; btn.textContent = '✓ Save All Hotel Settings';
+    let { error } = await db.from('hotels').update(patch).eq('id', hotelId);
+    if (error && sectionKey === 'LOYALTY' && /column|schema cache/i.test(error.message || '')) {
+      error = null; // saved locally cleanly until DB loyalty columns are added
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = origTxt; }
     if (error) return toast('Save failed: ' + error.message);
 
-    if (gstNo) {
+    if (gstNoToSave) {
       const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
-      gstNos[hotelId] = gstNo;
+      gstNos[hotelId] = gstNoToSave;
       saveJsonLS(LS_HOTEL_GST_NOS, gstNos);
     }
 
-    closeHotelSettingsModal();
-    logAdminAction('HOTEL_SETTINGS_SAVED', 'HOTEL', hotelId, {
-      name: hotel?.name || '',
-      min_order: basePayload.min_order_value,
-      stamps: loyCfg.stamp_enabled ? `${loyCfg.stamp_target} (${loyCfg.reward_split})` : 'OFF'
-    });
-    toast('✓ All Hotel & Stamp Settings Saved!');
+    logAdminAction('HOTEL_SETTINGS_SAVED', 'HOTEL', hotelId, { name: hotel.name, section: sectionKey });
+    toast('✓ Settings saved!');
     await loadHotels();
-  });
+    const updated = cachedHotels.find(x => x.id === hotelId);
+    if (updated) syncHotelHubHeaderAndRows(updated);
+    showHotelHubHome();
+  }
+
+  async function toggleActiveHotelOpenFromHub() {
+    const h = cachedHotels.find(x => x.id === activeHotelSettingsId);
+    if (!h) return;
+    await toggleHotelOpen(h.id, !h.is_open);
+    const updated = cachedHotels.find(x => x.id === activeHotelSettingsId);
+    if (updated) syncHotelHubHeaderAndRows(updated);
+  }
+
+  async function resetActiveHotelPinFromHub() {
+    if (!activeHotelSettingsId) return;
+    await resetHotelPin(activeHotelSettingsId, document.getElementById('hsPinInput')?.value || '');
+  }
+
+  function triggerHubBlockToggle() {
+    const h = cachedHotels.find(x => x.id === activeHotelSettingsId);
+    if (!h) return;
+    toggleHotelBlock(h.id, !h.is_blocked);
+  }
+
+  function triggerHubDeleteHotel() {
+    const h = cachedHotels.find(x => x.id === activeHotelSettingsId);
+    if (!h) return;
+    deleteHotel(h.id);
+  }
 
   async function loadHotels() {
     const { data, error } = await db.from('hotels').select('*').order('created_at', { ascending: false });
@@ -2646,6 +3151,10 @@
       </div>`).join('')}
     ` : '';
     renderHotelsList();
+    if (activeHotelSettingsId) {
+      const updated = cachedHotels.find(x => x.id === activeHotelSettingsId);
+      if (updated) syncHotelHubHeaderAndRows(updated);
+    }
   }
 
   function renderHotelsList() {
@@ -2661,22 +3170,24 @@
     const splitShort = { SPLIT_50_50: '50/50 Split', HOTEL_100: '100% Hotel', PLATFORM_100: '100% MVV' };
 
     box.innerHTML = targetList.map(h => {
-      const key = 'HOTEL_' + h.id;
       const stats = getHotelRatingStats(h.id);
       const loy = getHotelLoyaltyCfg(h);
       const ratingBadge = stats.count
-        ? `<span class="badge b-amber" style="cursor:pointer;" onclick="openEntityReviewsModal('HOTEL','${h.id}','${escJs(h.name)}')">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
+        ? `<span class="badge b-amber">⭐ ${stats.avg.toFixed(1)} (${stats.count})</span>`
         : `<span class="badge b-gray">⭐ New</span>`;
       const needsSetup = !h.is_blocked && h.approval_status === 'APPROVED' && !isHotelConfigured(h);
+      const canToggleOpen = !h.is_blocked && !needsSetup;
 
       return `<div class="card" style="${h.is_blocked ? 'border:1.5px solid #fecaca; background:#fef2f2;' : needsSetup ? 'border:1.5px solid #fcd34d; background:#fffbeb;' : ''}">
-        <div class="card-hdr">
-          <div>
-            <strong>🍽️ ${esc(h.name)}</strong> ${ratingBadge}
-            <div style="font-size:12px; color:var(--muted);">${esc(h.area || '')} • 📞 ${esc(h.phone)}${h.fssai_number ? ` • FSSAI: ${esc(h.fssai_number)}` : ''}</div>
+        <div class="card-hdr" style="margin-bottom:6px;">
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:15.5px;">🍽️ ${esc(h.name)}</strong> ${ratingBadge}
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${esc(h.area || 'Bobbili')} • 📞 ${esc(h.phone)}${h.fssai_number ? ` • FSSAI: ${esc(h.fssai_number)}` : ''}</div>
           </div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            ${needsSetup ? `<span class="badge b-amber">⚠️ SETUP REQUIRED</span>` : ''}
+          <div style="display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0;">
+            ${needsSetup ? `<span class="badge b-amber">⚠️ SETUP</span>` : ''}
             ${h.is_blocked ? `<span class="badge b-red">🚫 BLOCKED</span>` : (needsSetup ? `<span class="badge b-gray">PAUSED</span>` : `<span class="badge ${h.is_open ? 'b-green' : 'b-red'}">${h.is_open ? 'OPEN' : 'CLOSED'}</span>`)}
           </div>
         </div>
@@ -2691,19 +3202,9 @@
           </span>
         </div>
 
-        <div class="row-actions" style="margin-bottom:8px;">
-          <input type="text" id="hpin-${h.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:140px; padding:6px 10px;" />
-          <button class="btn btn-blue btn-sm" onclick="resetHotelPin('${h.id}')">🔑 Reset PIN</button>
-          <button class="btn btn-outline btn-sm" onclick="openEntityReviewsModal('HOTEL','${h.id}','${escJs(h.name)}')">⭐ Reviews (${stats.count})</button>
-        </div>
-        <div id="tmpbox-${key}" style="margin-bottom:8px;">${renderTempPinBoxHtml(key)}</div>
-
-        <div class="row-actions">
-          <button class="btn ${needsSetup ? 'btn-green' : 'btn-dark'} btn-sm" onclick="openHotelSettingsModal('${h.id}')">⚙️ Settings</button>
-          <button class="btn btn-primary btn-sm" onclick="openMenuManager('${h.id}')">📋 Menu</button>
-          ${(h.is_blocked || needsSetup) ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? 'Close Shop' : 'Open Shop'}</button>`}
-          <button class="btn ${h.is_blocked ? 'btn-green' : 'btn-outline'} btn-sm" style="${h.is_blocked ? '' : 'color:var(--amber); border-color:#fcd34d;'}" onclick="toggleHotelBlock('${h.id}', ${!h.is_blocked})">${h.is_blocked ? '✓ Unblock' : '🚫 Block'}</button>
-          <button class="btn btn-red btn-sm" onclick="deleteHotel('${h.id}')">🗑️ Delete</button>
+        <div class="hotel-card-actions ${canToggleOpen ? '' : 'single'}">
+          ${canToggleOpen ? `<button class="btn btn-outline btn-sm" onclick="toggleHotelOpen('${h.id}', ${!h.is_open})">${h.is_open ? '🔴 Close Shop' : '🟢 Open Shop'}</button>` : ''}
+          <button class="btn ${needsSetup ? 'btn-green' : 'btn-dark'} btn-sm" onclick="openHotelSettingsModal('${h.id}')">⚙️ ${needsSetup ? 'Setup Hotel ▸' : 'Settings ▸'}</button>
         </div>
       </div>`;
     }).join('');
@@ -2715,19 +3216,22 @@
     if (error) return toast('Update failed: ' + error.message);
     toast(status === 'APPROVED' ? 'Approved! Configure hotel settings now.' : 'Hotel Rejected');
     await loadHotels();
-    if (status === 'APPROVED') { setHotelSubTab('INACTIVE', document.getElementById('hotelTabInactiveBtn')); openHotelSettingsModal(hotelId); }
+    if (status === 'APPROVED') { setHotelSubTab('INACTIVE', document.getElementById('hotelTabInactiveBtn')); openHotelSettingsModal(hotelId, 'PRICING'); }
   }
 
-  async function resetHotelPin(hotelId) {
+  async function resetHotelPin(hotelId, manualVal = '') {
     if (!(await requireAdminSession())) return;
     const hotel = cachedHotels.find(h => h.id === hotelId);
     if (!hotel) return;
-    const input = document.getElementById('hpin-' + hotelId);
-    const tempPin = (input.value || '').trim() || String(Math.floor(1000 + Math.random() * 9000));
+    const tempPin = String(manualVal || '').trim() || String(Math.floor(1000 + Math.random() * 9000));
     if (!/^\d{4}$/.test(tempPin)) return toast('Enter exact 4 digits');
     const { error } = await db.from('hotels').update({ login_pin: tempPin, force_pin_change: true }).eq('id', hotelId);
     if (error) return toast('Reset failed: ' + error.message);
-    showTempPinFor1Min('HOTEL_' + hotelId, tempPin, `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(`🔑 *${APP_NAME} — Temp PIN:* *${tempPin}*`)}`);
+    const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(`🔑 *${APP_NAME} — Hotel Partner Temp PIN:* *${tempPin}*`)}`;
+    const holder = document.getElementById('hsTempPinHolder');
+    if (holder) holder.innerHTML = `<div id="tmpbox-HOTEL_${hotelId}"></div>`;
+    showTempPinFor1Min('HOTEL_' + hotelId, tempPin, waUrl);
+    logAdminAction('HOTEL_PIN_RESET', 'HOTEL', hotelId, { name: hotel.name });
     toast(`Hotel Temp PIN ${tempPin} visible for 1 min ✓`);
   }
 
@@ -2748,14 +3252,14 @@
     e.target.reset(); toggleBox('addHotelBox');
     toast('Hotel added — now configure Settings ✓');
     await loadHotels();
-    if (data?.id) { setHotelSubTab('INACTIVE', document.getElementById('hotelTabInactiveBtn')); openHotelSettingsModal(data.id); }
+    if (data?.id) { setHotelSubTab('INACTIVE', document.getElementById('hotelTabInactiveBtn')); openHotelSettingsModal(data.id, 'PRICING'); }
   });
 
   async function toggleHotelOpen(id, isOpen) {
     if (!(await requireAdminSession())) return;
     await db.from('hotels').update({ is_open: isOpen }).eq('id', id);
     toast(isOpen ? 'Hotel Opened' : 'Hotel Closed');
-    loadHotels();
+    await loadHotels();
   }
 
   function toggleHotelBlock(id, block) {
@@ -2765,7 +3269,7 @@
       const { error } = await db.from('hotels').update(patch).eq('id', id);
       if (error) return toast('Error: ' + error.message);
       toast(block ? 'Hotel Blocked 🚫' : 'Hotel Unblocked ✓');
-      loadHotels();
+      await loadHotels();
     }, block ? 'btn-red' : 'btn-green', block ? 'Block Hotel' : 'Unblock Hotel');
   }
 
@@ -2778,6 +3282,7 @@
     await db.from('orders').update({ hotel_id: null }).eq('hotel_id', id);
     const { error } = await db.from('hotels').delete().eq('id', id);
     if (error) return toast('Delete failed: ' + error.message);
+    if (activeHotelSettingsId === id) closeHotelSettingsModal();
     toast('Hotel Deleted 🗑️');
     loadHotels();
   }
@@ -2787,28 +3292,25 @@
     showAdminConfirm(`Permanently DELETE "${hotel?.name || 'Hotel'}"?`, () => performDeleteHotel(id), 'btn-red', 'Delete Hotel');
   }
 
-  async function openMenuManager(hotelId) {
-    const hotel = cachedHotels.find(h => h.id === hotelId);
-    document.getElementById('mHotelId').value = hotelId;
-    document.getElementById('menuManagerTitle').textContent = `Menu — ${hotel ? hotel.name : ''}`;
-    document.getElementById('menuManagerBox').classList.remove('hidden');
-    loadMenuItems(hotelId);
+  function openMenuManager(hotelId) {
+    openHotelSettingsModal(hotelId, 'MENU');
   }
-  function closeMenuManager() { document.getElementById('menuManagerBox').classList.add('hidden'); }
 
   let cachedMenuItems = [];
   async function loadMenuItems(hotelId) {
     const { data } = await db.from('menu_items').select('*').eq('hotel_id', hotelId).order('category');
     cachedMenuItems = data || [];
     const box = document.getElementById('menuItemsList');
+    if (!box) return;
     if (!cachedMenuItems.length) { box.innerHTML = `<div class="empty-msg">No items in this hotel menu.</div>`; return; }
     box.innerHTML = cachedMenuItems.map(m => `<div class="switch-row" style="border-top:1px solid var(--border); gap:8px; flex-wrap:wrap;">
       <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:160px;">
-        ${m.image_url ? `<img src="${esc(m.image_url)}" alt="" style="width:44px; height:44px; border-radius:9px; object-fit:cover;" />` : `<div style="width:44px; height:44px; border-radius:9px; background:#f3f4f6; display:flex; align-items:center; justify-content:center;">🍲</div>`}
+        ${m.image_url ? `<img src="${esc(m.image_url)}" alt="" style="width:44px; height:44px; border-radius:9px; object-fit:cover; border:1px solid var(--border);" />` : `<div style="width:44px; height:44px; border-radius:9px; background:#f3f4f6; display:flex; align-items:center; justify-content:center;">🍲</div>`}
         <div><strong>${m.is_veg ? '🟢' : '🔴'} ${esc(m.name)}</strong><div style="font-size:12px; color:var(--muted);">${esc(m.category)} • <strong id="mprice-lbl-${m.id}">${inr(m.price)}</strong></div></div>
       </div>
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="triggerAdminEditItemPhoto('${m.id}', '${hotelId}')">📷</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="triggerAdminEditItemPhoto('${m.id}', '${hotelId}')" title="Upload / Change Photo">📷</button>
+        ${m.image_url ? `<button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="removeAdminItemPhoto('${m.id}', '${hotelId}')">✕ Img</button>` : ''}
         <input type="number" id="mprice-${m.id}" value="${Number(m.price)}" step="1" min="1" style="width:76px; padding:6px 8px; font-size:13px; font-weight:700;" />
         <button type="button" class="btn btn-blue btn-sm" onclick="updateMenuItemPrice('${m.id}', '${hotelId}')">Save ₹</button>
         <input type="checkbox" class="toggle" ${m.is_available ? 'checked' : ''} onchange="toggleMenuItem('${m.id}', '${hotelId}', this.checked)" />
@@ -2826,17 +3328,28 @@
   document.getElementById('menuForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!(await requireAdminSession())) return;
-    const hotelId = document.getElementById('mHotelId').value;
+    const hotelId = document.getElementById('mHotelId').value || activeHotelSettingsId;
     const itemName = document.getElementById('mName').value.trim();
     const itemPrice = Number(document.getElementById('mPrice').value);
     const catSel = document.getElementById('mCat').value;
     const finalCat = (catSel === '__CUSTOM__' ? (document.getElementById('mCatCustom')?.value || '').trim() : catSel.trim()) || 'Main Course';
+    const addBtn = document.getElementById('mAddBtn');
     const photoFile = document.getElementById('mPhotoFile')?.files?.[0] || null;
+    if (addBtn) { addBtn.disabled = true; addBtn.textContent = photoFile ? 'Uploading photo...' : 'Saving...'; }
     let imageUrl = null;
-    if (photoFile) { try { imageUrl = await uploadMenuDishPhotoAdmin(hotelId, photoFile); } catch (err) { return toast(err.message); } }
+    if (photoFile) {
+      try { imageUrl = await uploadMenuDishPhotoAdmin(hotelId, photoFile); }
+      catch (err) {
+        if (addBtn) { addBtn.disabled = false; addBtn.textContent = '+ Add Menu Item'; }
+        return toast('Photo upload failed: ' + (err?.message || err));
+      }
+    }
     const { error } = await db.from('menu_items').insert([{ hotel_id: hotelId, name: itemName, price: itemPrice, category: finalCat, is_veg: document.getElementById('mVeg').value === 'true', is_available: true, image_url: imageUrl }]);
+    if (addBtn) { addBtn.disabled = false; addBtn.textContent = '+ Add Menu Item'; }
     if (error) return toast(error.message);
     document.getElementById('mName').value = ''; document.getElementById('mPrice').value = '';
+    if (document.getElementById('mCatCustom')) document.getElementById('mCatCustom').value = '';
+    if (document.getElementById('mPhotoFile')) document.getElementById('mPhotoFile').value = '';
     toast('Item added ✓');
     loadMenuItems(hotelId);
   });
@@ -3292,9 +3805,64 @@
   function downloadMonthlyGstCsvDirect() {}
   function copyMonthlyGstCsv() {}
   function whatsappMonthlyGstSummary() {}
-  async function uploadMenuDishPhotoAdmin(hotelId, file) { return null; }
-  function triggerAdminEditItemPhoto() {}
-  async function handleAdminEditItemPhoto() {}
+  function compressAdminImage(file, maxWidth = 840, quality = 0.82) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality);
+        };
+        img.onerror = () => resolve(file);
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  }
+  async function uploadMenuDishPhotoAdmin(hotelId, file) {
+    if (!file || !/^image\//i.test(file.type || '')) throw new Error('Select a valid image file');
+    if (file.size > 8 * 1024 * 1024) throw new Error('Image must be under 8 MB');
+    const compressed = await compressAdminImage(file, 840, 0.82);
+    const path = `${hotelId}/${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
+    const { error } = await db.storage.from('menu-photos').upload(path, compressed, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw error;
+    const { data } = db.storage.from('menu-photos').getPublicUrl(path);
+    return data?.publicUrl || null;
+  }
+  let admPendingPhotoItem = null;
+  function triggerAdminEditItemPhoto(itemId, hotelId) {
+    admPendingPhotoItem = { itemId, hotelId };
+    const inp = document.getElementById('admEditItemPhotoInput');
+    if (inp) { inp.value = ''; inp.click(); }
+  }
+  async function handleAdminEditItemPhoto(e) {
+    const file = e.target.files?.[0];
+    if (!file || !admPendingPhotoItem) return;
+    if (!(await requireAdminSession())) return;
+    const { itemId, hotelId } = admPendingPhotoItem;
+    admPendingPhotoItem = null;
+    toast('⏳ Uploading dish photo...');
+    try {
+      const url = await uploadMenuDishPhotoAdmin(hotelId, file);
+      const { error } = await db.from('menu_items').update({ image_url: url }).eq('id', itemId);
+      if (error) throw error;
+      toast('📷 Dish photo updated ✓');
+      loadMenuItems(hotelId);
+    } catch (err) { toast('Photo upload failed: ' + (err?.message || err)); }
+  }
+  async function removeAdminItemPhoto(itemId, hotelId) {
+    if (!(await requireAdminSession())) return;
+    const { error } = await db.from('menu_items').update({ image_url: null }).eq('id', itemId);
+    if (error) return toast('Remove failed: ' + error.message);
+    toast('Photo removed');
+    loadMenuItems(hotelId);
+  }
 
   initAuth();
 </script>
