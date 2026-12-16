@@ -3134,19 +3134,18 @@
         gst_number: gstNo || null,
         fssai_number: fssai
       };
-      let { data: rpcOk, error: rpcErr } = await db.rpc('hotel_update_profile', {
+      const { data: rpcOk, error: rpcErr } = await db.rpc('hotel_update_profile_v2', {
+        p_hotel_id: currentHotel.id,
+        p_phone: phone,
         p_name: hName,
         p_owner_name: ownerName,
         p_email: email,
-        p_phone: phone,
         p_gst_number: gstNo || null,
         p_fssai_number: fssai
       });
-      if (rpcErr) {
-        const { error: tblErr } = await db.from('hotels').update(payload).eq('id', currentHotel.id);
-        if (tblErr) throw (rpcErr || tblErr);
-      } else if (rpcOk === false) {
-        throw new Error(t('update_failed') + 'unauthorized');
+      if (rpcErr) throw rpcErr;
+      if (rpcOk === false) {
+        throw new Error(t('update_failed') + 'not found');
       }
 
       // Refresh from DB if available, otherwise update session directly
