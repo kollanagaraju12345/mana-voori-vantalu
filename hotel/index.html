@@ -2834,7 +2834,7 @@
           <div><strong>${esc(o.order_code)}</strong><span style="font-size:12px; color:var(--muted); margin-left:6px;">${fmtTime(o.created_at)}</span></div>
           <span class="badge ${o.status === 'DELIVERED' ? 'b-green' : 'b-red'}">${statusName(o.status)}</span>
         </div>
-        ${buildRewardOrderBannerHtml(o)}`
+        ${buildRewardOrderBannerHtml(o)}
         <div style="font-size:13px; color:#334155; margin-bottom:6px;">${(o.order_items || []).map(i => `${i.qty} × ${esc(displayEntityName(i.item_name))}`).join(', ')}</div>
         <div style="font-size:13px; display:flex; justify-content:space-between;">
           <span>${t('food_rate')}<strong>${inr(o.food_subtotal)}</strong></span>
