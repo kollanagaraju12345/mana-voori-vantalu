@@ -85,7 +85,7 @@
       border: none !important; border-radius: 0 !important; background: transparent !important;
       font-size: 16px; font-weight: 700; letter-spacing: 0.5px; padding: 12px; box-shadow: none !important;
     }
-    .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .pin-box {
       height: 52px; text-align: center; font-size: 22px !important; font-weight: 800;
       border: 1.5px solid #cbd5e1 !important; border-radius: 12px !important; background: #f8fafc !important;
@@ -447,7 +447,7 @@
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(3, 1fr);
       box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08);
     }
     .nav-btn {
@@ -560,6 +560,57 @@
       #hotelInvoicePreviewModal .h-inv-toolbar { display: none !important; }
       #hInvPrevScroll { overflow: visible !important; background: #fff !important; padding: 0 !important; }
     }
+
+    /* Top-Right Premium Profile Avatar Button */
+    .hdr-profile-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(234, 88, 12, 0.35));
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: #fff; font-size: 18px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .hdr-profile-btn:active { transform: scale(0.92); }
+
+    /* Level 1 Full-Screen Slide-In Profile Hub */
+    .hp-profile-backdrop {
+      position: fixed; inset: 0; z-index: 76; background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity 0.26s ease;
+    }
+    .hp-profile-backdrop.open { opacity: 1; pointer-events: auto; }
+    .hp-profile-sheet {
+      position: fixed; inset: 0; z-index: 78;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateX(100%) scale(0.985); opacity: 0.4;
+      border-radius: 22px 0 0 22px;
+      box-shadow: -14px 0 38px rgba(15, 23, 42, 0.24);
+      transition: transform 0.34s var(--ease-slide), opacity 0.24s ease, border-radius 0.34s ease;
+      will-change: transform, opacity;
+    }
+    .hp-profile-sheet.open { transform: translateX(0) scale(1); opacity: 1; border-radius: 0; }
+
+    /* QR / Stamp Pass Card inside Profile Hub */
+    .hp-stamp-pass {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px dashed #f59e0b; border-radius: 18px;
+      padding: 13px 14px; margin-bottom: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12);
+      transition: transform 0.12s ease;
+    }
+    .hp-stamp-pass:active { transform: scale(0.985); }
+    .hp-stamp-qr-box {
+      width: 52px; height: 52px; border-radius: 13px; background: #fff;
+      border: 1.5px solid #fcd34d; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(180, 83, 9, 0.12);
+    }
+    .hs-row.danger .hs-row-ico { background: #fee2e2 !important; border-color: #fecaca !important; }
+    .hs-row.danger .hs-row-title { color: var(--red) !important; }
+
   </style>
 </head>
 <body>
@@ -876,9 +927,9 @@
     <div class="h-inv-toolbar" style="padding:11px 13px; border-bottom:1px solid var(--border); background:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
       <strong id="hInvPrevTitle" style="font-size:14px; color:var(--dark);">🧾 Tax Invoice</strong>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <button type="button" class="btn btn-primary btn-sm" id="hInvPdfSaveBtn" onclick="saveHotelInvoicePdf()">⬇️ Save PDF</button>
-        <button type="button" class="btn btn-green btn-sm" id="hInvPdfShareBtn" onclick="shareHotelInvoicePdf()">📤 Share PDF</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="printHotelInvoiceFallback()">🖨️ Print</button>
+        <button type="button" class="btn btn-primary btn-sm" id="hInvPdfSaveBtn" onclick="saveHotelInvoicePdf()" data-i18n="btn_save_pdf">⬇️ Save PDF</button>
+        <button type="button" class="btn btn-green btn-sm" id="hInvPdfShareBtn" onclick="shareHotelInvoicePdf()" data-i18n="btn_share_pdf">📤 Share PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printHotelInvoiceFallback()" data-i18n="btn_print">🖨️ Print</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelInvoicePreviewModal()">✕</button>
       </div>
     </div>
@@ -888,11 +939,161 @@
   </div>
 </div>
 
+<!-- LEVEL 1: FULL-SCREEN SLIDE-IN HOTEL PROFILE & SETTINGS HUB -->
+<div id="hpProfileBackdrop" class="hp-profile-backdrop hidden" onclick="closeHotelProfileHub()"></div>
+<div id="hpProfileSheet" class="hp-profile-sheet hidden">
+  <div class="hp-subview-hdr">
+    <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelProfileHub()" data-i18n="btn_back">← Back</button>
+    <div class="hp-subview-title" data-i18n="profile_hub_title">Hotel Profile &amp; Settings</div>
+    <span class="badge b-green" id="setHeroStatusBadge" style="font-size:11px; padding:4px 10px;">OPEN</span>
+  </div>
+  <div class="hp-subview-body" id="hpProfileBody">
+    <!-- Hotel Profile Hero Card -->
+    <div class="hs-hero-card">
+      <div class="hs-hero-top">
+        <div style="min-width:0; flex:1;">
+          <div class="hs-hero-name" id="setHeroName">Hotel Name</div>
+          <div class="hs-hero-sub" id="setHeroSub">Area • Phone</div>
+        </div>
+        <span style="font-size:26px;">🍽️</span>
+      </div>
+      <div class="hs-hero-stats">
+        <div class="hs-hero-stat">
+          <div class="hs-hero-stat-val" id="setHeroRating">⭐ New</div>
+          <div class="hs-hero-stat-lbl" data-i18n="stat_rating">Rating</div>
+        </div>
+        <div class="hs-hero-stat">
+          <div class="hs-hero-stat-val" id="setHeroMinOrder">₹199</div>
+          <div class="hs-hero-stat-lbl" data-i18n="stat_min_ord">Min Order</div>
+        </div>
+        <div class="hs-hero-stat">
+          <div class="hs-hero-stat-val" id="setHeroStamps">6 Stamps</div>
+          <div class="hs-hero-stat-lbl" data-i18n="stat_loyalty">Loyalty</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR / 6-Stamp Loyalty Quick Pass Card -->
+    <div class="hp-stamp-pass" onclick="openHotelSettingSubView('LOYALTY', 'loy_card_title')">
+      <div class="hp-stamp-qr-box">
+        <span style="font-size:22px; line-height:1;">🎟️</span>
+        <span style="font-size:9px; font-weight:900; color:#b45309; margin-top:2px;" id="hpStampPassBadge">6×</span>
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:13.5px; font-weight:900; color:#92400e;" data-i18n="loy_pass_title">6-Stamp Loyalty &amp; Split Pass</div>
+        <div style="font-size:11.5px; color:#78350f; font-weight:700; margin-top:2px;" id="hpStampPassSub">6 stamps • 50/50 Split • 0% Commission</div>
+      </div>
+      <span class="hs-chev" style="background:#fde68a; color:#92400e;">›</span>
+    </div>
+
+    <div class="hs-group-lbl" data-i18n="grp_media_loy">Storefront &amp; Loyalty</div>
+    <div class="hs-group-card">
+      <div class="hs-row" onclick="openHotelSettingSubView('PHOTOS', 'photos_title')">
+        <div class="hs-row-left">
+          <div class="hs-row-ico">📸</div>
+          <div>
+            <div class="hs-row-title" data-i18n="photos_title">Hotel Slider Photos (3–5)</div>
+            <div class="hs-row-sub" data-i18n="photos_tap_sub">Tap to view, upload or delete your hotel card slider photos</div>
+          </div>
+        </div>
+        <div class="hs-row-right">
+          <span class="badge b-orange" id="hotelPhotoCountBadge">0 / 5</span>
+          <span class="hs-chev">›</span>
+        </div>
+      </div>
+
+      <div class="hs-row" onclick="openHotelSettingSubView('LOYALTY', 'loy_card_title')">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#fffbeb; border-color:#fcd34d;">🎟️</div>
+          <div>
+            <div class="hs-row-title" data-i18n="loy_row_title">6-Stamp Loyalty &amp; Split Rules</div>
+            <div class="hs-row-sub" id="setLoyaltyRowSub">6 stamps • 0% commission on reward orders</div>
+          </div>
+        </div>
+        <div class="hs-row-right">
+          <span class="badge b-amber" id="setLoyaltyStatusBadge">ON</span>
+          <span class="hs-chev">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-group-lbl" data-i18n="grp_rep_fb">Reports &amp; Feedback</div>
+    <div class="hs-group-card">
+      <div class="hs-row" onclick="openHotelSettingSubView('RATINGS', 'set_ratings_title')">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#fefce8; border-color:#fde047;">⭐</div>
+          <div>
+            <div class="hs-row-title" data-i18n="set_ratings_title">Customer Ratings &amp; Reviews</div>
+            <div class="hs-row-sub" data-i18n="set_ratings_sub">View food ratings and customer feedback</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev">›</span></div>
+      </div>
+
+      <div class="hs-row" onclick="openHotelSettingSubView('TAX', 'set_tax_title')">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#f0fdf4; border-color:#86efac;">🧾</div>
+          <div>
+            <div class="hs-row-title" data-i18n="set_tax_title">Tax &amp; GST Bills</div>
+            <div class="hs-row-sub" data-i18n="set_tax_sub">Weekly auto-bills (Sun–Sat) &amp; Monthly Tax Invoices</div>
+          </div>
+        </div>
+        <div class="hs-row-right">
+          <span class="badge b-green" data-i18n="tax_pdf_badge">PDF</span>
+          <span class="hs-chev">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-group-lbl" data-i18n="grp_acc_app">Security &amp; App</div>
+    <div class="hs-group-card">
+      <div class="hs-row" onclick="openChangePinModal(false)">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#eff6ff; border-color:#bfdbfe;">🔑</div>
+          <div>
+            <div class="hs-row-title" data-i18n="set_pin_title">Change Kitchen MPIN</div>
+            <div class="hs-row-sub" data-i18n="set_pin_sub">Update your 4-digit private kitchen login MPIN</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev">›</span></div>
+      </div>
+
+      <div class="hs-row" onclick="toggleLang()">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#f1f5f9; border-color:#cbd5e1;">🌐</div>
+          <div>
+            <div class="hs-row-title" data-i18n="set_lang_title">Change Language</div>
+            <div class="hs-row-sub" data-i18n="set_lang_sub">Switch between English and తెలుగు</div>
+          </div>
+        </div>
+        <div class="hs-row-right">
+          <span class="badge b-blue lang-toggle" id="langBtn">తెలుగు</span>
+          <span class="hs-chev">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-group-lbl" data-i18n="grp_account">Account</div>
+    <div class="hs-group-card">
+      <div class="hs-row danger" onclick="confirmLogoutHotel()">
+        <div class="hs-row-left">
+          <div class="hs-row-ico">🚪</div>
+          <div>
+            <div class="hs-row-title" data-i18n="btn_logout">Logout</div>
+            <div class="hs-row-sub" data-i18n="logout_sub">Sign out from this Kitchen Panel</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev" style="background:#fee2e2; color:var(--red);">›</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- FULL-SCREEN SLIDE-IN SETTINGS SUB-VIEW (PHOTOS, LOYALTY, RATINGS, TAX BILLS) -->
 <div id="hpSubBackdrop" class="hp-subview-backdrop hidden" onclick="closeHotelSettingSubView()"></div>
 <div id="hpSubView" class="hp-subview hidden">
   <div class="hp-subview-hdr">
-    <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelSettingSubView()" data-i18n="btn_back_settings">← Settings</button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelSettingSubView()" data-i18n="btn_back_profile">← Profile</button>
     <div class="hp-subview-title" id="hpSubTitle">Setting</div>
   </div>
   <div class="hp-subview-body" id="hpSubBody">
@@ -981,11 +1182,11 @@
         <h2 id="hdrHotelName">Hotel Name</h2>
         <span><i class="live-dot"></i> <span data-i18n="hdr_sub">Mana Voori Vantalu • Kitchen Panel</span></span>
       </div>
+      <button type="button" class="hdr-profile-btn" id="hdrProfileBtn" onclick="openHotelProfileHub()" aria-label="Profile">👤</button>
     </div>
     <div class="hdr-btns">
       <button class="btn-dark-sm" id="soundBtn" onclick="toggleSoundManual()">🔇 Sound</button>
       <button class="btn-dark-sm" onclick="refreshAll()">↻ <span data-i18n="btn_refresh">Refresh</span></button>
-      <button class="btn-dark-sm exit-chip" data-i18n="hdr_exit" onclick="logoutHotel()">Exit</button>
     </div>
   </header>
 
@@ -1093,125 +1294,7 @@
       <div id="historyOrdersList"></div>
     </section>
 
-    <!-- TAB 4: PREMIUM SETTINGS HUB (MATCHES ADMIN FULL-SCREEN LOOK) -->
-    <section id="tab-settings" class="tab-view">
-      <!-- Hotel Profile Hero Card -->
-      <div class="hs-hero-card">
-        <div class="hs-hero-top">
-          <div style="min-width:0; flex:1;">
-            <div class="hs-hero-name" id="setHeroName">Hotel Name</div>
-            <div class="hs-hero-sub" id="setHeroSub">Area • Phone</div>
-          </div>
-          <span class="badge b-green" id="setHeroStatusBadge" style="font-size:11px; padding:4px 10px;">OPEN</span>
-        </div>
-        <div class="hs-hero-stats">
-          <div class="hs-hero-stat">
-            <div class="hs-hero-stat-val" id="setHeroRating">⭐ New</div>
-            <div class="hs-hero-stat-lbl" data-i18n="stat_rating">Rating</div>
-          </div>
-          <div class="hs-hero-stat">
-            <div class="hs-hero-stat-val" id="setHeroMinOrder">₹199</div>
-            <div class="hs-hero-stat-lbl" data-i18n="stat_min_ord">Min Order</div>
-          </div>
-          <div class="hs-hero-stat">
-            <div class="hs-hero-stat-val" id="setHeroStamps">6 Stamps</div>
-            <div class="hs-hero-stat-lbl" data-i18n="stat_loyalty">Loyalty</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hs-group-lbl" data-i18n="grp_media_loy">Storefront &amp; Loyalty</div>
-      <div class="hs-group-card">
-        <div class="hs-row" onclick="openHotelSettingSubView('PHOTOS', t('photos_title'))">
-          <div class="hs-row-left">
-            <div class="hs-row-ico">📸</div>
-            <div>
-              <div class="hs-row-title" data-i18n="photos_title">Hotel Slider Photos (3–5)</div>
-              <div class="hs-row-sub" data-i18n="photos_tap_sub">Tap to view, upload or delete your hotel card slider photos</div>
-            </div>
-          </div>
-          <div class="hs-row-right">
-            <span class="badge b-orange" id="hotelPhotoCountBadge">0 / 5</span>
-            <span class="hs-chev">›</span>
-          </div>
-        </div>
-
-        <div class="hs-row" onclick="openHotelSettingSubView('LOYALTY', t('loy_card_title'))">
-          <div class="hs-row-left">
-            <div class="hs-row-ico" style="background:#fffbeb; border-color:#fcd34d;">🎟️</div>
-            <div>
-              <div class="hs-row-title" data-i18n="loy_row_title">6-Stamp Loyalty &amp; Split Rules</div>
-              <div class="hs-row-sub" id="setLoyaltyRowSub">6 stamps • 0% commission on reward orders</div>
-            </div>
-          </div>
-          <div class="hs-row-right">
-            <span class="badge b-amber" id="setLoyaltyStatusBadge">ON</span>
-            <span class="hs-chev">›</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="hs-group-lbl" data-i18n="grp_rep_fb">Reports &amp; Feedback</div>
-      <div class="hs-group-card">
-        <div class="hs-row" onclick="openHotelSettingSubView('RATINGS', t('set_ratings_title'))">
-          <div class="hs-row-left">
-            <div class="hs-row-ico" style="background:#fefce8; border-color:#fde047;">⭐</div>
-            <div>
-              <div class="hs-row-title" data-i18n="set_ratings_title">Customer Ratings &amp; Reviews</div>
-              <div class="hs-row-sub" data-i18n="set_ratings_sub">View food ratings and customer feedback</div>
-            </div>
-          </div>
-          <div class="hs-row-right">
-            <span class="hs-chev">›</span>
-          </div>
-        </div>
-
-        <div class="hs-row" onclick="openHotelSettingSubView('TAX', t('set_tax_title'))">
-          <div class="hs-row-left">
-            <div class="hs-row-ico" style="background:#f0fdf4; border-color:#86efac;">🧾</div>
-            <div>
-              <div class="hs-row-title" data-i18n="set_tax_title">Tax &amp; GST Bills</div>
-              <div class="hs-row-sub" data-i18n="set_tax_sub">Weekly auto-bills (Sun–Sat) &amp; Monthly Tax Invoices</div>
-            </div>
-          </div>
-          <div class="hs-row-right">
-            <span class="badge b-green" data-i18n="tax_pdf_badge">PDF</span>
-            <span class="hs-chev">›</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="hs-group-lbl" data-i18n="grp_acc_app">Security &amp; App</div>
-      <div class="hs-group-card">
-        <div class="hs-row" onclick="openChangePinModal(false)">
-          <div class="hs-row-left">
-            <div class="hs-row-ico" style="background:#eff6ff; border-color:#bfdbfe;">🔑</div>
-            <div>
-              <div class="hs-row-title" data-i18n="set_pin_title">Change Kitchen MPIN</div>
-              <div class="hs-row-sub" data-i18n="set_pin_sub">Update your 4-digit private kitchen login MPIN</div>
-            </div>
-          </div>
-          <div class="hs-row-right">
-            <span class="hs-chev">›</span>
-          </div>
-        </div>
-
-        <div class="hs-row" onclick="toggleLang()">
-          <div class="hs-row-left">
-            <div class="hs-row-ico" style="background:#f1f5f9; border-color:#cbd5e1;">🌐</div>
-            <div>
-              <div class="hs-row-title" data-i18n="set_lang_title">Change Language</div>
-              <div class="hs-row-sub" data-i18n="set_lang_sub">Switch between English and తెలుగు</div>
-            </div>
-          </div>
-          <div class="hs-row-right">
-            <span class="badge b-blue lang-toggle" id="langBtn">తెలుగు</span>
-            <span class="hs-chev">›</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+      </main>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-orders" onclick="switchTab('orders')">
@@ -1220,7 +1303,6 @@
     </button>
     <button class="nav-btn" id="nav-menu" onclick="switchTab('menu')"><span class="ico">📋</span><span data-i18n="nav_menu">Menu &amp; Stock</span></button>
     <button class="nav-btn" id="nav-earnings" onclick="switchTab('earnings')"><span class="ico">💰</span><span data-i18n="nav_earn">Payout Tally</span></button>
-    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span data-i18n="nav_settings">Settings</span></button>
   </nav>
 </div>
 
@@ -1279,7 +1361,7 @@
     try { db.rpc('mvv_logout'); } catch (_) {}
     setHotelToken('');
     persistHotelSession(null);
-    closeHotelSettingSubView(true);
+    closeHotelProfileHub(true);
     ['changePinModal', 'editMenuModal', 'rejectOrderModal', 'hotelConfirmModal', 'mpinResetModal', 'hotelInvoicePreviewModal'].forEach(id => {
       document.getElementById(id)?.classList.add('hidden');
     });
@@ -1317,7 +1399,21 @@
       lbl_cp_old: 'Current / Temporary 4-Digit MPIN *', lbl_cp_new: 'New Private 4-Digit MPIN *', lbl_cp_conf: 'Re-enter New 4-Digit MPIN *',
       btn_cp_save: 'Confirm New MPIN ✓', cp_support_reset: '🔑 Forgot MPIN? Support (WhatsApp: 9346930149)',
       mr_badge: '🔑 MPIN Reset Request', mr_title: 'Reset Hotel Kitchen MPIN', mr_sub: 'Enter your registered 10-digit mobile number to send a WhatsApp reset request.', mr_send: '📲 Send Reset Request (WhatsApp)',
-      btn_cancel: 'Cancel', btn_back_settings: '← Settings',
+      btn_cancel: 'Cancel',
+      btn_back: '← Back', btn_back_profile: '← Profile', profile_hub_title: 'Hotel Profile & Settings',
+      grp_account: 'Account', logout_sub: 'Sign out from this Kitchen Panel',
+      logout_confirm_title: 'Confirm Logout', logout_confirm_msg: 'Are you sure you want to logout from the Kitchen Panel?',
+      loy_pass_title: '6-Stamp Loyalty & Split Pass',
+      word_open: 'OPEN', word_closed: 'CLOSED', word_on: 'ON', word_off: 'OFF',
+      word_active: 'ACTIVE', word_paused: 'PAUSED', word_stamps: 'Stamps', word_orders: 'Orders', word_days: 'Days',
+      word_discount: 'Discount', word_comm: 'Comm',
+      loy_paused_msg: 'Stamp program is paused',
+      rew_delivered_banner: '{n} Reward / Coupon Order(s) Delivered',
+      rew_settled_note: 'settlement reflected in Net Receivable above.',
+      tax_food_a: 'Food Sales (A)', tax_comm_bc: 'Commission + 18% GST (B+C)', tax_net_payout: 'Net Payout',
+      tax_m_a: 'A. Food Value (Hotel Rate)', tax_m_b: 'B. Platform Commission ({p}%)', tax_m_c: 'C. GST 18% (CGST 9% + SGST 9%)', tax_m_net: 'NET PAYOUT TO HOTEL',
+      btn_save_pdf: '⬇️ Save PDF', btn_share_pdf: '📤 Share PDF', btn_print: '🖨️ Print',
+
       edit_badge: '✏️ Edit Menu Item', edit_title: 'Update Item Details', lbl_item_name: 'Item Name *', lbl_item_desc: 'Description / Serves (Optional)',
       lbl_dish_photo: '📷 Dish Photo (Optional)', btn_remove_photo: '✕ Remove Photo', ph_item_desc: 'e.g. Serves 2 • 1 Full Plate with Raita',
       photos_title: '📸 Hotel Slider Photos (3–5)', photos_sub: 'Shown as a swipeable slider on your hotel card in the customer app.',
@@ -1425,7 +1521,21 @@
       lbl_cp_old: 'ప్రస్తుత / తాత్కాలిక 4 అంకెల ఎంపిన్ *', lbl_cp_new: 'కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ *', lbl_cp_conf: 'కొత్త 4 అంకెల ఎంపిన్ మళ్లీ నమోదు చేయండి *',
       btn_cp_save: 'కొత్త ఎంపిన్ నిర్ధారించండి ✓', cp_support_reset: '🔑 ఎంపిన్ మర్చిపోయారా? సపోర్ట్ (వాట్సాప్: 9346930149)',
       mr_badge: '🔑 ఎంపిన్ రీసెట్ అభ్యర్థన', mr_title: 'హోటల్ కిచెన్ ఎంపిన్ రీసెట్', mr_sub: 'వాట్సాప్ రీసెట్ అభ్యర్థన పంపడానికి మీ రిజిస్టర్డ్ 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.', mr_send: '📲 రీసెట్ అభ్యర్థన పంపండి (వాట్సాప్)',
-      btn_cancel: 'రద్దు చేయండి', btn_back_settings: '← సెట్టింగ్స్',
+      btn_cancel: 'రద్దు చేయండి',
+      btn_back: '← వెనక్కి', btn_back_profile: '← ప్రొఫైల్', profile_hub_title: 'హోటల్ ప్రొఫైల్ & సెట్టింగ్స్',
+      grp_account: 'ఖాతా', logout_sub: 'ఈ కిచెన్ ప్యానెల్ నుండి లాగౌట్ అవ్వండి',
+      logout_confirm_title: 'లాగౌట్ నిర్ధారించండి', logout_confirm_msg: 'కిచెన్ ప్యానెల్ నుండి లాగౌట్ అవ్వాలనుకుంటున్నారా?',
+      loy_pass_title: '6-స్టాంప్ లాయల్టీ & స్ప్లిట్ పాస్',
+      word_open: 'ఓపెన్', word_closed: 'క్లోజ్', word_on: 'ఆన్', word_off: 'ఆఫ్',
+      word_active: 'యాక్టివ్', word_paused: 'ఆపివేయబడింది', word_stamps: 'స్టాంపులు', word_orders: 'ఆర్డర్లు', word_days: 'రోజులు',
+      word_discount: 'తగ్గింపు', word_comm: 'కమిషన్',
+      loy_paused_msg: 'స్టాంప్ ప్రోగ్రామ్ ప్రస్తుతం ఆఫ్‌లో ఉంది',
+      rew_delivered_banner: '{n} రివార్డ్ / కూపన్ ఆర్డర్(లు) డెలివరీ అయ్యాయి',
+      rew_settled_note: 'సెటిల్మెంట్ పైన ఉన్న నికర రాబడిలో చూపబడింది.',
+      tax_food_a: 'ఫుడ్ అమ్మకాలు (A)', tax_comm_bc: 'కమిషన్ + 18% జీఎస్టీ (B+C)', tax_net_payout: 'నికర పేమెంట్',
+      tax_m_a: 'A. ఫుడ్ విలువ (హోటల్ రేటు)', tax_m_b: 'B. ప్లాట్‌ఫామ్ కమిషన్ ({p}%)', tax_m_c: 'C. జీఎస్టీ 18% (CGST 9% + SGST 9%)', tax_m_net: 'హోటల్‌కు నికర పేమెంట్',
+      btn_save_pdf: '⬇️ PDF సేవ్', btn_share_pdf: '📤 PDF షేర్', btn_print: '🖨️ ప్రింట్',
+
       edit_badge: '✏️ మెనూ ఐటమ్ సవరించండి', edit_title: 'ఐటమ్ వివరాలు అప్‌డేట్ చేయండి', lbl_item_name: 'ఐటమ్ పేరు *', lbl_item_desc: 'వివరణ / ఎంతమందికి సరిపోతుంది (ఐచ్ఛికం)',
       lbl_dish_photo: '📷 ఐటమ్ ఫోటో (ఐచ్ఛికం)', btn_remove_photo: '✕ ఫోటో తొలగించు', ph_item_desc: 'ఉదా. ఇద్దరికి సరిపోతుంది • 1 ఫుల్ ప్లేట్',
       photos_title: '📸 హోటల్ స్లైడర్ ఫోటోలు (3–5)', photos_sub: 'కస్టమర్ యాప్‌లో మీ హోటల్ కార్డ్ పై స్లైడ్ అయ్యే ఫోటోలు.',
@@ -1598,7 +1708,15 @@
       renderMenuStock();
       renderEarnings();
       renderLoyaltyRulesPage();
+      if (activeSubViewTitleKey) {
+        const subTitleEl = document.getElementById('hpSubTitle');
+        if (subTitleEl) subTitleEl.textContent = t(activeSubViewTitleKey);
+      }
       if (activeSubViewKey === 'RATINGS') renderRatingsView();
+      if (activeSubViewKey === 'TAX') {
+        if (!document.getElementById('taxWeeklyPane').classList.contains('hidden')) renderWeeklyBillsHtml();
+        else if (cachedMonthlyBill) renderMonthlyBillHtml();
+      }
     }
   }
 
@@ -1618,6 +1736,7 @@
   let editIsVeg = false;
   let reviewRows = null;
   let activeSubViewKey = null;
+  let activeSubViewTitleKey = '';
 
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
   function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
@@ -1683,7 +1802,7 @@
           ${isZeroComm ? `<span class="reward-zero-pill">${esc(t('reward_zero_comm'))}</span>` : ''}
         </div>
         <div class="reward-order-sub">
-          ${discAmt > 0 ? `Discount: -${inr(discAmt)} • ` : ''}${esc(splitTxt)}${isZeroComm ? (LANG === 'te' ? ' • ఈ ఆర్డర్‌పై 0% కమిషన్' : ' • 0% platform commission applied') : ''}
+          ${discAmt > 0 ? `${t('word_discount')}: -${inr(discAmt)} • ` : ''}${esc(splitTxt)}${isZeroComm ? (LANG === 'te' ? ' • ఈ ఆర్డర్‌పై 0% కమిషన్' : ' • 0% platform commission applied') : ''}
         </div>
       </div>`;
   }
@@ -1973,7 +2092,7 @@
     document.getElementById('shopOpenSwitch').checked = active;
     document.getElementById('shopStatusText').innerHTML = active ? t('shop_open') : t('shop_closed');
     const hb = document.getElementById('setHeroStatusBadge');
-    if (hb) { hb.className = 'badge ' + (active ? 'b-green' : 'b-red'); hb.textContent = active ? 'OPEN' : 'CLOSED'; }
+    if (hb) { hb.className = 'badge ' + (active ? 'b-green' : 'b-red'); hb.textContent = active ? t('word_open') : t('word_closed'); }
     soundEnabled = active ? !userMutedSound : false;
     if (soundEnabled) unlockAudioContext();
     updateSoundUI();
@@ -1983,20 +2102,29 @@
     if (!currentHotel) return;
     const loy = getHotelLoyaltyInfo(currentHotel);
     document.getElementById('setHeroName').textContent = displayEntityName(currentHotel.name);
-    document.getElementById('setHeroSub').textContent = `${currentHotel.area || 'Bobbili'} • 📞 ${currentHotel.phone || ''}${currentHotel.fssai_number ? ' • FSSAI: ' + currentHotel.fssai_number : ''}`;
+    const areaDisp = displayEntityName(currentHotel.area || 'Bobbili');
+    document.getElementById('setHeroSub').textContent = `${areaDisp} • 📞 ${currentHotel.phone || ''}${currentHotel.fssai_number ? ' • FSSAI: ' + currentHotel.fssai_number : ''}`;
     document.getElementById('setHeroMinOrder').textContent = `₹${currentHotel.min_order_value ?? 199}`;
-    document.getElementById('setHeroStamps').textContent = loy.stamp_enabled ? `${loy.stamp_target} Stamps` : 'OFF';
+    document.getElementById('setHeroStamps').textContent = loy.stamp_enabled ? `${loy.stamp_target} ${t('word_stamps')}` : t('word_off');
     const lb = document.getElementById('setLoyaltyStatusBadge');
-    if (lb) { lb.className = 'badge ' + (loy.stamp_enabled ? 'b-amber' : 'b-gray'); lb.textContent = loy.stamp_enabled ? 'ON' : 'OFF'; }
+    if (lb) { lb.className = 'badge ' + (loy.stamp_enabled ? 'b-amber' : 'b-gray'); lb.textContent = loy.stamp_enabled ? t('word_on') : t('word_off'); }
+    const summaryStr = loy.stamp_enabled
+      ? `${loy.stamp_target} ${t('word_stamps')} (₹${loy.stamp_min_order}+) • ${getSplitLabel(loy.reward_split)}${loy.zero_comm_on_reward ? ' • 0% ' + t('word_comm') : ''}`
+      : t('loy_paused_msg');
     const lsub = document.getElementById('setLoyaltyRowSub');
-    if (lsub) {
-      lsub.textContent = loy.stamp_enabled
-        ? `${loy.stamp_target} stamps (₹${loy.stamp_min_order}+) • ${getSplitLabel(loy.reward_split)}${loy.zero_comm_on_reward ? ' • 0% Comm' : ''}`
-        : 'Stamp program paused';
-    }
-    if (Array.isArray(reviewRows) && reviewRows.length) {
-      const avg = (reviewRows.reduce((s, r) => s + Number(r.food_rating || 5), 0) / reviewRows.length).toFixed(1);
-      document.getElementById('setHeroRating').textContent = `⭐ ${avg} (${reviewRows.length})`;
+    if (lsub) lsub.textContent = summaryStr;
+    const pSub = document.getElementById('hpStampPassSub');
+    if (pSub) pSub.textContent = summaryStr;
+    const pBadge = document.getElementById('hpStampPassBadge');
+    if (pBadge) pBadge.textContent = loy.stamp_enabled ? `${loy.stamp_target}×` : t('word_off');
+    const rEl = document.getElementById('setHeroRating');
+    if (rEl) {
+      if (Array.isArray(reviewRows) && reviewRows.length) {
+        const avg = (reviewRows.reduce((s, r) => s + Number(r.food_rating || 5), 0) / reviewRows.length).toFixed(1);
+        rEl.textContent = `⭐ ${avg} (${reviewRows.length})`;
+      } else {
+        rEl.textContent = `⭐ ${t('rat_new')}`;
+      }
     }
   }
 
@@ -2042,7 +2170,7 @@
   }
 
   function switchTab(tab) {
-    closeHotelSettingSubView(true);
+    closeHotelProfileHub(true);
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
     const target = document.getElementById('tab-' + tab);
     if (target) { target.classList.remove('active'); void target.offsetWidth; target.classList.add('active'); }
@@ -2052,10 +2180,40 @@
     if (tab === 'settings') { syncSettingsHeroCard(); renderHotelPhotos(); }
   }
 
-  // FULL-SCREEN SLIDE-IN SETTINGS SUB-VIEW NAVIGATION
-  function openHotelSettingSubView(paneKey, titleTxt) {
+  // LEVEL 1: FULL-SCREEN SLIDE-IN PROFILE HUB
+  function openHotelProfileHub() {
+    syncSettingsHeroCard();
+    renderHotelPhotos();
+    const bd = document.getElementById('hpProfileBackdrop');
+    const sh = document.getElementById('hpProfileSheet');
+    bd?.classList.remove('hidden'); sh?.classList.remove('hidden');
+    requestAnimationFrame(() => { bd?.classList.add('open'); sh?.classList.add('open'); });
+    const body = document.getElementById('hpProfileBody');
+    if (body) body.scrollTop = 0;
+  }
+
+  function closeHotelProfileHub(instant = false) {
+    closeHotelSettingSubView(instant);
+    const bd = document.getElementById('hpProfileBackdrop');
+    const sh = document.getElementById('hpProfileSheet');
+    bd?.classList.remove('open'); sh?.classList.remove('open');
+    if (instant) { bd?.classList.add('hidden'); sh?.classList.add('hidden'); }
+    else setTimeout(() => {
+      if (!sh?.classList.contains('open')) { bd?.classList.add('hidden'); sh?.classList.add('hidden'); }
+    }, 280);
+  }
+
+  function confirmLogoutHotel() {
+    document.getElementById('hcTitle').textContent = t('logout_confirm_title');
+    document.getElementById('hcOkBtn').textContent = t('btn_logout');
+    showHotelConfirm(t('logout_confirm_msg'), () => logoutHotel());
+  }
+
+  // LEVEL 2: FULL-SCREEN SLIDE-IN SETTINGS SUB-VIEW NAVIGATION
+  function openHotelSettingSubView(paneKey, titleKey) {
     activeSubViewKey = paneKey;
-    document.getElementById('hpSubTitle').textContent = titleTxt || 'Settings';
+    activeSubViewTitleKey = titleKey || 'profile_hub_title';
+    document.getElementById('hpSubTitle').textContent = t(activeSubViewTitleKey);
     document.querySelectorAll('.hp-pane').forEach(p => p.classList.add('hidden'));
     document.getElementById('hpPane-' + paneKey)?.classList.remove('hidden');
     const bd = document.getElementById('hpSubBackdrop');
@@ -2075,6 +2233,7 @@
     const sv = document.getElementById('hpSubView');
     bd?.classList.remove('open'); sv?.classList.remove('open');
     activeSubViewKey = null;
+    activeSubViewTitleKey = '';
     if (instant) { bd?.classList.add('hidden'); sv?.classList.add('hidden'); }
     else setTimeout(() => { if (!activeSubViewKey) { bd?.classList.add('hidden'); sv?.classList.add('hidden'); } }, 280);
   }
@@ -2084,15 +2243,15 @@
     const badge = document.getElementById('hpLoyStatusBadge');
     if (!box || !currentHotel) return;
     const loy = getHotelLoyaltyInfo(currentHotel);
-    if (badge) { badge.className = 'badge ' + (loy.stamp_enabled ? 'b-green' : 'b-gray'); badge.textContent = loy.stamp_enabled ? 'ACTIVE' : 'PAUSED'; }
+    if (badge) { badge.className = 'badge ' + (loy.stamp_enabled ? 'b-green' : 'b-gray'); badge.textContent = loy.stamp_enabled ? t('word_active') : t('word_paused'); }
     const rows = [
-      [LANG === 'te' ? 'స్టాంప్ టార్గెట్' : 'Stamps Required', `${loy.stamp_target} Orders`],
+      [LANG === 'te' ? 'స్టాంప్ టార్గెట్' : 'Stamps Required', `${loy.stamp_target} ${t('word_orders')}`],
       [LANG === 'te' ? 'కనిష్ట ఆర్డర్ (స్టాంప్)' : 'Min Order for Stamp', `₹${loy.stamp_min_order}+`],
-      [LANG === 'te' ? 'స్టాంప్ గడువు' : 'Stamp Validity', `${loy.stamp_validity_days} Days`],
-      [LANG === 'te' ? 'రివార్డ్ క్లెయిమ్ గడువు' : 'Reward Claim Window', `${loy.reward_claim_days} Days`],
+      [LANG === 'te' ? 'స్టాంప్ గడువు' : 'Stamp Validity', `${loy.stamp_validity_days} ${t('word_days')}`],
+      [LANG === 'te' ? 'రివార్డ్ క్లెయిమ్ గడువు' : 'Reward Claim Window', `${loy.reward_claim_days} ${t('word_days')}`],
       [LANG === 'te' ? 'రివార్డ్ ఆఫర్' : 'Reward Offer', getRewardTypeLabel(loy.reward_type, loy.reward_cap)],
       [LANG === 'te' ? 'కాస్ట్ స్ప్లిట్' : 'Reward Cost Split', getSplitLabel(loy.reward_split)],
-      [LANG === 'te' ? 'రివార్డ్ ఆర్డర్ కమిషన్' : 'Commission on Reward Order', loy.zero_comm_on_reward ? '✨ 0% Commission' : `${currentHotel.commission_pct ?? 5}%`]
+      [LANG === 'te' ? 'రివార్డ్ ఆర్డర్ కమిషన్' : 'Commission on Reward Order', loy.zero_comm_on_reward ? t('reward_zero_comm') : `${currentHotel.commission_pct ?? 5}%`]
     ];
     box.innerHTML = rows.map(([k, v]) => `<div class="loy-rule-row"><span class="loy-rule-lbl">${esc(k)}</span><span class="loy-rule-val">${esc(v)}</span></div>`).join('');
   }
@@ -2419,7 +2578,7 @@
   function closeHotelConfirm(confirmed) { document.getElementById('hotelConfirmModal').classList.add('hidden'); const cb = hotelConfirmCb; hotelConfirmCb = null; if (confirmed && typeof cb === 'function') cb(); }
   function deleteMenuItem(itemId) {
     const item = hotelMenu.find(i => i.id === itemId);
-    showHotelConfirm(t('confirm_delete', { name: item?.name || t('word_item') }), async () => {
+    document.getElementById('hcTitle').textContent = t('hc_title'); document.getElementById('hcOkBtn').textContent = t('btn_delete'); showHotelConfirm(t('confirm_delete', { name: item?.name || t('word_item') }), async () => {
       const { data: delOk, error } = await db.rpc('hotel_delete_menu_item', { p_item_id: String(itemId) });
       if (error || !delOk) return toast(t('delete_failed') + (error ? error.message : ''));
       toast(t('toast_deleted')); loadHotelMenu();
@@ -2494,7 +2653,7 @@
       if (rewardDelivered.length > 0) {
         const loy = getHotelLoyaltyInfo(currentHotel);
         rewBanner.classList.remove('hidden');
-        rewBanner.innerHTML = `<div class="reward-order-top"><span>🎟️ ${rewardDelivered.length} Reward / Coupon Order(s) Delivered</span>${loy.zero_comm_on_reward ? `<span class="reward-zero-pill">${esc(t('reward_zero_comm'))}</span>` : ''}</div><div class="reward-order-sub">${esc(getSplitLabel(loy.reward_split))} — settlement reflected in Net Receivable above.</div>`;
+        rewBanner.innerHTML = `<div class="reward-order-top"><span>🎟️ ${esc(t('rew_delivered_banner', { n: rewardDelivered.length }))}</span>${loy.zero_comm_on_reward ? `<span class="reward-zero-pill">${esc(t('reward_zero_comm'))}</span>` : ''}</div><div class="reward-order-sub">${esc(getSplitLabel(loy.reward_split))} — ${esc(t('rew_settled_note'))}</div>`;
       } else rewBanner.classList.add('hidden');
     }
 
@@ -2658,9 +2817,13 @@
       const wkOrders = allDelivered.filter(o => { const d = new Date(o.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); return d >= wk.sunStr && d <= wk.satStr; });
       return computeBillStats(wkOrders, 'WEEKLY', wk.sunStr, wk.satStr, `${formatShortDateMon(wk.sunStr)} – ${formatShortDateMon(wk.satStr)}`);
     }).filter(b => b.orderCount > 0);
+    renderWeeklyBillsHtml();
+  }
+  function renderWeeklyBillsHtml() {
+    const box = document.getElementById('taxWeeklyList'); if (!box) return;
     const inProgHtml = `<div style="font-size:11.5px; color:var(--muted); margin-bottom:10px; text-align:center;">⏳ ${esc(t('tax_in_progress'))}</div>`;
     if (!cachedWeeklyBills.length) { box.innerHTML = inProgHtml + `<div class="card empty-msg" style="padding:16px;">${esc(t('tax_no_orders'))}</div>`; return; }
-    box.innerHTML = inProgHtml + cachedWeeklyBills.map((b, idx) => `<div class="tax-bill-card"><div class="card-hdr" style="margin-bottom:6px;"><div><strong style="font-size:13.5px; color:var(--primary-dark);">📅 ${esc(b.titleLabel)}</strong><div style="font-size:11px; color:var(--muted);">${esc(b.invNo)} • ${b.orderCount} orders</div></div><span class="badge b-green">${esc(t('tax_ready'))}</span></div><div class="tax-bill-row"><span>Food Sales (A)</span><strong>${inr(b.foodTotal)}</strong></div><div class="tax-bill-row"><span>Commission + 18% GST (B+C)</span><strong style="color:var(--red);">-${inr(b.commInvoiceTotal)}</strong></div><div class="tax-bill-row total"><span>Net Payout</span><span style="color:var(--green);">${inr(b.netPayout)}</span></div><button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top:8px;" onclick="downloadWeeklyTaxBill(${idx})">${esc(t('tax_download_pdf'))}</button></div>`).join('');
+    box.innerHTML = inProgHtml + cachedWeeklyBills.map((b, idx) => `<div class="tax-bill-card"><div class="card-hdr" style="margin-bottom:6px;"><div><strong style="font-size:13.5px; color:var(--primary-dark);">📅 ${esc(b.titleLabel)}</strong><div style="font-size:11px; color:var(--muted);">${esc(b.invNo)} • ${b.orderCount} ${esc(t('word_orders'))}</div></div><span class="badge b-green">${esc(t('tax_ready'))}</span></div><div class="tax-bill-row"><span>${esc(t('tax_food_a'))}</span><strong>${inr(b.foodTotal)}</strong></div><div class="tax-bill-row"><span>${esc(t('tax_comm_bc'))}</span><strong style="color:var(--red);">-${inr(b.commInvoiceTotal)}</strong></div><div class="tax-bill-row total"><span>${esc(t('tax_net_payout'))}</span><span style="color:var(--green);">${inr(b.netPayout)}</span></div><button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top:8px;" onclick="downloadWeeklyTaxBill(${idx})">${esc(t('tax_download_pdf'))}</button></div>`).join('');
   }
   function downloadWeeklyTaxBill(idx) { if (cachedWeeklyBills[idx]) openBillPrintWindow(cachedWeeklyBills[idx]); }
   async function loadMonthlyHotelTaxBill() {
@@ -2676,8 +2839,13 @@
     if (error) { box.innerHTML = `<div class="empty-msg">${esc(t('err_prefix') + error.message)}</div>`; return; }
     const bill = computeBillStats(data || [], 'MONTHLY', startStr, endStr, getMonthLongName(monthStr));
     cachedMonthlyBill = bill;
+    renderMonthlyBillHtml();
+  }
+  function renderMonthlyBillHtml() {
+    const box = document.getElementById('taxMonthlyPreview'); if (!box || !cachedMonthlyBill) return;
+    const bill = cachedMonthlyBill;
     if (!bill.orderCount) { box.innerHTML = `<div class="card empty-msg" style="padding:18px;">${esc(t('tax_no_orders'))} (${esc(bill.titleLabel)})</div>`; return; }
-    box.innerHTML = `<div class="tax-bill-card"><div class="card-hdr" style="margin-bottom:6px;"><div><strong style="font-size:14px; color:var(--primary-dark);">🧾 ${esc(bill.titleLabel)}</strong><div style="font-size:11px; color:var(--muted);">${esc(bill.invNo)} • ${bill.orderCount} orders</div></div><span class="badge b-green">${esc(t('tax_ready'))}</span></div><div class="tax-bill-row"><span>A. Food Value (Hotel Rate)</span><strong>${inr(bill.foodTotal)}</strong></div><div class="tax-bill-row"><span>B. Platform Commission (${bill.effCommPct}%)</span><strong style="color:var(--red);">-${inr(bill.commBase)}</strong></div><div class="tax-bill-row"><span>C. GST 18% (CGST 9% + SGST 9%)</span><strong style="color:var(--red);">-${inr(bill.commGst)}</strong></div><div class="tax-bill-row total"><span>NET PAYOUT TO HOTEL</span><span style="color:var(--green);">${inr(bill.netPayout)}</span></div><button type="button" class="btn btn-green btn-block" style="margin-top:10px;" onclick="downloadMonthlyTaxBill()">${esc(t('tax_download_pdf'))}</button></div>`;
+    box.innerHTML = `<div class="tax-bill-card"><div class="card-hdr" style="margin-bottom:6px;"><div><strong style="font-size:14px; color:var(--primary-dark);">🧾 ${esc(bill.titleLabel)}</strong><div style="font-size:11px; color:var(--muted);">${esc(bill.invNo)} • ${bill.orderCount} ${esc(t('word_orders'))}</div></div><span class="badge b-green">${esc(t('tax_ready'))}</span></div><div class="tax-bill-row"><span>${esc(t('tax_m_a'))}</span><strong>${inr(bill.foodTotal)}</strong></div><div class="tax-bill-row"><span>${esc(t('tax_m_b', { p: bill.effCommPct }))}</span><strong style="color:var(--red);">-${inr(bill.commBase)}</strong></div><div class="tax-bill-row"><span>${esc(t('tax_m_c'))}</span><strong style="color:var(--red);">-${inr(bill.commGst)}</strong></div><div class="tax-bill-row total"><span>${esc(t('tax_m_net'))}</span><span style="color:var(--green);">${inr(bill.netPayout)}</span></div><button type="button" class="btn btn-green btn-block" style="margin-top:10px;" onclick="downloadMonthlyTaxBill()">${esc(t('tax_download_pdf'))}</button></div>`;
   }
   function downloadMonthlyTaxBill() { if (cachedMonthlyBill) openBillPrintWindow(cachedMonthlyBill); }
 
