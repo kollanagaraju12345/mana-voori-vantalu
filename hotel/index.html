@@ -1067,6 +1067,17 @@
 
     <div class="hs-group-lbl" data-i18n="grp_media_loy">Storefront &amp; Loyalty</div>
     <div class="hs-group-card">
+      <div class="hs-row" onclick="openHotelSettingSubView('PROFILE', 'edit_prof_title')">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#eef2ff; border-color:#c7d2fe;">🏪</div>
+          <div>
+            <div class="hs-row-title" data-i18n="edit_prof_title">Edit Hotel Profile</div>
+            <div class="hs-row-sub" id="setProfileRowSub">Hotel Name • Proprietor • Gmail • Phone • GSTIN • FSSAI</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev">›</span></div>
+      </div>
+
       <div class="hs-row" onclick="openHotelSettingSubView('PHOTOS', 'photos_title')">
         <div class="hs-row-left">
           <div class="hs-row-ico">📸</div>
@@ -1176,6 +1187,49 @@
     <div class="hp-subview-title" id="hpSubTitle">Setting</div>
   </div>
   <div class="hp-subview-body" id="hpSubBody">
+
+    <!-- SUB-PAGE: EDIT HOTEL PROFILE -->
+    <div id="hpPane-PROFILE" class="hp-pane hidden">
+      <div class="card" style="border:1.5px solid #c7d2fe; background:linear-gradient(180deg, #eef2ff 0%, #ffffff 32%);">
+        <div class="card-hdr">
+          <strong style="font-size:15px; color:#1e3a8a;" data-i18n="edit_prof_title">🏪 Edit Hotel Profile</strong>
+          <span class="badge b-blue">PROFILE</span>
+        </div>
+        <p style="font-size:12px; color:#475569; margin-bottom:12px; line-height:1.45;" data-i18n="edit_prof_sub">
+          Update your hotel details, registered Gmail (for auto MPIN reset), mobile number, GSTIN, and 14-digit FSSAI license number.
+        </p>
+        <form id="hotelEditProfileForm" onsubmit="saveHotelProfileDetails(event)">
+          <div class="field">
+            <label data-i18n="lbl_hotel_name">Hotel / Restaurant Name *</label>
+            <input type="text" id="epHotelName" maxlength="80" required />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_proprietor_name">Proprietor / Owner Name *</label>
+            <input type="text" id="epOwnerName" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_owner_email">Registered Gmail (For Auto MPIN Reset) *</label>
+            <input type="email" id="epEmail" maxlength="100" placeholder="yourhotel@gmail.com" required />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_reg_mobile">Registered Mobile Number *</label>
+            <div class="phone-wrap">
+              <span class="phone-prefix">+91</span>
+              <input type="tel" inputmode="numeric" id="epPhone" maxlength="10" required />
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_gstin">GSTIN Number (Optional)</label>
+            <input type="text" id="epGstNo" maxlength="20" placeholder="37ABCDE1234F1Z5" style="text-transform:uppercase;" />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_fssai">Hotel FSSAI License Number (14 Digits) *</label>
+            <input type="tel" inputmode="numeric" id="epFssai" maxlength="14" placeholder="10124001000123" required />
+          </div>
+          <button type="submit" class="btn btn-green btn-block" id="epSaveBtn" style="margin-top:8px;" data-i18n="btn_save_profile">✓ Save Hotel Profile</button>
+        </form>
+      </div>
+    </div>
 
     <!-- SUB-PAGE: SLIDER PHOTOS -->
     <div id="hpPane-PHOTOS" class="hp-pane hidden">
@@ -1451,6 +1505,12 @@
   // ===================== LANGUAGE (English / తెలుగు) =====================
   const I18N = {
     en: {
+      edit_prof_title: 'Edit Hotel Profile',
+      edit_prof_sub: 'Update your hotel details, registered Gmail (for auto MPIN reset), mobile number, GSTIN, and 14-digit FSSAI license number.',
+      lbl_proprietor_name: 'Proprietor / Owner Name *',
+      lbl_gstin: 'GSTIN Number (Optional)',
+      btn_save_profile: '✓ Save Hotel Profile',
+      toast_profile_saved: 'Hotel profile updated ✓',
       brand_login: '🍲 Mana Voori Vantalu • Partner',
       splash_brand: 'Mana Voori Vantalu',
       splash_tag: '🍽️ Hotel Partner Kitchen',
@@ -1580,6 +1640,12 @@
       'cat_Drinks & Beverages': 'Drinks & Beverages', 'cat_Ice Creams & Desserts': 'Ice Creams & Desserts'
     },
     te: {
+      edit_prof_title: 'హోటల్ ప్రొఫైల్ సవరించండి',
+      edit_prof_sub: 'మీ హోటల్ వివరాలు, రిజిస్టర్డ్ జీమెయిల్ (ఆటో ఎంపిన్ రీసెట్ కోసం), మొబైల్ నంబర్, GSTIN మరియు 14 అంకెల FSSAI లైసెన్స్ నంబర్ అప్‌డేట్ చేయండి.',
+      lbl_proprietor_name: 'ప్రొప్రయిటర్ / ఓనర్ పేరు *',
+      lbl_gstin: 'GSTIN నంబర్ (ఐచ్ఛికం)',
+      btn_save_profile: '✓ హోటల్ ప్రొఫైల్ సేవ్ చేయండి',
+      toast_profile_saved: 'హోటల్ ప్రొఫైల్ అప్‌డేట్ అయ్యింది ✓',
       brand_login: '🍲 మన ఊరి వంటలు • పార్టనర్',
       splash_brand: 'మన ఊరి వంటలు',
       splash_tag: '🍽️ హోటల్ పార్టనర్ కిచెన్',
@@ -2279,6 +2345,16 @@
     if (pSub) pSub.textContent = summaryStr;
     const pBadge = document.getElementById('hpStampPassBadge');
     if (pBadge) pBadge.textContent = loy.stamp_enabled ? `${loy.stamp_target}×` : t('word_off');
+    const pSubRow = document.getElementById('setProfileRowSub');
+    if (pSubRow) {
+      const parts = [
+        currentHotel.owner_name || '',
+        currentHotel.email || (LANG === 'te' ? 'జీమెయిల్ లేదు' : 'No Gmail'),
+        currentHotel.gst_number ? `GST: ${currentHotel.gst_number}` : '',
+        currentHotel.fssai_number ? `FSSAI: ${currentHotel.fssai_number}` : ''
+      ].filter(Boolean);
+      pSubRow.textContent = parts.join(' • ') || 'Hotel Name • Proprietor • Gmail • Phone • GSTIN • FSSAI';
+    }
     const rEl = document.getElementById('setHeroRating');
     if (rEl) {
       if (Array.isArray(reviewRows) && reviewRows.length) {
@@ -2384,7 +2460,8 @@
     requestAnimationFrame(() => { bd?.classList.add('open'); sv?.classList.add('open'); });
     document.getElementById('hpSubBody').scrollTop = 0;
 
-    if (paneKey === 'PHOTOS') renderHotelPhotos();
+    if (paneKey === 'PROFILE') populateHotelProfileForm();
+    else if (paneKey === 'PHOTOS') renderHotelPhotos();
     else if (paneKey === 'LOYALTY') renderLoyaltyRulesPage();
     else if (paneKey === 'RATINGS') loadRatingsSubPage();
     else if (paneKey === 'TAX') openTaxBillsSubPage();
@@ -3016,6 +3093,70 @@
     box.innerHTML = `<div class="tax-bill-card"><div class="card-hdr" style="margin-bottom:6px;"><div><strong style="font-size:14px; color:var(--primary-dark);">🧾 ${esc(bill.titleLabel)}</strong><div style="font-size:11px; color:var(--muted);">${esc(bill.invNo)} • ${bill.orderCount} ${esc(t('word_orders'))}</div></div><span class="badge b-green">${esc(t('tax_ready'))}</span></div><div class="tax-bill-row"><span>${esc(t('tax_m_a'))}</span><strong>${inr(bill.foodTotal)}</strong></div><div class="tax-bill-row"><span>${esc(t('tax_m_b', { p: bill.effCommPct }))}</span><strong style="color:var(--red);">-${inr(bill.commBase)}</strong></div><div class="tax-bill-row"><span>${esc(t('tax_m_c'))}</span><strong style="color:var(--red);">-${inr(bill.commGst)}</strong></div><div class="tax-bill-row total"><span>${esc(t('tax_m_net'))}</span><span style="color:var(--green);">${inr(bill.netPayout)}</span></div><button type="button" class="btn btn-green btn-block" style="margin-top:10px;" onclick="downloadMonthlyTaxBill()">${esc(t('tax_download_pdf'))}</button></div>`;
   }
   function downloadMonthlyTaxBill() { if (cachedMonthlyBill) openBillPrintWindow(cachedMonthlyBill); }
+
+
+  function populateHotelProfileForm() {
+    if (!currentHotel) return;
+    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setV('epHotelName', currentHotel.name || '');
+    setV('epOwnerName', currentHotel.owner_name || '');
+    setV('epEmail', currentHotel.email || '');
+    setV('epPhone', String(currentHotel.phone || '').replace(/\D/g, '').slice(-10));
+    setV('epGstNo', currentHotel.gst_number || '');
+    setV('epFssai', String(currentHotel.fssai_number || '').replace(/\D/g, '').slice(0, 14));
+  }
+
+  async function saveHotelProfileDetails(e) {
+    e.preventDefault();
+    if (!currentHotel?.id) return;
+    const hName = (document.getElementById('epHotelName')?.value || '').trim().slice(0, 80);
+    const ownerName = (document.getElementById('epOwnerName')?.value || '').trim().slice(0, 60);
+    const email = (document.getElementById('epEmail')?.value || '').trim().toLowerCase().slice(0, 100);
+    const phone = (document.getElementById('epPhone')?.value || '').replace(/\D/g, '').slice(0, 10);
+    const gstNo = (document.getElementById('epGstNo')?.value || '').trim().toUpperCase().slice(0, 20);
+    const fssai = (document.getElementById('epFssai')?.value || '').replace(/\D/g, '').slice(0, 14);
+
+    if (!hName || !ownerName) return toast(t('err_rate_range'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toast(t('err_email'));
+    if (!/^\d{10}$/.test(phone)) return toast(t('err_phone10'));
+    if (!/^\d{14}$/.test(fssai)) return toast(t('err_fssai14'));
+
+    const btn = document.getElementById('epSaveBtn');
+    const origTxt = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = t('saving'); }
+
+    try {
+      const payload = {
+        name: hName,
+        owner_name: ownerName,
+        email: email,
+        phone: phone,
+        gst_number: gstNo || null,
+        fssai_number: fssai
+      };
+      const { error } = await db.from('hotels').update(payload).eq('id', currentHotel.id);
+      if (error) throw error;
+
+      // Refresh from DB if available, otherwise update session directly
+      const { data: freshMe } = await db.rpc('hotel_me');
+      if (freshMe && freshMe.id) {
+        persistHotelSession({ ...freshMe, email: freshMe.email || email, gst_number: freshMe.gst_number || gstNo || null });
+      } else {
+        persistHotelSession({ ...currentHotel, ...payload });
+      }
+
+      const hNameDisp = displayEntityName(currentHotel.name);
+      document.getElementById('hdrHotelName').textContent = hNameDisp;
+      document.getElementById('menuHotelHeading').textContent = t('menu_heading_hotel', { name: hNameDisp });
+      syncSettingsHeroCard();
+      toast(t('toast_profile_saved'));
+      closeHotelSettingSubView();
+    } catch (err) {
+      toast(t('update_failed') + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+    }
+  }
 
   ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
   init();
