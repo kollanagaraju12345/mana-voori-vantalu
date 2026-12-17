@@ -3320,9 +3320,9 @@
           Collect 6 stamps at any hotel to unlock a Scratch Card &amp; win exciting discounts!
         </div>
         <div class="rew-rule-pills">
-          <span class="rew-rule-pill">🍽️ Min Order ₹199</span>
-          <span class="rew-rule-pill">📅 1 Stamp = 1 Yr Validity</span>
-          <span class="rew-rule-pill">⏳ 15 Days to Claim</span>
+          <span class="rew-rule-pill">✨ Free Platform Fee (15–30d)</span>
+          <span class="rew-rule-pill">🛵 50% OFF Delivery (3–6 Orders)</span>
+          <span class="rew-rule-pill">💰 ₹50–₹100 Wallet (₹50/Order on ₹159+)</span>
         </div>
       </div>
 
@@ -3586,29 +3586,46 @@
   };
   let activeCoupons = [];
   let appliedCoupon = null;
+  let couponManualOptOut = false;
+  let rewardPassManualOptOut = new Set();
+  let pendingAutoCouponCode = '';
   let customerWalletBalance = 0;
   let customerWalletTxs = [];
-  let useMvvWallet = false;
+  let useMvvWallet = true;
+  let walletManualOptOut = false;
+  const WALLET_MIN_ORDER_RS = 159;
+  const WALLET_MAX_PER_ORDER_RS = 50;
+  let dbUnlockedRewards = [];
 
   async function loadCustomerWallet(showToast = false) {
     if (!customer?.id) {
       customerWalletBalance = 0;
       customerWalletTxs = [];
       useMvvWallet = false;
+      dbUnlockedRewards = [];
       syncWalletBadges();
       return;
     }
     try {
-      const { data, error } = await db.rpc('get_customer_wallet', { p_customer_id: customer.id });
-      if (!error && data) {
-        customerWalletBalance = Math.max(0, Number(data.balance || 0));
-        customerWalletTxs = Array.isArray(data.transactions) ? data.transactions : [];
-        if (customerWalletBalance <= 0) useMvvWallet = false;
+      const [wRes, rRes] = await Promise.all([
+        db.rpc('get_customer_wallet', { p_customer_id: customer.id }),
+        db.rpc('get_my_customer_rewards', { p_customer_id: customer.id }).catch(() => ({ data: null, error: true }))
+      ]);
+      if (!wRes.error && wRes.data) {
+        customerWalletBalance = Math.max(0, Number(wRes.data.balance || 0));
+        customerWalletTxs = Array.isArray(wRes.data.transactions) ? wRes.data.transactions : [];
+        useMvvWallet = customerWalletBalance > 0 && !walletManualOptOut;
         syncWalletBadges();
-        if (activeAccountSubView === 'WALLET') renderCustomerWalletView();
-        if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
-        if (showToast) toast('Wallet refreshed ✓');
       }
+      if (!rRes.error && Array.isArray(rRes.data)) {
+        dbUnlockedRewards = rRes.data;
+        mergeDbRewardsIntoLocal(dbUnlockedRewards);
+      }
+      if (activeAccountSubView === 'WALLET') renderCustomerWalletView();
+      if (activeAccountSubView === 'REWARDS') renderRewardsHub();
+      renderAccountHeroStats();
+      if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
+      if (showToast) toast('Wallet refreshed ✓');
     } catch (_) {}
   }
 
@@ -3642,6 +3659,7 @@
   }
 
   function toggleUseMvvWallet(checked) {
+    walletManualOptOut = !Boolean(checked);
     useMvvWallet = Boolean(checked) && customerWalletBalance > 0;
     renderCartPage();
   }
@@ -5118,6 +5136,15 @@
     if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartCouponUI();
   }
 
+  function fmtValidityDaysLeft(expiresAt) {
+    if (!expiresAt) return appLang === 'te' ? 'లైవ్ ఆఫర్' : 'Live Offer';
+    const msLeft = new Date(expiresAt).getTime() - Date.now();
+    const days = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+    return appLang === 'te'
+      ? `⏳ ${days} రోజులు మిగిలాయి`
+      : `⏳ ${days} day${days > 1 ? 's' : ''} left`;
+  }
+
   function renderCartCouponUI() {
     const entryBox = document.getElementById('couponEntryBox');
     const appliedBox = document.getElementById('couponAppliedBox');
@@ -5125,55 +5152,102 @@
     const tag = document.getElementById('couponAvailTag');
     if (!entryBox || !appliedBox) return;
 
-    if (appliedCoupon) {
+    const bill = getBillBreakdown();
+    const activeUnlocked = getActiveUnlockedRewardsList().filter(r => r.reward_type !== 'WALLET_CASHBACK');
+    const autoList = bill.appliedAutoRewards || [];
+    const totalLiveCount = activeUnlocked.length + (activeCoupons?.length || 0);
+
+    if (tag) {
+      tag.textContent = totalLiveCount > 0
+        ? (appLang === 'te' ? `${totalLiveCount} లైవ్ ఆఫర్${totalLiveCount > 1 ? 'లు' : ''}` : `${totalLiveCount} Live Offer${totalLiveCount > 1 ? 's' : ''}`)
+        : T('Festival Offers');
+    }
+
+    const hasAnyApplied = Boolean(appliedCoupon) || autoList.length > 0;
+    if (hasAnyApplied) {
       entryBox.classList.add('hidden');
       appliedBox.classList.remove('hidden');
-      const bill = getBillBreakdown();
-      document.getElementById('couponAppliedTitle').textContent = `✓ ${appliedCoupon.code} Applied`;
-      const saveTxt = appLang === 'te'
-        ? `మీరు ఈ ఆర్డర్‌లో ${inr(bill.couponSavings)} ఆదా చేస్తున్నారు!`
-        : `You saved ${inr(bill.couponSavings)} on this order!`;
-      document.getElementById('couponAppliedSub').textContent = appliedCoupon.title ? `${appliedCoupon.title} • ${saveTxt}` : saveTxt;
+      const lines = [];
+      autoList.forEach(r => {
+        const valTxt = fmtValidityDaysLeft(r.expires_at);
+        const usesTxt = (r.uses_remaining != null && r.uses_total != null)
+          ? ` • ${r.uses_remaining}/${r.uses_total} orders left`
+          : '';
+        lines.push(`${r.emoji || '🎁'} <strong>${esc(r.title)}</strong> (${esc(r.code)}) • ${esc(valTxt)}${esc(usesTxt)}`);
+      });
+      if (appliedCoupon) {
+        const valTxt = fmtValidityDaysLeft(appliedCoupon.expires_at);
+        lines.push(`🎟️ <strong>${esc(appliedCoupon.code)}</strong>${appliedCoupon.title ? ` (${esc(appliedCoupon.title)})` : ''} • ${esc(valTxt)}`);
+      }
+      const totalCouponSav = Number((bill.platformSavings + bill.deliverySavings + bill.flatDiscount).toFixed(2));
+      document.getElementById('couponAppliedTitle').textContent = appLang === 'te'
+        ? `✓ ${lines.length} ఆఫర్ ఆటో-అప్లై అయింది (ఆదా ${inr(totalCouponSav)})`
+        : `✓ ${lines.length} Offer${lines.length > 1 ? 's' : ''} Auto-Applied (Saved ${inr(totalCouponSav)})`;
+      document.getElementById('couponAppliedSub').innerHTML = lines.join('<br/>');
     } else {
       entryBox.classList.remove('hidden');
       appliedBox.classList.add('hidden');
-      if (strip) {
-        if (activeCoupons.length) {
-          strip.classList.remove('hidden');
-          if (tag) tag.textContent = appLang === 'te' ? `${activeCoupons.length} ఆఫర్ అందుబాటులో ఉంది` : `${activeCoupons.length} Active Offer${activeCoupons.length > 1 ? 's' : ''}`;
-          const applyLbl = appLang === 'te' ? 'అప్లై' : 'APPLY';
-          const chipItems = activeCoupons.map(c => {
-            const benefit = c.coupon_type === 'WAIVE_PLATFORM_FEE' ? '₹0 Platform Fee'
-              : c.coupon_type === 'FREE_DELIVERY' ? 'Free Delivery'
-              : c.coupon_type === 'WAIVE_BOTH' ? 'Free Delivery + ₹0 Platform Fee'
-              : `Flat ${inr(c.discount_amount)} Off`;
-            const minTxt = Number(c.min_order_value || 0) > 0 ? ` (${inr(c.min_order_value)}+)` : '';
-            return {
-              code: c.code,
-              html: `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;"><span style="min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎟️ <strong>${esc(c.code)}</strong> • ${esc(benefit)}${esc(minTxt)}</span><span style="background:var(--primary); color:#fff; font-size:11px; font-weight:900; padding:4px 10px; border-radius:8px; flex-shrink:0; letter-spacing:0.4px; box-shadow:0 2px 6px rgba(234,88,12,0.28);">${esc(applyLbl)}</span></div>`
-            };
-          });
-          strip.className = 'mvv-ticker-banner coupon-style';
-          let cIdx = 0;
-          const paintCouponSlide = () => {
-            if (!strip.isConnected || strip.classList.contains('hidden')) return;
-            const cur = chipItems[cIdx % chipItems.length];
-            strip.onclick = () => quickApplyCoupon(cur.code);
-            strip.innerHTML = `<span class="mvv-ticker-slide-anim" style="width:100%;">${cur.html}</span>`;
-          };
-          paintCouponSlide();
-          if (window._mvvCouponTickerTimer) clearInterval(window._mvvCouponTickerTimer);
-          if (chipItems.length > 1) {
-            window._mvvCouponTickerTimer = setInterval(() => {
-              if (!strip.isConnected || strip.classList.contains('hidden')) return;
-              cIdx = (cIdx + 1) % chipItems.length;
-              paintCouponSlide();
-            }, 3000);
-          }
-        } else {
-          strip.classList.add('hidden');
-          if (tag) tag.textContent = T('Festival Offers');
+    }
+
+    // Show ALL live available offers (Scratch Passes + App Coupons) with validity days right in Coupon Section
+    if (strip) {
+      if (window._mvvCouponTickerTimer) { clearInterval(window._mvvCouponTickerTimer); window._mvvCouponTickerTimer = null; }
+      const liveCards = [];
+      activeUnlocked.forEach(r => {
+        const isApplied = autoList.some(a => a.code === r.code);
+        const valTxt = fmtValidityDaysLeft(r.expires_at);
+        const usesTxt = (r.uses_remaining != null && r.uses_total != null) ? ` • ${r.uses_remaining}/${r.uses_total} orders` : '';
+        liveCards.push({
+          code: r.code,
+          isReward: true,
+          isApplied,
+          title: `${r.emoji || '🎁'} ${r.title}`,
+          sub: `${r.code} • ${valTxt}${usesTxt}`
+        });
+      });
+      (activeCoupons || []).forEach(c => {
+        const isApplied = appliedCoupon && appliedCoupon.code === c.code;
+        const benefit = c.coupon_type === 'WAIVE_PLATFORM_FEE' ? '₹0 Platform Fee'
+          : c.coupon_type === 'FREE_DELIVERY' ? 'Free Delivery'
+          : c.coupon_type === 'DELIVERY_50_OFF' ? '50% OFF Delivery Fee'
+          : c.coupon_type === 'WAIVE_BOTH' ? 'Free Delivery + ₹0 Platform Fee'
+          : `Flat ${inr(c.discount_amount)} Off`;
+        const minTxt = Number(c.min_order_value || 0) > 0 ? ` • Min ${inr(c.min_order_value)}` : '';
+        const valTxt = fmtValidityDaysLeft(c.expires_at);
+        liveCards.push({
+          code: c.code,
+          isReward: false,
+          isApplied,
+          title: `🎟️ ${c.code} • ${benefit}`,
+          sub: `${c.title ? c.title + ' • ' : ''}${valTxt}${minTxt}`
+        });
+      });
+
+      if (liveCards.length) {
+        strip.classList.remove('hidden');
+        strip.className = '';
+        strip.onclick = null;
+        strip.style.marginTop = '8px';
+        strip.style.display = 'flex';
+        strip.style.flexDirection = 'column';
+        strip.style.gap = '6px';
+        strip.innerHTML = liveCards.map(item => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; border:1.5px ${item.isApplied ? 'solid #86efac; background:#f0fdf4;' : 'dashed #fdba74; background:#fff7ed;'}">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:12px; font-weight:800; color:${item.isApplied ? '#166534' : '#9a3412'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(item.title)}</div>
+              <div style="font-size:10.5px; color:#475569; font-weight:700; margin-top:2px;">${esc(item.sub)}</div>
+            </div>
+            ${item.isApplied
+              ? `<span style="background:#16a34a; color:#fff; font-size:10px; font-weight:900; padding:3px 8px; border-radius:999px; flex-shrink:0;">✓ APPLIED</span>`
+              : `<button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:11px; flex-shrink:0;" onclick="quickApplyCoupon('${esc(item.code)}')">${esc(appLang === 'te' ? 'అప్లై' : 'APPLY')}</button>`}
+          </div>`).join('');
+        // Keep strip visible even when appliedBox is shown by placing it directly under coupon card
+        if (hasAnyApplied && entryBox.contains(strip)) {
+          document.getElementById('cartCouponCard')?.appendChild(strip);
         }
+      } else {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
       }
     }
   }
@@ -5188,6 +5262,26 @@
     const inp = document.getElementById('chkCouponInput');
     const code = (inp?.value || '').trim().toUpperCase();
     if (!code) return toast(appLang === 'te' ? 'కూపన్ కోడ్ ఇవ్వండి' : 'Enter a coupon code');
+
+    // 1) Check Customer's Live Unlocked Scratch Rewards FIRST (fixes REW... Invalid Coupon bug!)
+    const unlockedRew = getActiveUnlockedRewardsList().find(r => String(r.code || '').toUpperCase() === code);
+    if (unlockedRew) {
+      if (unlockedRew.reward_type === 'WALLET_CASHBACK') {
+        if (inp) inp.value = '';
+        walletManualOptOut = false;
+        useMvvWallet = true;
+        renderCartPage();
+        return toast(appLang === 'te'
+          ? `💰 ₹${unlockedRew.discount_amount || 50} మీ MVV వాలెట్‌లో ఉంది! ₹${WALLET_MIN_ORDER_RS}+ ఆర్డర్‌పై ₹${WALLET_MAX_PER_ORDER_RS} ఆటో-అప్లై అవుతుంది.`
+          : `💰 Already credited to MVV Wallet! Auto-applies up to ₹${WALLET_MAX_PER_ORDER_RS} on ₹${WALLET_MIN_ORDER_RS}+ orders.`);
+      }
+      rewardPassManualOptOut.delete(unlockedRew.code);
+      if (inp) inp.value = '';
+      renderCartPage();
+      return toast(appLang === 'te' ? `🎉 రివార్డ్ ${unlockedRew.code} అప్లై అయింది!` : `🎉 Reward ${unlockedRew.code} applied!`);
+    }
+
+    // 2) Validate against DB coupons / customer_rewards via RPC
     const bill = getBillBreakdown();
     const btn = document.getElementById('chkCouponApplyBtn');
     if (btn) { btn.disabled = true; btn.textContent = '...'; }
@@ -5196,6 +5290,7 @@
     if (error || !data?.success) {
       return toast(data?.error || error?.message || (appLang === 'te' ? 'చెల్లని కూపన్ కోడ్' : 'Invalid coupon code'));
     }
+    couponManualOptOut = false;
     appliedCoupon = data.coupon;
     if (inp) inp.value = '';
     renderCartPage();
@@ -5203,9 +5298,12 @@
   }
 
   function removeAppliedCoupon() {
+    const bill = getBillBreakdown();
+    (bill.appliedAutoRewards || []).forEach(r => rewardPassManualOptOut.add(r.code));
+    if (appliedCoupon) couponManualOptOut = true;
     appliedCoupon = null;
     renderCartPage();
-    toast(appLang === 'te' ? 'కూపన్ తొలగించబడింది' : 'Coupon removed');
+    toast(appLang === 'te' ? 'కూపన్ తొలగించబడింది' : 'Offer removed for this order');
   }
 
 
@@ -6465,6 +6563,9 @@
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
       appliedCoupon = null;
+      couponManualOptOut = false;
+      rewardPassManualOptOut.clear();
+      walletManualOptOut = false;
       clearLockedUpiMicroCents();
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
@@ -6696,41 +6797,152 @@
     const foodGst = gstOn ? Number((subtotal * (hCfg.food_gst_pct / 100)).toFixed(2)) : 0;
     const baseDeliveryGst = gstOn ? Number((baseDeliveryFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
 
+    // Auto-select best eligible active offers & unlocked scratch passes
+    if (subtotal > 0) {
+      if (pendingAutoCouponCode) {
+        const want = pendingAutoCouponCode.toUpperCase();
+        const foundRew = getActiveUnlockedRewardsList().find(r => String(r.code || '').toUpperCase() === want);
+        const foundDb = (activeCoupons || []).find(c => String(c.code || '').toUpperCase() === want);
+        if (foundRew && foundRew.reward_type !== 'WALLET_CASHBACK') {
+          rewardPassManualOptOut.delete(foundRew.code);
+        } else if (foundDb && subtotal >= Number(foundDb.min_order_value || 0)) {
+          appliedCoupon = foundDb;
+          couponManualOptOut = false;
+        }
+        pendingAutoCouponCode = '';
+      }
+      if (!appliedCoupon && !couponManualOptOut && Array.isArray(activeCoupons) && activeCoupons.length) {
+        const eligibleAppCoupons = activeCoupons.filter(c => subtotal >= Number(c.min_order_value || 0));
+        if (eligibleAppCoupons.length) {
+          appliedCoupon = eligibleAppCoupons[0];
+        }
+      }
+    }
+
     let deliveryFee = baseDeliveryFee;
     let deliveryGst = baseDeliveryGst;
     let platformFee = basePlatformFee;
     let flatDiscount = 0;
     let couponSavings = 0;
+    let deliverySavings = 0;
+    let platformSavings = 0;
     let platformFeeWaived = false;
     let deliveryFeeWaived = false;
+    let deliveryHalfOff = false;
+    const appliedAutoRewards = [];
 
+    // 1) Apply Active Unlocked Scratch Rewards (Auto-Apply ALL active passes!)
+    const activeUnlocked = subtotal > 0 ? getActiveUnlockedRewardsList() : [];
+    const activePlatPass = activeUnlocked.find(r =>
+      (r.reward_type === 'WAIVE_PLATFORM_FEE' || r.tag === 'NOFEE') &&
+      !rewardPassManualOptOut.has(r.code)
+    );
+    const activeDelHalfPass = activeUnlocked.find(r =>
+      (r.reward_type === 'DELIVERY_50_OFF' || r.tag === 'DEL50') &&
+      (r.uses_remaining == null || Number(r.uses_remaining) > 0) &&
+      !rewardPassManualOptOut.has(r.code)
+    );
+    const activeLegacyFreeDel = activeUnlocked.find(r =>
+      (r.reward_type === 'FREE_DELIVERY' || r.tag === 'FREEDEL') &&
+      (r.uses_remaining == null || Number(r.uses_remaining) > 0) &&
+      !rewardPassManualOptOut.has(r.code)
+    );
+    const activeLegacyDisc50 = activeUnlocked.find(r =>
+      (r.reward_type === 'DISCOUNT_50' || r.tag === '50OFF') &&
+      (r.uses_remaining == null || Number(r.uses_remaining) > 0) &&
+      !rewardPassManualOptOut.has(r.code)
+    );
+
+    if (activePlatPass && platformFee > 0) {
+      platformFeeWaived = true;
+      platformSavings = basePlatformFee;
+      platformFee = 0;
+      appliedAutoRewards.push({ ...activePlatPass, savedAmt: platformSavings });
+    }
+
+    if (activeLegacyFreeDel && deliveryFee > 0) {
+      deliveryFeeWaived = true;
+      deliverySavings = Number((baseDeliveryFee + baseDeliveryGst).toFixed(2));
+      deliveryFee = 0;
+      deliveryGst = 0;
+      appliedAutoRewards.push({ ...activeLegacyFreeDel, savedAmt: deliverySavings });
+    } else if (activeDelHalfPass && deliveryFee > 0) {
+      deliveryHalfOff = true;
+      const newDelFee = Number((baseDeliveryFee * 0.5).toFixed(2));
+      const newDelGst = gstOn ? Number((newDelFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
+      deliverySavings = Number(((baseDeliveryFee - newDelFee) + (baseDeliveryGst - newDelGst)).toFixed(2));
+      deliveryFee = newDelFee;
+      deliveryGst = newDelGst;
+      appliedAutoRewards.push({ ...activeDelHalfPass, savedAmt: deliverySavings });
+    }
+
+    if (activeLegacyDisc50 && subtotal > 0) {
+      const cap = Number(activeLegacyDisc50.discount_amount || 75);
+      const d50 = Math.min(cap, Number((subtotal * 0.5).toFixed(2)));
+      flatDiscount = Number((flatDiscount + d50).toFixed(2));
+      appliedAutoRewards.push({ ...activeLegacyDisc50, savedAmt: d50 });
+    }
+
+    // 2) Apply App Coupon (DB coupon or manually applied coupon)
+    let appCouponSaved = 0;
     if (appliedCoupon) {
       if (subtotal < Number(appliedCoupon.min_order_value || 0)) {
         appliedCoupon = null;
       } else {
         const ctype = appliedCoupon.coupon_type;
         if (ctype === 'WAIVE_PLATFORM_FEE') {
-          platformFeeWaived = true;
-          couponSavings = basePlatformFee;
-          platformFee = 0;
+          if (!platformFeeWaived && platformFee > 0) {
+            platformFeeWaived = true;
+            platformSavings = basePlatformFee;
+            appCouponSaved = basePlatformFee;
+            platformFee = 0;
+          }
         } else if (ctype === 'FREE_DELIVERY') {
-          deliveryFeeWaived = true;
-          couponSavings = Number((baseDeliveryFee + baseDeliveryGst).toFixed(2));
-          deliveryFee = 0;
-          deliveryGst = 0;
+          if (!deliveryFeeWaived && deliveryFee > 0) {
+            const curDelTotal = Number((deliveryFee + deliveryGst).toFixed(2));
+            deliveryFeeWaived = true;
+            deliveryHalfOff = false;
+            deliverySavings = Number((baseDeliveryFee + baseDeliveryGst).toFixed(2));
+            appCouponSaved = curDelTotal;
+            deliveryFee = 0;
+            deliveryGst = 0;
+          }
+        } else if (ctype === 'DELIVERY_50_OFF') {
+          if (!deliveryFeeWaived && !deliveryHalfOff && deliveryFee > 0) {
+            deliveryHalfOff = true;
+            const newDelFee = Number((baseDeliveryFee * 0.5).toFixed(2));
+            const newDelGst = gstOn ? Number((newDelFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
+            deliverySavings = Number(((baseDeliveryFee - newDelFee) + (baseDeliveryGst - newDelGst)).toFixed(2));
+            appCouponSaved = deliverySavings;
+            deliveryFee = newDelFee;
+            deliveryGst = newDelGst;
+          }
         } else if (ctype === 'WAIVE_BOTH') {
-          platformFeeWaived = true;
-          deliveryFeeWaived = true;
-          couponSavings = Number((basePlatformFee + baseDeliveryFee + baseDeliveryGst).toFixed(2));
-          platformFee = 0;
-          deliveryFee = 0;
-          deliveryGst = 0;
+          let wbSav = 0;
+          if (!platformFeeWaived && platformFee > 0) {
+            platformFeeWaived = true;
+            platformSavings = basePlatformFee;
+            wbSav += basePlatformFee;
+            platformFee = 0;
+          }
+          if (!deliveryFeeWaived && deliveryFee > 0) {
+            wbSav += Number((deliveryFee + deliveryGst).toFixed(2));
+            deliveryFeeWaived = true;
+            deliveryHalfOff = false;
+            deliverySavings = Number((baseDeliveryFee + baseDeliveryGst).toFixed(2));
+            deliveryFee = 0;
+            deliveryGst = 0;
+          }
+          appCouponSaved = Number(wbSav.toFixed(2));
         } else if (ctype === 'FLAT_OFF') {
-          flatDiscount = Math.min(Math.max(0, Number(appliedCoupon.discount_amount || 0)), subtotal);
-          couponSavings = flatDiscount;
+          const fl = Math.min(Math.max(0, Number(appliedCoupon.discount_amount || 0)), Math.max(0, subtotal - flatDiscount));
+          flatDiscount = Number((flatDiscount + fl).toFixed(2));
+          appCouponSaved = fl;
         }
       }
     }
+
+    couponSavings = Number((platformSavings + deliverySavings + flatDiscount).toFixed(2));
 
     const tip = Number(riderTip || 0);
     const totalGst = Number((foodGst + deliveryGst).toFixed(2));
@@ -6745,7 +6957,6 @@
     let grandTotal = rawTotal;
 
     if (paymentMode === 'UPI') {
-      // UPI: No round-off; lock ONE standard 1..10 paise Instant UPI Discount for this checkout session
       roundOff = 0;
       roundedRupeeTotal = rawTotal;
       if (subtotal > 0) {
@@ -6754,26 +6965,35 @@
       }
       grandTotal = Math.max(0.01, Number((rawTotal - microPaiseDiscount).toFixed(2)));
     } else {
-      // COD: Keep standard rupee round-off as before
       roundedRupeeTotal = Math.max(1, Math.round(rawTotal));
       roundOff = Number((roundedRupeeTotal - rawTotal).toFixed(2));
       grandTotal = roundedRupeeTotal;
     }
 
+    // 3) MVV Wallet Auto-Apply (Min ₹159 Order Value, Max ₹50 Claim per Order!)
     const preWalletTotal = grandTotal;
+    const walletEligible = Boolean(customer?.id && customerWalletBalance > 0 && subtotal >= WALLET_MIN_ORDER_RS);
+    const walletShortfall = customer?.id && customerWalletBalance > 0 && subtotal < WALLET_MIN_ORDER_RS
+      ? Number((WALLET_MIN_ORDER_RS - subtotal).toFixed(2))
+      : 0;
+    if (walletEligible && !walletManualOptOut) {
+      useMvvWallet = true;
+    }
     let walletUsed = 0;
-    if (customer?.id && useMvvWallet && customerWalletBalance > 0 && preWalletTotal > 0) {
-      walletUsed = Number(Math.min(customerWalletBalance, preWalletTotal).toFixed(2));
+    if (walletEligible && useMvvWallet && !walletManualOptOut && preWalletTotal > 0) {
+      const maxAllowed = Math.min(WALLET_MAX_PER_ORDER_RS, customerWalletBalance, preWalletTotal);
+      walletUsed = Number(Math.max(0, maxAllowed).toFixed(2));
       grandTotal = Math.max(0, Number((preWalletTotal - walletUsed).toFixed(2)));
     }
 
     return {
       subtotal, baseDeliveryFee, baseDeliveryGst, deliveryFee, basePlatformFee, platformFee,
-      platformFeeWaived, deliveryFeeWaived, flatDiscount, couponSavings,
+      platformFeeWaived, deliveryFeeWaived, deliveryHalfOff, deliverySavings, platformSavings,
+      flatDiscount, couponSavings, appCouponSaved, appliedAutoRewards,
       fracPaise, hasSub50Paise,
       microPaiseCents, microPaiseDiscount,
       tip, foodGst, deliveryGst, totalGst, rawTotal, roundOff, roundedRupeeTotal,
-      preWalletTotal, walletUsed, grandTotal,
+      preWalletTotal, walletEligible, walletShortfall, walletUsed, grandTotal,
       slab, feeBelow, feeAbove, gstOn, minOrder: hCfg.min_order_value
     };
   }
@@ -6874,6 +7094,8 @@
     const delEl = document.getElementById('billDeliveryFee');
     if (bill.deliveryFeeWaived) {
       delEl.innerHTML = `<span class="strike-amt">${inr(bill.baseDeliveryFee)}</span><span class="free-tag">${esc(T('FREE'))}</span>`;
+    } else if (bill.deliveryHalfOff) {
+      delEl.innerHTML = `<span class="strike-amt">${inr(bill.baseDeliveryFee)}</span><span class="free-tag">${inr(bill.deliveryFee)} (50% OFF)</span>`;
     } else {
       delEl.textContent = inr(bill.deliveryFee);
     }
@@ -6903,11 +7125,28 @@
       if (customer?.id && customerWalletBalance > 0) {
         wCard.classList.remove('hidden');
         const chk = document.getElementById('chkUseWallet');
-        if (chk) chk.checked = useMvvWallet;
+        if (chk) {
+          chk.disabled = !bill.walletEligible;
+          chk.checked = bill.walletEligible && useMvvWallet && !walletManualOptOut;
+        }
         const sub = document.getElementById('cartWalletAvailSub');
-        if (sub) sub.textContent = `Available: ${inr(customerWalletBalance)} (Rewards & Refunds)`;
+        if (sub) {
+          if (bill.walletEligible) {
+            sub.textContent = appLang === 'te'
+              ? `బ్యాలెన్స్: ${inr(customerWalletBalance)} • ₹${WALLET_MIN_ORDER_RS}+ ఆర్డర్ — గరిష్టంగా ₹${WALLET_MAX_PER_ORDER_RS} ఆటో-అప్లై!`
+              : `Balance: ${inr(customerWalletBalance)} • Auto-applied (Max ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+)`;
+          } else {
+            sub.textContent = appLang === 'te'
+              ? `బ్యాలెన్స్: ${inr(customerWalletBalance)} • ₹${WALLET_MAX_PER_ORDER_RS} ఆటో-అప్లై కోసం ఇంకా ${inr(bill.walletShortfall)} (కనీసం ₹${WALLET_MIN_ORDER_RS}) చేర్చండి`
+              : `Balance: ${inr(customerWalletBalance)} • Add ${inr(bill.walletShortfall)} more (Min ₹${WALLET_MIN_ORDER_RS}) to auto-apply up to ₹${WALLET_MAX_PER_ORDER_RS}`;
+          }
+        }
         const bdg = document.getElementById('cartWalletUseBadge');
-        if (bdg) bdg.textContent = bill.walletUsed > 0 ? `-${inr(bill.walletUsed)}` : inr(customerWalletBalance);
+        if (bdg) {
+          bdg.textContent = bill.walletUsed > 0
+            ? `-${inr(bill.walletUsed)} AUTO`
+            : (bill.walletEligible ? `Up to ₹${Math.min(WALLET_MAX_PER_ORDER_RS, customerWalletBalance)}` : `Min ₹${WALLET_MIN_ORDER_RS}`);
+        }
       } else {
         wCard.classList.add('hidden');
       }
@@ -6952,19 +7191,21 @@
         ? `₹${bill.grandTotal.toFixed(2)}`
         : inr(bill.grandTotal);
     const couponDiscOnly = Number(bill.flatDiscount || 0);
-    const delSaved = bill.deliveryFeeWaived ? Number((bill.baseDeliveryFee + bill.baseDeliveryGst).toFixed(2)) : 0;
-    const platSaved = bill.platformFeeWaived ? Number(bill.basePlatformFee || 0) : 0;
+    const delSaved = Number(bill.deliverySavings || 0);
+    const platSaved = Number(bill.platformSavings || 0);
+    const walletSaved = Number(bill.walletUsed || 0);
     const microSaved = (paymentMode === 'UPI' && bill.microPaiseDiscount > 0) ? Number(bill.microPaiseDiscount || 0) : 0;
-    const totalSaved = Number((couponDiscOnly + delSaved + platSaved + microSaved).toFixed(2));
+    const totalSaved = Number((couponDiscOnly + delSaved + platSaved + walletSaved + microSaved).toFixed(2));
     const savEl = document.getElementById('billTotalSavingsBanner');
     if (savEl) {
       if (window._mvvSavTickerTimer) { clearInterval(window._mvvSavTickerTimer); window._mvvSavTickerTimer = null; }
       if (totalSaved > 0) {
         const savedStr = (totalSaved % 1 !== 0) ? `₹${totalSaved.toFixed(2)}` : inr(totalSaved);
         const parts = [];
-        if (couponDiscOnly > 0) parts.push(appLang === 'te' ? `కూపన్ తగ్గింపు ${inr(couponDiscOnly)}` : `Coupon ${inr(couponDiscOnly)}`);
-        if (delSaved > 0) parts.push(appLang === 'te' ? `డెలివరీ ఫ్రీ ${inr(delSaved)}` : `Free Delivery ${inr(delSaved)}`);
         if (platSaved > 0) parts.push(appLang === 'te' ? `ప్లాట్‌ఫారమ్ ఫీజు ఫ్రీ ${inr(platSaved)}` : `Platform Fee Free ${inr(platSaved)}`);
+        if (delSaved > 0) parts.push(bill.deliveryHalfOff ? (appLang === 'te' ? `డెలివరీ 50% ఆఫ్ ${inr(delSaved)}` : `50% Delivery Off ${inr(delSaved)}`) : (appLang === 'te' ? `డెలివరీ ఫ్రీ ${inr(delSaved)}` : `Free Delivery ${inr(delSaved)}`));
+        if (couponDiscOnly > 0) parts.push(appLang === 'te' ? `కూపన్ తగ్గింపు ${inr(couponDiscOnly)}` : `Coupon ${inr(couponDiscOnly)}`);
+        if (walletSaved > 0) parts.push(appLang === 'te' ? `వాలెట్ ${inr(walletSaved)}` : `MVV Wallet ${inr(walletSaved)}`);
         if (microSaved > 0) parts.push(appLang === 'te' ? `UPI డిస్కౌంట్ ₹${microSaved.toFixed(2)}` : `UPI Discount ₹${microSaved.toFixed(2)}`);
         const mainMsg = appLang === 'te'
           ? `🎉 ఈ ఆర్డర్‌లో మీరు ${savedStr} ఆదా చేస్తున్నారు!`
@@ -7707,15 +7948,25 @@
     document.getElementById(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
   });
 
-  // FULL-SCREEN ACCOUNT NAVIGATION
+  // FULL-SCREEN ACCOUNT NAVIGATION & LIVE STAMP REWARDS ENGINE
   let activeAccountSubView = 'MENU';
   const STAMP_MIN_ORDER = 199;
   const STAMP_REQUIRED_COUNT = 6;
   const STAMP_VALIDITY_DAYS = 365;
-  const REWARD_CLAIM_DAYS = 15;
+  const REWARD_CLAIM_DAYS = 45;
   let activeRewardsTab = 'STAMPS';
   let pendingScratchCtx = null;
   let settingsCloseTimer = null;
+
+  function getHotelStampConfig(hotelObj) {
+    const h = hotelObj || {};
+    return {
+      enabled: h.stamp_enabled !== undefined ? Boolean(h.stamp_enabled) : true,
+      target: Math.max(2, Number(h.stamp_target || STAMP_REQUIRED_COUNT)),
+      minOrder: Math.max(1, Number(h.stamp_min_order || h.min_order_value || STAMP_MIN_ORDER)),
+      validityDays: Math.max(7, Number(h.stamp_validity_days || STAMP_VALIDITY_DAYS))
+    };
+  }
 
   function getUnlockedRewardsStoreKey() {
     return 'mvv_stamp_rewards_' + (customer?.id || 'guest');
@@ -7730,19 +7981,91 @@
     try { localStorage.setItem(getUnlockedRewardsStoreKey(), JSON.stringify(arr || [])); } catch (_) {}
   }
 
+  function mergeDbRewardsIntoLocal(dbRows) {
+    if (!Array.isArray(dbRows) || !dbRows.length) return;
+    const local = getUnlockedStampRewards();
+    const byCode = new Map();
+    local.forEach(r => { if (r?.code) byCode.set(String(r.code).toUpperCase(), r); });
+    dbRows.forEach(r => {
+      if (!r?.code) return;
+      const k = String(r.code).toUpperCase();
+      byCode.set(k, {
+        id: r.id,
+        hotel_id: r.hotel_id,
+        hotel_name: r.hotel_name || '',
+        cycle: Number(r.cycle || 1),
+        code: k,
+        reward_type: r.reward_type,
+        title: r.title,
+        emoji: r.emoji || '🎁',
+        discount_amount: Number(r.discount_amount || 0),
+        uses_total: r.uses_total != null ? Number(r.uses_total) : null,
+        uses_remaining: r.uses_remaining != null ? Number(r.uses_remaining) : null,
+        validity_days: Number(r.validity_days || 15),
+        unlocked_at: r.created_at || r.unlocked_at || new Date().toISOString(),
+        expires_at: r.expires_at,
+        is_active: r.is_active !== false
+      });
+    });
+    saveUnlockedStampRewards(Array.from(byCode.values()));
+  }
+
+  function getActiveUnlockedRewardsList() {
+    const nowMs = Date.now();
+    return getUnlockedStampRewards().filter(r => {
+      if (!r || r.is_active === false) return false;
+      if (r.expires_at && new Date(r.expires_at).getTime() <= nowMs) return false;
+      if (r.uses_remaining != null && Number(r.uses_remaining) <= 0) return false;
+      return true;
+    });
+  }
+
+  async function consumeAppliedRewardsOnOrder(usedRewards) {
+    if (!Array.isArray(usedRewards) || !usedRewards.length) return;
+    const local = getUnlockedStampRewards();
+    let changed = false;
+    for (const ur of usedRewards) {
+      if (!ur || !ur.code) continue;
+      // Platform Fee Free Pass (15-30 days) has unlimited uses during validity -> do NOT exhaust!
+      if (ur.reward_type === 'WAIVE_PLATFORM_FEE' || ur.tag === 'NOFEE') continue;
+      const idx = local.findIndex(x => String(x.code || '').toUpperCase() === String(ur.code).toUpperCase());
+      if (idx !== -1) {
+        if (local[idx].uses_remaining != null) {
+          local[idx].uses_remaining = Math.max(0, Number(local[idx].uses_remaining) - 1);
+          if (local[idx].uses_remaining <= 0) local[idx].is_active = false;
+        } else {
+          local[idx].is_active = false;
+        }
+        changed = true;
+      }
+      try {
+        await db.rpc('consume_customer_reward_v1', { p_code: ur.code, p_customer_id: customer?.id || null });
+      } catch (_) {}
+    }
+    if (changed) {
+      saveUnlockedStampRewards(local);
+      renderAccountHeroStats();
+      if (activeAccountSubView === 'REWARDS') renderRewardsHub();
+    }
+  }
+
   function computeCustomerStampSummary() {
     const nowMs = Date.now();
-    const oneYrMs = STAMP_VALIDITY_DAYS * 24 * 60 * 60 * 1000;
     const deliveredOrders = (Array.isArray(cachedMyOrders) ? cachedMyOrders : []).filter(o => o.status === 'DELIVERED');
     const unlockedList = getUnlockedStampRewards();
+    const hotelById = {};
+    hotels.forEach(h => { hotelById[h.id] = h; });
     const byHotel = {};
 
     deliveredOrders.forEach(o => {
       const hid = o.hotel_id || o.hotels?.id;
       if (!hid) return;
+      const hCfg = getHotelStampConfig(hotelById[hid]);
+      if (!hCfg.enabled) return;
+      const validMs = hCfg.validityDays * 24 * 60 * 60 * 1000;
       const ordAmt = Number(o.food_subtotal || o.customer_total || 0);
       const ts = new Date(o.delivered_at || o.created_at || 0).getTime();
-      if (ordAmt >= STAMP_MIN_ORDER && ts > 0 && (nowMs - ts) <= oneYrMs) {
+      if (ordAmt >= hCfg.minOrder && ts > 0 && (nowMs - ts) <= validMs) {
         if (!byHotel[hid]) byHotel[hid] = { count: 0, oldestTs: ts, newestTs: ts };
         byHotel[hid].count += 1;
         if (ts < byHotel[hid].oldestTs) byHotel[hid].oldestTs = ts;
@@ -7750,16 +8073,21 @@
       }
     });
 
-    const cards = hotels.filter(isHotelReadyForOrders).map(ht => {
+    const cards = hotels.filter(isHotelReadyForOrders).filter(ht => getHotelStampConfig(ht).enabled).map(ht => {
+      const hCfg = getHotelStampConfig(ht);
+      const validMs = hCfg.validityDays * 24 * 60 * 60 * 1000;
       const info = byHotel[ht.id] || { count: 0, oldestTs: 0, newestTs: 0 };
       const claimedCycles = unlockedList.filter(r => r.hotel_id === ht.id).length;
       const totalValidStamps = info.count;
-      const availableCycles = Math.floor(totalValidStamps / STAMP_REQUIRED_COUNT) - claimedCycles;
-      const currentProgress = availableCycles > 0 ? STAMP_REQUIRED_COUNT : (totalValidStamps % STAMP_REQUIRED_COUNT);
-      const daysLeft = info.oldestTs ? Math.max(1, Math.ceil((info.oldestTs + oneYrMs - nowMs) / (24 * 60 * 60 * 1000))) : STAMP_VALIDITY_DAYS;
+      const availableCycles = Math.floor(totalValidStamps / hCfg.target) - claimedCycles;
+      const currentProgress = availableCycles > 0 ? hCfg.target : (totalValidStamps % hCfg.target);
+      const daysLeft = info.oldestTs ? Math.max(1, Math.ceil((info.oldestTs + validMs - nowMs) / (24 * 60 * 60 * 1000))) : hCfg.validityDays;
       return {
         hotel_id: ht.id,
         hotel_name: ht.name,
+        stampTarget: hCfg.target,
+        stampMinOrder: hCfg.minOrder,
+        stampValidityDays: hCfg.validityDays,
         totalValidStamps,
         currentProgress,
         canScratch: availableCycles > 0,
@@ -7770,7 +8098,7 @@
 
     cards.sort((a, b) => (b.canScratch ? 1 : 0) - (a.canScratch ? 1 : 0) || b.currentProgress - a.currentProgress);
 
-    const activeUnlockedRewards = unlockedList.filter(r => new Date(r.expires_at).getTime() > nowMs);
+    const activeUnlockedRewards = getActiveUnlockedRewardsList();
     const totalStamps = cards.reduce((s, c) => s + c.currentProgress, 0);
     const readyScratchCount = cards.filter(c => c.canScratch).length;
     return {
@@ -7788,7 +8116,8 @@
     const sEl = document.getElementById('acctStatStamps');
     const rEl = document.getElementById('acctStatRewards');
     const bEl = document.getElementById('acctRewLiveBadge');
-    const totalRewardsCount = sum.readyScratchCount + sum.activeUnlockedRewards.length + (activeCoupons?.length || 0);
+    const liveRewCount = sum.activeUnlockedRewards.filter(r => r.reward_type !== 'WALLET_CASHBACK').length;
+    const totalRewardsCount = sum.readyScratchCount + liveRewCount + (activeCoupons?.length || 0);
     if (oEl) oEl.textContent = String(sum.deliveredCount);
     if (sEl) sEl.textContent = String(sum.totalStamps);
     if (rEl) rEl.textContent = String(totalRewardsCount);
@@ -7821,7 +8150,7 @@
         const emptyTitle = appLang === 'te' ? 'ఇంకా స్టాంప్ కార్డులు లేవు' : 'No Stamp Cards Yet';
         const emptySub = appLang === 'te'
           ? `ఏదైనా హోటల్‌లో ₹${STAMP_MIN_ORDER}+ ఆర్డర్ డెలివరీ అయ్యాక ఆ హోటల్ స్టాంప్ కార్డ్ ఇక్కడ కనిపిస్తుంది.`
-          : `Complete a ₹${STAMP_MIN_ORDER}+ order at any hotel and its stamp card will appear right here.`;
+          : `Complete an eligible order at any hotel and its stamp card will appear right here.`;
         const browseLbl = appLang === 'te' ? 'హోటళ్లు చూడండి' : 'Browse Hotels';
         stampsPane.innerHTML = `<div class="card empty-box" style="padding:28px 16px;">
           <div style="font-size:36px; margin-bottom:8px;">🎟️</div>
@@ -7831,31 +8160,33 @@
         </div>`;
       } else {
         stampsPane.innerHTML = earnedCards.map(c => {
-          const pct = Math.min(100, Math.round((c.currentProgress / STAMP_REQUIRED_COUNT) * 100));
-          const slotsHtml = Array.from({ length: STAMP_REQUIRED_COUNT }, (_, idx) => {
+          const reqCnt = c.stampTarget || STAMP_REQUIRED_COUNT;
+          const minOrd = c.stampMinOrder || STAMP_MIN_ORDER;
+          const pct = Math.min(100, Math.round((c.currentProgress / reqCnt) * 100));
+          const slotsHtml = Array.from({ length: reqCnt }, (_, idx) => {
             const num = idx + 1;
             const filled = num <= c.currentProgress;
-            const isGift = num === STAMP_REQUIRED_COUNT;
+            const isGift = num === reqCnt;
             return `<div class="stamp-slot ${filled ? 'filled' : ''} ${isGift ? 'gift' : ''}">
               <span>${filled ? (isGift ? '🎁' : '🍲') : (isGift ? '🎁' : num)}</span>
             </div>`;
           }).join('');
-          const remain = Math.max(0, STAMP_REQUIRED_COUNT - c.currentProgress);
+          const remain = Math.max(0, reqCnt - c.currentProgress);
           const actionHtml = c.canScratch
-            ? `<button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top:8px; background:linear-gradient(135deg,#f59e0b,#ea580c);" onclick="openScratchCardModal('${esc(c.hotel_id)}', '${esc(c.hotel_name)}', ${c.nextCycleNum})">✨ Scratch &amp; Unlock Reward ▸</button>`
+            ? `<button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top:8px; background:linear-gradient(135deg,#f59e0b,#ea580c);" onclick="openScratchCardModal('${esc(c.hotel_id)}', '${esc(c.hotel_name)}', ${c.nextCycleNum}, ${reqCnt})">✨ Scratch &amp; Unlock Reward ▸</button>`
             : `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11.5px; color:var(--muted);">
-                 <span>${remain === STAMP_REQUIRED_COUNT ? `Order ₹${STAMP_MIN_ORDER}+ to earn your 1st stamp` : `Order ₹${STAMP_MIN_ORDER}+ ${remain} more time${remain > 1 ? 's' : ''} to unlock!`}</span>
+                 <span>${remain === reqCnt ? `Order ₹${minOrd}+ to earn your 1st stamp` : `Order ₹${minOrd}+ ${remain} more time${remain > 1 ? 's' : ''} to unlock!`}</span>
                  <span style="color:var(--primary); font-weight:800; cursor:pointer; white-space:nowrap;" onclick="closeSettingsModal(); openHotelMenu('${esc(c.hotel_id)}')">Order ▸</span>
                </div>`;
           return `<div class="stamp-hotel-card ${c.canScratch ? 'ready' : ''}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div style="min-width:0; flex:1;">
                 <div style="font-size:15px; font-weight:900; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(displayEntityName(c.hotel_name))}</div>
-                <div style="font-size:11px; color:var(--muted); margin-top:1px;">${c.currentProgress > 0 ? `Valid for ${c.daysLeft} days • Min ₹${STAMP_MIN_ORDER}` : `Min ₹${STAMP_MIN_ORDER} order • 1 Yr stamp validity`}</div>
+                <div style="font-size:11px; color:var(--muted); margin-top:1px;">${c.currentProgress > 0 ? `Valid for ${c.daysLeft} days • Min ₹${minOrd}` : `Min ₹${minOrd} order • ${c.stampValidityDays}d validity`}</div>
               </div>
-              <span class="badge ${c.canScratch ? 'b-green' : 'b-orange'}" style="font-size:11.5px; font-weight:900;">${c.currentProgress}/${STAMP_REQUIRED_COUNT}</span>
+              <span class="badge ${c.canScratch ? 'b-green' : 'b-orange'}" style="font-size:11.5px; font-weight:900;">${c.currentProgress}/${reqCnt}</span>
             </div>
-            <div class="stamp-grid-6">${slotsHtml}</div>
+            <div class="stamp-grid-6" style="grid-template-columns:repeat(${Math.min(6, reqCnt)}, 1fr);">${slotsHtml}</div>
             <div class="stamp-prog-track"><div class="stamp-prog-fill" style="width:${pct}%;"></div></div>
             ${actionHtml}
           </div>`;
@@ -7864,42 +8195,63 @@
     }
 
     if (couponsPane) {
-      const nowMs = Date.now();
       let html = '';
-      if (sum.activeUnlockedRewards.length) {
-        html += `<div style="font-size:11px; font-weight:800; color:#15803d; text-transform:uppercase; letter-spacing:0.6px; margin:2px 0 8px 4px;">🎉 Your Unlocked Stamp Rewards (15 Days)</div>`;
-        html += sum.activeUnlockedRewards.map(r => {
-          const daysRem = Math.max(1, Math.ceil((new Date(r.expires_at).getTime() - nowMs) / (24 * 60 * 60 * 1000)));
+      // 1) Live MVV Wallet Cashback Status Card (if customer has balance)
+      if (customer?.id && customerWalletBalance > 0) {
+        html += `<div style="font-size:11px; font-weight:800; color:#15803d; text-transform:uppercase; letter-spacing:0.6px; margin:2px 0 8px 4px;">💰 Active MVV Wallet Reward</div>`;
+        html += `<div class="rew-coupon-card unlocked-card">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13.5px; font-weight:900; color:#166534;">💰 ${inr(customerWalletBalance)} MVV Wallet Balance</div>
+            <div style="font-size:11.5px; color:#374151; margin-top:2px;">Auto-applies up to <strong>₹${WALLET_MAX_PER_ORDER_RS} per order</strong> on ₹${WALLET_MIN_ORDER_RS}+ orders</div>
+            <div style="font-size:10.5px; color:#15803d; font-weight:700; margin-top:3px;">✨ Auto-Applies in Cart • No code needed</div>
+          </div>
+          <button type="button" class="btn btn-green btn-sm" onclick="closeSettingsModal(); switchTab(cart.items.length ? 'cart' : 'home');">${cart.items.length ? 'Use Now' : 'Order'}</button>
+        </div>`;
+      }
+
+      // 2) Live Unlocked Scratch Card Rewards (Platform Fee Pass 15-30d & Delivery 50% Off 3-6 orders)
+      const activePasses = sum.activeUnlockedRewards.filter(r => r.reward_type !== 'WALLET_CASHBACK');
+      if (activePasses.length) {
+        html += `<div style="font-size:11px; font-weight:800; color:#15803d; text-transform:uppercase; letter-spacing:0.6px; margin:8px 0 8px 4px;">🎉 Your Live Scratch Rewards (Auto-Apply)</div>`;
+        html += activePasses.map(r => {
+          const valTxt = fmtValidityDaysLeft(r.expires_at);
+          const usesTxt = (r.uses_remaining != null && r.uses_total != null)
+            ? ` • 🛵 ${r.uses_remaining}/${r.uses_total} orders left`
+            : ' • Unlimited orders';
           return `<div class="rew-coupon-card unlocked-card">
             <div style="min-width:0; flex:1;">
               <div style="font-size:13.5px; font-weight:900; color:#166534;">${esc(r.emoji || '🎁')} ${esc(r.title)}</div>
-              <div style="font-size:11.5px; color:#374151; margin-top:2px;">${esc(displayEntityName(r.hotel_name))} • Code: <strong>${esc(r.code)}</strong></div>
-              <div style="font-size:10.5px; color:#15803d; font-weight:700; margin-top:3px;">⏳ ${daysRem} day${daysRem > 1 ? 's' : ''} left to claim</div>
+              <div style="font-size:11.5px; color:#374151; margin-top:2px;">${esc(displayEntityName(r.hotel_name || 'All Hotels'))} • Code: <strong>${esc(r.code)}</strong></div>
+              <div style="font-size:10.5px; color:#15803d; font-weight:800; margin-top:3px;">${esc(valTxt)}${esc(usesTxt)} • ⚡ Auto-Applies</div>
             </div>
-            <button type="button" class="btn btn-green btn-sm" onclick="applyCouponFromRewards('${esc(r.code)}')">Apply</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="applyCouponFromRewards('${esc(r.code)}')">Use</button>
           </div>`;
         }).join('');
       }
 
-      html += `<div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; margin:10px 0 8px 4px;">🎟️ Available App Coupons</div>`;
+      // 3) Live Available App Coupons (from Supabase coupons table) with Validity Days
+      html += `<div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; margin:10px 0 8px 4px;">🎟️ Live App Coupons</div>`;
       if (Array.isArray(activeCoupons) && activeCoupons.length) {
         html += activeCoupons.map(c => {
           const benefit = c.coupon_type === 'WAIVE_PLATFORM_FEE' ? '₹0 Platform Fee'
             : c.coupon_type === 'FREE_DELIVERY' ? 'Free Delivery'
+            : c.coupon_type === 'DELIVERY_50_OFF' ? '50% OFF Delivery Fee'
             : c.coupon_type === 'WAIVE_BOTH' ? 'Free Delivery + ₹0 Platform Fee'
             : `Flat ${inr(c.discount_amount)} Off`;
           const minTxt = Number(c.min_order_value || 0) > 0 ? `Min order ${inr(c.min_order_value)}` : 'No min order';
+          const valTxt = fmtValidityDaysLeft(c.expires_at);
           return `<div class="rew-coupon-card">
             <div style="min-width:0; flex:1;">
               <div style="font-size:14px; font-weight:900; color:var(--primary-dark);">🎟️ ${esc(c.code)}</div>
               <div style="font-size:12px; font-weight:700; color:var(--dark); margin-top:2px;">${esc(benefit)}</div>
               <div style="font-size:11px; color:var(--muted); margin-top:1px;">${c.title ? esc(c.title) + ' • ' : ''}${esc(minTxt)}</div>
+              <div style="font-size:10.5px; color:#c2410c; font-weight:800; margin-top:3px;">${esc(valTxt)} • ⚡ Auto-Applies</div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="applyCouponFromRewards('${esc(c.code)}')">Apply</button>
           </div>`;
         }).join('');
-      } else {
-        html += `<div class="card empty-box" style="padding:24px 14px;"><div style="font-size:28px; margin-bottom:5px;">🎟️</div><p style="font-size:12.5px;">No active app coupons right now. Collect 6 stamps to unlock rewards!</p></div>`;
+      } else if (!activePasses.length && customerWalletBalance <= 0) {
+        html += `<div class="card empty-box" style="padding:24px 14px;"><div style="font-size:28px; margin-bottom:5px;">🎟️</div><p style="font-size:12.5px;">No active coupons right now. Collect stamps to unlock rewards!</p></div>`;
       }
       couponsPane.innerHTML = html;
     }
@@ -7907,57 +8259,171 @@
 
   function applyCouponFromRewards(code) {
     if (!code) return;
+    const upper = String(code).toUpperCase();
+    rewardPassManualOptOut.delete(upper);
+    couponManualOptOut = false;
+    pendingAutoCouponCode = upper;
     if (cart.items.length > 0) {
       closeSettingsModal();
       switchTab('cart');
-      setTimeout(() => { quickApplyCoupon(code); }, 260);
+      setTimeout(() => { quickApplyCoupon(upper); }, 220);
     } else {
-      try { navigator.clipboard?.writeText(code); } catch (_) {}
-      toast(`🎟️ Coupon ${code} copied — add items & apply in Cart!`);
       closeSettingsModal();
+      switchTab('home');
+      toast(appLang === 'te'
+        ? `🎉 ${upper} సెలెక్ట్ అయింది — ఐటమ్స్ యాడ్ చేయగానే కార్ట్‌లో ఆటో-అప్లై అవుతుంది!`
+        : `🎉 ${upper} activated — will auto-apply in Cart as soon as you add items!`);
     }
   }
 
-  function openScratchCardModal(hotelId, hotelName, cycleNum) {
-    const pool = [
-      { emoji: '🍛', title: '50% OFF on Next Order (up to ₹75)', tag: '50OFF' },
-      { emoji: '🛵', title: 'Free Delivery on Next Order', tag: 'FREEDEL' },
-      { emoji: '✨', title: '₹0 Platform Fee on Next Order', tag: 'NOFEE' }
-    ];
-    const picked = pool[Math.floor(Math.random() * pool.length)];
+  // Weighted Scratch Card Picker: 50% Platform Fee Free (15-30d), 35% 50% OFF Delivery (3-6 orders, 45d), 15% MVV Wallet ₹50-₹100 (max ₹50/order on ₹159+)
+  function pickWeightedScratchReward() {
+    const roll = Math.random() * 100;
+    if (roll < 50) {
+      // 50% -> Platform Fee Free for random 15 to 30 days
+      const days = 15 + Math.floor(Math.random() * 16); // 15..30
+      return {
+        reward_type: 'WAIVE_PLATFORM_FEE',
+        tag: 'NOFEE',
+        emoji: '✨',
+        title: `₹0 Platform Fee Pass (${days} Days)`,
+        sub: `Unlimited orders • Valid for ${days} days • Auto-applies in Cart!`,
+        validity_days: days,
+        uses_total: null,
+        uses_remaining: null,
+        discount_amount: 0
+      };
+    } else if (roll < 85) {
+      // 35% -> 50% OFF on Delivery Fee for random 3 to 6 orders within 45 days
+      const ordersCnt = 3 + Math.floor(Math.random() * 4); // 3..6
+      const days = 45;
+      return {
+        reward_type: 'DELIVERY_50_OFF',
+        tag: 'DEL50',
+        emoji: '🛵',
+        title: `50% OFF Delivery Fee (${ordersCnt} Orders)`,
+        sub: `Next ${ordersCnt} orders within ${days} days • Auto-applies in Cart!`,
+        validity_days: days,
+        uses_total: ordersCnt,
+        uses_remaining: ordersCnt,
+        discount_amount: 0
+      };
+    } else {
+      // 15% -> MVV Wallet Cashback (Hotel Combo) random ₹50 to ₹100, claim max ₹50/order on ₹159+
+      const amt = 50 + Math.floor(Math.random() * 11) * 5; // 50, 55, 60, ..., 100
+      const days = 45;
+      return {
+        reward_type: 'WALLET_CASHBACK',
+        tag: 'WALLET',
+        emoji: '💰',
+        title: `₹${amt} MVV Wallet Cashback!`,
+        sub: `Credited to MVV Wallet • Max ₹${WALLET_MAX_PER_ORDER_RS}/order (Min ₹${WALLET_MIN_ORDER_RS})`,
+        validity_days: days,
+        uses_total: 1,
+        uses_remaining: 0,
+        discount_amount: amt
+      };
+    }
+  }
+
+  function openScratchCardModal(hotelId, hotelName, cycleNum, stampTarget = 6) {
+    const picked = pickWeightedScratchReward();
     const code = 'REW' + Math.floor(1000 + Math.random() * 9000);
     pendingScratchCtx = { hotel_id: hotelId, hotel_name: hotelName, cycle: cycleNum, code, ...picked, revealed: false };
     document.getElementById('scModalHotel').textContent = `🎁 ${displayEntityName(hotelName)}`;
     document.getElementById('scModalHint').textContent = 'Tap the gold card below to scratch & reveal your reward!';
+    const foilSpan = document.querySelector('#scFoilCover span');
+    if (foilSpan) foilSpan.textContent = `${stampTarget}/${stampTarget} Stamps Completed!`;
     document.getElementById('scWinEmoji').textContent = picked.emoji;
     document.getElementById('scWinTitle').textContent = picked.title;
-    document.getElementById('scWinSub').textContent = `Code: ${code} • Valid for ${REWARD_CLAIM_DAYS} days`;
+    document.getElementById('scWinSub').textContent = picked.sub;
     document.getElementById('scFoilCover')?.classList.remove('scratched');
-    document.getElementById('scDoneBtn')?.classList.add('hidden');
+    const doneBtn = document.getElementById('scDoneBtn');
+    if (doneBtn) {
+      doneBtn.classList.add('hidden');
+      doneBtn.textContent = picked.reward_type === 'WALLET_CASHBACK'
+        ? `✓ ₹${picked.discount_amount} Added to MVV Wallet (Auto-Applies on ₹${WALLET_MIN_ORDER_RS}+)`
+        : `✓ Saved to My Coupons (${picked.validity_days} Days • Auto-Applies)`;
+    }
     document.getElementById('scratchCardModal')?.classList.remove('hidden');
   }
 
-  function revealScratchReward() {
+  async function revealScratchReward() {
     if (!pendingScratchCtx || pendingScratchCtx.revealed) return;
     pendingScratchCtx.revealed = true;
+    const ctx = { ...pendingScratchCtx };
     document.getElementById('scFoilCover')?.classList.add('scratched');
     document.getElementById('scDoneBtn')?.classList.remove('hidden');
-    document.getElementById('scModalHint').textContent = `🎉 Congrats! Claim within ${REWARD_CLAIM_DAYS} days!`;
-    const list = getUnlockedStampRewards();
-    const expIso = new Date(Date.now() + REWARD_CLAIM_DAYS * 24 * 60 * 60 * 1000).toISOString();
-    list.unshift({
-      hotel_id: pendingScratchCtx.hotel_id,
-      hotel_name: pendingScratchCtx.hotel_name,
-      cycle: pendingScratchCtx.cycle,
-      code: pendingScratchCtx.code,
-      title: pendingScratchCtx.title,
-      emoji: pendingScratchCtx.emoji,
+    document.getElementById('scModalHint').textContent = ctx.reward_type === 'WALLET_CASHBACK'
+      ? `🎉 Congrats! ₹${ctx.discount_amount} added to MVV Wallet (Max ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+)!`
+      : `🎉 Congrats! Auto-applies in Cart for ${ctx.validity_days} days!`;
+
+    const expIso = new Date(Date.now() + Number(ctx.validity_days || 15) * 24 * 60 * 60 * 1000).toISOString();
+    const rewardObj = {
+      hotel_id: ctx.hotel_id,
+      hotel_name: ctx.hotel_name,
+      cycle: ctx.cycle,
+      code: ctx.code,
+      reward_type: ctx.reward_type,
+      tag: ctx.tag,
+      title: ctx.title,
+      emoji: ctx.emoji,
+      discount_amount: Number(ctx.discount_amount || 0),
+      uses_total: ctx.uses_total,
+      uses_remaining: ctx.uses_remaining,
+      validity_days: ctx.validity_days,
       unlocked_at: new Date().toISOString(),
-      expires_at: expIso
-    });
+      expires_at: expIso,
+      is_active: true
+    };
+
+    const list = getUnlockedStampRewards();
+    list.unshift(rewardObj);
     saveUnlockedStampRewards(list);
+
+    // Sync unlocked reward to Supabase + auto-credit MVV Wallet if 15% Wallet Cashback won!
+    if (customer?.id) {
+      try {
+        const { data: uRes, error: uErr } = await db.rpc('unlock_customer_reward_v1', {
+          p_customer_id: customer.id,
+          p_hotel_id: ctx.hotel_id,
+          p_hotel_name: ctx.hotel_name,
+          p_cycle: ctx.cycle,
+          p_code: ctx.code,
+          p_reward_type: ctx.reward_type,
+          p_title: ctx.title,
+          p_emoji: ctx.emoji,
+          p_discount_amount: Number(ctx.discount_amount || 0),
+          p_uses_total: ctx.uses_total,
+          p_validity_days: Number(ctx.validity_days || 15)
+        });
+        if (!uErr && uRes?.success && uRes?.new_wallet_balance != null) {
+          customerWalletBalance = Number(uRes.new_wallet_balance);
+          walletManualOptOut = false;
+          useMvvWallet = customerWalletBalance > 0;
+          syncWalletBadges();
+        } else if (ctx.reward_type === 'WALLET_CASHBACK' && ctx.discount_amount > 0) {
+          // Fallback direct credit via existing mvv_wallet_adjust RPC if unlock_customer_reward_v1 wasn't run yet
+          const { data: wRes } = await db.rpc('mvv_wallet_adjust', {
+            p_customer_id: customer.id,
+            p_amount: Number(ctx.discount_amount),
+            p_tx_type: 'CREDIT',
+            p_reason: `Scratch Reward (${ctx.hotel_name}) • ${ctx.code}`,
+            p_order_id: null
+          });
+          if (wRes?.success) {
+            customerWalletBalance = Number(wRes.new_balance || (customerWalletBalance + ctx.discount_amount));
+            walletManualOptOut = false;
+            useMvvWallet = true;
+            syncWalletBadges();
+          }
+        }
+      } catch (_) {}
+    }
+
     renderAccountHeroStats();
     renderRewardsHub();
+    if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
   }
 
   function closeScratchCardModal() {
@@ -8653,18 +9119,54 @@
         if (!rpcRes || !rpcRes.success) throw new Error(rpcRes?.error || 'Order verification failed');
         orderCode = rpcRes.order_code;
         verifiedTotal = rpcRes.customer_total;
+
+        // Apply auto-applied scratch reward savings (Platform Fee Pass / 50% Delivery Off) on server order record
+        const autoRewardsSaved = Number((bill.appliedAutoRewards || []).reduce((s, r) => s + Number(r.savedAmt || 0), 0).toFixed(2));
+        if (autoRewardsSaved > 0 && rpcRes.order_id && customer?.id) {
+          try {
+            const rewardCodesStr = [appliedCoupon?.code, ...(bill.appliedAutoRewards || []).map(r => r.code)].filter(Boolean).join('+');
+            const { data: adjRes } = await db.rpc('apply_order_reward_adjustments_v1', {
+              p_order_id: rpcRes.order_id,
+              p_customer_id: customer.id,
+              p_reward_codes: rewardCodesStr,
+              p_platform_fee: bill.platformFee,
+              p_delivery_fee: bill.deliveryFee,
+              p_delivery_gst: bill.deliveryGst,
+              p_extra_discount: bill.flatDiscount,
+              p_new_customer_total: bill.preWalletTotal
+            });
+            if (adjRes?.success && adjRes.customer_total != null) {
+              verifiedTotal = Number(adjRes.customer_total);
+            } else {
+              verifiedTotal = bill.preWalletTotal;
+            }
+          } catch (_) {
+            verifiedTotal = bill.preWalletTotal;
+          }
+        }
+
+        // Consume single/limited-use rewards (e.g., 50% OFF Delivery Fee 3-6 orders counter)
+        if ((bill.appliedAutoRewards || []).length) {
+          if (paymentMode === 'COD') {
+            await consumeAppliedRewardsOnOrder(bill.appliedAutoRewards);
+          } else {
+            window._mvvPendingUpiRewards = bill.appliedAutoRewards.map(r => ({ ...r }));
+          }
+        }
+
+        // Auto-debit MVV Wallet (capped at ₹50 on ₹159+ orders)
         if (bill.walletUsed > 0 && rpcRes.order_id && customer?.id) {
           try {
             const { data: wRes } = await db.rpc('mvv_wallet_adjust', {
               p_customer_id: customer.id,
               p_amount: bill.walletUsed,
               p_tx_type: 'DEBIT',
-              p_reason: `Used on Order ${orderCode}`,
+              p_reason: `Used on Order ${orderCode} (Max ₹${WALLET_MAX_PER_ORDER_RS}/order)`,
               p_order_id: rpcRes.order_id
             });
             if (wRes?.success) {
               customerWalletBalance = Number(wRes.new_balance || 0);
-              useMvvWallet = false;
+              useMvvWallet = customerWalletBalance > 0 && !walletManualOptOut;
               syncWalletBadges();
               if (verifiedTotal != null) {
                 verifiedTotal = Math.max(0, Number((Number(verifiedTotal) - bill.walletUsed).toFixed(2)));
@@ -8717,9 +9219,16 @@
         return;
       }
 
+      if (Array.isArray(window._mvvPendingUpiRewards) && window._mvvPendingUpiRewards.length) {
+        await consumeAppliedRewardsOnOrder(window._mvvPendingUpiRewards);
+        window._mvvPendingUpiRewards = [];
+      }
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
       appliedCoupon = null;
+      couponManualOptOut = false;
+      rewardPassManualOptOut.clear();
+      walletManualOptOut = false;
       clearLockedUpiMicroCents();
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
