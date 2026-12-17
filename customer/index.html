@@ -5241,9 +5241,10 @@
               ? `<span style="background:#16a34a; color:#fff; font-size:10px; font-weight:900; padding:3px 8px; border-radius:999px; flex-shrink:0;">✓ APPLIED</span>`
               : `<button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:11px; flex-shrink:0;" onclick="quickApplyCoupon('${esc(item.code)}')">${esc(appLang === 'te' ? 'అప్లై' : 'APPLY')}</button>`}
           </div>`).join('');
-        // Keep strip visible even when appliedBox is shown by placing it directly under coupon card
-        if (hasAnyApplied && entryBox.contains(strip)) {
-          document.getElementById('cartCouponCard')?.appendChild(strip);
+        // Always keep live offers strip directly under cartCouponCard so it stays visible whether applied or not
+        const cardEl = document.getElementById('cartCouponCard');
+        if (cardEl && strip.parentElement !== cardEl) {
+          cardEl.appendChild(strip);
         }
       } else {
         strip.classList.add('hidden');
@@ -5278,7 +5279,12 @@
       rewardPassManualOptOut.delete(unlockedRew.code);
       if (inp) inp.value = '';
       renderCartPage();
-      return toast(appLang === 'te' ? `🎉 రివార్డ్ ${unlockedRew.code} అప్లై అయింది!` : `🎉 Reward ${unlockedRew.code} applied!`);
+      const afterBill = getBillBreakdown();
+      const isAppliedNow = (afterBill.appliedAutoRewards || []).some(r => String(r.code || '').toUpperCase() === unlockedRew.code);
+      if (isAppliedNow) {
+        return toast(appLang === 'te' ? `🎉 రివార్డ్ ${unlockedRew.code} అప్లై అయింది!` : `🎉 Reward ${unlockedRew.code} applied!`);
+      }
+      return toast(appLang === 'te' ? `✓ ${unlockedRew.code} యాక్టివ్‌లో ఉంది` : `✓ ${unlockedRew.code} is active on eligible fees`);
     }
 
     // 2) Validate against DB coupons / customer_rewards via RPC
@@ -7111,9 +7117,11 @@
     }
     const coupRow = document.getElementById('billCouponRow');
     if (coupRow) {
-      if (appliedCoupon && bill.flatDiscount > 0) {
+      if (bill.flatDiscount > 0) {
+        const flatRew = (bill.appliedAutoRewards || []).find(r => r.reward_type === 'DISCOUNT_50' || r.tag === '50OFF');
+        const labelCode = [appliedCoupon?.code, flatRew?.code].filter(Boolean).join(' + ') || 'OFFER';
         coupRow.classList.remove('hidden');
-        document.getElementById('billCouponLabel').textContent = `Coupon (${appliedCoupon.code})`;
+        document.getElementById('billCouponLabel').textContent = `Coupon (${labelCode})`;
         document.getElementById('billCouponAmt').textContent = `-${inr(bill.flatDiscount)}`;
       } else {
         coupRow.classList.add('hidden');
@@ -7971,10 +7979,60 @@
   function getUnlockedRewardsStoreKey() {
     return 'mvv_stamp_rewards_' + (customer?.id || 'guest');
   }
+  function normalizeRewardRecord(r) {
+    if (!r || typeof r !== 'object') return r;
+    const out = { ...r };
+    if (out.code) out.code = String(out.code).trim().toUpperCase();
+    let rtype = String(out.reward_type || '').trim().toUpperCase();
+    let tag = String(out.tag || '').trim().toUpperCase();
+    const title = String(out.title || '');
+    if (!rtype) {
+      if (tag === 'NOFEE' || /platform\s*fee/i.test(title)) {
+        rtype = 'WAIVE_PLATFORM_FEE';
+        tag = tag || 'NOFEE';
+      } else if (tag === 'DEL50' || /50%\s*off.*delivery|delivery.*50%/i.test(title)) {
+        rtype = 'DELIVERY_50_OFF';
+        tag = tag || 'DEL50';
+      } else if (tag === 'FREEDEL' || /free\s*delivery/i.test(title)) {
+        rtype = 'FREE_DELIVERY';
+        tag = tag || 'FREEDEL';
+      } else if (tag === 'WALLET' || /wallet/i.test(title)) {
+        rtype = 'WALLET_CASHBACK';
+        tag = tag || 'WALLET';
+      } else if (tag === '50OFF' || /50%\s*off/i.test(title)) {
+        rtype = 'DISCOUNT_50';
+        tag = tag || '50OFF';
+      }
+    }
+    if (!tag) {
+      if (rtype === 'WAIVE_PLATFORM_FEE') tag = 'NOFEE';
+      else if (rtype === 'DELIVERY_50_OFF') tag = 'DEL50';
+      else if (rtype === 'FREE_DELIVERY') tag = 'FREEDEL';
+      else if (rtype === 'WALLET_CASHBACK') tag = 'WALLET';
+      else if (rtype === 'DISCOUNT_50') tag = '50OFF';
+    }
+    out.reward_type = rtype;
+    out.tag = tag;
+    if (rtype === 'DISCOUNT_50' && (!out.discount_amount || Number(out.discount_amount) <= 0)) {
+      const m = title.match(/₹\s*(\d+)/);
+      out.discount_amount = m ? Number(m[1]) : 75;
+    }
+    if (out.is_active === undefined) out.is_active = true;
+    return out;
+  }
+
   function getUnlockedStampRewards() {
     try {
       const arr = JSON.parse(localStorage.getItem(getUnlockedRewardsStoreKey()) || '[]');
-      return Array.isArray(arr) ? arr : [];
+      if (!Array.isArray(arr)) return [];
+      let migrated = false;
+      const normalized = arr.map(r => {
+        const n = normalizeRewardRecord(r);
+        if (r && n && (!r.reward_type && n.reward_type)) migrated = true;
+        return n;
+      });
+      if (migrated) saveUnlockedStampRewards(normalized);
+      return normalized;
     } catch (_) { return []; }
   }
   function saveUnlockedStampRewards(arr) {
