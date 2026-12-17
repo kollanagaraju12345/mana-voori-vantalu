@@ -172,11 +172,11 @@
     /* Forms & Inputs */
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
       font-size: 14.5px; background: #fff; color: var(--dark); transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12); }
 
     /* Premium Buttons */
     .btn {
@@ -611,7 +611,6 @@
     .hs-row.danger .hs-row-ico { background: #fee2e2 !important; border-color: #fecaca !important; }
     .hs-row.danger .hs-row-title { color: var(--red) !important; }
 
-
     /* ===== GOLDEN VIP 7TH-ORDER LOYALTY REWARD THEME ===== */
     .card.golden-vip-order {
       position: relative;
@@ -676,6 +675,57 @@
       font-size: 11.5px; font-weight: 900; color: #15803d; margin-top: 1px;
     }
 
+    /* ===== IN-APP ADMIN SUPPORT CHAT UI ===== */
+    .sup-fullscreen {
+      position: fixed; inset: 0; z-index: 126;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sup-chat-body {
+      flex: 1; overflow-y: auto; padding: 14px;
+      max-width: 680px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .sup-msg-list {
+      flex: 1; display: flex; flex-direction: column; gap: 8px;
+      overflow-y: auto; padding: 4px 2px 10px;
+    }
+    .sup-bubble {
+      max-width: 82%; padding: 10px 13px; border-radius: 14px;
+      font-size: 13.5px; line-height: 1.45; word-wrap: break-word;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .sup-bubble.me {
+      align-self: flex-end; background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; border-bottom-right-radius: 4px;
+    }
+    .sup-bubble.admin {
+      align-self: flex-start; background: #fff; color: var(--dark);
+      border: 1px solid #e2e8f0; border-bottom-left-radius: 4px;
+    }
+    .sup-bubble-meta {
+      font-size: 10px; opacity: 0.78; margin-top: 4px; text-align: right; font-weight: 700;
+    }
+    .sup-quick-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none;
+    }
+    .sup-quick-chips::-webkit-scrollbar { display: none; }
+    .sup-chip {
+      white-space: nowrap; background: #fff7ed; color: #9a3412;
+      border: 1px solid #fdba74; padding: 6px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .sup-composer-bar {
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      flex-shrink: 0;
+    }
+    .sup-composer-inner {
+      max-width: 680px; margin: 0 auto; display: flex; gap: 8px; align-items: center;
+    }
+    .sup-composer-inner input {
+      flex: 1; padding: 10px 12px; border-radius: 11px; font-size: 13.5px;
+    }
   </style>
 </head>
 <body>
@@ -860,7 +910,7 @@
     </p>
     <div style="display:grid; gap:8px; margin-top:14px;">
       <button type="button" class="btn btn-primary btn-block" data-i18n="btn_refresh_appr" onclick="checkHotelApproval()">↻ Refresh Approval Status</button>
-      <button type="button" class="btn btn-green btn-block" data-i18n="btn_notify_admin" onclick="notifyAdminHotelWhatsApp()">📲 Notify Admin on WhatsApp</button>
+      <button type="button" class="btn btn-green btn-block" data-i18n="btn_notify_admin" onclick="openHotelSupportChat('Hotel Approval Request')">💬 Chat with Admin Support</button>
       <button type="button" class="btn btn-outline btn-block" data-i18n="btn_logout" onclick="logoutHotel()">Logout</button>
     </div>
   </div>
@@ -1018,6 +1068,38 @@
   </div>
 </div>
 
+<!-- IN-APP LIVE ADMIN SUPPORT CHAT OVERLAY -->
+<div id="hotelSupportModal" class="sup-fullscreen hidden">
+  <div class="hp-subview-hdr">
+    <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelSupportChat()" data-i18n="btn_back">← Back</button>
+    <div class="hp-subview-title" id="hsSupTitle" data-i18n="sup_title">💬 Admin Support Chat</div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="refreshHotelSupportChat()">↻</button>
+  </div>
+  <div class="sup-chat-body">
+    <div class="card" style="padding:10px 12px; margin-bottom:0; background:#fff7ed; border-color:#fed7aa;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+        <strong style="font-size:12.5px; color:#9a3412;" id="hsSupTopicBadge">Support Topic</strong>
+        <span class="badge b-green" id="hsSupStatusBadge">LIVE</span>
+      </div>
+      <div style="font-size:11.5px; color:#7c2d12; margin-top:3px;" data-i18n="sup_banner_sub">
+        Direct chat with Mana Voori Vantalu Admin Support. Replies appear right here in real time.
+      </div>
+    </div>
+    <div class="sup-msg-list" id="hsSupMessages"></div>
+    <div class="sup-quick-chips" id="hsSupQuickChips">
+      <button type="button" class="sup-chip" onclick="sendHotelSupportQuick('Hi Admin, please update my Stamp target / min order / reward split rules.')">🎟️ Update Loyalty Split</button>
+      <button type="button" class="sup-chip" onclick="sendHotelSupportQuick('Hi Admin, please verify and approve my hotel profile.')">✅ Approval Query</button>
+      <button type="button" class="sup-chip" onclick="sendHotelSupportQuick('Hi Admin, I have a question about my payout settlement.')">💰 Payout Query</button>
+    </div>
+  </div>
+  <div class="sup-composer-bar">
+    <form class="sup-composer-inner" onsubmit="sendHotelSupportMessage(event)">
+      <input type="text" id="hsSupInput" maxlength="600" placeholder="Type your message to Admin..." data-i18n-ph="sup_input_ph" required />
+      <button type="submit" class="btn btn-primary btn-sm" id="hsSupSendBtn" style="padding:10px 15px;" data-i18n="sup_send">Send ➤</button>
+    </form>
+  </div>
+</div>
+
 <!-- LEVEL 1: FULL-SCREEN SLIDE-IN HOTEL PROFILE & SETTINGS HUB -->
 <div id="hpProfileBackdrop" class="hp-profile-backdrop hidden" onclick="closeHotelProfileHub()"></div>
 <div id="hpProfileSheet" class="hp-profile-sheet hidden">
@@ -1137,6 +1219,17 @@
 
     <div class="hs-group-lbl" data-i18n="grp_acc_app">Security &amp; App</div>
     <div class="hs-group-card">
+      <div class="hs-row" onclick="openHotelSupportChat('Hotel Partner Support')">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#f0fdf4; border-color:#86efac;">💬</div>
+          <div>
+            <div class="hs-row-title" data-i18n="set_support_title">Admin Support Chat</div>
+            <div class="hs-row-sub" data-i18n="set_support_sub">Chat directly with Mana Voori Vantalu Admin</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev">›</span></div>
+      </div>
+
       <div class="hs-row" onclick="openChangePinModal(false)">
         <div class="hs-row-left">
           <div class="hs-row-ico" style="background:#eff6ff; border-color:#bfdbfe;">🔑</div>
@@ -1258,9 +1351,9 @@
       </div>
       <div class="card" style="background:#f8fafc;">
         <div style="font-size:12.5px; color:#334155; line-height:1.5;" data-i18n="loy_admin_note">
-          💡 Want to adjust your stamp target, min order, or reward split? Tap below to message Admin on WhatsApp.
+          💡 Want to adjust your stamp target, min order, or reward split? Tap below to chat directly with Admin Support.
         </div>
-        <button type="button" class="btn btn-green btn-block btn-sm" style="margin-top:10px;" onclick="requestLoyaltyChangeWhatsApp()" data-i18n="loy_wa_btn">📲 Contact Admin on WhatsApp</button>
+        <button type="button" class="btn btn-green btn-block btn-sm" style="margin-top:10px;" onclick="openHotelSupportChat('Loyalty & Split Rules')" data-i18n="loy_support_btn">💬 Chat with Admin Support</button>
       </div>
     </div>
 
@@ -1443,7 +1536,6 @@
   const APP_NAME = "Mana Voori Vantalu";
   const SUPABASE_URL = "https://hhnayyaiilzbhmkzrcio.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_LeNLU-slAmaXxSHgh6dc-Q_Rasfq4Yh";
-  const ADMIN_WHATSAPP = "919346930149";
 
   const MENU_CATEGORIES = [
     "Biryani", "Main Course", "Starters", "Rice", "Tiffins",
@@ -1495,6 +1587,7 @@
     setHotelToken('');
     persistHotelSession(null);
     closeHotelProfileHub(true);
+    closeHotelSupportChat();
     ['changePinModal', 'editMenuModal', 'rejectOrderModal', 'hotelConfirmModal', 'mpinResetModal', 'hotelInvoicePreviewModal'].forEach(id => {
       document.getElementById(id)?.classList.add('hidden');
     });
@@ -1531,8 +1624,8 @@
       pend_badge_wait: '⏳ Waiting for Admin Approval', pend_badge_rej: '❌ Application Rejected',
       pend_title_wait: 'Waiting for Admin Approval', pend_title_rej: '{name} — Rejected',
       pend_desc_wait: 'Hi {name}, your hotel & FSSAI details are submitted. Once the admin approves, tap Refresh to open your Kitchen Dashboard!',
-      pend_desc_rej: 'Your FSSAI or hotel details could not be verified. Please contact the admin on WhatsApp.',
-      btn_refresh_appr: '↻ Refresh Approval Status', btn_notify_admin: '📲 Notify Admin on WhatsApp', btn_logout: 'Logout',
+      pend_desc_rej: 'Your FSSAI or hotel details could not be verified. Please contact Admin Support Chat below.',
+      btn_refresh_appr: '↻ Refresh Approval Status', btn_notify_admin: '💬 Chat with Admin Support', btn_logout: 'Logout',
       cp_badge: '🔑 Private MPIN Security', cp_title_default: 'Set New Kitchen MPIN', cp_title_forced: '⚠️ Set Your Private Kitchen MPIN', cp_title_change: '🔑 Change Kitchen MPIN',
       cp_desc: 'Enter your temporary / current 4-digit MPIN and set your own private 4-digit MPIN.',
       lbl_cp_old: 'Current / Temporary 4-Digit MPIN *', lbl_cp_new: 'New Private 4-Digit MPIN *', lbl_cp_conf: 'Re-enter New 4-Digit MPIN *',
@@ -1549,6 +1642,17 @@
       gv_zero_from_app: '✅ Zero Commission from Mana Voori Vantalu on this order',
       gv_split_detail: 'Reward Share: Your Share {h} • MVV Share {p}',
       gv_tally_title: '👑 {n} Golden Loyalty Reward Order(s) Delivered',
+      sup_title: '💬 Admin Support Chat',
+      sup_banner_sub: 'Direct chat with Mana Voori Vantalu Admin Support. Replies appear right here in real time.',
+      sup_input_ph: 'Type your message to Admin...',
+      sup_send: 'Send ➤',
+      sup_empty: 'No messages yet. Type below or tap a quick option to message Admin Support.',
+      sup_sending: 'Sending...',
+      sup_sent_toast: 'Message sent to Admin Support ✓',
+      set_support_title: 'Admin Support Chat',
+      set_support_sub: 'Chat directly with Mana Voori Vantalu Admin',
+      loy_admin_note: '💡 Want to adjust your stamp target, min order, or reward split? Tap below to chat directly with Admin Support.',
+      loy_support_btn: '💬 Chat with Admin Support',
 
       word_open: 'OPEN', word_closed: 'CLOSED', word_on: 'ON', word_off: 'OFF',
       word_active: 'ACTIVE', word_paused: 'PAUSED', word_stamps: 'Stamps', word_orders: 'Orders', word_days: 'Days',
@@ -1590,8 +1694,6 @@
       grp_media_loy: 'Storefront & Loyalty', grp_rep_fb: 'Reports & Feedback', grp_acc_app: 'Security & App',
       loy_row_title: '6-Stamp Loyalty & Split Rules', loy_card_title: '🎟️ 6-Stamp Loyalty & Split',
       loy_card_desc: 'Repeat customers collect stamps on eligible orders from your hotel and unlock a reward coupon. On reward orders, commission & cost split follow these agreed rules:',
-      loy_admin_note: '💡 Want to adjust your stamp target, min order, or reward split? Tap below to message Admin on WhatsApp.',
-      loy_wa_btn: '📲 Contact Admin on WhatsApp',
       reward_ord_title: '🎟️ Loyalty / Coupon Order', reward_zero_comm: '✨ 0% COMMISSION',
       photos_tap_sub: 'Tap to view, upload or delete your hotel card slider photos',
       set_ratings_title: 'Customer Ratings & Reviews', set_ratings_sub: 'View food ratings and customer feedback',
@@ -1666,8 +1768,8 @@
       pend_badge_wait: '⏳ అడ్మిన్ ఆమోదం కోసం వేచి ఉంది', pend_badge_rej: '❌ దరఖాస్తు తిరస్కరించబడింది',
       pend_title_wait: 'అడ్మిన్ ఆమోదం కోసం వేచి ఉంది', pend_title_rej: '{name} — తిరస్కరించబడింది',
       pend_desc_wait: 'నమస్కారం {name}, మీ హోటల్ & ఎఫ్ఎస్ఎస్ఏఐ వివరాలు సమర్పించబడ్డాయి. అడ్మిన్ ఆమోదించిన వెంటనే రిఫ్రెష్ నొక్కండి!',
-      pend_desc_rej: 'మీ ఎఫ్ఎస్ఎస్ఏఐ లేదా హోటల్ వివరాలు ధృవీకరించబడలేదు. దయచేసి వాట్సాప్ లో అడ్మిన్‌ను సంప్రదించండి.',
-      btn_refresh_appr: '↻ ఆమోద స్థితి రిఫ్రెష్ చేయండి', btn_notify_admin: '📲 వాట్సాప్ లో అడ్మిన్‌కు తెలపండి', btn_logout: 'లాగౌట్',
+      pend_desc_rej: 'మీ ఎఫ్ఎస్ఎస్ఏఐ లేదా హోటల్ వివరాలు ధృవీకరించబడలేదు. దయచేసి కింద ఉన్న అడ్మిన్ సపోర్ట్ చాట్‌లో సంప్రదించండి.',
+      btn_refresh_appr: '↻ ఆమోద స్థితి రిఫ్రెష్ చేయండి', btn_notify_admin: '💬 అడ్మిన్ సపోర్ట్‌తో చాట్ చేయండి', btn_logout: 'లాగౌట్',
       cp_badge: '🔑 ప్రైవేట్ ఎంపిన్ భద్రత', cp_title_default: 'కొత్త కిచెన్ ఎంపిన్ సెట్ చేయండి', cp_title_forced: '⚠️ మీ ప్రైవేట్ కిచెన్ ఎంపిన్ సెట్ చేయండి', cp_title_change: '🔑 కిచెన్ ఎంపిన్ మార్చండి',
       cp_desc: 'మీ తాత్కాలిక / ప్రస్తుత 4 అంకెల ఎంపిన్ ఇచ్చి, మీ సొంత ప్రైవేట్ 4 అంకెల ఎంపిన్ సెట్ చేసుకోండి.',
       lbl_cp_old: 'ప్రస్తుత / తాత్కాలిక 4 అంకెల ఎంపిన్ *', lbl_cp_new: 'కొత్త ప్రైవేట్ 4 అంకెల ఎంపిన్ *', lbl_cp_conf: 'కొత్త 4 అంకెల ఎంపిన్ మళ్లీ నమోదు చేయండి *',
@@ -1684,6 +1786,17 @@
       gv_zero_from_app: '✅ మన ఊరి వంటలు యాప్ నుండి ఈ ఆర్డర్‌పై 0% కమిషన్',
       gv_split_detail: 'రివార్డ్ వాటా: మీ వాటా {h} • యాప్ వాటా {p}',
       gv_tally_title: '👑 {n} గోల్డెన్ లాయల్టీ రివార్డ్ ఆర్డర్(లు) డెలివరీ అయ్యాయి',
+      sup_title: '💬 అడ్మిన్ సపోర్ట్ చాట్',
+      sup_banner_sub: 'మన ఊరి వంటలు అడ్మిన్ సపోర్ట్‌తో నేరుగా చాట్ చేయండి. రిప్లైలు ఇక్కడే లైవ్‌లో వస్తాయి.',
+      sup_input_ph: 'అడ్మిన్‌కు మీ మెసేజ్ టైప్ చేయండి...',
+      sup_send: 'పంపు ➤',
+      sup_empty: 'ఇంకా మెసేజ్‌లు లేవు. కింద టైప్ చేసి లేదా క్విక్ ఆప్షన్ నొక్కి అడ్మిన్ సపోర్ట్‌కు మెసేజ్ పంపండి.',
+      sup_sending: 'పంపుతోంది...',
+      sup_sent_toast: 'అడ్మిన్ సపోర్ట్‌కు మెసేజ్ పంపబడింది ✓',
+      set_support_title: 'అడ్మిన్ సపోర్ట్ చాట్',
+      set_support_sub: 'మన ఊరి వంటలు అడ్మిన్‌తో నేరుగా చాట్ చేయండి',
+      loy_admin_note: '💡 స్టాంప్ టార్గెట్, మినిమమ్ ఆర్డర్ లేదా రివార్డ్ స్ప్లిట్ మార్చుకోవాలంటే కింద అడ్మిన్ సపోర్ట్‌తో నేరుగా చాట్ చేయండి.',
+      loy_support_btn: '💬 అడ్మిన్ సపోర్ట్‌తో చాట్ చేయండి',
 
       word_open: 'ఓపెన్', word_closed: 'క్లోజ్', word_on: 'ఆన్', word_off: 'ఆఫ్',
       word_active: 'యాక్టివ్', word_paused: 'ఆపివేయబడింది', word_stamps: 'స్టాంపులు', word_orders: 'ఆర్డర్లు', word_days: 'రోజులు',
@@ -1725,8 +1838,6 @@
       grp_media_loy: 'స్టోర్ & లాయల్టీ', grp_rep_fb: 'రిపోర్ట్స్ & ఫీడ్‌బ్యాక్', grp_acc_app: 'భద్రత & యాప్',
       loy_row_title: '6-స్టాంప్ లాయల్టీ & స్ప్లిట్ రూల్స్', loy_card_title: '🎟️ 6-స్టాంప్ లాయల్టీ & స్ప్లిట్',
       loy_card_desc: 'మీ హోటల్‌లో ఆర్డర్ చేసే రెగ్యులర్ కస్టమర్లకు స్టాంపులు యాడ్ అయి రివార్డ్ కూపన్ అన్‌లాక్ అవుతుంది. రివార్డ్ ఆర్డర్లపై కమిషన్ & కాస్ట్ స్ప్లిట్ ఈ రూల్స్ ప్రకారం ఉంటాయి:',
-      loy_admin_note: '💡 స్టాంప్ టార్గెట్, మినిమమ్ ఆర్డర్ లేదా రివార్డ్ స్ప్లిట్ మార్చుకోవాలంటే కింద అడ్మిన్‌కు వాట్సాప్ చేయండి.',
-      loy_wa_btn: '📲 అడ్మిన్‌కు వాట్సాప్ చేయండి',
       reward_ord_title: '🎟️ లాయల్టీ / కూపన్ ఆర్డర్', reward_zero_comm: '✨ 0% కమిషన్',
       photos_tap_sub: 'హోటల్ స్లైడర్ ఫోటోలు చూడటానికి, అప్‌లోడ్ లేదా డిలీట్ చేయడానికి ట్యాప్ చేయండి',
       set_ratings_title: 'కస్టమర్ రేటింగ్స్ & రివ్యూలు', set_ratings_sub: 'ఫుడ్ రేటింగ్స్ మరియు కస్టమర్ ఫీడ్‌బ్యాక్ చూడండి',
@@ -1920,8 +2031,10 @@
     document.getElementById('langBtnAuth').classList.toggle('hidden', screenId === 'appView');
   }
 
-  // Loyalty Config Helper (reads from Supabase hotel row with sensible defaults)
+  // Loyalty Config Helper (reads from Supabase hotel row with custom share % support)
   function getHotelLoyaltyInfo(h) {
+    const hPct = h?.hotel_share_pct != null ? Number(h.hotel_share_pct) : (h?.reward_split === 'HOTEL_100' ? 100 : (h?.reward_split === 'PLATFORM_100' ? 0 : 50));
+    const mPct = h?.mvv_share_pct != null ? Number(h.mvv_share_pct) : Number((100 - hPct).toFixed(2));
     return {
       stamp_enabled: h?.stamp_enabled !== undefined ? Boolean(h.stamp_enabled) : true,
       stamp_target: Number(h?.stamp_target || 6),
@@ -1931,10 +2044,18 @@
       reward_cap: Number(h?.reward_cap || 75),
       reward_type: h?.reward_type || 'DISCOUNT_50',
       reward_split: h?.reward_split || 'SPLIT_50_50',
+      hotel_share_pct: hPct,
+      mvv_share_pct: mPct,
       zero_comm_on_reward: h?.zero_comm_on_reward !== undefined ? Boolean(h.zero_comm_on_reward) : true
     };
   }
-  function getSplitLabel(code) {
+  function getSplitLabel(code, hObj = currentHotel) {
+    const loy = getHotelLoyaltyInfo(hObj);
+    if (code === 'CUSTOM_PCT' || (loy.hotel_share_pct !== 50 && loy.hotel_share_pct !== 100 && loy.hotel_share_pct !== 0)) {
+      return LANG === 'te'
+        ? `${loy.hotel_share_pct}% హోటల్ / ${loy.mvv_share_pct}% MVV`
+        : `${loy.hotel_share_pct}% Hotel / ${loy.mvv_share_pct}% MVV`;
+    }
     if (code === 'HOTEL_100') return LANG === 'te' ? '100% హోటల్' : '100% Hotel Funded';
     if (code === 'PLATFORM_100') return LANG === 'te' ? '100% మన ఊరి వంటలు' : '100% MVV Funded';
     return LANG === 'te' ? '50% హోటల్ / 50% MVV' : '50/50 Split (Hotel & MVV)';
@@ -1945,7 +2066,6 @@
     return LANG === 'te' ? `50% తగ్గింపు (గరిష్టంగా ₹${cap})` : `50% OFF (Up to ₹${cap})`;
   }
 
-  // STRICT 7TH-ORDER LOYALTY REWARD CHECK (Excludes normal coupons like TRAIL, rounding & CANCELLED orders)
   function isLoyaltyRewardOrder(o) {
     if (!o || o.status === 'CANCELLED') return false;
     if (o.is_reward_order === true || Boolean(o.reward_id) || Boolean(o.loyalty_reward_id)) return true;
@@ -1973,10 +2093,8 @@
     const splitTxt = getSplitLabel(loy.reward_split);
     let shareLine = splitTxt;
     if (discAmt > 0) {
-      let hShare = 0, pShare = 0;
-      if (loy.reward_split === 'HOTEL_100') { hShare = discAmt; pShare = 0; }
-      else if (loy.reward_split === 'PLATFORM_100') { hShare = 0; pShare = discAmt; }
-      else { hShare = Number((discAmt / 2).toFixed(2)); pShare = Number((discAmt - hShare).toFixed(2)); }
+      const hShare = Number((discAmt * (loy.hotel_share_pct / 100)).toFixed(2));
+      const pShare = Number((discAmt - hShare).toFixed(2));
       shareLine = `${splitTxt} • ${t('gv_split_detail', { h: inr(hShare), p: inr(pShare) })}`;
     }
     const showZero = Number(o.shop_commission_amt || 0) === 0 || Boolean(loy.zero_comm_on_reward);
@@ -2263,9 +2381,150 @@
     if (data.approval_status === 'APPROVED') { toast(t('toast_approved')); routeHotelState(data); }
     else { renderPendingScreen(data); toast(t('toast_still_pending')); }
   }
-  function notifyAdminHotelWhatsApp() {
-    const msg = encodeURIComponent(`🍽️ *New Hotel Partner Approval Request*\nHotel: ${currentHotel?.name || ''}\nPhone: ${currentHotel?.phone || ''}\nFSSAI: ${currentHotel?.fssai_number || ''}`);
-    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+
+  // ===================== IN-APP ADMIN SUPPORT CHAT =====================
+  let activeHotelSupportChatId = null;
+  let activeHotelSupportTopic = 'Hotel Partner Support';
+  let hotelSupportChannel = null;
+
+  async function openHotelSupportChat(topic = 'Hotel Partner Support') {
+    if (!currentHotel?.phone) return toast('Please login first');
+    activeHotelSupportTopic = topic || 'Hotel Partner Support';
+    document.getElementById('hsSupTopicBadge').textContent = `🍽️ ${currentHotel.name || 'Hotel'} • ${activeHotelSupportTopic}`;
+    document.getElementById('hsSupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">Loading chat...</div>`;
+    document.getElementById('hotelSupportModal').classList.remove('hidden');
+    await loadOrInitHotelSupportChat();
+    subscribeHotelSupportRealtime();
+  }
+
+  function closeHotelSupportChat() {
+    document.getElementById('hotelSupportModal')?.classList.add('hidden');
+    if (hotelSupportChannel) {
+      try { db.removeChannel(hotelSupportChannel); } catch (_) {}
+      hotelSupportChannel = null;
+    }
+  }
+
+  async function refreshHotelSupportChat() {
+    await loadOrInitHotelSupportChat();
+  }
+
+  async function loadOrInitHotelSupportChat() {
+    if (!currentHotel?.phone) return;
+    try {
+      const { data: chats, error } = await db
+        .from('support_chats')
+        .select('*')
+        .eq('customer_phone', String(currentHotel.phone))
+        .eq('status', 'OPEN')
+        .order('updated_at', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      if (chats && chats.length > 0) {
+        activeHotelSupportChatId = chats[0].id;
+        document.getElementById('hsSupStatusBadge').textContent = 'OPEN';
+        await loadHotelSupportMessages(activeHotelSupportChatId);
+      } else {
+        activeHotelSupportChatId = null;
+        document.getElementById('hsSupStatusBadge').textContent = 'NEW';
+        document.getElementById('hsSupMessages').innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('sup_empty'))}</div>`;
+      }
+    } catch (err) {
+      document.getElementById('hsSupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">${esc(t('err_prefix') + (err?.message || err))}</div>`;
+    }
+  }
+
+  async function loadHotelSupportMessages(chatId) {
+    if (!chatId) return;
+    const box = document.getElementById('hsSupMessages');
+    const { data, error } = await db
+      .from('support_messages')
+      .select('*')
+      .eq('chat_id', chatId)
+      .order('created_at', { ascending: true });
+    if (error) return;
+    const rows = data || [];
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('sup_empty'))}</div>`;
+      return;
+    }
+    box.innerHTML = rows.map(m => {
+      const isAdmin = String(m.sender_role || '').toUpperCase() === 'ADMIN';
+      return `<div class="sup-bubble ${isAdmin ? 'admin' : 'me'}">
+        <div>${esc(m.message || '')}</div>
+        <div class="sup-bubble-meta">${isAdmin ? 'Admin' : 'You'} • ${fmtTime(m.created_at)}</div>
+      </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function subscribeHotelSupportRealtime() {
+    if (hotelSupportChannel) {
+      try { db.removeChannel(hotelSupportChannel); } catch (_) {}
+    }
+    hotelSupportChannel = db.channel('hotel-support-' + String(currentHotel?.id || 'guest'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages' }, (payload) => {
+        if (activeHotelSupportChatId && payload?.new?.chat_id === activeHotelSupportChatId) {
+          loadHotelSupportMessages(activeHotelSupportChatId);
+        }
+      })
+      .subscribe();
+  }
+
+  function sendHotelSupportQuick(text) {
+    const inp = document.getElementById('hsSupInput');
+    if (inp) { inp.value = text; sendHotelSupportMessage(null); }
+  }
+
+  async function sendHotelSupportMessage(e) {
+    if (e) e.preventDefault();
+    const inp = document.getElementById('hsSupInput');
+    const btn = document.getElementById('hsSupSendBtn');
+    const msg = (inp?.value || '').trim();
+    if (!msg || !currentHotel?.phone) return;
+
+    if (btn) { btn.disabled = true; btn.textContent = t('sup_sending'); }
+    try {
+      const nowIso = new Date().toISOString();
+      if (!activeHotelSupportChatId) {
+        const { data: created, error: cErr } = await db
+          .from('support_chats')
+          .insert([{
+            customer_name: `🍽️ ${currentHotel.name || 'Hotel'} (Partner)`,
+            customer_phone: String(currentHotel.phone),
+            issue_category: activeHotelSupportTopic || 'Hotel Partner Support',
+            status: 'OPEN',
+            last_message: msg,
+            unread_admin: 1,
+            updated_at: nowIso
+          }])
+          .select('id')
+          .single();
+        if (cErr || !created?.id) throw (cErr || new Error('Could not start support chat'));
+        activeHotelSupportChatId = created.id;
+        document.getElementById('hsSupStatusBadge').textContent = 'OPEN';
+      } else {
+        await db
+          .from('support_chats')
+          .update({ last_message: msg, status: 'OPEN', unread_admin: 1, updated_at: nowIso })
+          .eq('id', activeHotelSupportChatId);
+      }
+
+      const { error: mErr } = await db.from('support_messages').insert([{
+        chat_id: activeHotelSupportChatId,
+        sender_role: 'CUSTOMER',
+        message: msg
+      }]);
+      if (mErr) throw mErr;
+
+      inp.value = '';
+      await loadHotelSupportMessages(activeHotelSupportChatId);
+      toast(t('sup_sent_toast'));
+    } catch (err) {
+      toast(t('err_prefix') + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = t('sup_send'); }
+    }
   }
 
   let cpForced = false;
@@ -2493,11 +2752,6 @@
       [LANG === 'te' ? 'రివార్డ్ ఆర్డర్ కమిషన్' : 'Commission on Reward Order', loy.zero_comm_on_reward ? t('reward_zero_comm') : `${currentHotel.commission_pct ?? 5}%`]
     ];
     box.innerHTML = rows.map(([k, v]) => `<div class="loy-rule-row"><span class="loy-rule-lbl">${esc(k)}</span><span class="loy-rule-val">${esc(v)}</span></div>`).join('');
-  }
-
-  function requestLoyaltyChangeWhatsApp() {
-    const msg = encodeURIComponent(`Hi Admin, na hotel "${currentHotel?.name || ''}" 6-Stamp Loyalty / Cost Split rules gurinchi matladali.`);
-    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
   }
 
   // LIVE ORDERS
@@ -3094,7 +3348,6 @@
   }
   function downloadMonthlyTaxBill() { if (cachedMonthlyBill) openBillPrintWindow(cachedMonthlyBill); }
 
-
   function populateHotelProfileForm() {
     if (!currentHotel) return;
     const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
@@ -3148,7 +3401,6 @@
         throw new Error(t('update_failed') + 'not found');
       }
 
-      // Refresh from DB if available, otherwise update session directly
       const { data: freshMe } = await db.rpc('hotel_me');
       if (freshMe && freshMe.id) {
         persistHotelSession({ ...freshMe, email: freshMe.email || email, gst_number: freshMe.gst_number || gstNo || null });
