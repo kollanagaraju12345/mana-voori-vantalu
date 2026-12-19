@@ -10,12 +10,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f3f5f9;
+      --bg: #f6f8f4;
       --card: #ffffff;
-      --dark: #0f172a;
-      --primary: #ea580c;
-      --primary-dark: #c2410c;
-      --primary-soft: #fff7ed;
+      --dark: #182214;
+      --olive-deep: #2c4a16;
+      --olive: #48701d;
+      --olive-mid: #558225;
+      --olive-soft: #eef5e6;
+      --lime: #a3e635;
+      --primary: #48701d;
+      --primary-dark: #345413;
+      --accent-orange: #ea580c;
       --green: #16a34a;
       --green-soft: #dcfce7;
       --red: #dc2626;
@@ -23,461 +28,948 @@
       --blue: #2563eb;
       --blue-soft: #dbeafe;
       --amber: #d97706;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 18px;
-      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.045);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-      --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+      --muted: #6b7866;
+      --border: #e5ece0;
+      --radius: 20px;
+      --shadow-sm: 0 3px 14px rgba(24, 34, 20, 0.05);
+      --shadow-md: 0 10px 28px rgba(24, 34, 20, 0.09);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--dark); padding-bottom: 0; overflow-x: hidden; }
-    #appView { padding-bottom: 94px; }
+    #appView { padding-bottom: 92px; min-height: 100vh; background: var(--bg); }
 
-    /* Smooth Native-Feel Animations */
-    @keyframes mvvViewFadeSlide {
-      0% { opacity: 0; transform: translateY(10px); }
+    @keyframes mvvFadeSlideUp {
+      0% { opacity: 0; transform: translateY(12px); }
       100% { opacity: 1; transform: translateY(0); }
     }
     @keyframes mvvModalPop {
       0% { opacity: 0; transform: translateY(20px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes riderScootFloat {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(-1deg); }
+    @keyframes mvvScootBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
-    @keyframes speedDash {
+    @keyframes mvvSpeedDash {
       0% { opacity: 0.25; transform: translateX(6px); }
-      50% { opacity: 0.9; transform: translateX(-2px); }
+      50% { opacity: 0.95; transform: translateX(-3px); }
       100% { opacity: 0.25; transform: translateX(6px); }
     }
-
-    /* Auth / Onboarding Screens */
-    .auth-screen {
-      min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 18px;
-      background: radial-gradient(circle at top right, #431407 0%, #1c100a 45%, #090d16 100%);
-    }
-    .login-box {
-      width: 100%; max-width: 420px; background: #fff; padding: 26px 22px; border-radius: 24px;
-      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.38); border: 1px solid rgba(251, 191, 36, 0.22);
-      animation: mvvModalPop 0.32s var(--ease-slide) both;
-    }
-    .brand-pill {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
-      color: #9a3412; background: linear-gradient(135deg, #fff7ed, #fef3c7); border: 1px solid #fdba74;
-      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
-    }
-    .login-box h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.35px; margin-bottom: 5px; color: var(--dark); }
-    .login-box p.sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.48; }
-
-    .phone-wrap {
-      display: flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 13px;
-      overflow: hidden; background: #f8fafc; transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
-    }
-    .phone-wrap:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3.5px rgba(234, 88, 12, 0.13); }
-    .phone-prefix {
-      padding: 12px 13px; font-size: 15px; font-weight: 800; color: #334155;
-      background: #f1f5f9; border-right: 1px solid #e2e8f0; user-select: none;
-    }
-    .phone-wrap input {
-      border: none !important; border-radius: 0 !important; background: transparent !important;
-      font-size: 16px; font-weight: 700; letter-spacing: 0.5px; padding: 12px; box-shadow: none !important;
-    }
-    .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .pin-box {
-      height: 54px; text-align: center; font-size: 22px !important; font-weight: 800;
-      border: 1.5px solid #cbd5e1 !important; border-radius: 13px !important; background: #f8fafc !important;
-      transition: all 0.18s ease; padding: 0 !important;
-    }
-    .pin-box:focus {
-      border-color: var(--primary) !important; background: #fff !important;
-      box-shadow: 0 0 0 3.5px rgba(234, 88, 12, 0.13); transform: translateY(-1px);
+    @keyframes splashPulse {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+      40% { transform: scale(1.2); opacity: 1; }
     }
 
-    .join-cta-box {
-      margin-top: 16px; padding: 13px 14px; border-radius: 15px;
-      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%); border: 1.5px dashed #fb923c;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .login-footer {
-      margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
-      display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 6px;
-    }
+    .mvv-speed-line { animation: mvvSpeedDash 1.1s ease-in-out infinite; }
 
-    /* KYC Upload Cards */
-    .kyc-item {
-      border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 12px 13px;
-      margin-bottom: 10px; background: #f8fafc; transition: all 0.18s ease;
-    }
-    .kyc-item.done { border-color: var(--green); background: #f0fdf4; border-style: solid; }
-    .kyc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .kyc-title { font-size: 13px; font-weight: 800; color: var(--dark); }
-    .kyc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .kyc-preview {
-      margin-top: 9px; width: 100%; max-height: 124px; object-fit: cover;
-      border-radius: 10px; border: 1px solid #cbd5e1; display: none;
-    }
-
-    /* Insurance Progress Banner */
-    .ins-card {
-      position: relative; overflow: hidden;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #2563eb 100%);
-      color: #fff; border-radius: 18px; padding: 15px 16px; margin-bottom: 14px;
-      box-shadow: 0 10px 24px rgba(30, 58, 138, 0.22);
-      border: 1px solid rgba(147, 197, 253, 0.25);
-    }
-    .ins-card::after {
-      content: ""; position: absolute; top: -36px; right: -28px;
-      width: 120px; height: 120px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(96, 165, 250, 0.3) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .ins-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
-    .ins-badge {
-      background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
-    .ins-bar-bg {
-      position: relative; z-index: 2; height: 9px; background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px; overflow: hidden; margin: 8px 0;
-    }
-    .ins-bar-fill {
-      height: 100%; background: linear-gradient(90deg, #4ade80, #22c55e);
-      border-radius: 999px; transition: width 0.45s var(--ease-slide);
-    }
-    .ins-note { position: relative; z-index: 2; font-size: 12px; line-height: 1.48; color: #dbeafe; }
-
-    /* Polished Sticky Frosted Header */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      color: var(--dark); padding: 12px 15px 11px;
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-      display: flex; flex-direction: column; gap: 9px;
-    }
-    .hdr-brand { display: flex; align-items: center; gap: 11px; width: 100%; }
-    .hdr-logo {
-      width: 44px; height: 44px; border-radius: 14px;
-      background: linear-gradient(135deg, #f97316, #c2410c); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
-      flex-shrink: 0; box-shadow: 0 6px 14px rgba(234, 88, 12, 0.28);
-    }
-    .hdr-title { min-width: 0; }
-    .hdr-title h2 { font-size: 17.5px; font-weight: 900; letter-spacing: -0.25px; line-height: 1.15; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hdr-title span { display: block; font-size: 12px; color: var(--green); font-weight: 700; margin-top: 2px; white-space: nowrap; }
-    .hdr-btns { display: flex; justify-content: flex-end; align-items: center; gap: 7px; width: 100%; flex-wrap: wrap; }
-    .btn-dark-sm {
-      background: #f1f5f9; color: var(--dark); border: 1px solid #e2e8f0;
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
-      white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .btn-dark-sm:active { transform: scale(0.95); }
-    .btn-dark-sm.sound-on { background: var(--green-soft); color: #166534; border-color: #86efac; }
-    .btn-dark-sm.exit-chip { background: #fff7ed; color: var(--primary-dark); border-color: #fdba74; }
-
-    .auth-lang-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-    .lang-chip {
-      background: var(--dark); color: #fff; border: none; padding: 7px 13px; border-radius: 999px;
-      font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
-      transition: transform 0.12s ease;
-    }
-    .lang-chip:active { transform: scale(0.95); }
-
-    /* Duty Online/Offline Bar */
-    .duty-bar {
-      background: #fff; border-bottom: 1px solid var(--border); padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-    .duty-txt { font-size: 13px; font-weight: 800; letter-spacing: -0.1px; }
-    .switch { position: relative; display: inline-block; width: 54px; height: 30px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 999px; transition: 0.22s ease;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 24px; width: 24px; left: 3px; bottom: 3px;
-      background: #fff; border-radius: 50%; transition: 0.22s var(--ease-slide);
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2);
-    }
-    input:checked + .slider { background: linear-gradient(135deg, #22c55e, #16a34a); }
-    input:checked + .slider:before { transform: translateX(24px); }
-
-    main { max-width: 720px; margin: 0 auto; padding: 15px 14px; }
-
-    /* Form Controls */
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    input, select {
-      width: 100%; padding: 11px 13px; border: 1.5px solid #cbd5e1; border-radius: 12px;
-      font-size: 14.5px; background: #fff; color: var(--dark);
-      transition: border-color 0.16s, box-shadow 0.16s;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12); }
-
-    /* Tactile Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 12px 15px; border-radius: 13px; border: none; font-size: 14px; font-weight: 800;
-      cursor: pointer; text-decoration: none;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 5px 14px rgba(234, 88, 12, 0.26); }
-    .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 5px 14px rgba(22, 163, 74, 0.24); }
-    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 5px 14px rgba(37, 99, 235, 0.22); }
-    .btn-dark { background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff; }
-    .btn-outline { background: #fff; color: var(--dark); border: 1.5px solid #cbd5e1; }
-    .btn-sm { padding: 9px 12px; font-size: 12.5px; border-radius: 10px; }
-    .btn-block { width: 100%; }
-
-    /* Elevated Rounded Cards & Badges */
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; margin-bottom: 13px; box-shadow: var(--shadow-sm);
-    }
-    .card.ready-highlight { border: 2px solid var(--green); box-shadow: 0 8px 22px rgba(22, 163, 74, 0.12); }
-    .card.new-pool-card {
-      border: 2px solid var(--primary); background: linear-gradient(180deg, #fffaf5 0%, #ffffff 100%);
-      animation: glow 1.5s infinite alternate;
-    }
-    @keyframes glow { from { box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12); } to { box-shadow: 0 8px 24px rgba(234, 88, 12, 0.34); } }
-
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.2px; }
-    .b-orange { background: #ffedd5; color: #9a3412; }
-    .b-green { background: #dcfce7; color: #166534; }
-    .b-red { background: #fee2e2; color: #991b1b; }
-    .b-blue { background: #dbeafe; color: #1e40af; }
-    .b-amber { background: #fef3c7; color: #92400e; }
-
-    .leg-box {
-      border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 13px; margin-bottom: 10px;
-      background: #f8fafc;
-    }
-    .leg-box.drop { background: #f1f5f9; border-color: #cbd5e1; }
-    .leg-tag {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
-      color: var(--muted); margin-bottom: 4px;
-    }
-    .leg-name { font-size: 15px; font-weight: 800; margin-bottom: 3px; color: var(--dark); }
-    .leg-addr { font-size: 13px; color: #334155; line-height: 1.45; margin-bottom: 10px; }
-    .leg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    .cash-banner {
-      padding: 12px 14px; border-radius: 13px; margin-bottom: 11px;
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 13.5px; font-weight: 800;
-    }
-    .cash-banner.cod { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
-    .cash-banner.upi { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; }
-    .cash-banner.upi-paid { background: #dcfce7; border: 1.5px solid #4ade80; color: #166534; }
-
-    .items-strip {
-      background: #fff7ed; border: 1px solid #fed7aa; border-radius: 11px;
-      padding: 9px 12px; font-size: 12.5px; color: #7c2d12; margin-bottom: 11px; font-weight: 700; line-height: 1.45;
-    }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 13px; }
-    .kpi {
-      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px;
-      box-shadow: var(--shadow-sm);
-    }
-    .kpi .lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; }
-    .kpi .val { font-size: 21px; font-weight: 900; margin-top: 5px; letter-spacing: -0.3px; }
-
-    .verdict-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 15px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
-    }
-    .verdict-card .big { font-size: 22px; font-weight: 900; margin-top: 4px; letter-spacing: -0.3px; }
-
-    /* Modal with Smooth Pop */
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(3px);
-      display: flex; align-items: center; justify-content: center; padding: 18px;
-    }
-    .modal-card {
-      width: 100%; max-width: 396px; background: #fff; border-radius: 22px; padding: 22px 20px;
-      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35);
-      animation: mvvModalPop 0.26s var(--ease-slide) both;
-    }
-
-    /* Settings Tab Cards */
-    .settings-item {
-      background: #fff; border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 15px; margin-bottom: 10px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: var(--shadow-sm); transition: background 0.15s, transform 0.12s ease;
-    }
-    .settings-item:active { background: #f8fafc; transform: scale(0.99); }
-    .settings-item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .settings-ico {
-      width: 42px; height: 42px; border-radius: 13px; background: #fff7ed; border: 1px solid #fed7aa;
-      display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0;
-    }
-    .settings-title { font-size: 14.5px; font-weight: 800; color: var(--dark); line-height: 1.25; }
-    .settings-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
-    .settings-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .settings-chevron {
-      width: 26px; height: 26px; border-radius: 50%; background: #f1f5f9;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px; color: var(--muted); font-weight: 800;
-    }
-
-    /* Sleek Frosted Bottom Nav with Active Indicator */
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .nav-btn {
-      background: none; border: none; padding: 10px 4px 11px; font-size: 11.5px; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 700;
-      position: relative; transition: color 0.18s ease;
-    }
-    .nav-btn span.ico { font-size: 19px; transition: transform 0.2s var(--ease-slide); }
-    .nav-btn.active { color: var(--primary-dark); }
-    .nav-btn.active span.ico { transform: translateY(-2px) scale(1.08); }
-    .nav-btn.active::after {
-      content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px;
-      border-radius: 0 0 999px 999px; background: linear-gradient(90deg, #f59e0b, #ea580c);
-    }
-    .nav-badge {
-      position: absolute; top: 5px; right: 22%; background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
-    }
-
-    #toast {
-      position: fixed; top: 116px; left: 50%; transform: translateX(-50%); z-index: 120;
-      background: #0f172a; color: #fff; border: 1px solid rgba(251, 191, 36, 0.32);
-      padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; display: none; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-      max-width: 92vw; text-align: center; line-height: 1.35;
-    }
-    .hidden { display: none !important; }
-    .tab-view { display: none; }
-    .tab-view.active { display: block; animation: mvvViewFadeSlide 0.26s var(--ease-slide) both; }
-    .empty-msg { text-align: center; padding: 34px 18px; color: var(--muted); font-size: 14px; }
-
-    /* Rider Brand Splash Screen (Illustrated Mascot + Smooth Fade) */
+    /* ================= SPLASH SCREEN (CLEAN WHITE FOODIE STYLE) ================= */
     #riderSplashScreen {
       position: fixed;
       inset: 0;
       z-index: 300;
-      background: radial-gradient(circle at 50% 28%, #ea580c 0%, #9a3412 42%, #0f172a 100%);
-      color: #ffffff;
+      background: #ffffff;
+      color: var(--olive-deep);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 28px;
       text-align: center;
       opacity: 1;
       visibility: visible;
-      transition: opacity 0.45s var(--ease-slide), visibility 0.45s var(--ease-slide), transform 0.45s var(--ease-slide);
+      transition: opacity 0.48s var(--ease-out), visibility 0.48s var(--ease-out), transform 0.48s var(--ease-out);
     }
     #riderSplashScreen.splash-fade-out {
       opacity: 0;
       visibility: hidden;
-      transform: scale(1.03);
+      transform: scale(1.04);
       pointer-events: none;
     }
-    .splash-mascot-stage {
-      position: relative;
-      width: 144px;
-      height: 144px;
-      border-radius: 36px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 237, 213, 0.08));
-      border: 1.5px solid rgba(255, 237, 213, 0.38);
+    .splash-mascot-wrap {
+      width: 210px;
+      height: 186px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      margin-bottom: 20px;
-      backdrop-filter: blur(8px);
+      color: #65a30d;
+      margin-bottom: 10px;
+      animation: mvvScootBob 2s ease-in-out infinite;
     }
-    .splash-mascot-svg {
-      width: 112px;
-      height: 112px;
-      animation: riderScootFloat 2.1s ease-in-out infinite;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.25));
-    }
-    .splash-speed-line {
-      animation: speedDash 1.15s ease-in-out infinite;
+    .splash-mascot-wrap svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 12px 22px rgba(72, 112, 29, 0.16));
     }
     .splash-brand-title {
-      font-size: 27px;
+      font-size: 30px;
       font-weight: 900;
-      letter-spacing: -0.4px;
-      line-height: 1.2;
-      margin-bottom: 10px;
-      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.26);
+      letter-spacing: -0.6px;
+      line-height: 1.15;
+      color: var(--olive-deep);
+      margin-bottom: 6px;
+    }
+    .splash-brand-title::after {
+      content: ".";
+      color: #84cc16;
     }
     .splash-partner-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(253, 186, 116, 0.55);
-      color: #ffedd5;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      padding: 7px 18px;
-      border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.1px;
     }
     .splash-loader-dots {
       display: inline-flex;
       gap: 7px;
-      margin-top: 24px;
+      margin-top: 26px;
     }
     .splash-loader-dots span {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--olive);
       animation: splashPulse 1.1s infinite ease-in-out;
     }
     .splash-loader-dots span:nth-child(2) { animation-delay: 0.18s; }
     .splash-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
-    @keyframes splashPulse {
-      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
-      40% { transform: scale(1.18); opacity: 1; }
+
+    /* ================= AUTH SCREENS (GREEN HERO + WHITE SHEET) ================= */
+    .auth-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      max-width: 520px;
+      margin: 0 auto;
     }
+    @media (min-width: 540px) {
+      body { background: #e8eee3; }
+      .auth-screen { box-shadow: 0 20px 60px rgba(24, 34, 20, 0.14); }
+    }
+
+    .auth-hero {
+      position: relative;
+      background: linear-gradient(150deg, #2b4915 0%, #42691b 58%, #548024 100%);
+      color: #ffffff;
+      padding: 18px 20px 44px;
+      overflow: hidden;
+    }
+    .auth-hero::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -30px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(163, 230, 53, 0.24) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-hero-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .auth-hero-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .auth-hero-copy { flex: 1; min-width: 0; }
+    .auth-hero-brand {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .auth-hero-brand span.dot { color: #bef264; }
+    .auth-hero-tagline {
+      font-size: 12.5px;
+      color: #dcfce7;
+      line-height: 1.45;
+      opacity: 0.92;
+      max-width: 195px;
+    }
+    .auth-hero-art {
+      width: 142px;
+      height: 126px;
+      flex-shrink: 0;
+      color: #bef264;
+      animation: mvvScootBob 2.4s ease-in-out infinite;
+    }
+    .auth-hero-art svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+    }
+
+    .auth-sheet {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      background: #ffffff;
+      border-radius: 30px 30px 0 0;
+      margin-top: -26px;
+      padding: 26px 22px 30px;
+      animation: mvvFadeSlideUp 0.3s var(--ease-out) both;
+    }
+    .auth-sheet h1 {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.45px;
+      color: var(--dark);
+      margin-bottom: 5px;
+    }
+    .auth-sheet p.sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #365314;
+      background: #ecfccb;
+      border: 1px solid #bef264;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .auth-hero .brand-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #ecfccb;
+      margin-bottom: 0;
+    }
+
+    .lang-chip {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .lang-chip:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.28); }
+
+    .phone-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #e2e8df;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f9faf8;
+      transition: all 0.18s ease;
+    }
+    .phone-wrap:focus-within {
+      border-color: var(--olive);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(72, 112, 29, 0.12);
+    }
+    .phone-prefix {
+      padding: 14px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--olive-deep);
+      background: #eff4eb;
+      border-right: 1px solid #e2e8df;
+      user-select: none;
+    }
+    .phone-wrap input {
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 14px 13px;
+      box-shadow: none !important;
+    }
+
+    .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    .pin-box {
+      height: 56px;
+      text-align: center;
+      font-size: 22px !important;
+      font-weight: 800;
+      border: 1.5px solid #e2e8df !important;
+      border-radius: 16px !important;
+      background: #f9faf8 !important;
+      transition: all 0.18s ease;
+      padding: 0 !important;
+    }
+    .pin-box:focus {
+      border-color: var(--olive) !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 0 4px rgba(72, 112, 29, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e5ece0;
+    }
+
+    .join-cta-box {
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: #f8fbf5;
+      border: 1.5px solid #d9e8cb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .login-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #eef2ec;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* KYC Upload Cards */
+    .kyc-item {
+      border: 1.5px dashed #cbd5c5;
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      background: #f9fbf8;
+      transition: all 0.18s ease;
+    }
+    .kyc-item.done { border-color: var(--olive); background: #f2f9eb; border-style: solid; }
+    .kyc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kyc-title { font-size: 13px; font-weight: 800; color: var(--dark); }
+    .kyc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kyc-preview {
+      margin-top: 9px;
+      width: 100%;
+      max-height: 124px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #d9e4d2;
+      display: none;
+    }
+
+    /* ================= DASHBOARD CURVED FOREST-GREEN HEADER ================= */
+    .dash-top-hero {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(150deg, #2b4a15 0%, #446c1c 62%, #527e22 100%);
+      color: #ffffff;
+      border-radius: 0 0 28px 28px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 10px 26px rgba(43, 74, 21, 0.22);
+    }
+    header {
+      background: transparent;
+      color: #ffffff;
+      padding: 0;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+    .hdr-brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .hdr-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      backdrop-filter: blur(6px);
+    }
+    .hdr-title { min-width: 0; }
+    .hdr-title h2 {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.25px;
+      line-height: 1.15;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-title span {
+      display: block;
+      font-size: 12px;
+      color: #d9f99d;
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-dark-sm {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(6px);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-dark-sm:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.28); }
+    .btn-dark-sm.sound-on {
+      background: rgba(190, 242, 100, 0.22);
+      border-color: rgba(190, 242, 100, 0.55);
+      color: #ecfccb;
+    }
+    .btn-dark-sm.exit-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+    @media (max-width: 390px) {
+      #soundLbl { display: none; }
+    }
+
+    /* Floating White Duty Pill inside Curved Green Header (Foodie Search Bar Style) */
+    .duty-bar {
+      background: #ffffff;
+      color: var(--dark);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.13);
+    }
+    .duty-txt { font-size: 12.5px; font-weight: 800; color: var(--dark); letter-spacing: -0.1px; }
+    .switch { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 999px; transition: 0.22s ease;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.22s var(--ease-out);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+    }
+    input:checked + .slider { background: linear-gradient(135deg, #65a30d, #3f6212); }
+    input:checked + .slider:before { transform: translateX(24px); }
+
+    main { max-width: 720px; margin: 0 auto; padding: 16px 15px; }
+
+    /* ================= PROMO / INSURANCE BANNER (FOODIE HERO BANNER STYLE) ================= */
+    .ins-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #274412 0%, #446c1c 58%, #5e8f27 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 16px 17px;
+      margin-bottom: 15px;
+      box-shadow: 0 12px 26px rgba(45, 75, 22, 0.2);
+      border: 1px solid rgba(190, 242, 100, 0.24);
+    }
+    .ins-card::after {
+      content: "";
+      position: absolute;
+      top: -36px;
+      right: -28px;
+      width: 135px;
+      height: 135px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(190, 242, 100, 0.28) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .ins-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ins-badge {
+      background: #fef08a;
+      color: #365314;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .ins-bar-bg {
+      position: relative;
+      z-index: 2;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 9px 0;
+    }
+    .ins-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #bef264, #fde047);
+      border-radius: 999px;
+      transition: width 0.45s var(--ease-out);
+    }
+    .ins-note {
+      position: relative;
+      z-index: 2;
+      font-size: 12px;
+      line-height: 1.48;
+      color: #ecfccb;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: #364133; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #e2e8df;
+      border-radius: 15px;
+      font-size: 14.5px;
+      background: #f9faf8;
+      color: var(--dark);
+      transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--olive);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(72, 112, 29, 0.12);
+    }
+
+    /* Foodie Pill-Rounded Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #527e22, #3c6015);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(60, 96, 21, 0.26);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+      box-shadow: 0 7px 16px rgba(21, 128, 61, 0.24);
+    }
+    .btn-blue {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22);
+    }
+    .btn-dark {
+      background: linear-gradient(135deg, #253b14, #14220a);
+      color: #ffffff;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--dark);
+      border: 1.5px solid #dce5d6;
+    }
+    .btn-sm { padding: 9px 13px; font-size: 12.5px; border-radius: 12px; }
+    .btn-block { width: 100%; }
+
+    /* Clean Rounded Cards & Badges */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card.ready-highlight {
+      border: 2px solid var(--olive);
+      box-shadow: 0 8px 22px rgba(72, 112, 29, 0.14);
+    }
+    .card.new-pool-card {
+      border: 2px solid #ea580c;
+      background: linear-gradient(180deg, #fffaf5 0%, #ffffff 100%);
+      animation: glow 1.5s infinite alternate;
+    }
+    @keyframes glow {
+      from { box-shadow: 0 4px 14px rgba(234, 88, 12, 0.14); }
+      to { box-shadow: 0 10px 26px rgba(234, 88, 12, 0.34); }
+    }
+
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+    .b-green { background: #ecfccb; color: #365314; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+
+    .leg-box {
+      border: 1px solid #e6ede2;
+      border-radius: 15px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      background: #f9fbf7;
+    }
+    .leg-box.drop { background: #f3f7f0; border-color: #d6e3cd; }
+    .leg-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--olive);
+      margin-bottom: 4px;
+    }
+    .leg-name { font-size: 15px; font-weight: 800; margin-bottom: 3px; color: var(--dark); }
+    .leg-addr { font-size: 13px; color: #3c4a38; line-height: 1.45; margin-bottom: 10px; }
+    .leg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .cash-banner {
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .cash-banner.cod { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+    .cash-banner.upi { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; }
+    .cash-banner.upi-paid { background: #ecfccb; border: 1.5px solid #84cc16; color: #365314; }
+
+    .items-strip {
+      background: #f7fae9;
+      border: 1px solid #d9f99d;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: #365314;
+      margin-bottom: 11px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* Tally KPI Grid & Verdict Card */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 13px; }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi .lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; }
+    .kpi .val { font-size: 22px; font-weight: 900; margin-top: 6px; letter-spacing: -0.35px; color: var(--dark); }
+
+    .verdict-card {
+      background: linear-gradient(135deg, #233c10 0%, #3d6319 100%);
+      border: 1px solid rgba(190, 242, 100, 0.28);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 17px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 26px rgba(35, 60, 16, 0.22);
+    }
+    .verdict-card .big { font-size: 23px; font-weight: 900; margin-top: 4px; letter-spacing: -0.35px; }
+
+    /* Modal with Smooth Pop */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(20, 32, 14, 0.68);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 54px rgba(15, 23, 10, 0.34);
+      animation: mvvModalPop 0.26s var(--ease-out) both;
+    }
+
+    /* Settings List (Clean Foodie Profile Style) */
+    .section-hdr {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+    .settings-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s, transform 0.12s ease;
+    }
+    .settings-item:active { background: #f6faf2; transform: scale(0.99); }
+    .settings-item-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .settings-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--olive-soft);
+      color: var(--olive);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .settings-title { font-size: 14.5px; font-weight: 800; color: var(--dark); line-height: 1.25; }
+    .settings-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .settings-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .settings-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f2f6ef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--olive-deep);
+      font-weight: 800;
+    }
+
+    /* Clean Foodie Bottom Navigation Bar (Minimal Crisp SVG Icons) */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #e7eee2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      box-shadow: 0 -6px 24px rgba(24, 34, 20, 0.06);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 10px 4px 11px;
+      font-size: 11px;
+      color: #8c9888;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      position: relative;
+      transition: color 0.18s ease;
+    }
+    .nav-btn span.ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      transition: transform 0.2s var(--ease-out);
+    }
+    .nav-btn span.ico svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-btn.active { color: var(--olive); font-weight: 800; }
+    .nav-btn.active span.ico { transform: translateY(-2px); }
+    .nav-btn.active span.ico svg { stroke-width: 2.3; }
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 26%;
+      right: 26%;
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      background: var(--olive);
+    }
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: 24%;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+    }
+
+    #toast {
+      position: fixed;
+      top: 124px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #1f3510;
+      color: #ffffff;
+      border: 1px solid rgba(190, 242, 100, 0.4);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      box-shadow: 0 12px 26px rgba(20, 34, 10, 0.3);
+      max-width: 92vw;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .hidden { display: none !important; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: mvvFadeSlideUp 0.26s var(--ease-out) both; }
+    .empty-msg { text-align: center; padding: 30px 18px; color: var(--muted); font-size: 14px; }
+    .empty-art {
+      width: 112px;
+      height: 98px;
+      margin: 0 auto 8px;
+      color: #84cc16;
+    }
+    .empty-art svg { width: 100%; height: 100%; }
 
     /* Mandatory Terms Consent Checkbox */
     .consent-row {
-      display: flex; align-items: flex-start; gap: 9px;
-      background: #f8fafc; border: 1.5px solid #e2e8f0;
-      border-radius: 12px; padding: 10px 12px; margin: 12px 0 14px;
-      font-size: 12px; line-height: 1.48; color: #334155;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: #f7faf4;
+      border: 1.5px solid #dce6d5;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin: 12px 0 15px;
+      font-size: 12px;
+      line-height: 1.48;
+      color: #364133;
     }
     .consent-row input[type="checkbox"] {
-      width: 18px; height: 18px; margin-top: 1px; accent-color: var(--primary);
-      flex-shrink: 0; cursor: pointer;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: var(--olive);
+      flex-shrink: 0;
+      cursor: pointer;
     }
     .inapp-link {
-      color: var(--primary); font-weight: 800; text-decoration: underline; cursor: pointer;
+      color: var(--olive);
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
     }
 
     /* 15-Day Inactive / Blocked Contact Admin Box */
     .blocked-contact-box {
-      margin-top: 14px; padding: 13px; border-radius: 13px;
-      background: #fef2f2; border: 1.5px solid #fca5a5;
-      color: #991b1b; font-size: 12.5px; line-height: 1.48;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 15px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      font-size: 12.5px;
+      line-height: 1.48;
     }
     .blocked-contact-box strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
 
@@ -575,38 +1067,58 @@
 
 <div id="toast"></div>
 
-<!-- RIDER BRAND SPLASH SCREEN -->
+<!-- RIDER BRAND SPLASH SCREEN (CLEAN WHITE FOODIE STYLE) -->
 <div id="riderSplashScreen" aria-hidden="true">
-  <div class="splash-mascot-stage">
-    <svg class="splash-mascot-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <!-- Motion speed lines -->
-      <line class="splash-speed-line" x1="10" y1="62" x2="24" y2="62" stroke="#FDBA74" stroke-width="3" stroke-linecap="round"/>
-      <line class="splash-speed-line" x1="6" y1="72" x2="20" y2="72" stroke="#FED7AA" stroke-width="2.5" stroke-linecap="round"/>
-      <!-- Ground shadow -->
-      <ellipse cx="64" cy="100" rx="38" ry="6" fill="#0F172A" fill-opacity="0.32"/>
-      <!-- Delivery hot box -->
-      <rect x="24" y="45" width="24" height="22" rx="6" fill="#FFF7ED" stroke="#EA580C" stroke-width="2.5"/>
-      <rect x="24" y="51" width="24" height="4" fill="#EA580C"/>
-      <circle cx="36" cy="60" r="3" fill="#16A34A"/>
-      <!-- Scooter body -->
-      <path d="M28 78 C28 69 36 67 48 67 L69 67 L79 47 L89 47" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M30 78 L66 78 C74 78 82 72 86 64 L92 64 C95 64 98 67 98 72 L98 78 L30 78 Z" fill="#FFFFFF"/>
-      <path d="M46 67 L66 67 L63 75 L46 75 Z" fill="#F97316"/>
-      <!-- Headlight -->
-      <circle cx="91" cy="52" r="4.5" fill="#FEF08A" stroke="#FFFFFF" stroke-width="2"/>
-      <!-- Rider torso & arms -->
-      <path d="M55 46 C55 39 67 39 69 47 L73 63 L54 63 Z" fill="#F97316" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M67 49 L81 48" stroke="#FDBA74" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Rider helmet -->
-      <circle cx="62" cy="31" r="11" fill="#FFFFFF"/>
-      <path d="M62 20 C69 20 73 25 73 31 L63 31 C63 26 62 20 62 20 Z" fill="#0F172A"/>
-      <path d="M51 31 C51 24 56 19 63 19 C69 19 73 23 73 29" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
-      <!-- Wheels -->
-      <circle cx="38" cy="86" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
-      <circle cx="38" cy="86" r="4" fill="#FDBA74"/>
-      <circle cx="88" cy="86" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
-      <circle cx="88" cy="86" r="4" fill="#FDBA74"/>
-    </svg>
+  <div class="splash-mascot-wrap">
+    <svg viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Soft sage halo -->
+  <circle cx="92" cy="82" r="64" fill="currentColor" fill-opacity="0.12"/>
+  <!-- Speed lines -->
+  <line class="mvv-speed-line" x1="16" y1="90" x2="36" y2="90" stroke="#84CC16" stroke-width="3.5" stroke-linecap="round"/>
+  <line class="mvv-speed-line" x1="10" y1="102" x2="30" y2="102" stroke="#A3E635" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="94" cy="140" rx="56" ry="8" fill="#1A2E05" fill-opacity="0.16"/>
+  <!-- Rear delivery hot box -->
+  <rect x="33" y="64" width="38" height="33" rx="8" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.5"/>
+  <rect x="33" y="64" width="38" height="10" rx="4" fill="#65A30D"/>
+  <circle cx="52" cy="84" r="6" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M49 84.5 L51.3 86.8 L55.5 82" stroke="#3F6212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rear wheel -->
+  <circle cx="56" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="56" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="56" cy="122" r="3" fill="#1F2937"/>
+  <!-- Front wheel -->
+  <circle cx="132" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="132" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="132" cy="122" r="3" fill="#1F2937"/>
+  <!-- Scooter frame & floorboard -->
+  <path d="M42 114 C42 100 52 96 68 96 L102 96 L116 68 L130 68" stroke="#3F6212" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 115 L103 115 C115 115 123 106 128 95 L138 95 C144 95 148 100 148 107 L148 115 L40 115 Z" fill="#65A30D"/>
+  <path d="M44 103 C50 96 63 95 75 96 L101 96 L97 109 L44 109 Z" fill="#84CC16"/>
+  <!-- Scooter seat -->
+  <rect x="67" y="88" width="28" height="9" rx="4.5" fill="#1E293B"/>
+  <!-- Headlight & front shield -->
+  <path d="M114 70 L127 70 L135 95 L122 95 Z" fill="#4D7C0F"/>
+  <circle cx="133" cy="75" r="6" fill="#FEF08A" stroke="#3F6212" stroke-width="2.2"/>
+  <path d="M140 73 L152 69 M141 77 L153 79" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Rider legs -->
+  <path d="M84 93 L103 95 L106 112" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rider jacket & torso -->
+  <path d="M77 62 C77 53 94 53 97 63 L102 89 L76 89 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M86 60 L90 88" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Rider arm gripping handle -->
+  <path d="M93 67 L115 68" stroke="#65A30D" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="117" cy="68" r="4" fill="#FDBA74"/>
+  <!-- Rider face & helmet -->
+  <circle cx="89" cy="43" r="14" fill="#FDBA74"/>
+  <!-- Smile & eye -->
+  <circle cx="95" cy="43" r="1.6" fill="#1E293B"/>
+  <path d="M93 48 Q96 50.5 99 48" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Helmet dome + visor -->
+  <path d="M74 42 C74 31 82 25 91 25 C100 25 106 31 106 39 L84 39 C81 39 78 41 77 45 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2"/>
+  <path d="M94 34 L109 36 C109 39 106 41 101 41 L93 40 Z" fill="#1E293B"/>
+  <path d="M83 29 C88 27 94 28 98 31" stroke="#BEF264" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
   </div>
   <div class="splash-brand-title" data-i18n="appName">Mana Voori Vantalu</div>
   <div class="splash-partner-pill" data-i18n="welcomePartnerPill">🤝 Welcome Partner</div>
@@ -626,11 +1138,71 @@
   </div>
 </div>
 
-<!-- 1. LOGIN SCREEN -->
+<!-- 1. LOGIN SCREEN (FOODIE GREEN HERO + WHITE SHEET) -->
 <section id="loginView" class="auth-screen">
-  <div class="login-box">
-    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
-    <div class="brand-pill" data-i18n="brandLogin">🍲 Mana Voori Vantalu • Welcome Partner</div>
+  <div class="auth-hero">
+    <div class="auth-hero-top">
+      <div class="brand-pill" data-i18n="brandLogin">🍲 Mana Voori Vantalu • Welcome Partner</div>
+      <button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand"><span data-i18n="appName">Mana Voori Vantalu</span><span class="dot">.</span></div>
+        <div class="auth-hero-tagline" data-i18n="loginSub">Start your duty with your registered 10-digit mobile number &amp; 4-digit MPIN.</div>
+      </div>
+      <div class="auth-hero-art"><svg viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Soft sage halo -->
+  <circle cx="92" cy="82" r="64" fill="currentColor" fill-opacity="0.12"/>
+  <!-- Speed lines -->
+  <line class="mvv-speed-line" x1="16" y1="90" x2="36" y2="90" stroke="#84CC16" stroke-width="3.5" stroke-linecap="round"/>
+  <line class="mvv-speed-line" x1="10" y1="102" x2="30" y2="102" stroke="#A3E635" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="94" cy="140" rx="56" ry="8" fill="#1A2E05" fill-opacity="0.16"/>
+  <!-- Rear delivery hot box -->
+  <rect x="33" y="64" width="38" height="33" rx="8" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.5"/>
+  <rect x="33" y="64" width="38" height="10" rx="4" fill="#65A30D"/>
+  <circle cx="52" cy="84" r="6" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M49 84.5 L51.3 86.8 L55.5 82" stroke="#3F6212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rear wheel -->
+  <circle cx="56" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="56" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="56" cy="122" r="3" fill="#1F2937"/>
+  <!-- Front wheel -->
+  <circle cx="132" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="132" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="132" cy="122" r="3" fill="#1F2937"/>
+  <!-- Scooter frame & floorboard -->
+  <path d="M42 114 C42 100 52 96 68 96 L102 96 L116 68 L130 68" stroke="#3F6212" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 115 L103 115 C115 115 123 106 128 95 L138 95 C144 95 148 100 148 107 L148 115 L40 115 Z" fill="#65A30D"/>
+  <path d="M44 103 C50 96 63 95 75 96 L101 96 L97 109 L44 109 Z" fill="#84CC16"/>
+  <!-- Scooter seat -->
+  <rect x="67" y="88" width="28" height="9" rx="4.5" fill="#1E293B"/>
+  <!-- Headlight & front shield -->
+  <path d="M114 70 L127 70 L135 95 L122 95 Z" fill="#4D7C0F"/>
+  <circle cx="133" cy="75" r="6" fill="#FEF08A" stroke="#3F6212" stroke-width="2.2"/>
+  <path d="M140 73 L152 69 M141 77 L153 79" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Rider legs -->
+  <path d="M84 93 L103 95 L106 112" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rider jacket & torso -->
+  <path d="M77 62 C77 53 94 53 97 63 L102 89 L76 89 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M86 60 L90 88" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Rider arm gripping handle -->
+  <path d="M93 67 L115 68" stroke="#65A30D" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="117" cy="68" r="4" fill="#FDBA74"/>
+  <!-- Rider face & helmet -->
+  <circle cx="89" cy="43" r="14" fill="#FDBA74"/>
+  <!-- Smile & eye -->
+  <circle cx="95" cy="43" r="1.6" fill="#1E293B"/>
+  <path d="M93 48 Q96 50.5 99 48" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Helmet dome + visor -->
+  <path d="M74 42 C74 31 82 25 91 25 C100 25 106 31 106 39 L84 39 C81 39 78 41 77 45 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2"/>
+  <path d="M94 34 L109 36 C109 39 106 41 101 41 L93 40 Z" fill="#1E293B"/>
+  <path d="M83 29 C88 27 94 28 98 31" stroke="#BEF264" stroke-width="2.2" stroke-linecap="round"/>
+</svg></div>
+    </div>
+  </div>
+
+  <div class="auth-sheet">
     <h1 data-i18n="loginTitle">Rider Partner Login</h1>
     <p class="sub" data-i18n="loginSub">Start your duty with your registered 10-digit mobile number &amp; 4-digit MPIN.</p>
 
@@ -651,7 +1223,12 @@
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="rPin4" required />
         </div>
       </div>
-      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn" style="margin-top:16px; padding:13px; font-size:15px;" data-i18n="startDuty">
+
+      <div style="text-align:right; margin-top:-2px; margin-bottom:14px;">
+        <a href="#" onclick="forgotRiderPin(event)" style="color:var(--olive); font-size:12.5px; font-weight:800; text-decoration:none;" data-i18n="mpinReset">🔑 Forgot MPIN? Auto Reset</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn" style="padding:14px; font-size:15.5px;" data-i18n="startDuty">
         Start Duty →
       </button>
       <p id="pinErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:10px; text-align:center; display:none;"></p>
@@ -664,16 +1241,18 @@
       </div>
     </form>
 
+    <div class="auth-divider">•</div>
+
     <div class="join-cta-box">
       <div>
-        <div style="font-size:13px; font-weight:800; color:#9a3412;" data-i18n="newPartner">🛵 New Delivery Partner?</div>
-        <div style="font-size:11px; color:#7c2d12;" data-i18n="insPromo">Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!</div>
+        <div style="font-size:13.5px; font-weight:800; color:var(--olive-deep);" data-i18n="newPartner">🛵 New Delivery Partner?</div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" data-i18n="insPromo">Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!</div>
       </div>
       <button type="button" class="btn btn-primary btn-sm" onclick="showScreen('registerView')" data-i18n="joinRider">Join as Rider</button>
     </div>
 
     <div class="login-footer">
-      <a href="#" onclick="forgotRiderPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="mpinReset">🔑 Forgot MPIN? Auto Reset</a>
+      <span style="color:var(--muted); font-weight:600;" data-i18n="appName">Mana Voori Vantalu</span>
       <div>
         <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('privacy', t('privacyDocTitle'))" data-i18n="privacy">Privacy</span> •
         <span class="inapp-link" style="color:var(--muted);" onclick="openInAppDoc('partner_terms', t('termsDocTitle'))" data-i18n="terms">Terms</span>
@@ -684,12 +1263,69 @@
 
 <!-- 2. JOIN AS RIDER (STEP 1) -->
 <section id="registerView" class="auth-screen hidden">
-  <div class="login-box">
-    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
-    <div class="brand-pill" data-i18n="step1Pill">🛵 Step 1 of 2 • Join as Rider</div>
-    <h1 data-i18n="regTitle">Create Rider Account</h1>
-    <p class="sub" data-i18n="regSub">Enter your details and set your own private 4-digit MPIN.</p>
+  <div class="auth-hero" style="padding-bottom:38px;">
+    <div class="auth-hero-top">
+      <div class="brand-pill" data-i18n="step1Pill">🛵 Step 1 of 2 • Join as Rider</div>
+      <button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand" data-i18n="regTitle">Create Rider Account</div>
+        <div class="auth-hero-tagline" data-i18n="regSub">Enter your details and set your own private 4-digit MPIN.</div>
+      </div>
+      <div class="auth-hero-art" style="width:116px; height:102px;"><svg viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Soft sage halo -->
+  <circle cx="92" cy="82" r="64" fill="currentColor" fill-opacity="0.12"/>
+  <!-- Speed lines -->
+  <line class="mvv-speed-line" x1="16" y1="90" x2="36" y2="90" stroke="#84CC16" stroke-width="3.5" stroke-linecap="round"/>
+  <line class="mvv-speed-line" x1="10" y1="102" x2="30" y2="102" stroke="#A3E635" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="94" cy="140" rx="56" ry="8" fill="#1A2E05" fill-opacity="0.16"/>
+  <!-- Rear delivery hot box -->
+  <rect x="33" y="64" width="38" height="33" rx="8" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.5"/>
+  <rect x="33" y="64" width="38" height="10" rx="4" fill="#65A30D"/>
+  <circle cx="52" cy="84" r="6" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M49 84.5 L51.3 86.8 L55.5 82" stroke="#3F6212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rear wheel -->
+  <circle cx="56" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="56" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="56" cy="122" r="3" fill="#1F2937"/>
+  <!-- Front wheel -->
+  <circle cx="132" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="132" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="132" cy="122" r="3" fill="#1F2937"/>
+  <!-- Scooter frame & floorboard -->
+  <path d="M42 114 C42 100 52 96 68 96 L102 96 L116 68 L130 68" stroke="#3F6212" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 115 L103 115 C115 115 123 106 128 95 L138 95 C144 95 148 100 148 107 L148 115 L40 115 Z" fill="#65A30D"/>
+  <path d="M44 103 C50 96 63 95 75 96 L101 96 L97 109 L44 109 Z" fill="#84CC16"/>
+  <!-- Scooter seat -->
+  <rect x="67" y="88" width="28" height="9" rx="4.5" fill="#1E293B"/>
+  <!-- Headlight & front shield -->
+  <path d="M114 70 L127 70 L135 95 L122 95 Z" fill="#4D7C0F"/>
+  <circle cx="133" cy="75" r="6" fill="#FEF08A" stroke="#3F6212" stroke-width="2.2"/>
+  <path d="M140 73 L152 69 M141 77 L153 79" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Rider legs -->
+  <path d="M84 93 L103 95 L106 112" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rider jacket & torso -->
+  <path d="M77 62 C77 53 94 53 97 63 L102 89 L76 89 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M86 60 L90 88" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Rider arm gripping handle -->
+  <path d="M93 67 L115 68" stroke="#65A30D" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="117" cy="68" r="4" fill="#FDBA74"/>
+  <!-- Rider face & helmet -->
+  <circle cx="89" cy="43" r="14" fill="#FDBA74"/>
+  <!-- Smile & eye -->
+  <circle cx="95" cy="43" r="1.6" fill="#1E293B"/>
+  <path d="M93 48 Q96 50.5 99 48" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Helmet dome + visor -->
+  <path d="M74 42 C74 31 82 25 91 25 C100 25 106 31 106 39 L84 39 C81 39 78 41 77 45 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2"/>
+  <path d="M94 34 L109 36 C109 39 106 41 101 41 L93 40 Z" fill="#1E293B"/>
+  <path d="M83 29 C88 27 94 28 98 31" stroke="#BEF264" stroke-width="2.2" stroke-linecap="round"/>
+</svg></div>
+    </div>
+  </div>
 
+  <div class="auth-sheet">
     <form id="riderRegisterForm">
       <div class="field">
         <label data-i18n="lblFullName">Full Name (As per Aadhaar) *</label>
@@ -724,24 +1360,32 @@
           <span data-i18n="agreeSuffix">of Mana Voori Vantalu.</span>
         </label>
       </div>
-      <button type="submit" class="btn btn-green btn-block" id="regBtn" data-i18n="regBtn">Confirm &amp; Next (Submit KYC) →</button>
+      <button type="submit" class="btn btn-primary btn-block" id="regBtn" data-i18n="regBtn">Confirm &amp; Next (Submit KYC) →</button>
       <p id="regErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
 
-    <div style="text-align:center; margin-top:14px;">
-      <a href="#" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;" data-i18n="backLogin">← Back to Rider Login</a>
+    <div style="text-align:center; margin-top:16px;">
+      <a href="#" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--olive); text-decoration:none;" data-i18n="backLogin">← Back to Rider Login</a>
     </div>
   </div>
 </section>
 
 <!-- 3. KYC SCREEN (STEP 2) -->
 <section id="kycView" class="auth-screen hidden">
-  <div class="login-box" style="max-width:450px;">
-    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
-    <div class="brand-pill" data-i18n="step2Pill">🪪 Step 2 of 2 • KYC Verification</div>
-    <h1 data-i18n="kycTitle">Submit KYC &amp; Live Selfie</h1>
-    <p class="sub" data-i18n="kycSub">Upload these 4 proofs for safety &amp; insurance eligibility.</p>
+  <div class="auth-hero" style="padding-bottom:38px;">
+    <div class="auth-hero-top">
+      <div class="brand-pill" data-i18n="step2Pill">🪪 Step 2 of 2 • KYC Verification</div>
+      <button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand" data-i18n="kycTitle">Submit KYC &amp; Live Selfie</div>
+        <div class="auth-hero-tagline" data-i18n="kycSub">Upload these 4 proofs for safety &amp; insurance eligibility.</div>
+      </div>
+    </div>
+  </div>
 
+  <div class="auth-sheet">
     <form id="kycForm">
       <div class="field">
         <label data-i18n="lblAadhaar">12-Digit Aadhaar Number *</label>
@@ -804,30 +1448,89 @@
         <img id="prev-dl" class="kyc-preview" alt="DL preview" />
       </div>
 
-      <button type="submit" class="btn btn-green btn-block" id="kycSubmitBtn" style="margin-top:8px;" data-i18n="kycSubmit">
+      <button type="submit" class="btn btn-primary btn-block" id="kycSubmitBtn" style="margin-top:8px;" data-i18n="kycSubmit">
         Submit KYC for Approval ✓
       </button>
       <p id="kycErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
 
-    <div style="text-align:center; margin-top:14px;">
-      <a href="#" onclick="backToRegisterFromKyc(event)" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;" data-i18n="backRegister">← Back to Registration (Step 1)</a>
+    <div style="text-align:center; margin-top:16px;">
+      <a href="#" onclick="backToRegisterFromKyc(event)" style="font-size:13px; font-weight:700; color:var(--olive); text-decoration:none;" data-i18n="backRegister">← Back to Registration (Step 1)</a>
     </div>
   </div>
 </section>
 
 <!-- 4. VERIFICATION PENDING -->
 <section id="pendingView" class="auth-screen hidden">
-  <div class="login-box" style="text-align:center;">
-    <div class="auth-lang-row"><button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button></div>
-    <div style="font-size:48px; margin-bottom:10px;">⏳</div>
-    <div class="brand-pill" id="pendingStatusBadge"></div>
+  <div class="auth-hero" style="padding-bottom:38px;">
+    <div class="auth-hero-top">
+      <div class="brand-pill" id="pendingStatusBadge"></div>
+      <button type="button" class="lang-chip" onclick="toggleRiderLang()">🌐 <span data-i18n="langBtn">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand" data-i18n="appName">Mana Voori Vantalu</div>
+      </div>
+      <div class="auth-hero-art" style="width:110px; height:96px;"><svg viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Soft sage halo -->
+  <circle cx="92" cy="82" r="64" fill="currentColor" fill-opacity="0.12"/>
+  <!-- Speed lines -->
+  <line class="mvv-speed-line" x1="16" y1="90" x2="36" y2="90" stroke="#84CC16" stroke-width="3.5" stroke-linecap="round"/>
+  <line class="mvv-speed-line" x1="10" y1="102" x2="30" y2="102" stroke="#A3E635" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="94" cy="140" rx="56" ry="8" fill="#1A2E05" fill-opacity="0.16"/>
+  <!-- Rear delivery hot box -->
+  <rect x="33" y="64" width="38" height="33" rx="8" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.5"/>
+  <rect x="33" y="64" width="38" height="10" rx="4" fill="#65A30D"/>
+  <circle cx="52" cy="84" r="6" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M49 84.5 L51.3 86.8 L55.5 82" stroke="#3F6212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rear wheel -->
+  <circle cx="56" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="56" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="56" cy="122" r="3" fill="#1F2937"/>
+  <!-- Front wheel -->
+  <circle cx="132" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="132" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="132" cy="122" r="3" fill="#1F2937"/>
+  <!-- Scooter frame & floorboard -->
+  <path d="M42 114 C42 100 52 96 68 96 L102 96 L116 68 L130 68" stroke="#3F6212" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 115 L103 115 C115 115 123 106 128 95 L138 95 C144 95 148 100 148 107 L148 115 L40 115 Z" fill="#65A30D"/>
+  <path d="M44 103 C50 96 63 95 75 96 L101 96 L97 109 L44 109 Z" fill="#84CC16"/>
+  <!-- Scooter seat -->
+  <rect x="67" y="88" width="28" height="9" rx="4.5" fill="#1E293B"/>
+  <!-- Headlight & front shield -->
+  <path d="M114 70 L127 70 L135 95 L122 95 Z" fill="#4D7C0F"/>
+  <circle cx="133" cy="75" r="6" fill="#FEF08A" stroke="#3F6212" stroke-width="2.2"/>
+  <path d="M140 73 L152 69 M141 77 L153 79" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Rider legs -->
+  <path d="M84 93 L103 95 L106 112" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rider jacket & torso -->
+  <path d="M77 62 C77 53 94 53 97 63 L102 89 L76 89 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M86 60 L90 88" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Rider arm gripping handle -->
+  <path d="M93 67 L115 68" stroke="#65A30D" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="117" cy="68" r="4" fill="#FDBA74"/>
+  <!-- Rider face & helmet -->
+  <circle cx="89" cy="43" r="14" fill="#FDBA74"/>
+  <!-- Smile & eye -->
+  <circle cx="95" cy="43" r="1.6" fill="#1E293B"/>
+  <path d="M93 48 Q96 50.5 99 48" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Helmet dome + visor -->
+  <path d="M74 42 C74 31 82 25 91 25 C100 25 106 31 106 39 L84 39 C81 39 78 41 77 45 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2"/>
+  <path d="M94 34 L109 36 C109 39 106 41 101 41 L93 40 Z" fill="#1E293B"/>
+  <path d="M83 29 C88 27 94 28 98 31" stroke="#BEF264" stroke-width="2.2" stroke-linecap="round"/>
+</svg></div>
+    </div>
+  </div>
+
+  <div class="auth-sheet" style="text-align:center;">
+    <div style="font-size:44px; margin-bottom:8px;">⏳</div>
     <h1 id="pendingRiderTitle"></h1>
     <p class="sub" id="pendingDesc" style="margin-top:8px;"></p>
 
-    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px; font-size:12px; color:#1e40af; text-align:left; margin-bottom:16px;" data-i18n-html="welfare"></div>
+    <div style="background:#f3f9ec; border:1px solid #cce3b3; border-radius:16px; padding:14px; font-size:12.5px; color:#2c4a16; text-align:left; margin-bottom:18px; line-height:1.5;" data-i18n-html="welfare"></div>
 
-    <div style="display:grid; gap:8px;">
+    <div style="display:grid; gap:10px;">
       <button type="button" class="btn btn-primary btn-block" onclick="checkApprovalStatus()" data-i18n="checkStatus">↻ Check Approval Status</button>
       <button type="button" class="btn btn-green btn-block" onclick="notifyAdminKycWhatsApp()" data-i18n="notifyAdmin">📲 Notify Admin on WhatsApp</button>
       <button type="button" class="btn btn-outline btn-block" onclick="logoutRider()" data-i18n="logout">Logout</button>
@@ -856,10 +1559,10 @@
     <div id="mrSuccessBox" class="hidden" style="text-align:center;">
       <div style="font-size:40px; margin-bottom:6px;">✅</div>
       <div style="font-size:15.5px; font-weight:800; color:var(--green); margin-bottom:6px;" data-i18n="mrSentTitle">Temporary MPIN Sent Automatically!</div>
-      <p id="mrSuccessDesc" style="font-size:12.5px; color:#334155; line-height:1.5; background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:10px 12px; margin-bottom:14px;" data-i18n="mrSentDesc">
+      <p id="mrSuccessDesc" style="font-size:12.5px; color:#334155; line-height:1.5; background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:10px 12px; margin-bottom:14px;" data-i18n="mrSentDesc">
         A 4-digit temporary MPIN has been sent to your registered Gmail. Please check your Gmail Inbox or Spam folder, login with it, and set your new private MPIN.
       </p>
-      <button type="button" class="btn btn-green btn-block" onclick="closeMpinResetModal()" data-i18n="mrDoneBtn">Got It — Enter Temp MPIN ✓</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="closeMpinResetModal()" data-i18n="mrDoneBtn">Got It — Enter Temp MPIN ✓</button>
     </div>
   </div>
 </div>
@@ -883,11 +1586,11 @@
         <label data-i18n="cpConfirm">Re-enter New 4-Digit MPIN *</label>
         <input type="password" inputmode="numeric" id="cpConfirmPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
       </div>
-      <button type="submit" class="btn btn-green btn-block" id="cpSaveBtn" data-i18n="cpSave">Confirm New MPIN ✓</button>
+      <button type="submit" class="btn btn-primary btn-block" id="cpSaveBtn" data-i18n="cpSave">Confirm New MPIN ✓</button>
       <button type="button" class="btn btn-outline btn-block" id="cpCancelBtn" style="margin-top:8px;" onclick="closeChangePinModal()" data-i18n="cancel">Cancel</button>
       <p id="cpErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
-      <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px solid #f3f4f6;">
-        <a href="#" onclick="forgotRiderPin(event)" style="font-size:12px; color:var(--blue); font-weight:700; text-decoration:none;" data-i18n="cpSupportReset">⚡ Forgot MPIN? Get Auto Temporary MPIN</a>
+      <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px solid #eef2ec;">
+        <a href="#" onclick="forgotRiderPin(event)" style="font-size:12px; color:var(--olive); font-weight:800; text-decoration:none;" data-i18n="cpSupportReset">⚡ Forgot MPIN? Get Auto Temporary MPIN</a>
       </div>
     </form>
   </div>
@@ -902,8 +1605,8 @@
     </div>
     <h3 id="faCustName" style="font-size:17px; font-weight:800; margin-bottom:6px;"></h3>
     <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:5px;" data-i18n="faAddrHeading">Customer Full Address</div>
-    <div id="faFullAddress" style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; padding:13px 14px; font-size:15.5px; font-weight:800; color:#111827; line-height:1.5; margin-bottom:10px; word-break:break-word;"></div>
-    <p style="font-size:12px; color:#6b7280; margin-bottom:14px; line-height:1.45;" data-i18n="faHint">Customer did not share live GPS. Follow the full address above or call the customer for directions.</p>
+    <div id="faFullAddress" style="background:#f7fae9; border:1.5px solid #bef264; border-radius:14px; padding:13px 14px; font-size:15.5px; font-weight:800; color:var(--dark); line-height:1.5; margin-bottom:10px; word-break:break-word;"></div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.45;" data-i18n="faHint">Customer did not share live GPS. Follow the full address above or call the customer for directions.</p>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
       <a id="faCallBtn" href="#" class="btn btn-blue btn-sm" data-i18n="callCustomer">📞 Call Customer</a>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeFullAddressModal()" data-i18n="closeBtn">✕ Close</button>
@@ -919,7 +1622,7 @@
     <p id="rcMsg" style="font-size:13.5px; color:#374151; line-height:1.5; margin-bottom:16px;"></p>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
       <button type="button" class="btn btn-outline" id="rcCancelBtn" onclick="closeRiderConfirm(false)">Cancel</button>
-      <button type="button" class="btn btn-green" id="rcOkBtn" onclick="closeRiderConfirm(true)">Confirm ✓</button>
+      <button type="button" class="btn btn-primary" id="rcOkBtn" onclick="closeRiderConfirm(true)">Confirm ✓</button>
     </div>
   </div>
 </div>
@@ -946,7 +1649,7 @@
           <input type="tel" inputmode="numeric" id="epRiderPhone" maxlength="10" required />
         </div>
       </div>
-      <button type="submit" class="btn btn-green btn-block" id="epRiderSaveBtn" style="margin-top:6px;" data-i18n="epSaveBtn">✓ Save Rider Profile</button>
+      <button type="submit" class="btn btn-primary btn-block" id="epRiderSaveBtn" style="margin-top:6px;" data-i18n="epSaveBtn">✓ Save Rider Profile</button>
       <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeRiderProfileModal()" data-i18n="cancel">Cancel</button>
     </form>
   </div>
@@ -959,48 +1662,58 @@
       <div class="brand-pill" style="margin:0;" data-i18n="ratingsTitle">⭐ My Delivery Ratings</div>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeRiderRatingsModal()">✕</button>
     </div>
-    <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+    <div style="background:#f3f9ec; border:1px solid #cce3b3; border-radius:16px; padding:14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
       <div>
-        <div style="font-size:12px; color:#9a3412; font-weight:700;" data-i18n="overallRating">Overall Rider Rating</div>
-        <div style="font-size:22px; font-weight:800; color:#ea580c;" id="riderAvgRatingText"></div>
+        <div style="font-size:12px; color:var(--olive-deep); font-weight:700;" data-i18n="overallRating">Overall Rider Rating</div>
+        <div style="font-size:23px; font-weight:900; color:var(--olive);" id="riderAvgRatingText"></div>
       </div>
-      <div style="text-align:right; font-size:12px; color:#7c2d12;" id="riderRatingCountText"></div>
+      <div style="text-align:right; font-size:12px; color:var(--olive-deep);" id="riderRatingCountText"></div>
     </div>
     <div id="riderReviewsList"></div>
   </div>
 </div>
 
-<!-- 6. MAIN RIDER DASHBOARD -->
+<!-- 6. MAIN RIDER DASHBOARD (CURVED OLIVE HERO HEADER + FLOATING WHITE DUTY BAR) -->
 <div id="appView" class="hidden">
-  <header>
-    <div class="hdr-brand">
-      <div class="hdr-logo">🛵</div>
-      <div class="hdr-title">
-        <h2 id="hdrRiderName">Rider Name</h2>
-        <span id="hdrPayoutRate"></span>
+  <div class="dash-top-hero">
+    <header>
+      <div class="hdr-brand">
+        <div class="hdr-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5.5" cy="17.5" r="2.5"/>
+            <circle cx="18.5" cy="17.5" r="2.5"/>
+            <path d="M15 6h3l2 5.5"/>
+            <path d="M5.5 17.5H13l2.5-7H9"/>
+            <path d="M4 11h5v3H4z"/>
+          </svg>
+        </div>
+        <div class="hdr-title">
+          <h2 id="hdrRiderName">Rider Name</h2>
+          <span id="hdrPayoutRate"></span>
+        </div>
       </div>
-    </div>
-    <div class="hdr-btns">
-      <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()"><span id="soundIco">🔊</span> <span id="soundLbl">Sound ON</span></button>
-      <button class="btn-dark-sm" onclick="refreshAll()">↻ <span data-i18n="btnRefresh">Refresh</span></button>
-      <button class="btn-dark-sm exit-chip" onclick="logoutRider()" data-i18n="btnExit">Exit</button>
-    </div>
-  </header>
+      <div class="hdr-btns">
+        <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()"><span id="soundIco">🔊</span> <span id="soundLbl">Sound ON</span></button>
+        <button class="btn-dark-sm" onclick="refreshAll()" title="Refresh">↻ <span data-i18n="btnRefresh">Refresh</span></button>
+        <button class="btn-dark-sm exit-chip" onclick="logoutRider()" data-i18n="btnExit">Exit</button>
+      </div>
+    </header>
 
-  <div class="duty-bar">
-    <div class="duty-txt" id="dutyStatusText"></div>
-    <label class="switch">
-      <input type="checkbox" id="dutySwitch" onchange="toggleDuty(this.checked)" />
-      <span class="slider"></span>
-    </label>
+    <div class="duty-bar">
+      <div class="duty-txt" id="dutyStatusText"></div>
+      <label class="switch">
+        <input type="checkbox" id="dutySwitch" onchange="toggleDuty(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
   </div>
 
   <main>
-    <!-- TAB 1 -->
+    <!-- TAB 1: MY DELIVERIES -->
     <section id="tab-active" class="tab-view active">
       <div class="ins-card">
         <div class="ins-top">
-          <strong style="font-size:13px;" data-i18n="insTitle">🛡️ ₹5–10 Lakh Accidental Insurance</strong>
+          <strong style="font-size:13.5px;" data-i18n="insTitle">🛡️ ₹5–10 Lakh Accidental Insurance</strong>
           <span class="ins-badge" id="insProgressText">0 / 50</span>
         </div>
         <div class="ins-bar-bg">
@@ -1012,51 +1725,101 @@
       <div id="availableOrdersSection"></div>
       <div id="activeOrdersList"></div>
       <div id="noActiveBox" class="card empty-msg hidden">
-        <div style="font-size:38px; margin-bottom:6px;">🛵</div>
-        <strong data-i18n="noActiveTitle">No new or assigned orders right now</strong>
-        <p style="font-size:12px; margin-top:4px;" data-i18n="noActiveSub">Stay online — orders accepted by hotels will appear here with a bell sound.</p>
+        <div class="empty-art"><svg viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Soft sage halo -->
+  <circle cx="92" cy="82" r="64" fill="currentColor" fill-opacity="0.12"/>
+  <!-- Speed lines -->
+  <line class="mvv-speed-line" x1="16" y1="90" x2="36" y2="90" stroke="#84CC16" stroke-width="3.5" stroke-linecap="round"/>
+  <line class="mvv-speed-line" x1="10" y1="102" x2="30" y2="102" stroke="#A3E635" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="94" cy="140" rx="56" ry="8" fill="#1A2E05" fill-opacity="0.16"/>
+  <!-- Rear delivery hot box -->
+  <rect x="33" y="64" width="38" height="33" rx="8" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.5"/>
+  <rect x="33" y="64" width="38" height="10" rx="4" fill="#65A30D"/>
+  <circle cx="52" cy="84" r="6" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M49 84.5 L51.3 86.8 L55.5 82" stroke="#3F6212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rear wheel -->
+  <circle cx="56" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="56" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="56" cy="122" r="3" fill="#1F2937"/>
+  <!-- Front wheel -->
+  <circle cx="132" cy="122" r="16" fill="#1F2937" stroke="#E5E7EB" stroke-width="3"/>
+  <circle cx="132" cy="122" r="7" fill="#A3E635"/>
+  <circle cx="132" cy="122" r="3" fill="#1F2937"/>
+  <!-- Scooter frame & floorboard -->
+  <path d="M42 114 C42 100 52 96 68 96 L102 96 L116 68 L130 68" stroke="#3F6212" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 115 L103 115 C115 115 123 106 128 95 L138 95 C144 95 148 100 148 107 L148 115 L40 115 Z" fill="#65A30D"/>
+  <path d="M44 103 C50 96 63 95 75 96 L101 96 L97 109 L44 109 Z" fill="#84CC16"/>
+  <!-- Scooter seat -->
+  <rect x="67" y="88" width="28" height="9" rx="4.5" fill="#1E293B"/>
+  <!-- Headlight & front shield -->
+  <path d="M114 70 L127 70 L135 95 L122 95 Z" fill="#4D7C0F"/>
+  <circle cx="133" cy="75" r="6" fill="#FEF08A" stroke="#3F6212" stroke-width="2.2"/>
+  <path d="M140 73 L152 69 M141 77 L153 79" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Rider legs -->
+  <path d="M84 93 L103 95 L106 112" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rider jacket & torso -->
+  <path d="M77 62 C77 53 94 53 97 63 L102 89 L76 89 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M86 60 L90 88" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Rider arm gripping handle -->
+  <path d="M93 67 L115 68" stroke="#65A30D" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="117" cy="68" r="4" fill="#FDBA74"/>
+  <!-- Rider face & helmet -->
+  <circle cx="89" cy="43" r="14" fill="#FDBA74"/>
+  <!-- Smile & eye -->
+  <circle cx="95" cy="43" r="1.6" fill="#1E293B"/>
+  <path d="M93 48 Q96 50.5 99 48" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Helmet dome + visor -->
+  <path d="M74 42 C74 31 82 25 91 25 C100 25 106 31 106 39 L84 39 C81 39 78 41 77 45 Z" fill="#4D7C0F" stroke="#2D4B16" stroke-width="2"/>
+  <path d="M94 34 L109 36 C109 39 106 41 101 41 L93 40 Z" fill="#1E293B"/>
+  <path d="M83 29 C88 27 94 28 98 31" stroke="#BEF264" stroke-width="2.2" stroke-linecap="round"/>
+</svg></div>
+        <strong style="color:var(--dark); font-size:15px;" data-i18n="noActiveTitle">No new or assigned orders right now</strong>
+        <p style="font-size:12.5px; margin-top:5px; line-height:1.45;" data-i18n="noActiveSub">Stay online — orders accepted by hotels will appear here with a bell sound.</p>
       </div>
     </section>
 
-    <!-- TAB 2 -->
+    <!-- TAB 2: COD CASH TALLY -->
     <section id="tab-tally" class="tab-view">
-      <div class="card" style="padding:12px;">
-        <div style="display:flex; gap:8px; align-items:flex-end;">
+      <div class="card" style="padding:13px;">
+        <div style="display:flex; gap:9px; align-items:flex-end;">
           <div style="flex:1;">
-            <label style="display:block; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;" data-i18n="selectDate">SELECT DATE (IST)</label>
+            <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:5px;" data-i18n="selectDate">SELECT DATE (IST)</label>
             <input type="date" id="tallyDate" onchange="loadTallyOrders()" />
           </div>
-          <button class="btn btn-primary btn-sm" style="height:42px;" onclick="loadTallyOrders()" data-i18n="btnRefresh">Refresh</button>
+          <button class="btn btn-primary btn-sm" style="height:46px; padding:0 16px;" onclick="loadTallyOrders()" data-i18n="btnRefresh">Refresh</button>
         </div>
       </div>
 
       <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
         <div class="kpi"><div class="lbl" data-i18n="kpiDelivered">Delivered Orders</div><div class="val" id="tCount">0</div></div>
-        <div class="kpi"><div class="lbl" data-i18n="kpiEarned">Your Payout Earned</div><div class="val" style="color:var(--green);" id="tEarned">₹0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpiEarned">Your Payout Earned</div><div class="val" style="color:var(--olive);" id="tEarned">₹0</div></div>
         <div class="kpi"><div class="lbl" data-i18n="kpiTips">Rider Tips (100%)</div><div class="val" style="color:#059669;" id="tTips">₹0</div></div>
-        <div class="kpi"><div class="lbl" data-i18n="kpiCod">COD Cash Collected</div><div class="val" style="color:var(--primary);" id="tCod">₹0</div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kpiCod">COD Cash Collected</div><div class="val" style="color:var(--accent-orange);" id="tCod">₹0</div></div>
         <div class="kpi" style="grid-column: 1 / -1;"><div class="lbl" data-i18n="kpiUpi">UPI Orders Total</div><div class="val" style="color:var(--blue);" id="tUpi">₹0</div></div>
       </div>
 
       <div class="verdict-card">
         <div>
-          <div style="font-size:11px; color:#9ca3af; font-weight:700; text-transform:uppercase;" id="verdictLabel"></div>
+          <div style="font-size:11px; color:#d9f99d; font-weight:700; text-transform:uppercase; letter-spacing:0.4px;" id="verdictLabel"></div>
           <div class="big" id="verdictValue">₹0</div>
         </div>
         <div id="settlementStatusBadge"></div>
       </div>
 
-      <h3 style="font-size:15px; margin-bottom:10px;" data-i18n="completedHeading">Completed Deliveries</h3>
+      <h3 class="section-hdr" data-i18n="completedHeading">Completed Deliveries</h3>
       <div id="completedOrdersList"></div>
     </section>
 
     <!-- TAB 3: SETTINGS -->
     <section id="tab-settings" class="tab-view">
-      <h3 style="font-size:16px; font-weight:800; margin-bottom:12px;" data-i18n="setHeading">⚙️ Rider Settings</h3>
+      <h3 class="section-hdr" data-i18n="setHeading">⚙️ Rider Settings</h3>
 
       <div class="settings-item" onclick="openRiderProfileModal()">
         <div class="settings-item-left">
-          <div class="settings-ico" style="background:#eef2ff; border-color:#c7d2fe;">👤</div>
+          <div class="settings-ico">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
           <div>
             <div class="settings-title" data-i18n="epTitle">Edit Rider Profile</div>
             <div class="settings-sub" id="setRiderProfileSub">Name • Registered Gmail • Mobile</div>
@@ -1069,21 +1832,25 @@
 
       <div class="settings-item" id="riderRatingBtn" onclick="openRiderRatingsModal()">
         <div class="settings-item-left">
-          <div class="settings-ico">⭐</div>
+          <div class="settings-ico" style="background:#fef9c3; color:#ca8a04;">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
           <div>
             <div class="settings-title" data-i18n="setRatingsTitle">My Delivery Ratings</div>
             <div class="settings-sub" data-i18n="setRatingsSub">View customer delivery ratings &amp; feedback</div>
           </div>
         </div>
         <div class="settings-right">
-          <span class="badge b-orange" id="riderRatingLbl">New</span>
+          <span class="badge b-green" id="riderRatingLbl">New</span>
           <span class="settings-chevron">›</span>
         </div>
       </div>
 
       <div class="settings-item" onclick="openChangePinModal(false)">
         <div class="settings-item-left">
-          <div class="settings-ico">🔑</div>
+          <div class="settings-ico" style="background:#fff7ed; color:#ea580c;">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
           <div>
             <div class="settings-title" data-i18n="setPinTitle">Change Rider MPIN</div>
             <div class="settings-sub" data-i18n="setPinSub">Update your 4-digit private rider login MPIN</div>
@@ -1096,7 +1863,9 @@
 
       <div class="settings-item" id="langBtnRider" onclick="toggleRiderLang()">
         <div class="settings-item-left">
-          <div class="settings-ico">🌐</div>
+          <div class="settings-ico" style="background:#eff6ff; color:#2563eb;">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
           <div>
             <div class="settings-title" data-i18n="setLangTitle">Change Language</div>
             <div class="settings-sub" data-i18n="setLangSub">Switch between English and తెలుగు</div>
@@ -1110,16 +1879,26 @@
     </section>
   </main>
 
+  <!-- CLEAN FOODIE BOTTOM NAVIGATION BAR -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-active" onclick="switchTab('active')">
-      <span class="ico">📦</span><span data-i18n="navDeliveries">My Deliveries</span>
+      <span class="ico">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </span>
+      <span data-i18n="navDeliveries">My Deliveries</span>
       <span class="nav-badge hidden" id="activeBadge">0</span>
     </button>
     <button class="nav-btn" id="nav-tally" onclick="switchTab('tally')">
-      <span class="ico">💵</span><span data-i18n="navTally">COD Cash Tally</span>
+      <span class="ico">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="14.5" r="1.2"/></svg>
+      </span>
+      <span data-i18n="navTally">COD Cash Tally</span>
     </button>
     <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
-      <span class="ico">⚙️</span><span data-i18n="navSettings">Settings</span>
+      <span class="ico">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </span>
+      <span data-i18n="navSettings">Settings</span>
     </button>
   </nav>
 </div>
