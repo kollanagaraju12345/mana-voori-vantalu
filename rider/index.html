@@ -581,18 +581,31 @@
     }
     .hdr-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .hdr-logo {
-      width: 42px;
-      height: 42px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1.5px solid rgba(255, 237, 213, 0.45);
-      color: #ffffff;
+      background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      backdrop-filter: blur(6px);
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(67, 20, 7, 0.24);
     }
+    .hdr-logo-img {
+      width: 118%;
+      height: 118%;
+      object-fit: contain;
+      object-position: center 46%;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .hdr-logo svg.mvv-fallback-svg { display: none; }
+    .hdr-logo.use-fallback .hdr-logo-img { display: none; }
+    .hdr-logo.use-fallback svg.mvv-fallback-svg { display: block; }
     .hdr-title { min-width: 0; flex: 1; }
     .hdr-title h2 {
       font-size: 18px;
@@ -2040,7 +2053,8 @@
     <header>
       <div class="hdr-brand">
         <div class="hdr-logo">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <img class="hdr-logo-img" src="rider-hero.png" data-mvv-asset="rider-hero.png" alt="Mana Voori Vantalu Rider Logo" loading="eager" decoding="sync">
+          <svg class="mvv-fallback-svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="5.5" cy="17.5" r="2.5"/>
             <circle cx="18.5" cy="17.5" r="2.5"/>
             <path d="M15 6h3l2 5.5"/>
