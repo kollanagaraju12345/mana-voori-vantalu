@@ -11,22 +11,29 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
-      --bg: #f3f5f9;
+      --bg: #faf7f4;
       --card: #ffffff;
-      --dark: #0f172a;
+      --dark: #1c1410;
+      --brand-deep: #7c2d12;
+      --brand-mid: #c2410c;
       --primary: #ea580c;
       --primary-dark: #c2410c;
+      --primary-bright: #f97316;
       --primary-soft: #fff7ed;
       --gold: #f59e0b;
+      --amber: #d97706;
       --green: #16a34a;
       --green-soft: #dcfce7;
       --red: #dc2626;
       --red-soft: #fee2e2;
       --blue: #2563eb;
-      --amber: #d97706;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 16px;
+      --blue-soft: #dbeafe;
+      --muted: #6b615b;
+      --border: #efe6de;
+      --radius: 20px;
+      --shadow-sm: 0 3px 14px rgba(28, 20, 16, 0.055);
+      --shadow-md: 0 10px 28px rgba(124, 45, 18, 0.12);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * {
@@ -35,75 +42,428 @@
       -webkit-tap-highlight-color: transparent;
     }
     body { background: var(--bg); color: var(--dark); padding-bottom: 0; overflow-x: hidden; }
-    #appView { padding-bottom: 92px; }
+    #appView { padding-bottom: 92px; min-height: 100vh; background: var(--bg); }
 
-    /* Smooth View & Slide Animations */
+    /* ================= 3D CHEF SPLASH & HERO MOTION KEYFRAMES ================= */
+    @keyframes mvvSplashDrive {
+      0%   { transform: translateX(-92vw) rotate(-2.5deg) scale(0.92); opacity: 0; }
+      9%   { opacity: 1; }
+      28%  { transform: translateX(8px) rotate(1.8deg) scale(1.01); opacity: 1; }
+      35%  { transform: translateX(0px) rotate(0deg) scale(1); opacity: 1; }
+      54%  { transform: translateX(0px) translateY(-5px) rotate(-0.8deg) scale(1.01); opacity: 1; }
+      72%  { transform: translateX(0px) translateY(0px) rotate(0deg) scale(1); opacity: 1; }
+      79%  { transform: translateX(-12px) rotate(-3.5deg) scale(1.02); opacity: 1; }
+      100% { transform: translateX(102vw) rotate(-2.5deg) scale(1.03); opacity: 0.15; }
+    }
+    @keyframes mvvSplashShadow {
+      0%   { transform: translateX(-92vw) scaleX(0.6); opacity: 0; }
+      28%  { transform: translateX(6px) scaleX(1.06); opacity: 0.24; }
+      35%  { transform: translateX(0px) scaleX(1); opacity: 0.22; }
+      54%  { transform: translateX(0px) scaleX(0.92); opacity: 0.16; }
+      72%  { transform: translateX(0px) scaleX(1); opacity: 0.22; }
+      79%  { transform: translateX(-10px) scaleX(0.94); opacity: 0.2; }
+      100% { transform: translateX(102vw) scaleX(0.75); opacity: 0; }
+    }
+    @keyframes mvvSplashTitleReveal {
+      0%, 20% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      36%     { opacity: 1; transform: translateY(0) scale(1); }
+      80%     { opacity: 1; transform: translateY(0) scale(1); }
+      100%    { opacity: 0; transform: translateY(-6px); }
+    }
+    @keyframes mvvSplashSubReveal {
+      0%, 28% { opacity: 0; transform: translateY(14px); }
+      44%     { opacity: 1; transform: translateY(0); }
+      80%     { opacity: 1; transform: translateY(0); }
+      100%    { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes mvvHeroChefDriveIn {
+      0%   { transform: translateX(140px) translateY(8px) scale(0.9) rotate(3deg); opacity: 0; }
+      22%  { opacity: 1; }
+      78%  { transform: translateX(-6px) translateY(-2px) scale(1.02) rotate(-1.5deg); opacity: 1; }
+      100% { transform: translateX(0px) translateY(0px) scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes mvvFadeSlideUp {
+      0%   { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
     @keyframes mvvViewFadeSlide {
-      0% { opacity: 0; transform: translateX(18px) translateY(4px); }
-      100% { opacity: 1; transform: translateX(0) translateY(0); }
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
     @keyframes mvvPanelReveal {
       0% { opacity: 0; transform: translateY(10px) scale(0.99); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes mvvModalPop {
-      0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+      0% { opacity: 0; transform: translateY(20px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes splashPulse {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
     .tab-view { display: none; }
-    .tab-view.active { display: block; animation: mvvViewFadeSlide 0.28s var(--ease-slide) both; }
-    .collapse-reveal { animation: mvvPanelReveal 0.24s var(--ease-slide) both; }
+    .tab-view.active { display: block; animation: mvvViewFadeSlide 0.26s var(--ease-out) both; }
+    .collapse-reveal { animation: mvvPanelReveal 0.24s var(--ease-out) both; }
 
-    /* Auth / Onboarding Screens */
+    /* ================= SPLASH SCREEN (3D ORANGE CHEF WALK-IN & EXIT) ================= */
+    #hotelSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: radial-gradient(circle at 50% 42%, #fffaf5 0%, #ffffff 68%);
+      color: var(--brand-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      overflow: hidden;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.42s var(--ease-out), visibility 0.42s var(--ease-out);
+    }
+    #hotelSplashScreen.splash-fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-stage {
+      position: relative;
+      width: 248px;
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .splash-aura {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.24) 0%, rgba(254, 215, 170, 0.08) 56%, transparent 74%);
+      pointer-events: none;
+    }
+    .splash-ground-shadow {
+      position: absolute;
+      bottom: 14px;
+      width: 158px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(124, 45, 18, 0.32) 0%, transparent 72%);
+      opacity: 0;
+    }
+    .splash-mascot-wrap {
+      position: relative;
+      z-index: 2;
+      width: 240px;
+      height: 218px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+    .splash-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .splash-mascot-wrap .mvv-fallback-emoji {
+      display: none;
+      width: 108px;
+      height: 108px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      font-size: 54px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 30px rgba(234, 88, 12, 0.3);
+    }
+    .splash-mascot-wrap.use-fallback .splash-3d-img { display: none; }
+    .splash-mascot-wrap.use-fallback .mvv-fallback-emoji { display: flex; }
+
+    #hotelSplashScreen.splash-play .splash-mascot-wrap {
+      animation: mvvSplashDrive 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #hotelSplashScreen.splash-play .splash-ground-shadow {
+      animation: mvvSplashShadow 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-brand-title {
+      font-size: 31px;
+      font-weight: 900;
+      letter-spacing: -0.65px;
+      line-height: 1.15;
+      color: var(--brand-deep);
+      margin-bottom: 6px;
+      opacity: 0;
+    }
+    #hotelSplashScreen.splash-play .splash-brand-title {
+      animation: mvvSplashTitleReveal 2.75s var(--ease-out) forwards;
+    }
+    .splash-brand-title::after {
+      content: ".";
+      color: var(--primary);
+    }
+    .splash-partner-pill {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.1px;
+      opacity: 0;
+    }
+    #hotelSplashScreen.splash-play .splash-partner-pill {
+      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
+    }
+    .splash-loader-dots {
+      display: inline-flex;
+      gap: 7px;
+      margin-top: 22px;
+      opacity: 0;
+    }
+    #hotelSplashScreen.splash-play .splash-loader-dots {
+      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
+    }
+    .splash-loader-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: splashPulse 1.1s infinite ease-in-out;
+    }
+    .splash-loader-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .splash-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+    /* ================= AUTH SCREENS (VIBRANT ORANGE HERO + 3D CHEF + ROUNDED WHITE SHEET) ================= */
     .auth-screen {
-      min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 18px;
-      background: linear-gradient(145deg, #090d16 0%, #1c100a 52%, #7c2d12 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      max-width: 520px;
+      margin: 0 auto;
     }
-    .login-box {
-      width: 100%; max-width: 420px; background: #fff; padding: 26px 22px; border-radius: 22px;
-      box-shadow: 0 25px 54px rgba(0,0,0,0.4); border: 1px solid rgba(251, 191, 36, 0.25);
-      animation: mvvModalPop 0.3s var(--ease-slide) both;
+    @media (min-width: 540px) {
+      body { background: #f3eae2; }
+      .auth-screen { box-shadow: 0 22px 64px rgba(124, 45, 18, 0.14); }
     }
+    .auth-hero {
+      position: relative;
+      background: linear-gradient(145deg, #9a3412 0%, #dc4a09 48%, #f97316 100%);
+      color: #ffffff;
+      padding: 18px 18px 46px;
+      overflow: hidden;
+    }
+    .auth-hero::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -35px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.36) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-hero::after {
+      content: "";
+      position: absolute;
+      bottom: -45px;
+      left: -40px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.32) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-hero-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .auth-hero-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .auth-hero-copy { flex: 1; min-width: 0; }
+    .auth-hero-brand {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.55px;
+      line-height: 1.12;
+      color: #ffffff;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 10px rgba(67, 20, 7, 0.22);
+    }
+    .auth-hero-brand span.dot { color: #fef08a; }
+    .auth-hero-tagline {
+      font-size: 13px;
+      color: #ffedd5;
+      font-weight: 600;
+      line-height: 1.45;
+      max-width: 185px;
+    }
+    .auth-hero-art {
+      width: 176px;
+      height: 166px;
+      flex-shrink: 0;
+      margin-right: -8px;
+      margin-bottom: -16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-hero-art.hero-art-sm {
+      width: 136px;
+      height: 128px;
+      margin-bottom: -12px;
+    }
+    .hero-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .auth-hero-art .mvv-fallback-emoji {
+      display: none;
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 237, 213, 0.4);
+      font-size: 48px;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-hero-art.use-fallback .hero-3d-img { display: none; }
+    .auth-hero-art.use-fallback .mvv-fallback-emoji { display: flex; }
+
+    .auth-screen.mvv-entered .auth-hero-art {
+      animation: mvvHeroChefDriveIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-sheet {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      background: #ffffff;
+      border-radius: 30px 30px 0 0;
+      margin-top: -28px;
+      padding: 26px 22px 30px;
+      box-shadow: 0 -8px 24px rgba(124, 45, 18, 0.12);
+    }
+    .auth-screen.mvv-entered .auth-sheet > * {
+      animation: mvvFadeSlideUp 0.42s var(--ease-out) both;
+    }
+    .auth-screen.mvv-entered .auth-sheet > *:nth-child(2) { animation-delay: 0.06s; }
+    .auth-screen.mvv-entered .auth-sheet > *:nth-child(3) { animation-delay: 0.12s; }
+    .auth-screen.mvv-entered .auth-sheet > *:nth-child(4) { animation-delay: 0.18s; }
+    .auth-screen.mvv-entered .auth-sheet > *:nth-child(5) { animation-delay: 0.22s; }
+
+    .auth-sheet h1 {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.45px;
+      color: var(--dark);
+      margin-bottom: 5px;
+    }
+    .auth-sheet p.sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
     .brand-pill {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
-      color: #9a3412; background: linear-gradient(135deg, #fff7ed, #fef3c7); border: 1px solid #fdba74;
-      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #9a3412;
+      background: linear-gradient(135deg, #fff7ed, #fef3c7);
+      border: 1px solid #fdba74;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
-    .login-box h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.3px; margin-bottom: 5px; }
-    .login-box p.sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
+    .auth-hero .brand-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 237, 213, 0.36);
+      color: #fff7ed;
+      margin-bottom: 0;
+      backdrop-filter: blur(6px);
+    }
+    .lang-chip {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(6px);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .lang-chip:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.32); }
 
     .phone-wrap {
-      display: flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 12px;
-      overflow: hidden; background: #f8fafc; transition: 0.2s;
+      display: flex; align-items: center; border: 1.5px solid #eadfd6; border-radius: 16px;
+      overflow: hidden; background: #fdfaf7; transition: all 0.18s ease;
     }
-    .phone-wrap:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(234,88,12,0.12); }
+    .phone-wrap:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14); }
     .phone-prefix {
-      padding: 12px 13px; font-size: 15px; font-weight: 800; color: #334155;
-      background: #f1f5f9; border-right: 1px solid #e2e8f0; user-select: none;
+      padding: 14px 14px; font-size: 15px; font-weight: 800; color: var(--brand-deep);
+      background: #fff3e6; border-right: 1px solid #f2dfc9; user-select: none;
     }
     .phone-wrap input {
       border: none !important; border-radius: 0 !important; background: transparent !important;
-      font-size: 16px; font-weight: 700; letter-spacing: 0.5px; padding: 12px; box-shadow: none !important;
+      font-size: 16px; font-weight: 700; letter-spacing: 0.5px; padding: 14px 13px; box-shadow: none !important;
     }
-    .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .pin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
     .pin-box {
-      height: 52px; text-align: center; font-size: 22px !important; font-weight: 800;
-      border: 1.5px solid #cbd5e1 !important; border-radius: 12px !important; background: #f8fafc !important;
-      transition: 0.2s; padding: 0 !important;
+      height: 56px; text-align: center; font-size: 22px !important; font-weight: 800;
+      border: 1.5px solid #eadfd6 !important; border-radius: 16px !important; background: #fdfaf7 !important;
+      transition: all 0.18s ease; padding: 0 !important;
     }
     .pin-box:focus {
       border-color: var(--primary) !important; background: #fff !important;
-      box-shadow: 0 0 0 3px rgba(234,88,12,0.12);
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14); transform: translateY(-1px);
     }
 
+    .auth-divider {
+      display: flex; align-items: center; gap: 10px; margin: 18px 0 14px;
+      color: #a89f98; font-size: 12px; font-weight: 700;
+    }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #efe6de; }
+
     .join-cta-box {
-      margin-top: 16px; padding: 12px 14px; border-radius: 14px;
-      background: #fff7ed; border: 1.5px dashed #fdba74;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 14px 15px; border-radius: 18px;
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border: 1.5px solid #fdba74;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
     .login-footer {
-      margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
-      display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 6px;
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid #f2ebe5;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; flex-wrap: wrap; gap: 8px;
     }
 
     /* Location Row */
@@ -111,102 +471,146 @@
     .loc-row input { flex: 1; font-size: 13px; }
     .btn-map {
       background: #eff6ff; color: var(--blue); border: 1.5px solid #93c5fd;
-      border-radius: 10px; padding: 0 12px; font-size: 12px; font-weight: 800;
+      border-radius: 14px; padding: 0 13px; font-size: 12px; font-weight: 800;
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
     }
 
-    /* Premium Dark-Warm Header */
+    /* ================= DASHBOARD CURVED ORANGE HERO HEADER + FLOATING WHITE SHOP BAR ================= */
+    .dash-top-hero {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(145deg, #9a3412 0%, #ea580c 58%, #f97316 100%);
+      color: #ffffff;
+      border-radius: 0 0 28px 28px;
+      padding: 14px 15px 16px;
+      box-shadow: 0 10px 26px rgba(154, 52, 18, 0.26);
+    }
     header {
-      position: sticky; top: 0; z-index: 50;
-      background: linear-gradient(135deg, #0f172a 0%, #1e120c 60%, #431407 100%);
-      color: #fff; padding: 12px 14px 11px;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.22);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
-      display: flex; flex-direction: column; gap: 9px;
+      background: transparent;
+      color: #ffffff;
+      padding: 0;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 13px;
     }
-    .hdr-brand { display: flex; align-items: center; gap: 11px; width: 100%; }
+    .hdr-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .hdr-logo {
-      width: 42px; height: 42px; border-radius: 13px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 900;
-      flex-shrink: 0; box-shadow: 0 6px 14px rgba(234, 88, 12, 0.35);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(67, 20, 7, 0.24);
     }
+    .hdr-logo-img {
+      width: 118%;
+      height: 118%;
+      object-fit: contain;
+      object-position: center 42%;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .hdr-logo .mvv-fallback-emoji { display: none; font-size: 22px; }
+    .hdr-logo.use-fallback .hdr-logo-img { display: none; }
+    .hdr-logo.use-fallback .mvv-fallback-emoji { display: inline; }
+
     .hdr-title { min-width: 0; flex: 1; }
     .hdr-title h2 {
-      font-size: 17px; font-weight: 900; line-height: 1.15; color: #fff; letter-spacing: -0.2px;
+      font-size: 17.5px; font-weight: 900; line-height: 1.15; color: #fff; letter-spacing: -0.25px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .hdr-title span {
       display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11.5px; color: #fed7aa; font-weight: 700; margin-top: 2px; white-space: nowrap;
+      font-size: 11.5px; color: #fef3c7; font-weight: 600; margin-top: 2px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; box-shadow: 0 0 8px #4ade80; animation: pulse 1.6s infinite; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; flex-shrink: 0; box-shadow: 0 0 8px #4ade80; animation: pulse 1.6s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
-    .hdr-btns { display: flex; justify-content: flex-end; align-items: center; gap: 7px; width: 100%; flex-wrap: wrap; }
+
+    .hdr-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn-dark-sm {
-      background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-      white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       backdrop-filter: blur(6px); transition: transform 0.12s ease, background 0.15s ease;
     }
-    .btn-dark-sm:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.22); }
-    .btn-dark-sm.sound-on { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border-color: rgba(74, 222, 128, 0.5); }
-    .btn-dark-sm.exit-chip { background: rgba(234, 88, 12, 0.26); color: #ffedd5; border-color: rgba(251, 146, 60, 0.48); }
-    .lang-float {
-      position: fixed; top: 12px; right: 12px; z-index: 60;
-      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
-      backdrop-filter: blur(6px);
+    .btn-dark-sm.ico-only { width: 34px; height: 34px; padding: 0; font-size: 15px; }
+    .btn-dark-sm:active { transform: scale(0.93); background: rgba(255, 255, 255, 0.3); }
+    .btn-dark-sm.sound-on { background: rgba(254, 240, 138, 0.24); color: #fef9c3; border-color: rgba(254, 240, 138, 0.65); }
+    @media (max-width: 480px) {
+      #soundLbl, .hdr-refresh-txt { display: none; }
+      #soundBtn { width: 34px; height: 34px; padding: 0; font-size: 15px; }
     }
 
-    /* Shop Status Bar */
+    /* Floating White Shop Status Bar inside Curved Orange Header */
     .shop-bar {
-      background: #fff; border-bottom: 1px solid var(--border); padding: 11px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+      background: #ffffff;
+      color: var(--dark);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(67, 20, 7, 0.16);
     }
-    .shop-status-txt { font-size: 13px; font-weight: 800; }
+    .shop-status-txt { font-size: 12.5px; font-weight: 800; color: var(--dark); letter-spacing: -0.1px; }
 
-    main { max-width: 760px; margin: 0 auto; padding: 14px; }
+    main { max-width: 760px; margin: 0 auto; padding: 16px 15px; }
 
     /* Forms & Inputs */
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: #443731; margin-bottom: 6px; }
     input, select, textarea {
-      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
-      font-size: 14.5px; background: #fff; color: var(--dark); transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%; padding: 13px 14px; border: 1.5px solid #eadfd6; border-radius: 15px;
+      font-size: 14.5px; background: #fdfaf7; color: var(--dark);
+      transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12); }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14);
+    }
 
-    /* Premium Buttons */
+    /* Vibrant MVV Orange Pill-Rounded Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 11px 14px; border-radius: 11px; border: none; font-size: 13.5px; font-weight: 800;
-      cursor: pointer; text-decoration: none; transition: transform 0.12s ease, filter 0.15s ease;
+      padding: 12px 15px; border-radius: 15px; border: none; font-size: 14px; font-weight: 800;
+      cursor: pointer; text-decoration: none; transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.24); }
-    .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22); }
+    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 8px 18px rgba(234, 88, 12, 0.3); }
+    .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 7px 16px rgba(22, 163, 74, 0.24); }
     .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
-    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
-    .btn-dark { background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff; }
-    .btn-outline { background: #fff; color: var(--dark); border: 1.5px solid #cbd5e1; }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9.5px; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22); }
+    .btn-dark { background: linear-gradient(135deg, #2c1810, #140b07); color: #fff; }
+    .btn-outline { background: #fff; color: var(--dark); border: 1.5px solid #e7d9ce; }
+    .btn-sm { padding: 8px 12px; font-size: 12.5px; border-radius: 12px; }
     .btn-block { width: 100%; }
 
-    /* Cards & Badges */
+    /* Clean Rounded Cards & Badges */
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+      padding: 16px; margin-bottom: 13px; box-shadow: var(--shadow-sm);
     }
     .card.new-ring {
-      border: 2px solid var(--primary); background: #fffaf5;
+      border: 2px solid var(--primary); background: linear-gradient(180deg, #fffaf5 0%, #ffffff 100%);
       animation: glow 1.5s infinite alternate;
     }
-    @keyframes glow { from { box-shadow: 0 4px 14px rgba(234,88,12,0.14); } to { box-shadow: 0 6px 22px rgba(234,88,12,0.34); } }
+    @keyframes glow { from { box-shadow: 0 4px 14px rgba(234,88,12,0.14); } to { box-shadow: 0 10px 26px rgba(234,88,12,0.36); } }
 
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.2px; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.2px; }
     .b-orange { background: #ffedd5; color: #9a3412; }
     .b-green { background: #dcfce7; color: #166534; }
     .b-red { background: #fee2e2; color: #991b1b; }
@@ -301,26 +705,41 @@
     input:checked + .slider { background: var(--green); }
     input:checked + .slider:before { transform: translateX(24px); }
 
+
     /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(3px);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; z-index: 90; background: rgba(28, 16, 10, 0.68);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
     }
     .modal-card {
-      width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 20px 18px;
-      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35);
-      animation: mvvModalPop 0.25s var(--ease-slide) both;
+      width: 100%; max-width: 420px; background: #fff; border-radius: 24px; padding: 22px 20px;
+      box-shadow: 0 24px 54px rgba(28, 16, 10, 0.34);
+      animation: mvvModalPop 0.26s var(--ease-out) both;
     }
 
     /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 14px; }
     .kpi {
-      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 15px 14px;
+      box-shadow: var(--shadow-sm);
     }
-    .kpi .lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
-    .kpi .val { font-size: 20px; font-weight: 900; margin-top: 4px; letter-spacing: -0.3px; }
+    .kpi .lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; }
+    .kpi .val { font-size: 22px; font-weight: 900; margin-top: 6px; letter-spacing: -0.35px; color: var(--dark); }
+
+    .verdict-card {
+      background: linear-gradient(135deg, #27130a 0%, #7c2d12 100%);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 17px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 26px rgba(124, 45, 18, 0.24);
+    }
 
     /* ===== PREMIUM HOTEL SETTINGS HUB & FULL-SCREEN SLIDE-IN SUB-PAGES ===== */
     .hs-hero-card {
@@ -443,79 +862,80 @@
       font-size: 14px; font-weight: 900; color: var(--dark);
     }
 
-    /* Premium Bottom Nav */
+
+    /* Clean Minimal Bottom Navigation Bar (SVG Icons + MVV Orange Active) */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(3, 1fr);
-      box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px);
+      border-top: 1px solid #efe6de; display: grid; grid-template-columns: repeat(3, 1fr);
+      box-shadow: 0 -6px 24px rgba(28, 20, 16, 0.06);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .nav-btn {
-      background: none; border: none; padding: 9px 2px 10px; font-size: 11px; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 700;
+      background: none; border: none; padding: 10px 4px 11px; font-size: 11px; color: #9c8f86;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font-weight: 700;
       position: relative; transition: color 0.18s ease;
     }
-    .nav-btn span.ico { font-size: 18px; transition: transform 0.2s var(--ease-slide); }
-    .nav-btn.active { color: var(--primary-dark); }
-    .nav-btn.active span.ico { transform: translateY(-2px) scale(1.08); }
+    .nav-btn span.ico {
+      display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+      transition: transform 0.2s var(--ease-out);
+    }
+    .nav-btn span.ico svg {
+      width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .nav-btn.active span.ico { transform: translateY(-2px); }
+    .nav-btn.active span.ico svg { stroke-width: 2.35; }
     .nav-btn.active::after {
-      content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px;
+      content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 3px;
       border-radius: 0 0 999px 999px; background: linear-gradient(90deg, #f59e0b, #ea580c);
     }
     .nav-badge {
-      position: absolute; top: 5px; right: 18%; background: var(--red); color: #fff;
-      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+      position: absolute; top: 5px; right: 22%;
+      background: linear-gradient(135deg, #f97316, #dc2626); color: #fff;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
     }
 
     #toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 150;
-      background: #0f172a; color: #fff; border: 1px solid rgba(251, 191, 36, 0.35);
+      position: fixed; top: 124px; left: 50%; transform: translateX(-50%); z-index: 150;
+      background: #2c1409; color: #fff; border: 1px solid rgba(251, 191, 36, 0.45);
       padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      display: none; box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+      display: none; box-shadow: 0 12px 26px rgba(28, 16, 10, 0.3);
+      max-width: 92vw; text-align: center; line-height: 1.35;
     }
     .hidden { display: none !important; }
-    .empty-msg { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
+    .empty-msg { text-align: center; padding: 30px 18px; color: var(--muted); font-size: 14px; }
+    .empty-art {
+      width: 152px; height: 138px; margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .empty-art img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .empty-art .mvv-fallback-emoji { display: none; font-size: 48px; }
+    .empty-art.use-fallback img { display: none; }
+    .empty-art.use-fallback .mvv-fallback-emoji { display: inline; }
 
-    /* Hotel Brand Splash Screen */
-    #hotelSplashScreen {
-      position: fixed; inset: 0; z-index: 300;
-      background: linear-gradient(155deg, #090d16 0%, #1c100a 48%, #c2410c 100%);
-      color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center; opacity: 1; visibility: visible;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+    /* Profile Hub Hero 3D Chef Badge */
+    .hs-hero-chef-badge {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+      box-shadow: 0 6px 14px rgba(67, 20, 7, 0.28);
     }
-    #hotelSplashScreen.splash-fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-badge-box {
-      width: 86px; height: 86px; border-radius: 24px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(234, 88, 12, 0.32));
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
-      display: flex; align-items: center; justify-content: center; font-size: 42px;
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42); margin-bottom: 16px;
-    }
-    .splash-brand-title { font-size: 27px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.2; margin-bottom: 8px; }
-    .splash-partner-pill {
-      display: inline-block; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
-      font-size: 12px; font-weight: 800; letter-spacing: 0.7px; padding: 6px 16px; border-radius: 999px;
-      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.4);
-    }
-    .splash-loader-dots { display: inline-flex; gap: 6px; margin-top: 22px; }
-    .splash-loader-dots span {
-      width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.85);
-      animation: splashPulse 1.1s infinite ease-in-out;
-    }
-    .splash-loader-dots span:nth-child(2) { animation-delay: 0.18s; }
-    .splash-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
-    @keyframes splashPulse {
-      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
-      40% { transform: scale(1.15); opacity: 1; }
-    }
+    .hs-hero-chef-badge img { width: 118%; height: 118%; object-fit: contain; object-position: center 42%; display: block; }
+    .hs-hero-chef-badge .mvv-fallback-emoji { display: none; font-size: 26px; }
+    .hs-hero-chef-badge.use-fallback img { display: none; }
+    .hs-hero-chef-badge.use-fallback .mvv-fallback-emoji { display: inline; }
 
     /* Mandatory Terms Checkbox */
     .consent-row {
       display: flex; align-items: flex-start; gap: 9px;
-      background: #f8fafc; border: 1.5px solid #e2e8f0;
-      border-radius: 11px; padding: 10px 11px; margin: 12px 0 14px;
-      font-size: 12px; line-height: 1.45; color: #374151;
+      background: #fff9f5; border: 1.5px solid #fed7aa;
+      border-radius: 14px; padding: 11px 12px; margin: 12px 0 15px;
+      font-size: 12px; line-height: 1.48; color: #443731;
     }
     .consent-row input[type="checkbox"] {
       width: 18px; height: 18px; margin-top: 1px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer;
@@ -561,15 +981,15 @@
       #hInvPrevScroll { overflow: visible !important; background: #fff !important; padding: 0 !important; }
     }
 
-    /* Top-Right Premium Profile Avatar Button */
+    /* Top-Right Glass Profile Avatar Button */
     .hdr-profile-btn {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(234, 88, 12, 0.35));
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
-      color: #fff; font-size: 18px; font-weight: 900;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(67, 20, 7, 0.28);
+      border: 1.5px solid rgba(255, 237, 213, 0.55);
+      color: #fff; font-size: 16px; font-weight: 800;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(6px);
       transition: transform 0.14s ease, background 0.15s ease;
     }
     .hdr-profile-btn:active { transform: scale(0.92); }
@@ -732,9 +1152,16 @@
 
 <div id="toast"></div>
 
-<!-- HOTEL BRAND SPLASH SCREEN -->
+<!-- HOTEL BRAND SPLASH SCREEN (3D ORANGE CHEF ENTRY & EXIT) -->
 <div id="hotelSplashScreen" aria-hidden="true">
-  <div class="splash-badge-box">🍲</div>
+  <div class="splash-stage">
+    <div class="splash-aura"></div>
+    <div class="splash-ground-shadow"></div>
+    <div class="splash-mascot-wrap">
+      <img class="splash-3d-img" id="mvvHotelSplash3dImg" src="hotel-splash.png" data-mvv-asset="hotel-splash.png" alt="Mana Voori Vantalu Hotel Chef" loading="eager" decoding="sync" fetchpriority="high">
+      <div class="mvv-fallback-emoji" aria-hidden="true">🍲</div>
+    </div>
+  </div>
   <div class="splash-brand-title" data-i18n="splash_brand">Mana Voori Vantalu</div>
   <div class="splash-partner-pill" data-i18n="splash_tag">🍽️ Hotel Partner Kitchen</div>
   <div class="splash-loader-dots"><span></span><span></span><span></span></div>
@@ -752,12 +1179,28 @@
     </div>
   </div>
 </div>
-<button type="button" class="lang-float lang-toggle" id="langBtnAuth" onclick="toggleLang()">తెలుగు</button>
+<button type="button" class="hidden" id="langBtnAuth" aria-hidden="true"></button>
 
-<!-- 1. HOTEL PARTNER LOGIN SCREEN -->
+<!-- 1. HOTEL PARTNER LOGIN SCREEN (VIBRANT ORANGE HERO + 3D CHEF + WHITE SHEET) -->
 <section id="loginView" class="auth-screen">
-  <div class="login-box">
-    <div class="brand-pill" data-i18n="brand_login">🍲 Mana Voori Vantalu • Partner</div>
+  <div class="auth-hero">
+    <div class="auth-hero-top">
+      <div class="brand-pill" data-i18n="splash_tag">🍽️ Hotel Partner Kitchen</div>
+      <button type="button" class="lang-chip" onclick="toggleLang()">🌐 <span class="lang-toggle">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand"><span data-i18n="splash_brand">Mana Voori Vantalu</span><span class="dot">.</span></div>
+        <div class="auth-hero-tagline" data-i18n="cta_sub">Join Mana Voori Vantalu and grow your local orders!</div>
+      </div>
+      <div class="auth-hero-art">
+        <img class="hero-3d-img" src="hotel-hero.png" data-mvv-asset="hotel-hero.png" alt="Mana Voori Vantalu Hotel Partner Chef" loading="eager" decoding="sync">
+        <div class="mvv-fallback-emoji" aria-hidden="true">👨‍🍳</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-sheet">
     <h1 data-i18n="login_title">Hotel Kitchen Login</h1>
     <p class="sub" data-i18n="login_sub">Login with your registered 10-digit mobile number &amp; 4-digit MPIN.</p>
 
@@ -778,20 +1221,27 @@
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="hPin4" required />
         </div>
       </div>
-      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn" data-i18n="btn_open_dash" style="margin-top:16px; padding:13px; font-size:15px;">Open Kitchen Dashboard →</button>
+
+      <div style="text-align:right; margin-top:-2px; margin-bottom:14px;">
+        <a href="#" data-i18n="forgot_pin" onclick="forgotHotelPin(event)" style="color:var(--primary); font-size:12.5px; font-weight:800; text-decoration:none;">🔑 Forgot MPIN? Auto Reset</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="pinLoginBtn" data-i18n="btn_open_dash" style="padding:14px; font-size:15.5px;">Open Kitchen Dashboard →</button>
       <p id="pinErr" style="color:var(--red); font-size:12px; font-weight:700; margin-top:10px; text-align:center; display:none;"></p>
     </form>
 
+    <div class="auth-divider">•</div>
+
     <div class="join-cta-box">
       <div>
-        <div data-i18n="cta_title" style="font-size:13px; font-weight:800; color:#9a3412;">🍽️ Own a Restaurant / Hotel?</div>
-        <div data-i18n="cta_sub" style="font-size:11px; color:#7c2d12;">Join Mana Voori Vantalu and grow your local orders!</div>
+        <div data-i18n="cta_title" style="font-size:13.5px; font-weight:800; color:var(--brand-deep);">🍽️ Own a Restaurant / Hotel?</div>
+        <div data-i18n="cta_sub" style="font-size:11.5px; color:#7c2d12; margin-top:2px;">Join Mana Voori Vantalu and grow your local orders!</div>
       </div>
       <button type="button" class="btn btn-primary btn-sm" data-i18n="btn_register_hotel" onclick="showScreen('regStep1View')">Register as Hotel?</button>
     </div>
 
     <div class="login-footer">
-      <a href="#" data-i18n="forgot_pin" onclick="forgotHotelPin(event)" style="color:var(--blue); font-weight:700; text-decoration:none;">🔑 Forgot MPIN? Auto Reset</a>
+      <span style="color:var(--muted); font-weight:600;" data-i18n="splash_brand">Mana Voori Vantalu</span>
       <div>
         <span class="inapp-link" data-i18n="privacy" onclick="openInAppDoc('privacy', t('doc_privacy_title'))" style="color:var(--muted);">Privacy</span> •
         <span class="inapp-link" data-i18n="terms" onclick="openInAppDoc('hotel_terms', t('doc_terms_title'))" style="color:var(--muted);">Terms</span>
@@ -802,11 +1252,24 @@
 
 <!-- 2. REGISTER AS HOTEL — PAGE 1 -->
 <section id="regStep1View" class="auth-screen hidden">
-  <div class="login-box" style="max-width:440px;">
-    <div class="brand-pill" data-i18n="reg1_badge">🍽️ Step 1 of 2 • Register as Hotel</div>
-    <h1 data-i18n="reg1_title">Hotel Partner Registration</h1>
-    <p class="sub" data-i18n="reg1_sub">Enter your hotel details, FSSAI license &amp; live kitchen location.</p>
+  <div class="auth-hero" style="padding-bottom:38px;">
+    <div class="auth-hero-top">
+      <div class="brand-pill" data-i18n="reg1_badge">🍽️ Step 1 of 2 • Register as Hotel</div>
+      <button type="button" class="lang-chip" onclick="toggleLang()">🌐 <span class="lang-toggle">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand" data-i18n="reg1_title">Hotel Partner Registration</div>
+        <div class="auth-hero-tagline" data-i18n="reg1_sub">Enter your hotel details, FSSAI license &amp; live kitchen location.</div>
+      </div>
+      <div class="auth-hero-art hero-art-sm">
+        <img class="hero-3d-img" src="hotel-hero.png" data-mvv-asset="hotel-hero.png" alt="Mana Voori Vantalu Hotel Partner Chef" loading="eager" decoding="sync">
+        <div class="mvv-fallback-emoji" aria-hidden="true">👨‍🍳</div>
+      </div>
+    </div>
+  </div>
 
+  <div class="auth-sheet">
     <form id="hotelRegStep1Form">
       <div class="field">
         <label data-i18n="lbl_owner_mobile">Owner Mobile Number *</label>
@@ -846,19 +1309,32 @@
       <p id="reg1Err" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
 
-    <div style="text-align:center; margin-top:14px;">
-      <a href="#" data-i18n="back_login" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;">← Back to Hotel Login</a>
+    <div style="text-align:center; margin-top:16px;">
+      <a href="#" data-i18n="back_login" onclick="showScreen('loginView'); return false;" style="font-size:13px; font-weight:700; color:var(--primary); text-decoration:none;">← Back to Hotel Login</a>
     </div>
   </div>
 </section>
 
 <!-- 3. REGISTER AS HOTEL — PAGE 2 -->
 <section id="regStep2View" class="auth-screen hidden">
-  <div class="login-box">
-    <div class="brand-pill" data-i18n="reg2_badge">🔑 Step 2 of 2 • Set Kitchen MPIN</div>
-    <h1 data-i18n="reg2_title">Set Your 4-Digit MPIN</h1>
-    <p class="sub" data-i18n="reg2_sub">Set your own private 4-digit MPIN for kitchen dashboard login.</p>
+  <div class="auth-hero" style="padding-bottom:38px;">
+    <div class="auth-hero-top">
+      <div class="brand-pill" data-i18n="reg2_badge">🔑 Step 2 of 2 • Set Kitchen MPIN</div>
+      <button type="button" class="lang-chip" onclick="toggleLang()">🌐 <span class="lang-toggle">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand" data-i18n="reg2_title">Set Your 4-Digit MPIN</div>
+        <div class="auth-hero-tagline" data-i18n="reg2_sub">Set your own private 4-digit MPIN for kitchen dashboard login.</div>
+      </div>
+      <div class="auth-hero-art hero-art-sm">
+        <img class="hero-3d-img" src="hotel-hero.png" data-mvv-asset="hotel-hero.png" alt="Mana Voori Vantalu Hotel Partner Chef" loading="eager" decoding="sync">
+        <div class="mvv-fallback-emoji" aria-hidden="true">👨‍🍳</div>
+      </div>
+    </div>
+  </div>
 
+  <div class="auth-sheet">
     <form id="hotelRegStep2Form">
       <div class="field">
         <label data-i18n="lbl_set_pin">Set 4-Digit MPIN *</label>
@@ -889,26 +1365,41 @@
           <span data-i18n="agree_suffix">of Mana Voori Vantalu.</span>
         </label>
       </div>
-      <button type="submit" class="btn btn-green btn-block" id="regSubmitBtn" data-i18n="btn_submit_app" style="margin-top:6px;">Submit Hotel Application ✓</button>
+      <button type="submit" class="btn btn-primary btn-block" id="regSubmitBtn" data-i18n="btn_submit_app" style="margin-top:6px;">Submit Hotel Application ✓</button>
       <p id="reg2Err" style="color:var(--red); font-size:12px; font-weight:700; margin-top:8px; text-align:center; display:none;"></p>
     </form>
 
-    <div style="text-align:center; margin-top:14px;">
-      <a href="#" data-i18n="back_edit" onclick="showScreen('regStep1View'); return false;" style="font-size:13px; font-weight:700; color:var(--muted); text-decoration:none;">← Edit Hotel Details</a>
+    <div style="text-align:center; margin-top:16px;">
+      <a href="#" data-i18n="back_edit" onclick="showScreen('regStep1View'); return false;" style="font-size:13px; font-weight:700; color:var(--primary); text-decoration:none;">← Edit Hotel Details</a>
     </div>
   </div>
 </section>
 
 <!-- 4. WAITING FOR ADMIN APPROVAL SCREEN -->
 <section id="pendingView" class="auth-screen hidden">
-  <div class="login-box" style="text-align:center;">
-    <div style="font-size:48px; margin-bottom:10px;">⏳</div>
-    <div class="brand-pill" id="pendingBadge">Waiting for Admin Approval</div>
+  <div class="auth-hero" style="padding-bottom:38px;">
+    <div class="auth-hero-top">
+      <div class="brand-pill" id="pendingBadge">Waiting for Admin Approval</div>
+      <button type="button" class="lang-chip" onclick="toggleLang()">🌐 <span class="lang-toggle">తెలుగు</span></button>
+    </div>
+    <div class="auth-hero-body">
+      <div class="auth-hero-copy">
+        <div class="auth-hero-brand" data-i18n="splash_brand">Mana Voori Vantalu</div>
+      </div>
+      <div class="auth-hero-art hero-art-sm">
+        <img class="hero-3d-img" src="hotel-hero.png" data-mvv-asset="hotel-hero.png" alt="Mana Voori Vantalu Hotel Partner Chef" loading="eager" decoding="sync">
+        <div class="mvv-fallback-emoji" aria-hidden="true">👨‍🍳</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-sheet" style="text-align:center;">
+    <div style="font-size:44px; margin-bottom:8px;">⏳</div>
     <h1 id="pendingHotelTitle">Application Submitted!</h1>
     <p class="sub" id="pendingHotelDesc" style="margin-top:8px;">
       Your hotel details, FSSAI number &amp; location have been sent for admin verification. Once approved, you can add your menu and receive orders!
     </p>
-    <div style="display:grid; gap:8px; margin-top:14px;">
+    <div style="display:grid; gap:10px; margin-top:16px;">
       <button type="button" class="btn btn-primary btn-block" data-i18n="btn_refresh_appr" onclick="checkHotelApproval()">↻ Refresh Approval Status</button>
       <button type="button" class="btn btn-green btn-block" data-i18n="btn_notify_admin" onclick="openHotelSupportChat('Hotel Approval Request')">💬 Chat with Admin Support</button>
       <button type="button" class="btn btn-outline btn-block" data-i18n="btn_logout" onclick="logoutHotel()">Logout</button>
@@ -1116,7 +1607,10 @@
           <div class="hs-hero-name" id="setHeroName">Hotel Name</div>
           <div class="hs-hero-sub" id="setHeroSub">Area • Phone</div>
         </div>
-        <span style="font-size:26px;">🍽️</span>
+        <div class="hs-hero-chef-badge">
+          <img src="hotel-hero.png" data-mvv-asset="hotel-hero.png" alt="Hotel Chef" loading="eager" decoding="sync">
+          <span class="mvv-fallback-emoji">🍽️</span>
+        </div>
       </div>
       <div class="hs-hero-stats">
         <div class="hs-hero-stat">
@@ -1401,27 +1895,32 @@
 
 <!-- 7. MAIN HOTEL PANEL -->
 <div id="appView" class="hidden">
-  <header>
-    <div class="hdr-brand">
-      <div class="hdr-logo">🍲</div>
-      <div class="hdr-title">
-        <h2 id="hdrHotelName">Hotel Name</h2>
-        <span><i class="live-dot"></i> <span data-i18n="hdr_sub">Mana Voori Vantalu • Kitchen Panel</span></span>
+  <div class="dash-top-hero">
+    <header>
+      <div class="hdr-brand">
+        <div class="hdr-logo">
+          <img class="hdr-logo-img" src="hotel-hero.png" data-mvv-asset="hotel-hero.png" alt="Mana Voori Vantalu Hotel Logo" loading="eager" decoding="sync">
+          <span class="mvv-fallback-emoji">🍲</span>
+        </div>
+        <div class="hdr-title">
+          <h2 id="hdrHotelName">Hotel Name</h2>
+          <span><i class="live-dot"></i> <span data-i18n="hdr_sub">Mana Voori Vantalu • Kitchen Panel</span></span>
+        </div>
       </div>
-      <button type="button" class="hdr-profile-btn" id="hdrProfileBtn" onclick="openHotelProfileHub()" aria-label="Profile">👤</button>
-    </div>
-    <div class="hdr-btns">
-      <button class="btn-dark-sm" id="soundBtn" onclick="toggleSoundManual()">🔇 Sound</button>
-      <button class="btn-dark-sm" onclick="refreshAll()">↻ <span data-i18n="btn_refresh">Refresh</span></button>
-    </div>
-  </header>
+      <div class="hdr-btns">
+        <button class="btn-dark-sm sound-on" id="soundBtn" onclick="toggleSoundManual()" title="Toggle Sound"><span id="soundIco">🔊</span> <span id="soundLbl">Sound ON</span></button>
+        <button class="btn-dark-sm ico-only" onclick="refreshAll()" title="Refresh">↻ <span class="hdr-refresh-txt" data-i18n="btn_refresh">Refresh</span></button>
+        <button type="button" class="hdr-profile-btn" id="hdrProfileBtn" onclick="openHotelProfileHub()" aria-label="Profile" title="Hotel Profile &amp; Settings">👤</button>
+      </div>
+    </header>
 
-  <div class="shop-bar">
-    <div class="shop-status-txt" id="shopStatusText">Shop Status: OPEN</div>
-    <label class="switch">
-      <input type="checkbox" id="shopOpenSwitch" onchange="toggleShopStatus(this.checked)" />
-      <span class="slider"></span>
-    </label>
+    <div class="shop-bar">
+      <div class="shop-status-txt" id="shopStatusText">Shop Status: OPEN</div>
+      <label class="switch">
+        <input type="checkbox" id="shopOpenSwitch" onchange="toggleShopStatus(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
   </div>
 
   <main>
@@ -1430,9 +1929,12 @@
       <div id="newOrdersSection"></div>
       <div id="activeOrdersSection"></div>
       <div id="noOrdersBox" class="card empty-msg hidden">
-        <div style="font-size:38px; margin-bottom:6px;">🍳</div>
-        <strong data-i18n="noord_title">No active orders right now</strong>
-        <p style="font-size:12px; margin-top:4px;" data-i18n="noord_sub">New orders will appear here with a ringtone.</p>
+        <div class="empty-art">
+          <img src="hotel-splash.png" data-mvv-asset="hotel-splash.png" alt="Mana Voori Vantalu Kitchen Chef" loading="eager" decoding="sync">
+          <span class="mvv-fallback-emoji">🍳</span>
+        </div>
+        <strong style="color:var(--dark); font-size:15px;" data-i18n="noord_title">No active orders right now</strong>
+        <p style="font-size:12.5px; margin-top:5px; line-height:1.45;" data-i18n="noord_sub">New orders will appear here with a ringtone.</p>
       </div>
     </section>
 
@@ -1508,10 +2010,10 @@
 
       <div id="eRewardSummaryBanner" class="reward-order-banner hidden" style="margin-bottom:12px;"></div>
 
-      <div class="card" style="background:linear-gradient(135deg, #0f172a, #1e293b); color:#fff; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:15px 16px; border:1px solid rgba(251,191,36,0.22);">
+      <div class="verdict-card">
         <div>
-          <div style="font-size:11px; color:#cbd5e1; font-weight:800; text-transform:uppercase; letter-spacing:0.4px;" data-i18n="payout_status_lbl">Payout Settlement Status</div>
-          <div style="font-size:21px; font-weight:900; color:#4ade80; margin-top:2px;" id="eSettleAmt">₹0</div>
+          <div style="font-size:11px; color:#fed7aa; font-weight:800; text-transform:uppercase; letter-spacing:0.4px;" data-i18n="payout_status_lbl">Payout Settlement Status</div>
+          <div style="font-size:23px; font-weight:900; color:#4ade80; margin-top:3px;" id="eSettleAmt">₹0</div>
         </div>
         <div id="hotelSettleBadge"></div>
       </div>
@@ -1524,11 +2026,24 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-orders" onclick="switchTab('orders')">
-      <span class="ico">🔔</span><span data-i18n="nav_orders">Orders</span>
+      <span class="ico">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </span>
+      <span data-i18n="nav_orders">Orders</span>
       <span class="nav-badge hidden" id="newOrderBadge">0</span>
     </button>
-    <button class="nav-btn" id="nav-menu" onclick="switchTab('menu')"><span class="ico">📋</span><span data-i18n="nav_menu">Menu &amp; Stock</span></button>
-    <button class="nav-btn" id="nav-earnings" onclick="switchTab('earnings')"><span class="ico">💰</span><span data-i18n="nav_earn">Payout Tally</span></button>
+    <button class="nav-btn" id="nav-menu" onclick="switchTab('menu')">
+      <span class="ico">
+        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+      </span>
+      <span data-i18n="nav_menu">Menu &amp; Stock</span>
+    </button>
+    <button class="nav-btn" id="nav-earnings" onclick="switchTab('earnings')">
+      <span class="ico">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="14.5" r="1.2"/></svg>
+      </span>
+      <span data-i18n="nav_earn">Payout Tally</span>
+    </button>
   </nav>
 </div>
 
@@ -2023,12 +2538,21 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.style.display = 'none', 2800);
   }
+  function triggerScreenEntrance(screenId) {
+    const el = document.getElementById(screenId);
+    if (!el) return;
+    el.classList.remove('mvv-entered');
+    void el.offsetWidth;
+    el.classList.add('mvv-entered');
+  }
   function showScreen(screenId) {
     ['loginView', 'regStep1View', 'regStep2View', 'pendingView', 'appView'].forEach(id => {
-      document.getElementById(id).classList.add('hidden');
+      const node = document.getElementById(id);
+      if (node) { node.classList.add('hidden'); node.classList.remove('mvv-entered'); }
     });
-    document.getElementById(screenId).classList.remove('hidden');
-    document.getElementById('langBtnAuth').classList.toggle('hidden', screenId === 'appView');
+    document.getElementById(screenId)?.classList.remove('hidden');
+    document.getElementById('langBtnAuth')?.classList.toggle('hidden', screenId === 'appView');
+    if (typeof hotelSplashDismissed !== 'undefined' && hotelSplashDismissed) triggerScreenEntrance(screenId);
   }
 
   // Loyalty Config Helper (reads from Supabase hotel row with custom share % support)
@@ -2126,8 +2650,16 @@
   function updateSoundUI() {
     const btn = document.getElementById('soundBtn');
     if (!btn) return;
-    if (soundEnabled) { btn.textContent = t('snd_on'); btn.classList.add('sound-on'); }
-    else { btn.textContent = t('snd_off'); btn.classList.remove('sound-on'); }
+    const ico = document.getElementById('soundIco');
+    const lbl = document.getElementById('soundLbl');
+    const cleanTxt = String(soundEnabled ? t('snd_on') : t('snd_off')).replace(/^[🔊🔇]\s*/, '');
+    if (ico && lbl) {
+      ico.textContent = soundEnabled ? '🔊' : '🔇';
+      lbl.textContent = cleanTxt;
+    } else {
+      btn.textContent = soundEnabled ? t('snd_on') : t('snd_off');
+    }
+    btn.classList.toggle('sound-on', soundEnabled);
   }
   function toggleSoundManual() {
     if (!currentHotel?.is_open) return toast(t('toast_sound_need_open'));
@@ -2306,14 +2838,66 @@
     showScreen('regStep2View'); regPin1Boxes[0].focus();
   });
 
+  /* =====================  3D SPLASH SCREEN & SMART ASSET LOADER (WEB + APK SYNC)  ===================== */
   let hotelSplashDismissed = false;
+  let hotelSplashStarted = false;
   function dismissHotelSplash() {
     if (hotelSplashDismissed) return;
     hotelSplashDismissed = true;
     const sp = document.getElementById('hotelSplashScreen');
     if (sp) { sp.classList.add('splash-fade-out'); setTimeout(() => sp.remove(), 480); }
+    ['loginView', 'regStep1View', 'regStep2View', 'pendingView', 'appView'].forEach(id => {
+      const node = document.getElementById(id);
+      if (node && !node.classList.contains('hidden')) triggerScreenEntrance(id);
+    });
   }
-  setTimeout(dismissHotelSplash, 2000);
+  function startHotelSplashMotion() {
+    if (hotelSplashStarted || hotelSplashDismissed) return;
+    hotelSplashStarted = true;
+    const sp = document.getElementById('hotelSplashScreen');
+    if (sp) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          sp.classList.add('splash-play');
+          setTimeout(dismissHotelSplash, 2850);
+        });
+      });
+    } else {
+      dismissHotelSplash();
+    }
+  }
+  (function initHotelMascotAssetsAndSplash() {
+    const imgs = Array.from(document.querySelectorAll('img[data-mvv-asset]'));
+    const splashImg = document.getElementById('mvvHotelSplash3dImg');
+    const safeStart = setTimeout(startHotelSplashMotion, 1800);
+    const readyGo = () => { clearTimeout(safeStart); startHotelSplashMotion(); };
+
+    function bindImg(img) {
+      const file = img.getAttribute('data-mvv-asset');
+      const altPaths = ['/hotel/' + file, './' + file];
+      let attempt = 0;
+      const markDoneIfSplash = () => { if (img === splashImg) readyGo(); };
+      const onFail = () => {
+        while (attempt < altPaths.length) {
+          const nextPath = altPaths[attempt++];
+          if (img.getAttribute('src') !== nextPath) { img.src = nextPath; return; }
+        }
+        img.parentElement?.classList.add('use-fallback');
+        markDoneIfSplash();
+      };
+      img.addEventListener('load', () => {
+        if (img.naturalWidth > 0) { img.parentElement?.classList.remove('use-fallback'); markDoneIfSplash(); }
+        else onFail();
+      });
+      img.addEventListener('error', onFail);
+      if (img.complete) {
+        if (img.naturalWidth > 0) markDoneIfSplash();
+        else onFail();
+      }
+    }
+    imgs.forEach(bindImg);
+    if (!splashImg) readyGo();
+  })();
 
   const HOTEL_DOC_PATHS = { hotel_terms: '../restaurant_terms.html', privacy: '../privacy.html' };
   const HOTEL_EMBEDDED_DOCS = {
