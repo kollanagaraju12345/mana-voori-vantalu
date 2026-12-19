@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mana Voori Vantalu — Delivery Partner Panel</title>
+  <link rel="preload" as="image" href="./rider-splash.png">
+  <link rel="preload" as="image" href="./rider-hero.png">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -40,13 +42,23 @@
 
     /* ================= REALISTIC SCOOTER & FOODIE MOTION KEYFRAMES ================= */
     @keyframes mvvSplashDrive {
-      0%   { transform: translateX(-95vw) rotate(-3deg) scale(0.95); opacity: 0; }
-      10%  { opacity: 1; }
-      26%  { transform: translateX(10px) rotate(2.5deg) scale(1); opacity: 1; }
-      33%  { transform: translateX(0px) rotate(0deg) scale(1); opacity: 1; }
-      72%  { transform: translateX(0px) rotate(0deg) scale(1); opacity: 1; }
-      79%  { transform: translateX(-14px) rotate(-6deg) scale(1.02); opacity: 1; }
-      100% { transform: translateX(105vw) rotate(-4deg) scale(1.03); opacity: 0.2; }
+      0%   { transform: translateX(-92vw) rotate(-2.5deg) scale(0.92); opacity: 0; }
+      9%   { opacity: 1; }
+      28%  { transform: translateX(8px) rotate(1.8deg) scale(1.01); opacity: 1; }
+      35%  { transform: translateX(0px) rotate(0deg) scale(1); opacity: 1; }
+      54%  { transform: translateX(0px) translateY(-4px) rotate(-0.6deg) scale(1.01); opacity: 1; }
+      72%  { transform: translateX(0px) translateY(0px) rotate(0deg) scale(1); opacity: 1; }
+      79%  { transform: translateX(-14px) rotate(-4.5deg) scale(1.02); opacity: 1; }
+      100% { transform: translateX(102vw) rotate(-3deg) scale(1.03); opacity: 0.15; }
+    }
+    @keyframes mvvSplashShadow {
+      0%   { transform: translateX(-92vw) scaleX(0.6); opacity: 0; }
+      28%  { transform: translateX(6px) scaleX(1.06); opacity: 0.24; }
+      35%  { transform: translateX(0px) scaleX(1); opacity: 0.22; }
+      54%  { transform: translateX(0px) scaleX(0.92); opacity: 0.16; }
+      72%  { transform: translateX(0px) scaleX(1); opacity: 0.22; }
+      79%  { transform: translateX(-12px) scaleX(0.94); opacity: 0.2; }
+      100% { transform: translateX(102vw) scaleX(0.75); opacity: 0; }
     }
     @keyframes mvvSplashWheelSpin {
       0%   { transform: rotate(0deg); }
@@ -55,24 +67,28 @@
       100% { transform: rotate(2160deg); }
     }
     @keyframes mvvSplashTitleReveal {
-      0%, 22% { opacity: 0; transform: translateY(18px) scale(0.96); }
-      38%     { opacity: 1; transform: translateY(0) scale(1); }
+      0%, 20% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      36%     { opacity: 1; transform: translateY(0) scale(1); }
       80%     { opacity: 1; transform: translateY(0) scale(1); }
       100%    { opacity: 0; transform: translateY(-6px); }
     }
     @keyframes mvvSplashSubReveal {
-      0%, 30% { opacity: 0; transform: translateY(14px); }
-      46%     { opacity: 1; transform: translateY(0); }
+      0%, 28% { opacity: 0; transform: translateY(14px); }
+      44%     { opacity: 1; transform: translateY(0); }
       80%     { opacity: 1; transform: translateY(0); }
       100%    { opacity: 0; transform: translateY(-4px); }
     }
 
-    /* Login Hero Scooter Drive-In from Right Edge (Exact Foodie Login Animation) */
+    /* Login Hero 3D Mascot Spring Glide-In + Gentle 3D Float */
     @keyframes mvvHeroBikeDriveIn {
-      0%   { transform: translateX(170px) rotate(4deg); opacity: 0; }
-      20%  { opacity: 1; }
-      78%  { transform: translateX(-8px) rotate(-2.5deg); opacity: 1; }
-      100% { transform: translateX(0px) rotate(0deg); opacity: 1; }
+      0%   { transform: translateX(140px) translateY(8px) scale(0.9) rotate(3deg); opacity: 0; }
+      22%  { opacity: 1; }
+      78%  { transform: translateX(-6px) translateY(-2px) scale(1.02) rotate(-1.5deg); opacity: 1; }
+      100% { transform: translateX(0px) translateY(0px) scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes mvvHeroFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-6px); }
     }
     @keyframes mvvHeroWheelRoll {
       0%   { transform: rotate(720deg); }
@@ -113,12 +129,12 @@
     .mvv-speed-2 { animation-delay: 0.18s; }
     .mvv-speed-3 { animation-delay: 0.34s; }
 
-    /* ================= SPLASH SCREEN (WHITE FOODIE + ORANGE MVV BIKE DRIVE-IN & DRIVE-OUT) ================= */
+    /* ================= SPLASH SCREEN (3D ORANGE RIDER DRIVE-IN & DRIVE-OUT) ================= */
     #riderSplashScreen {
       position: fixed;
       inset: 0;
       z-index: 300;
-      background: #ffffff;
+      background: radial-gradient(circle at 50% 42%, #fffaf5 0%, #ffffff 68%);
       color: var(--brand-deep);
       display: flex;
       flex-direction: column;
@@ -136,23 +152,71 @@
       visibility: hidden;
       pointer-events: none;
     }
-    .splash-mascot-wrap {
-      width: 224px;
-      height: 184px;
+    .splash-stage {
+      position: relative;
+      width: 248px;
+      height: 224px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 6px;
-      will-change: transform, opacity;
-      animation: mvvSplashDrive 2.65s var(--ease-out) forwards;
+      margin-bottom: 4px;
     }
-    .splash-mascot-wrap svg {
+    .splash-aura {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.24) 0%, rgba(254, 215, 170, 0.08) 56%, transparent 74%);
+      pointer-events: none;
+    }
+    .splash-ground-shadow {
+      position: absolute;
+      bottom: 14px;
+      width: 158px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(124, 45, 18, 0.32) 0%, transparent 72%);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .splash-mascot-wrap {
+      position: relative;
+      z-index: 2;
+      width: 236px;
+      height: 214px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .splash-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 16px 24px rgba(154, 52, 18, 0.22));
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .splash-mascot-wrap svg.mvv-fallback-svg {
+      display: none;
       width: 100%;
       height: 100%;
       filter: drop-shadow(0 12px 24px rgba(234, 88, 12, 0.2));
     }
-    .splash-mascot-wrap .mvv-wheel {
-      animation: mvvSplashWheelSpin 2.65s var(--ease-out) forwards;
+    .splash-mascot-wrap.use-fallback .splash-3d-img { display: none; }
+    .splash-mascot-wrap.use-fallback svg.mvv-fallback-svg { display: block; }
+
+    /* Start splash animations ONLY after WebView/image load paints (.splash-play) */
+    #riderSplashScreen.splash-play .splash-mascot-wrap {
+      animation: mvvSplashDrive 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #riderSplashScreen.splash-play .splash-ground-shadow {
+      animation: mvvSplashShadow 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #riderSplashScreen.splash-play .splash-mascot-wrap .mvv-wheel {
+      animation: mvvSplashWheelSpin 2.75s var(--ease-out) forwards;
     }
     .splash-brand-title {
       font-size: 31px;
@@ -161,7 +225,10 @@
       line-height: 1.15;
       color: var(--brand-deep);
       margin-bottom: 6px;
-      animation: mvvSplashTitleReveal 2.65s var(--ease-out) forwards;
+      opacity: 0;
+    }
+    #riderSplashScreen.splash-play .splash-brand-title {
+      animation: mvvSplashTitleReveal 2.75s var(--ease-out) forwards;
     }
     .splash-brand-title::after {
       content: ".";
@@ -172,13 +239,19 @@
       font-weight: 700;
       color: var(--muted);
       letter-spacing: 0.1px;
-      animation: mvvSplashSubReveal 2.65s var(--ease-out) forwards;
+      opacity: 0;
+    }
+    #riderSplashScreen.splash-play .splash-partner-pill {
+      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
     }
     .splash-loader-dots {
       display: inline-flex;
       gap: 7px;
-      margin-top: 24px;
-      animation: mvvSplashSubReveal 2.65s var(--ease-out) forwards;
+      margin-top: 22px;
+      opacity: 0;
+    }
+    #riderSplashScreen.splash-play .splash-loader-dots {
+      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
     }
     .splash-loader-dots span {
       width: 8px;
@@ -190,7 +263,7 @@
     .splash-loader-dots span:nth-child(2) { animation-delay: 0.18s; }
     .splash-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
 
-    /* ================= AUTH SCREENS (VIBRANT ORANGE HERO + ROUNDED WHITE SHEET) ================= */
+    /* ================= AUTH SCREENS (VIBRANT ORANGE HERO + 3D MASCOT + ROUNDED WHITE SHEET) ================= */
     .auth-screen {
       min-height: 100vh;
       min-height: 100dvh;
@@ -209,7 +282,7 @@
       position: relative;
       background: linear-gradient(145deg, #9a3412 0%, #dc4a09 48%, #f97316 100%);
       color: #ffffff;
-      padding: 18px 20px 48px;
+      padding: 18px 18px 46px;
       overflow: hidden;
     }
     .auth-hero::before {
@@ -217,10 +290,10 @@
       position: absolute;
       top: -60px;
       right: -35px;
-      width: 230px;
-      height: 230px;
+      width: 240px;
+      height: 240px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(254, 240, 138, 0.32) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.36) 0%, transparent 70%);
       pointer-events: none;
     }
     .auth-hero::after {
@@ -240,7 +313,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .auth-hero-body {
       position: relative;
@@ -248,11 +321,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .auth-hero-copy { flex: 1; min-width: 0; }
     .auth-hero-brand {
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
       letter-spacing: -0.55px;
       line-height: 1.12;
@@ -266,23 +339,46 @@
       color: #ffedd5;
       font-weight: 600;
       line-height: 1.45;
-      max-width: 185px;
+      max-width: 180px;
     }
     .auth-hero-art {
-      width: 164px;
-      height: 134px;
+      width: 174px;
+      height: 164px;
       flex-shrink: 0;
-      margin-right: -8px;
+      margin-right: -10px;
+      margin-bottom: -16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       will-change: transform, opacity;
     }
-    .auth-hero-art svg {
+    .auth-hero-art.hero-art-sm {
+      width: 134px;
+      height: 126px;
+      margin-bottom: -12px;
+    }
+    .hero-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 16px 22px rgba(67, 20, 7, 0.36));
+      user-select: none;
+      -webkit-user-drag: none;
+      animation: mvvHeroFloat 3.6s ease-in-out infinite;
+    }
+    .auth-hero-art svg.mvv-fallback-svg {
+      display: none;
       width: 100%;
       height: 100%;
       filter: drop-shadow(0 12px 20px rgba(67, 20, 7, 0.3));
     }
+    .auth-hero-art.use-fallback .hero-3d-img { display: none; }
+    .auth-hero-art.use-fallback svg.mvv-fallback-svg { display: block; }
+
     /* Triggered right when splash finishes or screen switches */
     .auth-screen.mvv-entered .auth-hero-art {
-      animation: mvvHeroBikeDriveIn 0.85s var(--ease-out) both;
+      animation: mvvHeroBikeDriveIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .auth-screen.mvv-entered .auth-hero-art .mvv-wheel {
       animation: mvvHeroWheelRoll 0.85s var(--ease-out) both;
@@ -1162,8 +1258,12 @@
 
 <!-- RIDER BRAND SPLASH SCREEN (BIKE DRIVES IN FROM LEFT -> PAUSES -> ZOOMS OFF RIGHT) -->
 <div id="riderSplashScreen" aria-hidden="true">
-  <div class="splash-mascot-wrap">
-    <svg viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <div class="splash-stage">
+    <div class="splash-aura"></div>
+    <div class="splash-ground-shadow"></div>
+    <div class="splash-mascot-wrap">
+      <img class="splash-3d-img" id="mvvSplash3dImg" src="./rider-splash.png" alt="Mana Voori Vantalu Delivery Rider" decoding="async" fetchpriority="high" onerror="this.parentElement.classList.add('use-fallback')">
+      <svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_splash" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -1253,6 +1353,7 @@
     <circle cx="145" cy="128" r="4" fill="#1E293B"/>
   </g>
 </svg>
+    </div>
   </div>
   <div class="splash-brand-title" data-i18n="appName">Mana Voori Vantalu</div>
   <div class="splash-partner-pill" data-i18n="welcomePartnerPill">🤝 Welcome Partner</div>
@@ -1284,7 +1385,7 @@
         <div class="auth-hero-brand"><span data-i18n="appName">Mana Voori Vantalu</span><span class="dot">.</span></div>
         <div class="auth-hero-tagline" data-i18n="insPromo">Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!</div>
       </div>
-      <div class="auth-hero-art"><svg viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="auth-hero-art"><img class="hero-3d-img" src="./rider-hero.png" alt="Mana Voori Vantalu Rider Partner" decoding="async" onerror="this.parentElement.classList.add('use-fallback')"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_login" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -1448,7 +1549,7 @@
         <div class="auth-hero-brand" data-i18n="regTitle">Create Rider Account</div>
         <div class="auth-hero-tagline" data-i18n="regSub">Enter your details and set your own private 4-digit MPIN.</div>
       </div>
-      <div class="auth-hero-art" style="width:126px; height:104px;"><svg viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="auth-hero-art hero-art-sm"><img class="hero-3d-img" src="./rider-hero.png" alt="Mana Voori Vantalu Rider Partner" decoding="async" onerror="this.parentElement.classList.add('use-fallback')"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_reg" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -1687,7 +1788,7 @@
       <div class="auth-hero-copy">
         <div class="auth-hero-brand" data-i18n="appName">Mana Voori Vantalu</div>
       </div>
-      <div class="auth-hero-art" style="width:120px; height:98px;"><svg viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="auth-hero-art hero-art-sm"><img class="hero-3d-img" src="./rider-hero.png" alt="Mana Voori Vantalu Rider Partner" decoding="async" onerror="this.parentElement.classList.add('use-fallback')"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_pend" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -3185,8 +3286,9 @@
     toast(t('langSelected'));
   }
 
-  /* =====================  SPLASH SCREEN (2.5s)  ===================== */
+  /* =====================  SPLASH SCREEN (3D SMOOTH SYNC FOR WEB + APK)  ===================== */
   let riderSplashDismissed = false;
+  let riderSplashStarted = false;
   function dismissRiderSplash() {
     if (riderSplashDismissed) return;
     riderSplashDismissed = true;
@@ -3200,7 +3302,39 @@
       if (node && !node.classList.contains('hidden')) triggerScreenEntrance(id);
     });
   }
-  setTimeout(dismissRiderSplash, 2750);
+  function startRiderSplashMotion() {
+    if (riderSplashStarted || riderSplashDismissed) return;
+    riderSplashStarted = true;
+    const sp = document.getElementById('riderSplashScreen');
+    if (sp) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          sp.classList.add('splash-play');
+          setTimeout(dismissRiderSplash, 2850);
+        });
+      });
+    } else {
+      dismissRiderSplash();
+    }
+  }
+  (function initSplashTiming() {
+    const img = document.getElementById('mvvSplash3dImg');
+    const safeStart = setTimeout(startRiderSplashMotion, 900);
+    const readyGo = () => {
+      clearTimeout(safeStart);
+      startRiderSplashMotion();
+    };
+    const waitImg = () => {
+      if (!img || img.complete) {
+        readyGo();
+      } else {
+        img.addEventListener('load', readyGo, { once: true });
+        img.addEventListener('error', readyGo, { once: true });
+      }
+    };
+    if (document.readyState === 'complete') waitImg();
+    else window.addEventListener('load', waitImg, { once: true });
+  })();
 
   /* =====================  IN-APP LEGAL DOC VIEWER  ===================== */
   const RIDER_DOC_PATHS = {
