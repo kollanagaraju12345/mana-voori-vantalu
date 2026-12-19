@@ -4275,7 +4275,7 @@
   async function loadAdminCoupons() {
     const [cpRes, setRes] = await Promise.all([
       db.from('coupons').select('*').order('created_at', { ascending: false }),
-      db.from('app_settings').select('platform_fee').eq('id', 1).single().catch(() => ({ data: null }))
+      db.from('app_settings').select('platform_fee').eq('id', 1).single()
     ]);
     if (setRes?.data && setRes.data.platform_fee != null) {
       currentPlatformFee = Number(setRes.data.platform_fee);
@@ -4464,7 +4464,7 @@
       return toast('All 5 default coupons are already present ✓');
     }
 
-    const { error } = await db.from('coupons').insert(defaults);
+    const { error } = await db.from('coupons').upsert(defaults, { onConflict: 'code', ignoreDuplicates: true });
     if (btn) { btn.disabled = false; btn.textContent = '+ Load Default Coupons'; }
     if (error) return toast('Default coupons error: ' + error.message);
 
