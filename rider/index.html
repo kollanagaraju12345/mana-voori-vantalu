@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mana Voori Vantalu — Delivery Partner Panel</title>
-  <link rel="preload" as="image" href="./rider-splash.png">
-  <link rel="preload" as="image" href="./rider-hero.png">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -177,25 +175,22 @@
       border-radius: 50%;
       background: radial-gradient(ellipse at center, rgba(124, 45, 18, 0.32) 0%, transparent 72%);
       opacity: 0;
-      will-change: transform, opacity;
     }
     .splash-mascot-wrap {
       position: relative;
       z-index: 2;
-      width: 236px;
-      height: 214px;
+      width: 240px;
+      height: 218px;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
-      will-change: transform, opacity;
     }
     .splash-3d-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 16px 24px rgba(154, 52, 18, 0.22));
       user-select: none;
       -webkit-user-drag: none;
     }
@@ -342,19 +337,18 @@
       max-width: 180px;
     }
     .auth-hero-art {
-      width: 174px;
-      height: 164px;
+      width: 176px;
+      height: 166px;
       flex-shrink: 0;
-      margin-right: -10px;
+      margin-right: -8px;
       margin-bottom: -16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      will-change: transform, opacity;
     }
     .auth-hero-art.hero-art-sm {
-      width: 134px;
-      height: 126px;
+      width: 136px;
+      height: 128px;
       margin-bottom: -12px;
     }
     .hero-3d-img {
@@ -362,10 +356,8 @@
       height: 100%;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 16px 22px rgba(67, 20, 7, 0.36));
       user-select: none;
       -webkit-user-drag: none;
-      animation: mvvHeroFloat 3.6s ease-in-out infinite;
     }
     .auth-hero-art svg.mvv-fallback-svg {
       display: none;
@@ -1114,11 +1106,22 @@
     .tab-view.active { display: block; animation: mvvFadeSlideUp 0.26s var(--ease-out) both; }
     .empty-msg { text-align: center; padding: 30px 18px; color: var(--muted); font-size: 14px; }
     .empty-art {
-      width: 126px;
-      height: 104px;
+      width: 152px;
+      height: 134px;
       margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .empty-art svg { width: 100%; height: 100%; }
+    .empty-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .empty-art svg.mvv-fallback-svg { display: none; width: 100%; height: 100%; }
+    .empty-art.use-fallback img { display: none; }
+    .empty-art.use-fallback svg.mvv-fallback-svg { display: block; }
 
     /* Mandatory Terms Consent Checkbox */
     .consent-row {
@@ -1262,7 +1265,7 @@
     <div class="splash-aura"></div>
     <div class="splash-ground-shadow"></div>
     <div class="splash-mascot-wrap">
-      <img class="splash-3d-img" id="mvvSplash3dImg" src="./rider-splash.png" alt="Mana Voori Vantalu Delivery Rider" decoding="async" fetchpriority="high" onerror="this.parentElement.classList.add('use-fallback')">
+      <img class="splash-3d-img" id="mvvSplash3dImg" src="rider-splash.png" data-mvv-asset="rider-splash.png" alt="Mana Voori Vantalu Delivery Rider" loading="eager" decoding="sync" fetchpriority="high">
       <svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_splash" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
@@ -1385,7 +1388,7 @@
         <div class="auth-hero-brand"><span data-i18n="appName">Mana Voori Vantalu</span><span class="dot">.</span></div>
         <div class="auth-hero-tagline" data-i18n="insPromo">Complete 50 orders and get ₹5–10 Lakh Accidental Insurance!</div>
       </div>
-      <div class="auth-hero-art"><img class="hero-3d-img" src="./rider-hero.png" alt="Mana Voori Vantalu Rider Partner" decoding="async" onerror="this.parentElement.classList.add('use-fallback')"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="auth-hero-art"><img class="hero-3d-img" src="rider-hero.png" data-mvv-asset="rider-hero.png" alt="Mana Voori Vantalu Rider Partner" loading="eager" decoding="sync"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_login" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -1549,7 +1552,7 @@
         <div class="auth-hero-brand" data-i18n="regTitle">Create Rider Account</div>
         <div class="auth-hero-tagline" data-i18n="regSub">Enter your details and set your own private 4-digit MPIN.</div>
       </div>
-      <div class="auth-hero-art hero-art-sm"><img class="hero-3d-img" src="./rider-hero.png" alt="Mana Voori Vantalu Rider Partner" decoding="async" onerror="this.parentElement.classList.add('use-fallback')"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="auth-hero-art hero-art-sm"><img class="hero-3d-img" src="rider-hero.png" data-mvv-asset="rider-hero.png" alt="Mana Voori Vantalu Rider Partner" loading="eager" decoding="sync"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_reg" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -1788,7 +1791,7 @@
       <div class="auth-hero-copy">
         <div class="auth-hero-brand" data-i18n="appName">Mana Voori Vantalu</div>
       </div>
-      <div class="auth-hero-art hero-art-sm"><img class="hero-3d-img" src="./rider-hero.png" alt="Mana Voori Vantalu Rider Partner" decoding="async" onerror="this.parentElement.classList.add('use-fallback')"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="auth-hero-art hero-art-sm"><img class="hero-3d-img" src="rider-hero.png" data-mvv-asset="rider-hero.png" alt="Mana Voori Vantalu Rider Partner" loading="eager" decoding="sync"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_pend" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -2083,7 +2086,7 @@
       <div id="availableOrdersSection"></div>
       <div id="activeOrdersList"></div>
       <div id="noActiveBox" class="card empty-msg hidden">
-        <div class="empty-art"><svg viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <div class="empty-art"><img src="rider-splash.png" data-mvv-asset="rider-splash.png" alt="Mana Voori Vantalu Delivery Rider" loading="eager" decoding="sync"><svg class="mvv-fallback-svg" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="mvvBeam_empty" x1="154" y1="80" x2="205" y2="80" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
@@ -3317,23 +3320,61 @@
       dismissRiderSplash();
     }
   }
-  (function initSplashTiming() {
-    const img = document.getElementById('mvvSplash3dImg');
-    const safeStart = setTimeout(startRiderSplashMotion, 900);
+  /* Smart 3D mascot image loader: retries /rider/<file> if APK opened without trailing slash, else falls back cleanly to SVG */
+  (function initMascotAssetsAndSplash() {
+    const imgs = Array.from(document.querySelectorAll('img[data-mvv-asset]'));
+    const splashImg = document.getElementById('mvvSplash3dImg');
+    const safeStart = setTimeout(startRiderSplashMotion, 1800);
     const readyGo = () => {
       clearTimeout(safeStart);
       startRiderSplashMotion();
     };
-    const waitImg = () => {
-      if (!img || img.complete) {
-        readyGo();
-      } else {
-        img.addEventListener('load', readyGo, { once: true });
-        img.addEventListener('error', readyGo, { once: true });
+
+    function bindImg(img) {
+      const file = img.getAttribute('data-mvv-asset');
+      const altPaths = [
+        '/rider/' + file,
+        './' + file
+      ];
+      let attempt = 0;
+
+      const markDoneIfSplash = () => {
+        if (img === splashImg) readyGo();
+      };
+
+      const onFail = () => {
+        while (attempt < altPaths.length) {
+          const nextPath = altPaths[attempt++];
+          if (img.getAttribute('src') !== nextPath) {
+            img.src = nextPath;
+            return;
+          }
+        }
+        img.parentElement?.classList.add('use-fallback');
+        markDoneIfSplash();
+      };
+
+      img.addEventListener('load', () => {
+        if (img.naturalWidth > 0) {
+          img.parentElement?.classList.remove('use-fallback');
+          markDoneIfSplash();
+        } else {
+          onFail();
+        }
+      });
+      img.addEventListener('error', onFail);
+
+      if (img.complete) {
+        if (img.naturalWidth > 0) {
+          markDoneIfSplash();
+        } else {
+          onFail();
+        }
       }
-    };
-    if (document.readyState === 'complete') waitImg();
-    else window.addEventListener('load', waitImg, { once: true });
+    }
+
+    imgs.forEach(bindImg);
+    if (!splashImg) readyGo();
   })();
 
   /* =====================  IN-APP LEGAL DOC VIEWER  ===================== */
