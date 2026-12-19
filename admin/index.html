@@ -853,6 +853,17 @@
             </div>
           </div>
 
+          <div class="settings-menu-row" onclick="openAdminSettingPage('emails', '📧 Email Outbox (Auto-Mailer)')">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico" style="background:#ecfeff; border-color:#a5f3fc;">📧</div>
+              <div class="settings-menu-title">Email Outbox (Auto-Mailer)</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="badge b-gray" id="setEmailsStatusBadge">Logs</span>
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
+
           <div class="settings-menu-row" onclick="openAdminSettingPage('audit', '📜 Admin Audit Logs')">
             <div class="settings-menu-left">
               <div class="settings-menu-ico" style="background:#eef2ff; border-color:#c7d2fe;">📜</div>
@@ -1225,29 +1236,74 @@
               <button type="button" class="btn btn-primary btn-sm" id="admPlatFeeSaveBtn" onclick="saveAdminPlatformFee()">💾 Save Platform Fee ✓</button>
             </div>
           </div>
-          <div class="card">
-            <h4 style="margin-bottom:10px;">🎟️ Create Festival / Offer Coupon</h4>
-            <form id="admCouponForm" class="form-grid two" onsubmit="createAdminCoupon(event)">
-              <div class="field"><label>Coupon Code *</label><input type="text" id="cpCode" maxlength="20" style="text-transform:uppercase; font-weight:800;" required /></div>
+
+          <div class="card" id="admCouponFormCard">
+            <div class="card-hdr" style="margin-bottom:10px;">
+              <h4 id="cpFormHeading">🎟️ Create Festival / Offer Coupon</h4>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="cpCancelEditBtn" onclick="cancelEditAdminCoupon()">✕ Cancel Edit</button>
+            </div>
+            <form id="admCouponForm" class="form-grid two" onsubmit="saveAdminCoupon(event)">
+              <input type="hidden" id="cpEditId" value="" />
+              <div class="field"><label>Coupon Code *</label><input type="text" id="cpCode" maxlength="20" placeholder="e.g. FREEPLAT" style="text-transform:uppercase; font-weight:800;" required /></div>
               <div class="field">
                 <label>Offer Type *</label>
                 <select id="cpType" onchange="toggleCouponFlatField()">
                   <option value="WAIVE_PLATFORM_FEE">₹0 Platform Fee</option>
+                  <option value="DELIVERY_50_OFF">50% OFF Delivery Fee</option>
                   <option value="FREE_DELIVERY">Free Delivery</option>
-                  <option value="WAIVE_BOTH">Both Free</option>
+                  <option value="WAIVE_BOTH">Both Free (Delivery + Platform)</option>
                   <option value="FLAT_OFF">Flat ₹ Off</option>
                 </select>
               </div>
-              <div class="field" style="grid-column: 1 / -1;"><label>Offer Title *</label><input type="text" id="cpTitle" maxlength="80" required /></div>
-              <div class="field hidden" id="cpFlatAmtWrap"><label>Flat Discount (₹) *</label><input type="number" id="cpFlatAmt" min="1" step="1" /></div>
+              <div class="field" style="grid-column: 1 / -1;"><label>Offer Title *</label><input type="text" id="cpTitle" maxlength="80" placeholder="e.g. Zero Platform Fee Festival Offer" required /></div>
+              <div class="field hidden" id="cpFlatAmtWrap"><label>Flat Discount (₹) *</label><input type="number" id="cpFlatAmt" min="1" step="1" placeholder="e.g. 25" /></div>
               <div class="field"><label>Min Order Value (₹)</label><input type="number" id="cpMinOrder" min="0" step="1" value="0" /></div>
-              <div class="field"><label>Max Uses</label><input type="number" id="cpMaxUses" min="1" step="1" placeholder="Unlimited" /></div>
+              <div class="field"><label>Max Uses (Optional)</label><input type="number" id="cpMaxUses" min="1" step="1" placeholder="Unlimited" /></div>
               <div class="field"><label>Start Date &amp; Time (IST)</label><input type="datetime-local" id="cpStartsAt" /></div>
               <div class="field"><label>End Date &amp; Time (IST)</label><input type="datetime-local" id="cpExpiresAt" /></div>
-              <div style="grid-column: 1 / -1;"><button type="submit" class="btn btn-green btn-block" id="cpCreateBtn">+ Create &amp; Schedule Coupon ✓</button></div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Coupon Status</label>
+                <select id="cpIsActive">
+                  <option value="true">🟢 ON — Live / Active (Auto-Applies in Cart)</option>
+                  <option value="false">⏸️ OFF — Saved Draft / Paused</option>
+                </select>
+              </div>
+              <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+                <button type="submit" class="btn btn-green btn-block" id="cpCreateBtn">+ Create &amp; Schedule Coupon ✓</button>
+              </div>
             </form>
           </div>
+
+          <div class="card" style="background:#f8fafc; border:1.5px dashed #94a3b8; padding:11px 13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:13px; color:var(--dark);">📦 Default Festival / Offer Coupons</strong>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Restore 5 ready-to-edit coupons (saved as OFF so you can set dates &amp; turn ON).</div>
+              </div>
+              <button type="button" class="btn btn-dark btn-sm" id="cpSeedDefaultsBtn" onclick="seedDefaultCoupons()">+ Load Default Coupons</button>
+            </div>
+          </div>
+
           <div id="admCouponsList"></div>
+        </div>
+
+        <div id="setPage-emails" class="set-subpage hidden">
+          <div class="card" style="border:1.5px solid #a5f3fc; background:#ecfeff;">
+            <div class="card-hdr">
+              <div>
+                <h4 style="color:#155e75;">📧 Email Outbox (Cloudflare + Brevo)</h4>
+                <div style="font-size:11.5px; color:#0e7490; margin-top:2px;">Customer PDF Invoices, Hotel &amp; Rider Temp MPIN delivery logs</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminEmailOutbox()">↻ Refresh</button>
+            </div>
+            <div class="pills" id="emailOutboxFilters" style="margin-bottom:4px; padding-bottom:2px;">
+              <button type="button" class="pill active" onclick="setEmailOutboxFilter('ALL', this)">All</button>
+              <button type="button" class="pill" onclick="setEmailOutboxFilter('FAILED', this)">❌ Failed</button>
+              <button type="button" class="pill" onclick="setEmailOutboxFilter('PENDING', this)">⏳ Pending</button>
+              <button type="button" class="pill" onclick="setEmailOutboxFilter('SENT', this)">✅ Sent</button>
+            </div>
+          </div>
+          <div id="admEmailOutboxList"></div>
         </div>
 
         <div id="setPage-banners" class="set-subpage hidden">
@@ -1606,7 +1662,7 @@
             <label>Stamp Program Status</label>
             <select id="hsStampEnabled" onchange="toggleHsStampFields()" disabled>
               <option value="false">🔒 OFF — Confirm Share % First</option>
-              <option value="true">ON — Active (Stamps → Scratch Wallet Reward • Max 33%/Order)</option>
+              <option value="true">ON — Active (Stamps → Scratch Rewards • Wallet Max ₹50 on ₹159+)</option>
             </select>
           </div>
           <div class="field"><label>Stamps Required for Reward</label><input type="number" id="hsStampTarget" min="2" max="20" step="1" value="6" /></div>
@@ -1617,9 +1673,11 @@
           <div class="field">
             <label>Reward Offer Type</label>
             <select id="hsRewardType">
+              <option value="WAIVE_PLATFORM_FEE">₹0 Platform Fee Pass (15–30 Days)</option>
+              <option value="DELIVERY_50_OFF">50% OFF Delivery Fee (3–6 Orders)</option>
+              <option value="WALLET_CASHBACK">₹50–₹100 MVV Wallet Cashback (₹50/Order on ₹159+)</option>
               <option value="DISCOUNT_50">50% OFF on Next Order (Up to Cap)</option>
               <option value="FREE_DELIVERY">Free Delivery on Next Order</option>
-              <option value="WAIVE_PLATFORM_FEE">₹0 Platform Fee on Next Order</option>
             </select>
           </div>
           <div class="field" style="grid-column: 1 / -1;">
@@ -1642,7 +1700,7 @@
           <div class="field" style="grid-column: 1 / -1;">
             <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#fff; padding:9px 11px; border-radius:10px; border:1px solid #fcd34d;">
               <input type="checkbox" id="hsConfirmShareCheck" onchange="onHsSharePctChange()" style="width:17px; height:17px; accent-color:#ea580c; flex-shrink:0;" />
-              <span style="font-size:12px;"><strong>Confirm Share %</strong> to activate Stamp Program &amp; Wallet 33% per-order cap</span>
+              <span style="font-size:12px;"><strong>Confirm Share %</strong> to activate Stamp Program (Wallet auto-applies max ₹50/order on ₹159+)</span>
             </label>
           </div>
           <div class="field" style="grid-column: 1 / -1;">
@@ -1857,6 +1915,53 @@
       <button type="button" class="btn btn-outline btn-block" onclick="copyMonthlyGstCsv()">📋 Copy CSV Data</button>
       <button type="button" class="btn btn-dark btn-block" onclick="whatsappMonthlyGstSummary()">📲 Send Summary on WhatsApp</button>
     </div>
+  </div>
+</div>
+
+<!-- CUSTOMER MVV WALLET CREDIT / DEBIT MODAL -->
+<div id="custWalletModal" class="modal-bg hidden" style="z-index:138;" onclick="if(event.target===this) closeCustomerWalletModal()">
+  <div class="modal-card" style="max-width:450px;">
+    <div class="card-hdr">
+      <div>
+        <h4 id="cwModalTitle" style="font-weight:900;">💰 MVV Wallet</h4>
+        <div id="cwModalSub" style="font-size:11.5px; color:var(--muted);"></div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeCustomerWalletModal()">✕</button>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#064e3b,#15803d); color:#fff; border-radius:14px; padding:14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:11px; color:#bbf7d0; font-weight:800; text-transform:uppercase;">Current MVV Wallet Balance</div>
+        <div id="cwModalBal" style="font-size:28px; font-weight:900; margin-top:2px;">₹0</div>
+        <div style="font-size:10.5px; color:#dcfce7;">Auto-applies up to ₹50/order on ₹159+ orders</div>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.3);" onclick="refreshCustomerWalletModal()">↻</button>
+    </div>
+
+    <form id="cwAdjustForm" class="form-grid two" onsubmit="submitCustomerWalletAdjust(event)" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:11px; margin-bottom:12px;">
+      <input type="hidden" id="cwCustId" />
+      <div class="field">
+        <label>Action *</label>
+        <select id="cwTxType">
+          <option value="CREDIT">➕ Credit (+₹ Add Refund / Bonus)</option>
+          <option value="DEBIT">➖ Debit (-₹ Deduct)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Amount (₹) *</label>
+        <input type="number" id="cwAmount" min="1" step="1" placeholder="e.g. 50" required />
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Reason *</label>
+        <input type="text" id="cwReason" maxlength="100" placeholder="e.g. Refund for Order MVV123 / Admin Bonus" required />
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <button type="submit" class="btn btn-green btn-block btn-sm" id="cwSubmitBtn">✓ Update MVV Wallet</button>
+      </div>
+    </form>
+
+    <div style="font-size:11.5px; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Recent Wallet Transactions</div>
+    <div id="cwTxList" style="max-height:210px; overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -2248,7 +2353,7 @@
       loadReviews(), loadRiders(), loadHotels(), loadOrders(),
       loadDeleteRequests(), loadAreaRequests(), loadPushHistory(),
       loadMfaSettingsUI(), loadAuditLogs(), loadBusinessTaxProfile(),
-      loadAdminSupportChats(), loadAdminCoupons(), loadAdminBanners(), loadAdminUpiConfig()
+      loadAdminSupportChats(), loadAdminCoupons(), loadAdminBanners(), loadAdminUpiConfig(), loadAdminEmailOutbox()
     ]);
     subscribeRealtime();
   }
@@ -2317,6 +2422,8 @@
       if (activeSettingPage === 'users') loadCustomers();
       if (activeSettingPage === 'support' && activeSupportChatId) loadAdminSupportMessages(activeSupportChatId);
       if (activeSettingPage === 'upi') { loadAdminUpiConfig(); loadUpiWebhookLogs(); }
+      if (activeSettingPage === 'emails') loadAdminEmailOutbox();
+      if (activeSettingPage === 'coupons') loadAdminCoupons();
     }
   }
 
@@ -2873,6 +2980,7 @@
         <div class="row-actions">
           <input type="text" id="pin-${c.id}" maxlength="4" placeholder="Auto / 4-digit MPIN" style="max-width:155px; padding:7px 10px;" />
           <button class="btn btn-primary btn-sm" onclick="resetCustomerMpin('${c.id}')">🔑 Reset MPIN</button>
+          <button class="btn btn-green btn-sm" onclick="openCustomerWalletModal('${c.id}')">💰 Wallet</button>
           <button class="btn ${c.is_blocked ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleCustFlag('${c.id}', 'is_blocked', ${!c.is_blocked})">${c.is_blocked ? 'Unblock' : 'Block'}</button>
         </div>
         <div id="tmpbox-${key}">${renderTempPinBoxHtml(key)}</div>
@@ -3636,7 +3744,8 @@
     else if (pageKey === '2fa') loadMfaSettingsUI();
     else if (pageKey === 'biz') loadBusinessTaxProfile();
     else if (pageKey === 'push') loadPushHistory();
-    else if (pageKey === 'coupons') loadAdminCoupons();
+    else if (pageKey === 'coupons') { cancelEditAdminCoupon(); loadAdminCoupons(); }
+    else if (pageKey === 'emails') loadAdminEmailOutbox();
     else if (pageKey === 'banners') loadAdminBanners();
     else if (pageKey === 'deletes') loadDeleteRequests();
     else if (pageKey === 'areas') loadAreaRequests();
@@ -4088,24 +4197,445 @@
     }
   }
 
+  // =====================================================================
+  // COUPONS (CREATE, EDIT, RESCHEDULE DATES, TOGGLE, DELETE, DEFAULT PRESETS)
+  // =====================================================================
   let cachedAdminCoupons = [], currentPlatformFee = 10;
-  function toggleCouponFlatField() { document.getElementById('cpFlatAmtWrap')?.classList.toggle('hidden', document.getElementById('cpType')?.value !== 'FLAT_OFF'); }
-  async function loadAdminCoupons() {
-    const { data } = await db.from('coupons').select('*').order('created_at', { ascending: false });
-    cachedAdminCoupons = data || [];
-    const box = document.getElementById('admCouponsList');
-    if (box) box.innerHTML = cachedAdminCoupons.map(c => `<div class="card"><strong>🎟️ ${esc(c.code)}</strong> — ${esc(c.title || '')} <span class="badge ${c.is_active ? 'b-green' : 'b-gray'}">${c.is_active ? 'ON' : 'OFF'}</span></div>`).join('');
+
+  function isoToIstLocalInput(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    // Convert UTC timestamp to IST (+05:30) YYYY-MM-DDTHH:mm for datetime-local input
+    const istMs = d.getTime() + (5.5 * 60 * 60 * 1000);
+    return new Date(istMs).toISOString().slice(0, 16);
   }
+
+  function istLocalInputToIso(val) {
+    const v = String(val || '').trim();
+    if (!v) return null;
+    // datetime-local gives YYYY-MM-DDTHH:mm
+    return v.length === 16 ? `${v}:00+05:30` : `${v}+05:30`;
+  }
+
+  function fmtCouponBenefit(c) {
+    if (!c) return '';
+    if (c.coupon_type === 'WAIVE_PLATFORM_FEE') return '₹0 Platform Fee';
+    if (c.coupon_type === 'DELIVERY_50_OFF') return '50% OFF Delivery Fee';
+    if (c.coupon_type === 'FREE_DELIVERY') return 'Free Delivery';
+    if (c.coupon_type === 'WAIVE_BOTH') return 'Free Delivery + ₹0 Platform Fee';
+    return `Flat ${inr(c.discount_amount || 0)} Off`;
+  }
+
+  function toggleCouponFlatField() {
+    const isFlat = document.getElementById('cpType')?.value === 'FLAT_OFF';
+    document.getElementById('cpFlatAmtWrap')?.classList.toggle('hidden', !isFlat);
+    const inp = document.getElementById('cpFlatAmt');
+    if (inp) inp.required = isFlat;
+  }
+
+  function cancelEditAdminCoupon() {
+    const form = document.getElementById('admCouponForm');
+    if (form) form.reset();
+    const editInp = document.getElementById('cpEditId');
+    if (editInp) editInp.value = '';
+    const head = document.getElementById('cpFormHeading');
+    if (head) head.textContent = '🎟️ Create Festival / Offer Coupon';
+    const btn = document.getElementById('cpCreateBtn');
+    if (btn) { btn.textContent = '+ Create & Schedule Coupon ✓'; btn.className = 'btn btn-green btn-block'; }
+    document.getElementById('cpCancelEditBtn')?.classList.add('hidden');
+    const actSel = document.getElementById('cpIsActive');
+    if (actSel) actSel.value = 'true';
+    toggleCouponFlatField();
+  }
+
+  function startEditAdminCoupon(couponId) {
+    const c = cachedAdminCoupons.find(x => x.id === couponId);
+    if (!c) return;
+    document.getElementById('cpEditId').value = c.id;
+    document.getElementById('cpCode').value = c.code || '';
+    document.getElementById('cpType').value = c.coupon_type || 'WAIVE_PLATFORM_FEE';
+    toggleCouponFlatField();
+    document.getElementById('cpTitle').value = c.title || '';
+    document.getElementById('cpFlatAmt').value = c.discount_amount ? Number(c.discount_amount) : '';
+    document.getElementById('cpMinOrder').value = Number(c.min_order_value || 0);
+    document.getElementById('cpMaxUses').value = c.max_uses != null ? Number(c.max_uses) : '';
+    document.getElementById('cpStartsAt').value = isoToIstLocalInput(c.starts_at);
+    document.getElementById('cpExpiresAt').value = isoToIstLocalInput(c.expires_at);
+    document.getElementById('cpIsActive').value = String(Boolean(c.is_active));
+
+    document.getElementById('cpFormHeading').textContent = `✏️ Edit Coupon — ${c.code}`;
+    const btn = document.getElementById('cpCreateBtn');
+    if (btn) { btn.textContent = '💾 Update Coupon & Schedule ✓'; btn.className = 'btn btn-primary btn-block'; }
+    document.getElementById('cpCancelEditBtn')?.classList.remove('hidden');
+    document.getElementById('admCouponFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(`Editing ${c.code} — change dates/details & Save`);
+  }
+
+  async function loadAdminCoupons() {
+    const [cpRes, setRes] = await Promise.all([
+      db.from('coupons').select('*').order('created_at', { ascending: false }),
+      db.from('app_settings').select('platform_fee').eq('id', 1).single().catch(() => ({ data: null }))
+    ]);
+    if (setRes?.data && setRes.data.platform_fee != null) {
+      currentPlatformFee = Number(setRes.data.platform_fee);
+      const feeInp = document.getElementById('admPlatFeeInput');
+      if (feeInp) feeInp.value = currentPlatformFee;
+      const feeBdg = document.getElementById('admPlatFeeBadge');
+      if (feeBdg) feeBdg.textContent = inr(currentPlatformFee);
+    }
+
+    cachedAdminCoupons = cpRes?.data || [];
+    const nowMs = Date.now();
+    const liveCount = cachedAdminCoupons.filter(c =>
+      c.is_active &&
+      (!c.starts_at || new Date(c.starts_at).getTime() <= nowMs) &&
+      (!c.expires_at || new Date(c.expires_at).getTime() > nowMs)
+    ).length;
+
+    const menuBdg = document.getElementById('setCouponsActiveBadge');
+    if (menuBdg) {
+      menuBdg.textContent = `${inr(currentPlatformFee)} Fee • ${liveCount} Live`;
+      menuBdg.className = liveCount > 0 ? 'badge b-green' : 'badge b-amber';
+    }
+
+    const box = document.getElementById('admCouponsList');
+    if (!box) return;
+    if (!cachedAdminCoupons.length) {
+      box.innerHTML = `<div class="card empty-msg">No coupons yet. Tap <strong>+ Load Default Coupons</strong> above or create a new coupon!</div>`;
+      return;
+    }
+
+    box.innerHTML = cachedAdminCoupons.map(c => {
+      const startMs = c.starts_at ? new Date(c.starts_at).getTime() : null;
+      const expMs = c.expires_at ? new Date(c.expires_at).getTime() : null;
+      const isExpired = Boolean(expMs && expMs <= nowMs);
+      const isScheduled = Boolean(c.is_active && startMs && startMs > nowMs);
+      const isLive = Boolean(c.is_active && !isExpired && !isScheduled);
+
+      let statusBadge = `<span class="badge b-gray">⏸️ OFF</span>`;
+      if (isExpired) statusBadge = `<span class="badge b-red">⌛ EXPIRED</span>`;
+      else if (isScheduled) statusBadge = `<span class="badge b-blue">🕒 SCHEDULED</span>`;
+      else if (isLive) statusBadge = `<span class="badge b-green">🟢 LIVE</span>`;
+
+      const minTxt = Number(c.min_order_value || 0) > 0 ? `Min ${inr(c.min_order_value)}` : 'No Min Order';
+      const usesTxt = c.max_uses != null ? `Uses: ${Number(c.used_count || 0)}/${c.max_uses}` : `Uses: ${Number(c.used_count || 0)}/∞`;
+      const startTxt = c.starts_at ? fmtDateTime(c.starts_at) : 'Immediate';
+      const endTxt = c.expires_at ? fmtDateTime(c.expires_at) : 'No Expiry';
+      const daysLeftTxt = (isLive && expMs)
+        ? ` • ⏳ ${Math.max(1, Math.ceil((expMs - nowMs) / 86400000))}d left`
+        : '';
+
+      return `<div class="card" style="padding:13px; ${isLive ? 'border:1.5px solid #86efac;' : isExpired ? 'border:1.5px solid #fecaca; background:#fffafa;' : ''}">
+        <div class="card-hdr" style="margin-bottom:6px;">
+          <div style="min-width:0; flex:1;">
+            <strong style="font-size:15px; color:var(--primary-dark);">🎟️ ${esc(c.code)}</strong>
+            <span class="badge b-orange" style="margin-left:5px;">${esc(fmtCouponBenefit(c))}</span>
+          </div>
+          ${statusBadge}
+        </div>
+        <div style="font-size:13px; font-weight:700; color:var(--dark); margin-bottom:4px;">${esc(c.title || '')}</div>
+        <div style="font-size:11.5px; color:var(--muted); line-height:1.5; margin-bottom:10px;">
+          ${esc(minTxt)} • ${esc(usesTxt)}${esc(daysLeftTxt)}<br/>
+          📅 <strong>Start:</strong> ${esc(startTxt)} &nbsp;|&nbsp; <strong>End:</strong> ${esc(endTxt)}
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn ${c.is_active ? 'btn-outline' : 'btn-green'} btn-sm" onclick="toggleAdminCouponActive('${c.id}', ${!c.is_active})">${c.is_active ? '⏸️ Turn OFF' : '🟢 Turn ON'}</button>
+          <button type="button" class="btn btn-blue btn-sm" onclick="startEditAdminCoupon('${c.id}')">✏️ Edit / Dates</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="deleteAdminCoupon('${c.id}')">🗑️ Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
   async function saveAdminPlatformFee() {
     if (!(await requireAdminSession())) return;
-    const fee = Number(document.getElementById('admPlatFeeInput').value || 0);
-    await db.from('app_settings').update({ platform_fee: fee }).eq('id', 1);
-    currentPlatformFee = fee; toast('Platform Fee saved ✓');
+    const fee = Math.max(0, Number(document.getElementById('admPlatFeeInput').value || 0));
+    const { error } = await db.from('app_settings').update({ platform_fee: fee }).eq('id', 1);
+    if (error) return toast('Save failed: ' + error.message);
+    currentPlatformFee = fee;
+    document.getElementById('admPlatFeeBadge').textContent = inr(fee);
+    logAdminAction('PLATFORM_FEE_UPDATED', 'SYSTEM', '1', { platform_fee: fee });
+    toast(`Platform Fee updated to ${inr(fee)} ✓`);
+    loadAdminCoupons();
   }
-  async function createAdminCoupon(e) {
-    e.preventDefault(); if (!(await requireAdminSession())) return;
-    await db.from('coupons').insert([{ code: document.getElementById('cpCode').value.trim().toUpperCase(), title: document.getElementById('cpTitle').value.trim(), coupon_type: document.getElementById('cpType').value, min_order_value: Number(document.getElementById('cpMinOrder').value || 0), is_active: true }]);
-    e.target.reset(); toast('Coupon created ✓'); loadAdminCoupons();
+
+  async function saveAdminCoupon(e) {
+    e.preventDefault();
+    if (!(await requireAdminSession())) return;
+    const editId = (document.getElementById('cpEditId')?.value || '').trim();
+    const code = (document.getElementById('cpCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    const title = (document.getElementById('cpTitle').value || '').trim();
+    const cType = document.getElementById('cpType').value;
+    const flatAmt = cType === 'FLAT_OFF' ? Math.max(1, Number(document.getElementById('cpFlatAmt').value || 0)) : 0;
+    const minOrder = Math.max(0, Number(document.getElementById('cpMinOrder').value || 0));
+    const maxUsesRaw = (document.getElementById('cpMaxUses').value || '').trim();
+    const maxUses = maxUsesRaw ? Math.max(1, Number(maxUsesRaw)) : null;
+    const startsAt = istLocalInputToIso(document.getElementById('cpStartsAt').value);
+    const expiresAt = istLocalInputToIso(document.getElementById('cpExpiresAt').value);
+    const isActive = document.getElementById('cpIsActive').value === 'true';
+
+    if (!code || code.length < 3) return toast('Enter a valid coupon code (min 3 chars)');
+    if (cType === 'FLAT_OFF' && flatAmt <= 0) return toast('Enter Flat Discount amount (₹)');
+    if (startsAt && expiresAt && new Date(expiresAt).getTime() <= new Date(startsAt).getTime()) {
+      return toast('End Date must be after Start Date');
+    }
+
+    const row = {
+      code,
+      title,
+      coupon_type: cType,
+      discount_amount: flatAmt,
+      min_order_value: minOrder,
+      max_uses: maxUses,
+      starts_at: startsAt,
+      expires_at: expiresAt,
+      is_active: isActive
+    };
+
+    const btn = document.getElementById('cpCreateBtn');
+    const prevTxt = btn?.textContent || '';
+    if (btn) { btn.disabled = true; btn.textContent = editId ? 'Updating...' : 'Creating...'; }
+
+    let resErr = null;
+    if (editId) {
+      const { error } = await db.from('coupons').update(row).eq('id', editId);
+      resErr = error;
+    } else {
+      const { error } = await db.from('coupons').insert([row]);
+      resErr = error;
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
+    if (resErr) return toast('Coupon save failed: ' + resErr.message);
+
+    logAdminAction(editId ? 'COUPON_UPDATED' : 'COUPON_CREATED', 'COUPON', editId || code, { code, cType, isActive });
+    toast(editId ? `✓ Coupon ${code} updated!` : `✓ Coupon ${code} created!`);
+    cancelEditAdminCoupon();
+    loadAdminCoupons();
+  }
+
+  async function toggleAdminCouponActive(couponId, nextActive) {
+    if (!(await requireAdminSession())) return;
+    const c = cachedAdminCoupons.find(x => x.id === couponId);
+    const nowMs = Date.now();
+    if (nextActive && c?.expires_at && new Date(c.expires_at).getTime() <= nowMs) {
+      toast('⚠️ This coupon is expired! Edit & set a new End Date first.');
+      startEditAdminCoupon(couponId);
+      document.getElementById('cpIsActive').value = 'true';
+      return;
+    }
+    const { error } = await db.from('coupons').update({ is_active: nextActive }).eq('id', couponId);
+    if (error) return toast('Toggle failed: ' + error.message);
+    logAdminAction('COUPON_TOGGLED', 'COUPON', couponId, { code: c?.code, is_active: nextActive });
+    toast(nextActive ? `🟢 ${c?.code || 'Coupon'} is now LIVE!` : `⏸️ ${c?.code || 'Coupon'} turned OFF`);
+    loadAdminCoupons();
+  }
+
+  function deleteAdminCoupon(couponId) {
+    const c = cachedAdminCoupons.find(x => x.id === couponId);
+    showAdminConfirm(`Permanently delete coupon "${c?.code || ''}"?`, async () => {
+      if (!(await requireAdminSession())) return;
+      const { error } = await db.from('coupons').delete().eq('id', couponId);
+      if (error) return toast('Delete failed: ' + error.message);
+      if (document.getElementById('cpEditId')?.value === couponId) cancelEditAdminCoupon();
+      logAdminAction('COUPON_DELETED', 'COUPON', couponId, { code: c?.code });
+      toast(`🗑️ Coupon ${c?.code || ''} deleted`);
+      loadAdminCoupons();
+    }, 'btn-red', 'Delete Coupon');
+  }
+
+  async function seedDefaultCoupons() {
+    if (!(await requireAdminSession())) return;
+    const btn = document.getElementById('cpSeedDefaultsBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Adding...'; }
+
+    const existingCodes = new Set(cachedAdminCoupons.map(c => String(c.code || '').toUpperCase()));
+    const defaults = [
+      { code: 'FREEPLAT', title: 'Zero Platform Fee Offer', coupon_type: 'WAIVE_PLATFORM_FEE', discount_amount: 0, min_order_value: 0, max_uses: null, is_active: false },
+      { code: 'DEL50OFF', title: '50% OFF on Delivery Fee', coupon_type: 'DELIVERY_50_OFF', discount_amount: 0, min_order_value: 159, max_uses: null, is_active: false },
+      { code: 'FREEDEL199', title: 'Free Delivery on ₹199+ Orders', coupon_type: 'FREE_DELIVERY', discount_amount: 0, min_order_value: 199, max_uses: null, is_active: false },
+      { code: 'FESTIVAL25', title: 'Flat ₹25 OFF Festival Special', coupon_type: 'FLAT_OFF', discount_amount: 25, min_order_value: 199, max_uses: null, is_active: false },
+      { code: 'SUPER50', title: 'Flat ₹50 OFF on ₹349+ Orders', coupon_type: 'FLAT_OFF', discount_amount: 50, min_order_value: 349, max_uses: null, is_active: false }
+    ].filter(x => !existingCodes.has(x.code));
+
+    if (!defaults.length) {
+      if (btn) { btn.disabled = false; btn.textContent = '+ Load Default Coupons'; }
+      return toast('All 5 default coupons are already present ✓');
+    }
+
+    const { error } = await db.from('coupons').insert(defaults);
+    if (btn) { btn.disabled = false; btn.textContent = '+ Load Default Coupons'; }
+    if (error) return toast('Default coupons error: ' + error.message);
+
+    logAdminAction('DEFAULT_COUPONS_LOADED', 'COUPON', null, { count: defaults.length });
+    toast(`✓ Added ${defaults.length} default coupons (saved as OFF — Edit dates & turn ON!)`);
+    loadAdminCoupons();
+  }
+
+  // =====================================================================
+  // CUSTOMER MVV WALLET MODAL (MANUAL CREDIT / DEBIT BY ADMIN)
+  // =====================================================================
+  let activeWalletCust = null;
+
+  async function openCustomerWalletModal(custId) {
+    const cust = cachedCustomers.find(c => c.id === custId);
+    if (!cust) return;
+    activeWalletCust = cust;
+    document.getElementById('cwCustId').value = cust.id;
+    document.getElementById('cwModalTitle').textContent = `💰 ${cust.name || 'Customer'} — Wallet`;
+    document.getElementById('cwModalSub').textContent = `📞 ${cust.phone || ''}`;
+    document.getElementById('cwAmount').value = '';
+    document.getElementById('cwReason').value = '';
+    document.getElementById('cwTxType').value = 'CREDIT';
+    document.getElementById('custWalletModal').classList.remove('hidden');
+    await refreshCustomerWalletModal();
+  }
+
+  function closeCustomerWalletModal() {
+    document.getElementById('custWalletModal')?.classList.add('hidden');
+    activeWalletCust = null;
+  }
+
+  async function refreshCustomerWalletModal() {
+    if (!activeWalletCust?.id) return;
+    const balEl = document.getElementById('cwModalBal');
+    const txBox = document.getElementById('cwTxList');
+    if (balEl) balEl.textContent = '...';
+    try {
+      const { data, error } = await db.rpc('get_customer_wallet', { p_customer_id: activeWalletCust.id });
+      if (error || !data) {
+        if (balEl) balEl.textContent = '₹0';
+        if (txBox) txBox.innerHTML = `<div class="empty-msg" style="padding:12px;">Could not load wallet.</div>`;
+        return;
+      }
+      if (balEl) balEl.textContent = inr(data.balance || 0);
+      const txs = Array.isArray(data.transactions) ? data.transactions : [];
+      if (txBox) {
+        txBox.innerHTML = txs.length
+          ? txs.map(t => {
+              const isCr = String(t.tx_type || '').toUpperCase() === 'CREDIT';
+              return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:#fff;">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:12.5px; font-weight:700; color:var(--dark);">${esc(t.reason || (isCr ? 'Credit' : 'Debit'))}</div>
+                  <div style="font-size:10.5px; color:var(--muted);">${fmtDateTime(t.created_at)}</div>
+                </div>
+                <strong style="font-size:13.5px; color:${isCr ? 'var(--green)' : 'var(--red)'}; white-space:nowrap;">${isCr ? '+' : '-'}${inr(t.amount)}</strong>
+              </div>`;
+            }).join('')
+          : `<div class="empty-msg" style="padding:12px;">No wallet transactions yet.</div>`;
+      }
+    } catch (_) {
+      if (balEl) balEl.textContent = '₹0';
+    }
+  }
+
+  async function submitCustomerWalletAdjust(e) {
+    e.preventDefault();
+    if (!(await requireAdminSession())) return;
+    const custId = document.getElementById('cwCustId').value;
+    const txType = document.getElementById('cwTxType').value;
+    const amt = Number(document.getElementById('cwAmount').value || 0);
+    const reason = (document.getElementById('cwReason').value || '').trim();
+    if (!custId || amt <= 0 || !reason) return toast('Enter valid amount and reason');
+
+    const btn = document.getElementById('cwSubmitBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
+    const { data, error } = await db.rpc('mvv_wallet_adjust', {
+      p_customer_id: custId,
+      p_amount: amt,
+      p_tx_type: txType,
+      p_reason: `Admin: ${reason}`,
+      p_order_id: null
+    });
+    if (btn) { btn.disabled = false; btn.textContent = '✓ Update MVV Wallet'; }
+    if (error || !data?.success) return toast('Wallet update failed: ' + (error?.message || data?.error || 'Error'));
+
+    logAdminAction('CUSTOMER_WALLET_ADJUST', 'CUSTOMER', custId, { tx_type: txType, amount: amt, reason, new_balance: data.new_balance });
+    document.getElementById('cwAmount').value = '';
+    document.getElementById('cwReason').value = '';
+    toast(`💰 Wallet ${txType === 'CREDIT' ? '+' : '-'}${inr(amt)} updated! New Bal: ${inr(data.new_balance)}`);
+    await refreshCustomerWalletModal();
+  }
+
+  // =====================================================================
+  // EMAIL OUTBOX MONITOR (CLOUDFLARE + BREVO AUTO-MAILER LOGS)
+  // =====================================================================
+  let cachedEmailOutbox = [], emailOutboxFilter = 'ALL';
+
+  function setEmailOutboxFilter(f, btn) {
+    emailOutboxFilter = f;
+    document.querySelectorAll('#emailOutboxFilters .pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderAdminEmailOutbox();
+  }
+
+  async function loadAdminEmailOutbox() {
+    try {
+      const { data, error } = await db
+        .from('email_outbox')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(80);
+      if (error) {
+        const box = document.getElementById('admEmailOutboxList');
+        if (box) box.innerHTML = `<div class="card empty-msg">Email Outbox access requires Admin RLS policy (run the small SQL provided).<br/><small>${esc(error.message)}</small></div>`;
+        return;
+      }
+      cachedEmailOutbox = data || [];
+      const failedCnt = cachedEmailOutbox.filter(r => r.status === 'FAILED').length;
+      const pendCnt = cachedEmailOutbox.filter(r => r.status === 'PENDING').length;
+      const bdg = document.getElementById('setEmailsStatusBadge');
+      if (bdg) {
+        if (failedCnt > 0) { bdg.className = 'badge b-red'; bdg.textContent = `${failedCnt} Failed`; }
+        else if (pendCnt > 0) { bdg.className = 'badge b-amber'; bdg.textContent = `${pendCnt} Pending`; }
+        else { bdg.className = 'badge b-green'; bdg.textContent = `${cachedEmailOutbox.length} Logs`; }
+      }
+      renderAdminEmailOutbox();
+    } catch (_) {}
+  }
+
+  function renderAdminEmailOutbox() {
+    const box = document.getElementById('admEmailOutboxList');
+    if (!box) return;
+    const list = emailOutboxFilter === 'ALL'
+      ? cachedEmailOutbox
+      : cachedEmailOutbox.filter(r => r.status === emailOutboxFilter);
+    if (!list.length) {
+      box.innerHTML = `<div class="card empty-msg">No emails in this filter.</div>`;
+      return;
+    }
+    const typeLabel = {
+      CUSTOMER_INVOICE_PDF: '🧾 Customer PDF Invoice',
+      HOTEL_TEMP_MPIN: '🍽️ Hotel Temp MPIN',
+      RIDER_TEMP_MPIN: '🛵 Rider Temp MPIN'
+    };
+    box.innerHTML = list.map(r => {
+      const stCls = r.status === 'SENT' ? 'b-green' : r.status === 'FAILED' ? 'b-red' : 'b-amber';
+      return `<div class="card" style="padding:11px 13px; ${r.status === 'FAILED' ? 'border:1.5px solid #fca5a5; background:#fef2f2;' : ''}">
+        <div class="card-hdr" style="margin-bottom:4px;">
+          <strong style="font-size:13px;">${esc(typeLabel[r.event_type] || r.event_type)}</strong>
+          <span class="badge ${stCls}">${esc(r.status)}</span>
+        </div>
+        <div style="font-size:12px; color:#334155;">📧 <strong>${esc(r.to_email)}</strong></div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+          Queued: ${fmtDateTime(r.created_at)}${r.sent_at ? ` • Sent: ${fmtDateTime(r.sent_at)}` : ''}
+        </div>
+        ${r.error_message ? `<div style="font-size:11.5px; color:var(--red); margin-top:5px; font-weight:700;">⚠️ ${esc(r.error_message)}</div>` : ''}
+        ${r.status === 'FAILED' ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="retryFailedEmailOutbox('${r.id}')">↻ Retry Email</button></div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  async function retryFailedEmailOutbox(rowId) {
+    if (!(await requireAdminSession())) return;
+    const { error } = await db
+      .from('email_outbox')
+      .update({ status: 'PENDING', error_message: null })
+      .eq('id', rowId);
+    if (error) return toast('Retry failed: ' + error.message);
+    toast('↻ Queued for retry (Cron will send within 5 mins) ✓');
+    loadAdminEmailOutbox();
   }
 
   let cachedAdminBanners = [];
