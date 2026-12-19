@@ -3597,6 +3597,48 @@
   const WALLET_MAX_PER_ORDER_RS = 50;
   let dbUnlockedRewards = [];
 
+  async function loadCustomerRewardsFromDb() {
+    if (!customer?.id) {
+      dbUnlockedRewards = [];
+      return [];
+    }
+    try {
+      let rows = null;
+      const { data, error } = await db
+        .from('customer_rewards')
+        .select('*')
+        .eq('customer_id', customer.id)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (!error && Array.isArray(data)) {
+        rows = data;
+      } else {
+        const rpcRes = await db.rpc('get_my_customer_rewards', { p_customer_id: customer.id });
+        if (!rpcRes.error && Array.isArray(rpcRes.data)) rows = rpcRes.data;
+      }
+      if (Array.isArray(rows)) {
+        dbUnlockedRewards = rows.map(r => normalizeRewardRecord({
+          id: r.id,
+          hotel_id: r.hotel_id,
+          hotel_name: r.hotel_name || '',
+          cycle: Number(r.cycle || 1),
+          code: String(r.code || '').trim().toUpperCase(),
+          reward_type: r.reward_type,
+          title: r.title,
+          emoji: r.emoji || '🎁',
+          discount_amount: Number(r.discount_amount || 0),
+          uses_total: r.uses_total != null ? Number(r.uses_total) : null,
+          uses_remaining: r.uses_remaining != null ? Number(r.uses_remaining) : null,
+          validity_days: Number(r.validity_days || 15),
+          unlocked_at: r.created_at || r.unlocked_at || new Date().toISOString(),
+          expires_at: r.expires_at,
+          is_active: r.is_active !== false
+        }));
+      }
+    } catch (_) {}
+    return dbUnlockedRewards;
+  }
+
   async function loadCustomerWallet(showToast = false) {
     if (!customer?.id) {
       customerWalletBalance = 0;
@@ -3607,19 +3649,15 @@
       return;
     }
     try {
-      const [wRes, rRes] = await Promise.all([
+      const [wRes] = await Promise.all([
         db.rpc('get_customer_wallet', { p_customer_id: customer.id }),
-        db.rpc('get_my_customer_rewards', { p_customer_id: customer.id }).catch(() => ({ data: null, error: true }))
+        loadCustomerRewardsFromDb()
       ]);
       if (!wRes.error && wRes.data) {
         customerWalletBalance = Math.max(0, Number(wRes.data.balance || 0));
         customerWalletTxs = Array.isArray(wRes.data.transactions) ? wRes.data.transactions : [];
         useMvvWallet = customerWalletBalance > 0 && !walletManualOptOut;
         syncWalletBadges();
-      }
-      if (!rRes.error && Array.isArray(rRes.data)) {
-        dbUnlockedRewards = rRes.data;
-        mergeDbRewardsIntoLocal(dbUnlockedRewards);
       }
       if (activeAccountSubView === 'WALLET') renderCustomerWalletView();
       if (activeAccountSubView === 'REWARDS') renderRewardsHub();
@@ -5070,7 +5108,19 @@
     if (selectedHotel) renderHotelMenu();
   }
 
+  function purgeLegacyLocalRewardKeys() {
+    try {
+      const toDel = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('mvv_stamp_rewards_')) toDel.push(k);
+      }
+      toDel.forEach(k => localStorage.removeItem(k));
+    } catch (_) {}
+  }
+
   async function init() {
+    purgeLegacyLocalRewardKeys();
     startLangObserver();
     renderHomeCategoryStrip();
     startRotatingSearchPlaceholder();
@@ -5763,6 +5813,7 @@
     if (tab === 'cart') {
       document.getElementById('floatingCartBar')?.classList.add('hidden');
       renderCartPage();
+      if (customer?.id) loadCustomerWallet(false);
     } else {
       updateFloatingCartBar();
     }
@@ -7976,9 +8027,6 @@
     };
   }
 
-  function getUnlockedRewardsStoreKey() {
-    return 'mvv_stamp_rewards_' + (customer?.id || 'guest');
-  }
   function normalizeRewardRecord(r) {
     if (!r || typeof r !== 'object') return r;
     const out = { ...r };
@@ -8021,51 +8069,9 @@
     return out;
   }
 
+  // 100% Supabase-backed rewards list (NO localStorage storage on phone!)
   function getUnlockedStampRewards() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(getUnlockedRewardsStoreKey()) || '[]');
-      if (!Array.isArray(arr)) return [];
-      let migrated = false;
-      const normalized = arr.map(r => {
-        const n = normalizeRewardRecord(r);
-        if (r && n && (!r.reward_type && n.reward_type)) migrated = true;
-        return n;
-      });
-      if (migrated) saveUnlockedStampRewards(normalized);
-      return normalized;
-    } catch (_) { return []; }
-  }
-  function saveUnlockedStampRewards(arr) {
-    try { localStorage.setItem(getUnlockedRewardsStoreKey(), JSON.stringify(arr || [])); } catch (_) {}
-  }
-
-  function mergeDbRewardsIntoLocal(dbRows) {
-    if (!Array.isArray(dbRows) || !dbRows.length) return;
-    const local = getUnlockedStampRewards();
-    const byCode = new Map();
-    local.forEach(r => { if (r?.code) byCode.set(String(r.code).toUpperCase(), r); });
-    dbRows.forEach(r => {
-      if (!r?.code) return;
-      const k = String(r.code).toUpperCase();
-      byCode.set(k, {
-        id: r.id,
-        hotel_id: r.hotel_id,
-        hotel_name: r.hotel_name || '',
-        cycle: Number(r.cycle || 1),
-        code: k,
-        reward_type: r.reward_type,
-        title: r.title,
-        emoji: r.emoji || '🎁',
-        discount_amount: Number(r.discount_amount || 0),
-        uses_total: r.uses_total != null ? Number(r.uses_total) : null,
-        uses_remaining: r.uses_remaining != null ? Number(r.uses_remaining) : null,
-        validity_days: Number(r.validity_days || 15),
-        unlocked_at: r.created_at || r.unlocked_at || new Date().toISOString(),
-        expires_at: r.expires_at,
-        is_active: r.is_active !== false
-      });
-    });
-    saveUnlockedStampRewards(Array.from(byCode.values()));
+    return Array.isArray(dbUnlockedRewards) ? dbUnlockedRewards : [];
   }
 
   function getActiveUnlockedRewardsList() {
@@ -8080,31 +8086,17 @@
 
   async function consumeAppliedRewardsOnOrder(usedRewards) {
     if (!Array.isArray(usedRewards) || !usedRewards.length) return;
-    const local = getUnlockedStampRewards();
-    let changed = false;
     for (const ur of usedRewards) {
       if (!ur || !ur.code) continue;
       // Platform Fee Free Pass (15-30 days) has unlimited uses during validity -> do NOT exhaust!
       if (ur.reward_type === 'WAIVE_PLATFORM_FEE' || ur.tag === 'NOFEE') continue;
-      const idx = local.findIndex(x => String(x.code || '').toUpperCase() === String(ur.code).toUpperCase());
-      if (idx !== -1) {
-        if (local[idx].uses_remaining != null) {
-          local[idx].uses_remaining = Math.max(0, Number(local[idx].uses_remaining) - 1);
-          if (local[idx].uses_remaining <= 0) local[idx].is_active = false;
-        } else {
-          local[idx].is_active = false;
-        }
-        changed = true;
-      }
       try {
         await db.rpc('consume_customer_reward_v1', { p_code: ur.code, p_customer_id: customer?.id || null });
       } catch (_) {}
     }
-    if (changed) {
-      saveUnlockedStampRewards(local);
-      renderAccountHeroStats();
-      if (activeAccountSubView === 'REWARDS') renderRewardsHub();
-    }
+    await loadCustomerRewardsFromDb();
+    renderAccountHeroStats();
+    if (activeAccountSubView === 'REWARDS') renderRewardsHub();
   }
 
   function computeCustomerStampSummary() {
@@ -8408,80 +8400,47 @@
 
   async function revealScratchReward() {
     if (!pendingScratchCtx || pendingScratchCtx.revealed) return;
+    if (!customer?.id) return toast('Please login to unlock rewards');
     pendingScratchCtx.revealed = true;
     const ctx = { ...pendingScratchCtx };
-    document.getElementById('scFoilCover')?.classList.add('scratched');
-    document.getElementById('scDoneBtn')?.classList.remove('hidden');
-    document.getElementById('scModalHint').textContent = ctx.reward_type === 'WALLET_CASHBACK'
-      ? `🎉 Congrats! ₹${ctx.discount_amount} added to MVV Wallet (Max ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+)!`
-      : `🎉 Congrats! Auto-applies in Cart for ${ctx.validity_days} days!`;
+    const hintEl = document.getElementById('scModalHint');
+    if (hintEl) hintEl.textContent = '⏳ Saving reward to your account...';
 
-    const expIso = new Date(Date.now() + Number(ctx.validity_days || 15) * 24 * 60 * 60 * 1000).toISOString();
-    const rewardObj = {
-      hotel_id: ctx.hotel_id,
-      hotel_name: ctx.hotel_name,
-      cycle: ctx.cycle,
-      code: ctx.code,
-      reward_type: ctx.reward_type,
-      tag: ctx.tag,
-      title: ctx.title,
-      emoji: ctx.emoji,
-      discount_amount: Number(ctx.discount_amount || 0),
-      uses_total: ctx.uses_total,
-      uses_remaining: ctx.uses_remaining,
-      validity_days: ctx.validity_days,
-      unlocked_at: new Date().toISOString(),
-      expires_at: expIso,
-      is_active: true
-    };
+    try {
+      const { data: uRes, error: uErr } = await db.rpc('unlock_customer_reward_v1', {
+        p_customer_id: customer.id,
+        p_hotel_id: ctx.hotel_id,
+        p_hotel_name: ctx.hotel_name,
+        p_cycle: ctx.cycle,
+        p_code: ctx.code,
+        p_reward_type: ctx.reward_type,
+        p_title: ctx.title,
+        p_emoji: ctx.emoji,
+        p_discount_amount: Number(ctx.discount_amount || 0),
+        p_uses_total: ctx.uses_total,
+        p_validity_days: Number(ctx.validity_days || 15)
+      });
+      if (uErr || !uRes?.success) {
+        pendingScratchCtx.revealed = false;
+        if (hintEl) hintEl.textContent = 'Tap the gold card below to scratch & reveal your reward!';
+        return toast('Could not save reward: ' + (uErr?.message || uRes?.error || 'Try again'));
+      }
 
-    const list = getUnlockedStampRewards();
-    list.unshift(rewardObj);
-    saveUnlockedStampRewards(list);
+      document.getElementById('scFoilCover')?.classList.add('scratched');
+      document.getElementById('scDoneBtn')?.classList.remove('hidden');
+      if (hintEl) {
+        hintEl.textContent = ctx.reward_type === 'WALLET_CASHBACK'
+          ? `🎉 Congrats! ₹${ctx.discount_amount} added to MVV Wallet (Max ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+)!`
+          : `🎉 Congrats! Auto-applies in Cart for ${ctx.validity_days} days!`;
+      }
 
-    // Sync unlocked reward to Supabase + auto-credit MVV Wallet if 15% Wallet Cashback won!
-    if (customer?.id) {
-      try {
-        const { data: uRes, error: uErr } = await db.rpc('unlock_customer_reward_v1', {
-          p_customer_id: customer.id,
-          p_hotel_id: ctx.hotel_id,
-          p_hotel_name: ctx.hotel_name,
-          p_cycle: ctx.cycle,
-          p_code: ctx.code,
-          p_reward_type: ctx.reward_type,
-          p_title: ctx.title,
-          p_emoji: ctx.emoji,
-          p_discount_amount: Number(ctx.discount_amount || 0),
-          p_uses_total: ctx.uses_total,
-          p_validity_days: Number(ctx.validity_days || 15)
-        });
-        if (!uErr && uRes?.success && uRes?.new_wallet_balance != null) {
-          customerWalletBalance = Number(uRes.new_wallet_balance);
-          walletManualOptOut = false;
-          useMvvWallet = customerWalletBalance > 0;
-          syncWalletBadges();
-        } else if (ctx.reward_type === 'WALLET_CASHBACK' && ctx.discount_amount > 0) {
-          // Fallback direct credit via existing mvv_wallet_adjust RPC if unlock_customer_reward_v1 wasn't run yet
-          const { data: wRes } = await db.rpc('mvv_wallet_adjust', {
-            p_customer_id: customer.id,
-            p_amount: Number(ctx.discount_amount),
-            p_tx_type: 'CREDIT',
-            p_reason: `Scratch Reward (${ctx.hotel_name}) • ${ctx.code}`,
-            p_order_id: null
-          });
-          if (wRes?.success) {
-            customerWalletBalance = Number(wRes.new_balance || (customerWalletBalance + ctx.discount_amount));
-            walletManualOptOut = false;
-            useMvvWallet = true;
-            syncWalletBadges();
-          }
-        }
-      } catch (_) {}
+      walletManualOptOut = false;
+      await loadCustomerWallet(false);
+    } catch (err) {
+      pendingScratchCtx.revealed = false;
+      if (hintEl) hintEl.textContent = 'Tap the gold card below to scratch & reveal your reward!';
+      toast('Error saving reward: ' + (err?.message || err));
     }
-
-    renderAccountHeroStats();
-    renderRewardsHub();
-    if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
   }
 
   function closeScratchCardModal() {
@@ -8525,8 +8484,10 @@
       loadCustomerWallet();
     } else if (viewName === 'REWARDS') {
       renderRewardsHub();
+      loadCustomerWallet(false);
     } else if (viewName === 'MENU') {
       renderAccountHeroStats();
+      loadCustomerWallet(false);
     }
   }
   function openOrdersFromSettings() { closeSettingsModal(); switchTab('orders'); if (customer) loadMyOrders(); }
