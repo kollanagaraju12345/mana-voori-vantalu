@@ -779,6 +779,15 @@
           <div class="kpi"><div class="lbl">Total GST Reserve</div><div class="val orange" id="mGstTotal">₹0</div></div>
           <div class="kpi"><div class="lbl">Month Profit / Loss</div><div class="val green" id="mGstProfit">₹0</div></div>
         </div>
+        <div id="monthlyGstSubmitCard" class="card hidden" style="border:1.5px solid #fdba74; background:#fffaf5; padding:12px 14px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13px; font-weight:900; color:var(--primary-dark);" id="mGstFilingTitle">🧾 Month-End GST Filing Status</div>
+              <div style="font-size:11.5px; color:#7c2d12; margin-top:2px;" id="mGstFilingSub">0 / 0 shops settled</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;" id="mGstFilingAction"></div>
+          </div>
+        </div>
         <h4 style="font-size:14px; font-weight:800; margin:12px 0 8px;">🏪 Shop-Wise GST Settlement (Month End)</h4>
         <div id="shopGstList"></div>
       </div>
@@ -3133,6 +3142,143 @@
   let cachedMonthlyGstMonth = '';
   let cachedMonthlyGstOrders = [];
   let cachedMonthlyShopMap = {};
+  let cachedMonthlyGstSummary = { orders: 0, sales: 0, gst: 0, profit: 0 };
+  let cachedGstCsvText = '';
+
+  function getGstSettledStore() {
+    const s = loadJsonLS(LS_GST_SETTLED, {});
+    return (s && typeof s === 'object') ? s : {};
+  }
+
+  function isShopGstSettled(monthStr, hotelId) {
+    const store = getGstSettledStore();
+    return Boolean(store[`${monthStr}::${hotelId}`]?.settled);
+  }
+
+  function isMonthGstFiled(monthStr) {
+    const store = getGstSettledStore();
+    return Boolean(store[`${monthStr}::__MONTH_FILED__`]?.settled);
+  }
+
+  function renderMonthlyGstCards() {
+    const monthStr = cachedMonthlyGstMonth || document.getElementById('gstMonth').value || getMonthIST();
+    const shopArr = Object.values(cachedMonthlyShopMap);
+    const store = getGstSettledStore();
+    const settledCnt = shopArr.filter(s => isShopGstSettled(monthStr, s.id)).length;
+    const monthFiled = isMonthGstFiled(monthStr);
+    const filedInfo = store[`${monthStr}::__MONTH_FILED__`];
+
+    const submitCard = document.getElementById('monthlyGstSubmitCard');
+    if (submitCard) {
+      if (!shopArr.length) {
+        submitCard.classList.add('hidden');
+      } else {
+        submitCard.classList.remove('hidden');
+        submitCard.style.borderColor = monthFiled ? '#86efac' : '#fdba74';
+        submitCard.style.background = monthFiled ? '#f0fdf4' : '#fffaf5';
+        document.getElementById('mGstFilingTitle').textContent = monthFiled
+          ? `✅ ${monthStr} GST Settled & Submitted`
+          : `🧾 ${monthStr} Month-End GST Settlement`;
+        document.getElementById('mGstFilingTitle').style.color = monthFiled ? '#166534' : 'var(--primary-dark)';
+        document.getElementById('mGstFilingSub').textContent = monthFiled
+          ? `All ${shopArr.length} shops settled • Total GST: ${inr(cachedMonthlyGstSummary.gst)}${filedInfo?.settledAt ? ' • ' + fmtDateTime(filedInfo.settledAt) : ''}`
+          : `${settledCnt} / ${shopArr.length} shops marked settled • Total GST Reserve: ${inr(cachedMonthlyGstSummary.gst)}`;
+        document.getElementById('mGstFilingAction').innerHTML = monthFiled
+          ? `<span class="badge b-green" style="font-size:11.5px; padding:5px 10px;">✓ GST FILED</span><button type="button" class="btn btn-outline btn-sm" onclick="toggleMonthGstFiled('${escJs(monthStr)}', false)">Reopen</button>`
+          : `<button type="button" class="btn btn-green btn-sm" onclick="submitAllMonthGstSettled('${escJs(monthStr)}')">✓ Submit GST Settled</button>`;
+      }
+    }
+
+    document.getElementById('shopGstList').innerHTML = !shopArr.length
+      ? `<div class="card empty-msg">No delivered orders for ${esc(monthStr)}.</div>`
+      : shopArr.map(s => {
+          const isSet = isShopGstSettled(monthStr, s.id);
+          const rec = store[`${monthStr}::${s.id}`];
+          const gstBadge = isSet
+            ? `<span class="badge b-green">✓ GST SETTLED</span>`
+            : `<span class="badge b-amber">⏳ PENDING</span>`;
+          return `<div class="card" style="${isSet ? 'border:1.5px solid #86efac; background:#f0fdf4;' : ''}">
+            <div class="card-hdr">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong>🍽️ ${esc(s.name)}</strong> ${gstBadge}
+                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                  ${s.orders} orders • Sales: ${inr(s.foodSales)} • Comm+GST: ${inr(s.commBase + s.commGst)}${s.gstin ? ` • GSTIN: ${esc(s.gstin)}` : ''}
+                </div>
+                <div style="font-size:11px; color:#475569; margin-top:2px;">
+                  Food GST: ${inr(s.foodGst)} • Del GST: ${inr(s.delGst)} • Comm GST: ${inr(s.commGst)}${s.platGst > 0 ? ` • Plat GST: ${inr(s.platGst)}` : ''}
+                </div>
+                ${isSet && rec?.settledAt ? `<div style="font-size:10.5px; color:#15803d; font-weight:700; margin-top:2px;">✓ Settled on ${fmtDateTime(rec.settledAt)}</div>` : ''}
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10px; color:var(--muted); font-weight:700;">GST RESERVE</div>
+                <div class="tally-amt-big" style="color:${isSet ? 'var(--green)' : 'var(--primary)'};">${inr(s.gstCollected)}</div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-dark btn-sm" onclick="printHotelCommissionInvoice('${s.id}')">🧾 Comm. Bill</button>
+              ${isSet
+                ? `<button type="button" class="btn btn-outline btn-sm" style="color:var(--muted);" onclick="toggleShopGstSettled('${escJs(monthStr)}', '${s.id}', false)">↩ Undo</button>`
+                : `<button type="button" class="btn btn-green btn-sm" onclick="toggleShopGstSettled('${escJs(monthStr)}', '${s.id}', true)">✓ GST Settled</button>`}
+            </div>
+          </div>`;
+        }).join('');
+  }
+
+  function toggleShopGstSettled(monthStr, hotelId, nextSettled) {
+    const s = cachedMonthlyShopMap[hotelId];
+    if (!s) return;
+    const msg = nextSettled
+      ? `Mark ${s.name} GST (${inr(s.gstCollected)}) for ${monthStr} as SETTLED?`
+      : `Reopen GST settlement status for ${s.name} (${monthStr})?`;
+    showAdminConfirm(msg, async () => {
+      if (!(await requireAdminSession())) return;
+      const store = getGstSettledStore();
+      const key = `${monthStr}::${hotelId}`;
+      if (nextSettled) {
+        store[key] = { settled: true, settledAt: new Date().toISOString(), amount: Number(s.gstCollected.toFixed(2)), hotelName: s.name };
+      } else {
+        delete store[key];
+        delete store[`${monthStr}::__MONTH_FILED__`];
+      }
+      saveJsonLS(LS_GST_SETTLED, store);
+      logAdminAction(nextSettled ? 'HOTEL_GST_SETTLED' : 'HOTEL_GST_REOPENED', 'HOTEL', hotelId, { month: monthStr, name: s.name, gst: Number(s.gstCollected.toFixed(2)) });
+      toast(nextSettled ? `✅ ${s.name} GST Settled ✓` : `Reopened ${s.name} GST status`);
+      renderMonthlyGstCards();
+    }, nextSettled ? 'btn-green' : 'btn-primary', nextSettled ? 'Confirm GST Settled' : 'Reopen GST');
+  }
+
+  function submitAllMonthGstSettled(monthStr) {
+    const shopArr = Object.values(cachedMonthlyShopMap);
+    if (!shopArr.length) return toast('No GST records for this month');
+    showAdminConfirm(`Submit & mark all ${shopArr.length} shops (${inr(cachedMonthlyGstSummary.gst)} total GST) for ${monthStr} as GST Settled?`, async () => {
+      if (!(await requireAdminSession())) return;
+      const store = getGstSettledStore();
+      const nowIso = new Date().toISOString();
+      shopArr.forEach(s => {
+        store[`${monthStr}::${s.id}`] = { settled: true, settledAt: nowIso, amount: Number(s.gstCollected.toFixed(2)), hotelName: s.name };
+      });
+      store[`${monthStr}::__MONTH_FILED__`] = { settled: true, settledAt: nowIso, totalGst: Number(cachedMonthlyGstSummary.gst.toFixed(2)), shops: shopArr.length };
+      saveJsonLS(LS_GST_SETTLED, store);
+      logAdminAction('MONTHLY_GST_SUBMITTED', 'GST', monthStr, { shops: shopArr.length, total_gst: Number(cachedMonthlyGstSummary.gst.toFixed(2)) });
+      toast(`✅ ${monthStr} GST Settled & Submitted ✓`);
+      renderMonthlyGstCards();
+    }, 'btn-green', 'Submit Monthly GST Settled');
+  }
+
+  function toggleMonthGstFiled(monthStr, nextVal) {
+    showAdminConfirm(`Reopen ${monthStr} GST filing status?`, async () => {
+      if (!(await requireAdminSession())) return;
+      const store = getGstSettledStore();
+      if (!nextVal) delete store[`${monthStr}::__MONTH_FILED__`];
+      saveJsonLS(LS_GST_SETTLED, store);
+      logAdminAction('MONTHLY_GST_REOPENED', 'GST', monthStr, {});
+      toast(`Reopened ${monthStr} GST filing`);
+      renderMonthlyGstCards();
+    }, 'btn-primary', 'Reopen Monthly GST');
+  }
+
   async function loadMonthlyGstReport() {
     const monthStr = document.getElementById('gstMonth').value || getMonthIST();
     const [yr, mo] = monthStr.split('-').map(Number);
@@ -3141,16 +3287,36 @@
     const { data, error } = await db.from('orders').select('*, hotels(id, name, phone, fssai_number, gst_number)').eq('status', 'DELIVERED').gte('created_at', start).lte('created_at', end);
     if (error) return toast('GST load error: ' + error.message);
     const orders = data || [];
+    const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
     let totalSales = 0, totalGst = 0, totalProfit = 0;
     const shopMap = {};
     orders.forEach(o => {
       const food = Number(o.food_subtotal || 0);
-      const gst = Number(o.govt_gst_payable || 0) || (Number(o.food_gst || 0) + Number(o.delivery_gst || 0) + Number(o.commission_gst || 0) + Number(o.platform_fee_gst || 0));
+      const foodGst = Number(o.food_gst || 0);
+      const delGst = Number(o.delivery_gst || 0);
+      const commBase = Number(o.shop_commission_amt || 0);
+      const commGst = Number(o.commission_gst || 0);
+      const platGst = Number(o.platform_fee_gst || 0);
+      const gst = Number(o.govt_gst_payable || 0) || Number((foodGst + delGst + commGst + platGst).toFixed(2));
       const profit = calcAdminOrderNetProfit(o);
       totalSales += food; totalGst += gst; totalProfit += profit;
       if (o.hotel_id) {
-        if (!shopMap[o.hotel_id]) shopMap[o.hotel_id] = { id: o.hotel_id, name: o.hotels?.name || 'Hotel', phone: o.hotels?.phone || '', fssai: o.hotels?.fssai_number || '', orders: 0, foodSales: 0, commBase: Number(o.shop_commission_amt || 0), commGst: Number(o.commission_gst || 0), gstCollected: 0 };
-        shopMap[o.hotel_id].orders += 1; shopMap[o.hotel_id].foodSales += food; shopMap[o.hotel_id].gstCollected += gst;
+        if (!shopMap[o.hotel_id]) {
+          shopMap[o.hotel_id] = {
+            id: o.hotel_id, name: o.hotels?.name || 'Hotel', phone: o.hotels?.phone || '',
+            fssai: o.hotels?.fssai_number || '', gstin: o.hotels?.gst_number || gstNos[o.hotel_id] || '',
+            orders: 0, foodSales: 0, foodGst: 0, delGst: 0, commBase: 0, commGst: 0, platGst: 0, gstCollected: 0
+          };
+        }
+        const sh = shopMap[o.hotel_id];
+        sh.orders += 1;
+        sh.foodSales = Number((sh.foodSales + food).toFixed(2));
+        sh.foodGst = Number((sh.foodGst + foodGst).toFixed(2));
+        sh.delGst = Number((sh.delGst + delGst).toFixed(2));
+        sh.commBase = Number((sh.commBase + commBase).toFixed(2));
+        sh.commGst = Number((sh.commGst + commGst).toFixed(2));
+        sh.platGst = Number((sh.platGst + platGst).toFixed(2));
+        sh.gstCollected = Number((sh.gstCollected + gst).toFixed(2));
       }
     });
     document.getElementById('mGstOrders').textContent = orders.length;
@@ -3159,11 +3325,11 @@
     const profEl = document.getElementById('mGstProfit');
     profEl.textContent = inr(totalProfit);
     profEl.className = 'val ' + (totalProfit >= 0 ? 'green' : 'red');
-    cachedMonthlyGstMonth = monthStr; cachedMonthlyGstOrders = orders; cachedMonthlyShopMap = shopMap;
-    const shopArr = Object.values(shopMap);
-    document.getElementById('shopGstList').innerHTML = !shopArr.length
-      ? `<div class="card empty-msg">No delivered orders for ${monthStr}.</div>`
-      : shopArr.map(s => `<div class="card"><div class="card-hdr"><div><strong>🍽️ ${esc(s.name)}</strong><div style="font-size:12px; color:var(--muted);">${s.orders} orders • Sales: ${inr(s.foodSales)}</div></div><div class="tally-amt-big" style="color:var(--primary);">${inr(s.gstCollected)}</div></div><div class="row-actions"><button type="button" class="btn btn-dark btn-sm" onclick="printHotelCommissionInvoice('${s.id}')">🧾 Comm. Bill</button></div></div>`).join('');
+    cachedMonthlyGstMonth = monthStr;
+    cachedMonthlyGstOrders = orders;
+    cachedMonthlyShopMap = shopMap;
+    cachedMonthlyGstSummary = { orders: orders.length, sales: totalSales, gst: totalGst, profit: totalProfit };
+    renderMonthlyGstCards();
   }
 
   // 3. CUSTOMERS TAB
@@ -4122,7 +4288,43 @@
   }
   function printHotelCommissionInvoice(hotelId) {
     const s = cachedMonthlyShopMap[hotelId]; if (!s) return;
-    openPrintableHtml(`<div style="padding:20px; font-family:Arial;"><h2>Commission Statement — ${esc(s.name)}</h2><p>Orders: ${s.orders} • Sales: ${inr(s.foodSales)} • GST: ${inr(s.gstCollected)}</p></div>`, s.name);
+    const cgst = Number((s.commGst / 2).toFixed(2));
+    const sgst = Number((s.commGst - cgst).toFixed(2));
+    const commTot = Number((s.commBase + s.commGst).toFixed(2));
+    const netPay = Number((s.foodSales - commTot).toFixed(2));
+    const settledTxt = isShopGstSettled(cachedMonthlyGstMonth, hotelId) ? 'GST SETTLED' : 'PENDING';
+    openPrintableHtml(`
+      <div style="padding:20px; font-family:Arial,sans-serif; color:#111827; font-size:13px; line-height:1.5;">
+        <div style="display:flex; justify-content:space-between; border-bottom:2px solid #ea580c; padding-bottom:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="color:#ea580c; margin:0;">Mana Voori Vantalu</h2>
+            <div style="font-size:11.5px; color:#4b5563;">${esc(bizTaxProfile.business_address || '')}</div>
+            <div style="font-size:11.5px;">GSTIN: <strong>${esc(bizTaxProfile.business_gstin || 'Pending')}</strong> | FSSAI: <strong>${esc(bizTaxProfile.business_fssai || 'Pending')}</strong></div>
+          </div>
+          <div style="text-align:right; font-size:12px;">
+            <div><strong>Month:</strong> ${esc(cachedMonthlyGstMonth)}</div>
+            <div><strong>Status:</strong> ${settledTxt}</div>
+          </div>
+        </div>
+        <div style="background:#fff7ed; border:1px solid #fed7aa; padding:10px; border-radius:8px; margin-bottom:12px;">
+          <strong>🍽️ ${esc(s.name)}</strong>${s.gstin ? ` • GSTIN: <strong>${esc(s.gstin)}</strong>` : ''}${s.fssai ? ` • FSSAI: ${esc(s.fssai)}` : ''}
+        </div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+          <thead><tr style="background:#f8fafc;"><th style="border:1px solid #e2e8f0; padding:7px; text-align:left;">Particulars</th><th style="border:1px solid #e2e8f0; padding:7px; text-align:right;">Amount (₹)</th></tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid #e2e8f0; padding:7px;">Delivered Orders (${s.orders} orders) — Food Sales</td><td style="border:1px solid #e2e8f0; padding:7px; text-align:right;"><strong>${inr(s.foodSales)}</strong></td></tr>
+            <tr><td style="border:1px solid #e2e8f0; padding:7px;">Platform Commission (SAC 998599)</td><td style="border:1px solid #e2e8f0; padding:7px; text-align:right;">-${inr(s.commBase)}</td></tr>
+            <tr><td style="border:1px solid #e2e8f0; padding:7px;">CGST @ 9% on Commission</td><td style="border:1px solid #e2e8f0; padding:7px; text-align:right;">-${inr(cgst)}</td></tr>
+            <tr><td style="border:1px solid #e2e8f0; padding:7px;">SGST @ 9% on Commission</td><td style="border:1px solid #e2e8f0; padding:7px; text-align:right;">-${inr(sgst)}</td></tr>
+            <tr style="background:#f0fdf4;"><td style="border:1px solid #e2e8f0; padding:8px;"><strong>Net Payout to Hotel</strong></td><td style="border:1px solid #e2e8f0; padding:8px; text-align:right; color:#16a34a;"><strong>${inr(netPay)}</strong></td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:12px; background:#f8fafc; border:1px solid #e2e8f0; padding:9px; border-radius:8px;">
+          <strong>Total GST Reserve (u/s 9(5) + Commission GST): ${inr(s.gstCollected)}</strong><br/>
+          Food GST (5%): ${inr(s.foodGst)} | Delivery GST: ${inr(s.delGst)} | Commission GST (18%): ${inr(s.commGst)}${s.platGst > 0 ? ` | Platform GST: ${inr(s.platGst)}` : ''}
+        </div>
+      </div>
+    `, `Comm_${s.name}_${cachedMonthlyGstMonth}`);
   }
   async function saveActiveInvoicePdf() { window.print(); }
   async function shareActiveInvoicePdf() { window.print(); }
@@ -4905,12 +5107,76 @@
     if (box) box.innerHTML = (data && data.length) ? data.map(r => `<div style="padding:8px; border-bottom:1px solid var(--border); font-size:12.5px;">📍 <strong>${esc(r.area_name)}</strong> • ${r.distance_km ? Number(r.distance_km).toFixed(1) + ' km' : ''}</div>`).join('') : `<div class="empty-msg">No area requests yet.</div>`;
   }
 
-  function exportMonthlyGstCsv() { toast('Use Monthly GST CSV export'); }
+  function csvCell(v) {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function exportMonthlyGstCsv() {
+    if (!cachedMonthlyGstOrders.length) return toast('No delivered orders loaded for this month');
+    const headers = ['Order Code','Date (IST)','Hotel Name','Hotel GSTIN','Payment Mode','Food Subtotal','Food GST 5%','Delivery Fee','Delivery GST','Platform Fee','Platform GST','Hotel Commission','Commission GST 18%','Total GST Reserve','Wallet Pool Used','Customer Paid','Hotel Payout','Rider Payout','Admin Net Profit'];
+    const rows = cachedMonthlyGstOrders.map(o => {
+      const foodGst = Number(o.food_gst || 0);
+      const delGst = Number(o.delivery_gst || 0);
+      const commGst = Number(o.commission_gst || 0);
+      const platGst = Number(o.platform_fee_gst || 0);
+      const totGst = Number(o.govt_gst_payable || 0) || Number((foodGst + delGst + commGst + platGst).toFixed(2));
+      return [
+        o.order_code || '', isoToISTDate(o.created_at), o.hotels?.name || '', o.hotels?.gst_number || '',
+        o.payment_mode || '', Number(o.food_subtotal || 0).toFixed(2), foodGst.toFixed(2),
+        Number(o.delivery_fee || 0).toFixed(2), delGst.toFixed(2), Number(o.platform_fee || 0).toFixed(2), platGst.toFixed(2),
+        Number(o.shop_commission_amt || 0).toFixed(2), commGst.toFixed(2), totGst.toFixed(2),
+        Number(o.wallet_used || 0).toFixed(2), Number(o.customer_total || 0).toFixed(2),
+        Number(o.hotel_payout || 0).toFixed(2), Number(o.rider_payout || 0).toFixed(2), calcAdminOrderNetProfit(o).toFixed(2)
+      ].map(csvCell).join(',');
+    });
+    cachedGstCsvText = [headers.map(csvCell).join(','), ...rows].join('\n');
+    const metaEl = document.getElementById('csvExportMeta');
+    if (metaEl) {
+      metaEl.innerHTML = `Month: <strong>${esc(cachedMonthlyGstMonth)}</strong> • <strong>${cachedMonthlyGstOrders.length}</strong> delivered orders<br/>Sales: <strong>${inr(cachedMonthlyGstSummary.sales)}</strong> • Total GST Reserve: <strong>${inr(cachedMonthlyGstSummary.gst)}</strong>`;
+    }
+    document.getElementById('csvExportModal')?.classList.remove('hidden');
+  }
+
   function closeCsvExportModal() { document.getElementById('csvExportModal')?.classList.add('hidden'); }
-  function shareMonthlyGstCsv() {}
-  function downloadMonthlyGstCsvDirect() {}
-  function copyMonthlyGstCsv() {}
-  function whatsappMonthlyGstSummary() {}
+
+  async function shareMonthlyGstCsv() {
+    if (!cachedGstCsvText) return;
+    const fname = `MVV_GST_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
+    try {
+      const file = new File([cachedGstCsvText], fname, { type: 'text/csv' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: fname });
+        return toast('CSV shared ✓');
+      }
+    } catch (_) {}
+    downloadMonthlyGstCsvDirect();
+  }
+
+  function downloadMonthlyGstCsvDirect() {
+    if (!cachedGstCsvText) return;
+    const fname = `MVV_GST_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
+    const blob = new Blob([cachedGstCsvText], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 400);
+    toast(`Downloaded ${fname} ✓`);
+  }
+
+  function copyMonthlyGstCsv() {
+    if (!cachedGstCsvText) return;
+    navigator.clipboard?.writeText(cachedGstCsvText);
+    toast('CSV data copied ✓');
+  }
+
+  function whatsappMonthlyGstSummary() {
+    const shops = Object.values(cachedMonthlyShopMap);
+    const lines = shops.map(s => `• ${s.name}: ${s.orders} ord | Sales ${inr(s.foodSales)} | GST ${inr(s.gstCollected)} (${isShopGstSettled(cachedMonthlyGstMonth, s.id) ? 'SETTLED' : 'PENDING'})`).join('\n');
+    const msg = `🧾 *${APP_NAME} — Monthly GST (${cachedMonthlyGstMonth})*\nOrders: ${cachedMonthlyGstSummary.orders} | Sales: ${inr(cachedMonthlyGstSummary.sales)}\nTotal GST Reserve: *${inr(cachedMonthlyGstSummary.gst)}*\n${lines}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
   function compressAdminImage(file, maxWidth = 840, quality = 0.82) {
     return new Promise((resolve) => {
       const reader = new FileReader();
