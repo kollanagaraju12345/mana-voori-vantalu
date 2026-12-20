@@ -34,24 +34,32 @@
       --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--dark); padding-bottom: 92px; overflow-x: hidden; }
+    html, body { min-height: 100dvh; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--dark); padding-bottom: 0; overflow-x: hidden; }
+    #appView { min-height: 100dvh; display: flex; flex-direction: column; }
 
-    /* Smooth View & Slide Animations */
+    /* Smooth GPU-Accelerated Full-Screen Tab & Panel Transitions */
     @keyframes mvvViewFadeSlide {
-      0% { opacity: 0; transform: translateX(18px) translateY(4px); }
-      100% { opacity: 1; transform: translateX(0) translateY(0); }
+      0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes mvvPanelReveal {
-      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     @keyframes mvvModalPop {
-      0% { opacity: 0; transform: translateY(22px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.96); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .tab-view {
+      display: none;
+      width: 100%;
     }
     .tab-view.active {
       display: block;
-      animation: mvvViewFadeSlide 0.28s var(--ease-slide) both;
+      min-height: calc(100dvh - 134px);
+      animation: mvvViewFadeSlide 0.2s var(--ease-slide) both;
+      will-change: transform, opacity;
     }
     .slide-panel-enter {
       animation: mvvViewFadeSlide 0.3s var(--ease-slide) both;
@@ -134,7 +142,7 @@
     }
     .btn-sm-dark:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.22); }
 
-    main { max-width: 960px; margin: 0 auto; padding: 14px; }
+    main { width: 100%; max-width: 960px; margin: 0 auto; padding: 12px 12px 96px; flex: 1; min-height: calc(100dvh - 58px); }
 
     /* Premium Bottom Nav */
     nav.bottom-nav {
@@ -601,7 +609,87 @@
     }
     .hotel-card-actions.single { grid-template-columns: 1fr; }
 
-  </style>
+  
+    /* ===== SETTINGS 3-COLUMN MOBILE APP ICON GRID ===== */
+    .settings-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 2px 0 8px;
+    }
+    .set-app-tile {
+      position: relative;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 8px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 7px;
+      min-height: 106px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.045);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .set-app-tile:active {
+      transform: scale(0.95);
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.16);
+    }
+    .set-app-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      flex-shrink: 0;
+    }
+    .set-app-lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--dark);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .set-app-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 9px !important;
+      padding: 2px 6px !important;
+      max-width: calc(100% - 12px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .set-app-tile.danger-tile {
+      background: #fff5f5;
+      border-color: #fecaca;
+    }
+    .set-app-tile.danger-tile .set-app-ico {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+    .set-app-tile.danger-tile .set-app-lbl {
+      color: var(--red);
+    }
+    #settingsDetailPage {
+      min-height: calc(100dvh - 140px);
+    }
+
+</style>
 </head>
 <body>
 
@@ -804,70 +892,10 @@
           <div class="kpi"><div class="lbl">Month Sales</div><div class="val blue" id="mGstSales">₹0</div></div>
           <div class="kpi"><div class="lbl">Total GST Reserve</div><div class="val orange" id="mGstTotal">₹0</div></div>
           <div class="kpi"><div class="lbl">Order Gross Profit</div><div class="val" id="mGstGrossProfit">₹0</div></div>
-          <div class="kpi"><div class="lbl">Monthly Expenses</div><div class="val red" id="mGstExpenses">₹0</div></div>
+          <div class="kpi" style="cursor:pointer; border-color:#fecaca;" onclick="openExpensesFromGst()" title="Tap to manage in Settings"><div class="lbl">Monthly Expenses ↗</div><div class="val red" id="mGstExpenses">₹0</div></div>
           <div class="kpi"><div class="lbl">Final Net Profit / Loss</div><div class="val green" id="mGstProfit">₹0</div></div>
         </div>
 
-        <!-- MONTHLY BUSINESS EXPENSES MANAGER (CLOUD SYNCED + AUTO-DEDUCTED FROM NET PROFIT + IN CSV) -->
-        <div class="card" id="monthlyExpensesCard" style="border:1.5px solid #fecaca; background:#fffafa;">
-          <div class="card-hdr" style="margin-bottom:8px;">
-            <div>
-              <h4 style="font-size:14px; font-weight:900; color:#991b1b;">💸 Monthly Business Expenses</h4>
-              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="mExpSummarySub">Add rider insurance, OTP, server, marketing &amp; other monthly costs</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span class="badge b-red" id="mExpTotalBadge" style="font-size:11.5px;">₹0</span>
-              <button type="button" class="btn btn-primary btn-sm" id="mExpToggleBtn" onclick="toggleMonthlyExpenseForm()">+ Add Expense</button>
-            </div>
-          </div>
-
-          <div id="monthlyExpenseFormBox" class="hidden" style="background:#ffffff; border:1px solid #fed7aa; border-radius:12px; padding:11px; margin-bottom:10px;">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div class="field" style="margin-bottom:0;">
-                <label>Date (IST) *</label>
-                <input type="date" id="mExpDate" />
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Amount (₹) *</label>
-                <input type="number" id="mExpAmount" min="1" step="0.01" placeholder="e.g. 600" />
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-              <div class="field" style="margin-bottom:0;">
-                <label>Category *</label>
-                <select id="mExpCategory">
-                  <option value="Rider Insurance">🛡️ Rider Insurance</option>
-                  <option value="OTP / SMS / Call Recharge">📞 OTP / SMS / Call Recharge</option>
-                  <option value="Server / Domain / VPS">🖥️ Server / Domain / VPS</option>
-                  <option value="Marketing / Flyers / Ads">📢 Marketing / Flyers / Ads</option>
-                  <option value="Packaging / Bags / Gear">📦 Packaging / Bags / Gear</option>
-                  <option value="Free Rides / Promo Cost">🎁 Free Rides / Promo Cost</option>
-                  <option value="CA / GST / Legal Fees">🧾 CA / GST / Legal Fees</option>
-                  <option value="Office / Misc Expense">💼 Office / Misc Expense</option>
-                </select>
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Paid Via</label>
-                <select id="mExpPayMode">
-                  <option value="UPI / Bank">📲 UPI / Bank</option>
-                  <option value="Current Account">🏦 Current Account</option>
-                  <option value="Cash">💵 Cash</option>
-                </select>
-              </div>
-            </div>
-            <div class="field" style="margin-top:8px; margin-bottom:9px;">
-              <label>Notes / Bill Ref (Optional)</label>
-              <input type="text" id="mExpNote" maxlength="120" placeholder="e.g. Chandu 1-Yr PA Policy / 2Factor OTP topup..." />
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-green btn-sm" id="mExpSaveBtn" style="flex:1;" onclick="saveMonthlyExpense()">Save Expense ✓</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="toggleMonthlyExpenseForm(false)">Cancel</button>
-            </div>
-          </div>
-
-          <div id="mExpCatPills" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
-          <div id="monthlyExpensesList"></div>
-        </div>
         <div id="monthlyGstSubmitCard" class="card hidden" style="border:1.5px solid #fdba74; background:#fffaf5; padding:12px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <div>
@@ -955,153 +983,89 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminProfileTab()">← Back</button>
           <h3>👤 Admin Profile &amp; Settings</h3>
         </div>
-        <div class="settings-menu-card">
-          <div class="settings-menu-row" onclick="openAdminSettingPage('upi', '💳 UPI &amp; QR Payments')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#dcfce7; border-color:#86efac;">💳</div>
-              <div class="settings-menu-title">UPI &amp; QR Payments</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-green" id="setUpiActiveBadge">Paytm</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+        <div class="settings-icon-grid">
+          <div class="set-app-tile" onclick="openAdminSettingPage('expenses', '💸 Monthly Expenses')">
+            <span class="badge b-red set-app-badge" id="setExpensesMonthBadge">₹0</span>
+            <div class="set-app-ico" style="background:#fef2f2; border-color:#fecaca;">💸</div>
+            <div class="set-app-lbl">Monthly Expenses</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('support', '💬 Support Chat')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#f0fdf4; border-color:#86efac;">💬</div>
-              <div class="settings-menu-title">Support Chat (Cust / Hotel / Rider)</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-gray" id="setSupportUnreadBadge">0 Open</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('upi', '💳 UPI &amp; QR Payments')">
+            <span class="badge b-green set-app-badge" id="setUpiActiveBadge">Paytm</span>
+            <div class="set-app-ico" style="background:#dcfce7; border-color:#86efac;">💳</div>
+            <div class="set-app-lbl">UPI &amp; QR Payments</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('users', '👤 Users / Customers')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#eff6ff; border-color:#bfdbfe;">👤</div>
-              <div class="settings-menu-title">Users / Customers</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('support', '💬 Support Chat')">
+            <span class="badge b-gray set-app-badge" id="setSupportUnreadBadge">0 Open</span>
+            <div class="set-app-ico" style="background:#f0fdf4; border-color:#86efac;">💬</div>
+            <div class="set-app-lbl">Support Chat</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('push', '🔔 Send Push Notification')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico">🔔</div>
-              <div class="settings-menu-title">Push Notifications (Firebase)</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('users', '👤 Users / Customers')">
+            <div class="set-app-ico" style="background:#eff6ff; border-color:#bfdbfe;">👤</div>
+            <div class="set-app-lbl">Users &amp; Customers</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('coupons', '🎟️ Coupons &amp; Platform Fee')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#fef3c7; border-color:#fcd34d;">🎟️</div>
-              <div class="settings-menu-title">Coupons &amp; Platform Fee</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-green" id="setCouponsActiveBadge">₹10 Fee</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('push', '🔔 Push Notifications')">
+            <div class="set-app-ico" style="background:#fff7ed; border-color:#fed7aa;">🔔</div>
+            <div class="set-app-lbl">Push Alerts</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('banners', '🖼️ Home Promo Banners')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#fce7f3; border-color:#f9a8d4;">🖼️</div>
-              <div class="settings-menu-title">Home Promo Banners</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-blue" id="setBannersActiveBadge">Live</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('coupons', '🎟️ Coupons &amp; Platform Fee')">
+            <span class="badge b-green set-app-badge" id="setCouponsActiveBadge">₹10 Fee</span>
+            <div class="set-app-ico" style="background:#fef3c7; border-color:#fcd34d;">🎟️</div>
+            <div class="set-app-lbl">Coupons &amp; Fee</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('emails', '📧 Email Outbox (Auto-Mailer)')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#ecfeff; border-color:#a5f3fc;">📧</div>
-              <div class="settings-menu-title">Email Outbox (Auto-Mailer)</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-gray" id="setEmailsStatusBadge">Logs</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('banners', '🖼️ Home Promo Banners')">
+            <span class="badge b-blue set-app-badge" id="setBannersActiveBadge">Live</span>
+            <div class="set-app-ico" style="background:#fce7f3; border-color:#f9a8d4;">🖼️</div>
+            <div class="set-app-lbl">Promo Banners</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('audit', '📜 Admin Audit Logs')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#eef2ff; border-color:#c7d2fe;">📜</div>
-              <div class="settings-menu-title">Admin Audit Logs</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-red hidden" id="setAuditCountBadge">0</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('emails', '📧 Email Outbox')">
+            <span class="badge b-gray set-app-badge" id="setEmailsStatusBadge">Logs</span>
+            <div class="set-app-ico" style="background:#ecfeff; border-color:#a5f3fc;">📧</div>
+            <div class="set-app-lbl">Email Outbox</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('biz', '🧾 Business GSTIN &amp; Invoice Details')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#f0fdf4; border-color:#86efac;">🧾</div>
-              <div class="settings-menu-title">Business GSTIN &amp; Invoice Details</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('audit', '📜 Admin Audit Logs')">
+            <span class="badge b-red set-app-badge hidden" id="setAuditCountBadge">0</span>
+            <div class="set-app-ico" style="background:#eef2ff; border-color:#c7d2fe;">📜</div>
+            <div class="set-app-lbl">Audit Logs</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('deletes', '🗑️ Account Delete Requests')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#fef2f2; border-color:#fca5a5;">🗑️</div>
-              <div class="settings-menu-title">Account Delete Requests</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-gray" id="setDelPendingBadge">0</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('biz', '🧾 Business GSTIN &amp; Invoice')">
+            <div class="set-app-ico" style="background:#f0fdf4; border-color:#86efac;">🧾</div>
+            <div class="set-app-lbl">GSTIN &amp; Invoice</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('2fa', '🔐 Two-Factor Authentication (2FA)')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#f8fafc; border-color:#93c5fd;">🔐</div>
-              <div class="settings-menu-title">Two-Factor Authentication (2FA)</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="badge b-gray" id="mfaMenuStatusBadge">...</span>
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('deletes', '🗑️ Delete Requests')">
+            <span class="badge b-gray set-app-badge" id="setDelPendingBadge">0</span>
+            <div class="set-app-ico" style="background:#fef2f2; border-color:#fca5a5;">🗑️</div>
+            <div class="set-app-lbl">Delete Requests</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('areas', '📍 Service Area Requests')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#eff6ff; border-color:#bfdbfe;">📍</div>
-              <div class="settings-menu-title">Service Area Requests</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('2fa', '🔐 Two-Factor Auth (2FA)')">
+            <span class="badge b-gray set-app-badge" id="mfaMenuStatusBadge">...</span>
+            <div class="set-app-ico" style="background:#f8fafc; border-color:#93c5fd;">🔐</div>
+            <div class="set-app-lbl">2FA Security</div>
           </div>
 
-          <div class="settings-menu-row" onclick="openAdminSettingPage('legal', '📄 Legal &amp; Play Store Links')">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico" style="background:#f3f4f6; border-color:#d1d5db;">📄</div>
-              <div class="settings-menu-title">Legal &amp; Play Store Links</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('areas', '📍 Service Area Requests')">
+            <div class="set-app-ico" style="background:#eff6ff; border-color:#bfdbfe;">📍</div>
+            <div class="set-app-lbl">Area Requests</div>
           </div>
 
-          <div class="settings-menu-row danger-row" onclick="confirmLogoutAdmin()">
-            <div class="settings-menu-left">
-              <div class="settings-menu-ico">🚪</div>
-              <div class="settings-menu-title">Logout</div>
-            </div>
-            <div class="settings-menu-right">
-              <span class="settings-menu-chev">›</span>
-            </div>
+          <div class="set-app-tile" onclick="openAdminSettingPage('legal', '📄 Legal &amp; Play Store')">
+            <div class="set-app-ico" style="background:#f3f4f6; border-color:#d1d5db;">📄</div>
+            <div class="set-app-lbl">Legal Links</div>
+          </div>
+
+          <div class="set-app-tile danger-tile" onclick="confirmLogoutAdmin()">
+            <div class="set-app-ico">🚪</div>
+            <div class="set-app-lbl">Logout</div>
           </div>
         </div>
       </div>
@@ -1110,6 +1074,84 @@
         <div class="settings-detail-hdr">
           <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSettingPage()">← Profile</button>
           <h3 id="settingsDetailTitle">Setting</h3>
+        </div>
+
+        <div id="setPage-expenses" class="set-subpage hidden">
+          <div class="card" style="padding:12px 14px;">
+            <div class="row-actions">
+              <div class="field" style="flex:1; margin-bottom:0;">
+                <label>Select Month (IST)</label>
+                <input type="month" id="expMonthSelect" onchange="onExpenseMonthChange()" />
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" style="margin-top:18px; height:40px;" onclick="onExpenseMonthChange()">↻ Load</button>
+            </div>
+          </div>
+        <!-- MONTHLY BUSINESS EXPENSES MANAGER (CLOUD SYNCED + AUTO-DEDUCTED FROM NET PROFIT + IN CSV) -->
+        <div class="card" id="monthlyExpensesCard" style="border:1.5px solid #fecaca; background:#fffafa;">
+          <div class="card-hdr" style="margin-bottom:8px;">
+            <div>
+              <h4 style="font-size:14px; font-weight:900; color:#991b1b;">💸 Monthly Business Expenses</h4>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="mExpSummarySub">Add rider insurance, OTP, server, marketing &amp; other monthly costs</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="badge b-red" id="mExpTotalBadge" style="font-size:11.5px;">₹0</span>
+              <button type="button" class="btn btn-primary btn-sm" id="mExpToggleBtn" onclick="toggleMonthlyExpenseForm()">+ Add Expense</button>
+            </div>
+          </div>
+
+          <div id="monthlyExpenseFormBox" class="hidden" style="background:#ffffff; border:1px solid #fed7aa; border-radius:12px; padding:11px; margin-bottom:10px;">
+            <input type="hidden" id="mExpEditId" value="" />
+            <input type="hidden" id="mExpOrigMonth" value="" />
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong id="mExpFormTitle" style="font-size:12.5px; color:var(--primary-dark);">➕ Add Monthly Expense</strong>
+              <span id="mExpEditBadge" class="badge b-blue hidden" style="font-size:10px;">EDITING</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Date (IST) *</label>
+                <input type="date" id="mExpDate" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Amount (₹) *</label>
+                <input type="number" id="mExpAmount" min="1" step="0.01" placeholder="e.g. 600" />
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Category *</label>
+                <select id="mExpCategory">
+                  <option value="Rider Insurance">🛡️ Rider Insurance</option>
+                  <option value="OTP / SMS / Call Recharge">📞 OTP / SMS / Call Recharge</option>
+                  <option value="Server / Domain / VPS">🖥️ Server / Domain / VPS</option>
+                  <option value="Marketing / Flyers / Ads">📢 Marketing / Flyers / Ads</option>
+                  <option value="Packaging / Bags / Gear">📦 Packaging / Bags / Gear</option>
+                  <option value="Free Rides / Promo Cost">🎁 Free Rides / Promo Cost</option>
+                  <option value="CA / GST / Legal Fees">🧾 CA / GST / Legal Fees</option>
+                  <option value="Office / Misc Expense">💼 Office / Misc Expense</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Paid Via</label>
+                <select id="mExpPayMode">
+                  <option value="UPI / Bank">📲 UPI / Bank</option>
+                  <option value="Current Account">🏦 Current Account</option>
+                  <option value="Cash">💵 Cash</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-top:8px; margin-bottom:9px;">
+              <label>Notes / Bill Ref (Optional)</label>
+              <input type="text" id="mExpNote" maxlength="120" placeholder="e.g. Chandu 1-Yr PA Policy / 2Factor OTP topup..." />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-green btn-sm" id="mExpSaveBtn" style="flex:1;" onclick="saveMonthlyExpense()">Save Expense ✓</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleMonthlyExpenseForm(false)">Cancel</button>
+            </div>
+          </div>
+
+          <div id="mExpCatPills" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
+          <div id="monthlyExpensesList"></div>
+        </div>
         </div>
 
         <div id="setPage-upi" class="set-subpage hidden">
@@ -2457,13 +2499,13 @@
     if (verified) {
       activeVerifiedMfaFactorId = verified.id;
       badge.className = 'badge b-green'; badge.textContent = 'ENABLED ✓';
-      const mb = document.getElementById('mfaMenuStatusBadge'); if (mb) { mb.className = 'badge b-green'; mb.textContent = 'ON ✓'; }
+      const mb = document.getElementById('mfaMenuStatusBadge'); if (mb) { mb.className = 'badge b-green set-app-badge'; mb.textContent = 'ON ✓'; }
       if (descEl) descEl.classList.add('hidden');
       disBox.classList.add('hidden'); enaBox.classList.remove('hidden');
     } else {
       activeVerifiedMfaFactorId = null;
       badge.className = 'badge b-amber'; badge.textContent = 'NOT ENABLED';
-      const mb = document.getElementById('mfaMenuStatusBadge'); if (mb) { mb.className = 'badge b-amber'; mb.textContent = 'OFF'; }
+      const mb = document.getElementById('mfaMenuStatusBadge'); if (mb) { mb.className = 'badge b-amber set-app-badge'; mb.textContent = 'OFF'; }
       if (descEl) descEl.classList.remove('hidden');
       enaBox.classList.add('hidden'); disBox.classList.remove('hidden');
     }
@@ -2550,12 +2592,13 @@
     document.getElementById('settleToDate').value = today;
     document.getElementById('dcDate').value = getTodayIST();
     document.getElementById('gstMonth').value = getMonthIST();
+    if (document.getElementById('expMonthSelect')) document.getElementById('expMonthSelect').value = getMonthIST();
     await loadActivityWindows();
     await Promise.all([
       loadReviews(), loadRiders(), loadHotels(), loadOrders(),
       loadDeleteRequests(), loadAreaRequests(), loadPushHistory(),
       loadMfaSettingsUI(), loadAuditLogs(), loadBusinessTaxProfile(),
-      loadAdminSupportChats(), loadAdminCoupons(), loadAdminBanners(), loadAdminUpiConfig(), loadAdminEmailOutbox()
+      loadAdminSupportChats(), loadAdminCoupons(), loadAdminBanners(), loadAdminUpiConfig(), loadAdminEmailOutbox(), loadMonthlyExpenses(getMonthIST())
     ]);
     subscribeRealtime();
   }
@@ -2612,6 +2655,7 @@
     }
     document.getElementById('hdrProfileBtn')?.classList.toggle('active', tab === 'settings');
     if (tab === 'settings') closeAdminSettingPage();
+    window.scrollTo({ top: 0, behavior: 'instant' });
     refreshCurrentTab();
   }
 
@@ -2652,6 +2696,7 @@
       if (activeSettingPage === 'upi') { loadAdminUpiConfig(); loadUpiWebhookLogs(); }
       if (activeSettingPage === 'emails') loadAdminEmailOutbox();
       if (activeSettingPage === 'coupons') loadAdminCoupons();
+      if (activeSettingPage === 'expenses') onExpenseMonthChange();
     }
   }
 
@@ -3443,7 +3488,7 @@
     renderMonthlyGstCards();
   }
 
-  // ===== MONTHLY BUSINESS EXPENSES (CLOUD SYNCED VIA admin_audit_logs + LOCAL FALLBACK) =====
+  // ===== MONTHLY BUSINESS EXPENSES (CLOUD SYNCED + EDIT & DELETE FIXED) =====
   let cachedMonthlyExpenses = [];
 
   function getLocalExpensesMap() {
@@ -3466,7 +3511,7 @@
     const localList = Array.isArray(getLocalExpensesMap()[targetMonth]) ? getLocalExpensesMap()[targetMonth] : [];
     localList.forEach(e => { if (e && e.id) expMap[e.id] = e; });
 
-    // 2) Sync from Supabase cloud (admin_audit_logs entity_type='MONTHLY_EXPENSE')
+    // 2) Sync from Supabase cloud (admin_audit_logs entity_type='MONTHLY_EXPENSE', chronological replay)
     try {
       const { data, error } = await db
         .from('admin_audit_logs')
@@ -3482,7 +3527,8 @@
           if (row.action === 'MONTHLY_EXPENSE_DELETE') {
             deletedIds.add(eid);
             delete expMap[eid];
-          } else if (row.action === 'MONTHLY_EXPENSE_ADD' && !deletedIds.has(eid)) {
+          } else if (row.action === 'MONTHLY_EXPENSE_ADD' || row.action === 'MONTHLY_EXPENSE_UPDATE') {
+            deletedIds.delete(eid);
             expMap[eid] = {
               id: eid,
               month: targetMonth,
@@ -3491,7 +3537,8 @@
               amount: Number(det.amount || 0),
               pay_mode: det.pay_mode || 'UPI / Bank',
               note: det.note || '',
-              created_at: row.created_at,
+              created_at: (expMap[eid]?.created_at) || row.created_at,
+              updated_at: row.created_at,
               by: row.admin_email || ''
             };
           }
@@ -3504,9 +3551,10 @@
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
     saveLocalExpensesForMonth(targetMonth, cachedMonthlyExpenses);
 
-    // Pre-fill date input neatly for selected month
+    // Pre-fill date input neatly for selected month (only when not currently editing)
+    const editIdVal = document.getElementById('mExpEditId')?.value || '';
     const dInp = document.getElementById('mExpDate');
-    if (dInp && (!dInp.value || !dInp.value.startsWith(targetMonth))) {
+    if (!editIdVal && dInp && (!dInp.value || !dInp.value.startsWith(targetMonth))) {
       const today = getTodayIST();
       dInp.value = today.startsWith(targetMonth) ? today : `${targetMonth}-01`;
     }
@@ -3539,27 +3587,86 @@
     }
   }
 
+  function resetMonthlyExpenseForm() {
+    const targetMonth = cachedMonthlyGstMonth || document.getElementById('gstMonth')?.value || getMonthIST();
+    const today = getTodayIST();
+    if (document.getElementById('mExpEditId')) document.getElementById('mExpEditId').value = '';
+    if (document.getElementById('mExpOrigMonth')) document.getElementById('mExpOrigMonth').value = '';
+    if (document.getElementById('mExpDate')) document.getElementById('mExpDate').value = today.startsWith(targetMonth) ? today : `${targetMonth}-01`;
+    if (document.getElementById('mExpAmount')) document.getElementById('mExpAmount').value = '';
+    if (document.getElementById('mExpCategory')) document.getElementById('mExpCategory').value = 'Rider Insurance';
+    if (document.getElementById('mExpPayMode')) document.getElementById('mExpPayMode').value = 'UPI / Bank';
+    if (document.getElementById('mExpNote')) document.getElementById('mExpNote').value = '';
+    if (document.getElementById('mExpFormTitle')) document.getElementById('mExpFormTitle').textContent = '➕ Add Monthly Expense';
+    document.getElementById('mExpEditBadge')?.classList.add('hidden');
+    const saveBtn = document.getElementById('mExpSaveBtn');
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Expense ✓'; saveBtn.className = 'btn btn-green btn-sm'; }
+  }
+
   function toggleMonthlyExpenseForm(forceState = null) {
     const box = document.getElementById('monthlyExpenseFormBox');
     if (!box) return;
-    const shouldShow = forceState !== null ? forceState : box.classList.contains('hidden');
+    const isEditing = Boolean(document.getElementById('mExpEditId')?.value);
+    const shouldShow = forceState !== null ? forceState : (box.classList.contains('hidden') || isEditing);
     if (shouldShow) {
-      const targetMonth = cachedMonthlyGstMonth || document.getElementById('gstMonth')?.value || getMonthIST();
-      const dInp = document.getElementById('mExpDate');
-      if (dInp && (!dInp.value || !dInp.value.startsWith(targetMonth))) {
-        const today = getTodayIST();
-        dInp.value = today.startsWith(targetMonth) ? today : `${targetMonth}-01`;
-      }
+      resetMonthlyExpenseForm();
       box.classList.remove('hidden');
       setTimeout(() => document.getElementById('mExpAmount')?.focus(), 60);
     } else {
+      resetMonthlyExpenseForm();
       box.classList.add('hidden');
     }
+  }
+
+  function editMonthlyExpense(expId) {
+    const item = cachedMonthlyExpenses.find(e => e.id === expId);
+    if (!item) return toast('Expense not found');
+    const box = document.getElementById('monthlyExpenseFormBox');
+    if (!box) return;
+
+    document.getElementById('mExpEditId').value = item.id;
+    document.getElementById('mExpOrigMonth').value = item.month || cachedMonthlyGstMonth || getMonthIST();
+    document.getElementById('mExpDate').value = item.date || getTodayIST();
+    document.getElementById('mExpAmount').value = Number(item.amount || 0);
+
+    const catSel = document.getElementById('mExpCategory');
+    if (catSel) {
+      if (![...catSel.options].some(o => o.value === item.category)) {
+        const opt = document.createElement('option');
+        opt.value = item.category;
+        opt.textContent = item.category;
+        catSel.appendChild(opt);
+      }
+      catSel.value = item.category;
+    }
+
+    const paySel = document.getElementById('mExpPayMode');
+    if (paySel) {
+      if (![...paySel.options].some(o => o.value === item.pay_mode)) {
+        const opt = document.createElement('option');
+        opt.value = item.pay_mode;
+        opt.textContent = item.pay_mode;
+        paySel.appendChild(opt);
+      }
+      paySel.value = item.pay_mode || 'UPI / Bank';
+    }
+
+    document.getElementById('mExpNote').value = item.note || '';
+    if (document.getElementById('mExpFormTitle')) document.getElementById('mExpFormTitle').textContent = `✏️ Edit Expense (${item.category})`;
+    document.getElementById('mExpEditBadge')?.classList.remove('hidden');
+    const saveBtn = document.getElementById('mExpSaveBtn');
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Update Expense ✓'; saveBtn.className = 'btn btn-blue btn-sm'; }
+
+    box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => document.getElementById('mExpAmount')?.focus(), 120);
   }
 
   async function saveMonthlyExpense() {
     if (!(await requireAdminSession())) return;
     const selectedMonth = cachedMonthlyGstMonth || document.getElementById('gstMonth')?.value || getMonthIST();
+    const editId = (document.getElementById('mExpEditId')?.value || '').trim();
+    const origMonth = (document.getElementById('mExpOrigMonth')?.value || selectedMonth).trim();
     const dateVal = (document.getElementById('mExpDate')?.value || getTodayIST()).trim();
     const expMonth = /^\d{4}-\d{2}/.test(dateVal) ? dateVal.slice(0, 7) : selectedMonth;
     const category = document.getElementById('mExpCategory')?.value || 'Office / Misc Expense';
@@ -3570,55 +3677,117 @@
     if (!Number.isFinite(amount) || amount <= 0) return toast('Enter valid expense amount (> ₹0)');
 
     const btn = document.getElementById('mExpSaveBtn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    if (btn) { btn.disabled = true; btn.textContent = editId ? 'Updating...' : 'Saving...'; }
 
-    const expId = 'EXP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const isEdit = Boolean(editId);
+    const expId = isEdit ? editId : ('EXP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase());
+    const existingItem = isEdit ? cachedMonthlyExpenses.find(e => e.id === editId) : null;
     const entry = {
-      id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note,
-      created_at: new Date().toISOString()
+      id: expId,
+      month: expMonth,
+      date: dateVal,
+      category,
+      amount,
+      pay_mode: payMode,
+      note,
+      created_at: existingItem?.created_at || new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
 
     try {
-      await logAdminAction('MONTHLY_EXPENSE_ADD', 'MONTHLY_EXPENSE', expMonth, {
-        exp_id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note
-      });
+      if (isEdit && origMonth && origMonth !== expMonth) {
+        // Moved expense to another month: delete from old month & add to new month
+        await logAdminAction('MONTHLY_EXPENSE_DELETE', 'MONTHLY_EXPENSE', origMonth, {
+          exp_id: expId, category, amount, moved_to: expMonth
+        });
+        await logAdminAction('MONTHLY_EXPENSE_ADD', 'MONTHLY_EXPENSE', expMonth, {
+          exp_id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note
+        });
+        const oldLocal = Array.isArray(getLocalExpensesMap()[origMonth]) ? getLocalExpensesMap()[origMonth] : [];
+        saveLocalExpensesForMonth(origMonth, oldLocal.filter(e => e.id !== expId));
+      } else {
+        await logAdminAction(isEdit ? 'MONTHLY_EXPENSE_UPDATE' : 'MONTHLY_EXPENSE_ADD', 'MONTHLY_EXPENSE', expMonth, {
+          exp_id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note
+        });
+      }
     } catch (_) {}
 
     if (expMonth === selectedMonth) {
-      cachedMonthlyExpenses.unshift(entry);
+      cachedMonthlyExpenses = [entry, ...cachedMonthlyExpenses.filter(e => e.id !== expId)]
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
       saveLocalExpensesForMonth(selectedMonth, cachedMonthlyExpenses);
     } else {
+      if (isEdit && origMonth === selectedMonth) {
+        cachedMonthlyExpenses = cachedMonthlyExpenses.filter(e => e.id !== expId);
+        saveLocalExpensesForMonth(selectedMonth, cachedMonthlyExpenses);
+      }
       const otherList = Array.isArray(getLocalExpensesMap()[expMonth]) ? getLocalExpensesMap()[expMonth] : [];
-      otherList.unshift(entry);
-      saveLocalExpensesForMonth(expMonth, otherList);
+      const nextOther = [entry, ...otherList.filter(e => e.id !== expId)];
+      saveLocalExpensesForMonth(expMonth, nextOther);
     }
 
-    if (document.getElementById('mExpAmount')) document.getElementById('mExpAmount').value = '';
-    if (document.getElementById('mExpNote')) document.getElementById('mExpNote').value = '';
-    if (btn) { btn.disabled = false; btn.textContent = 'Save Expense ✓'; }
-    toggleMonthlyExpenseForm(false);
+    resetMonthlyExpenseForm();
+    document.getElementById('monthlyExpenseFormBox')?.classList.add('hidden');
     renderMonthlyExpensesUI();
     recalcMonthlyProfitKpis();
-    toast(expMonth === selectedMonth
-      ? `✅ Expense ${inr(amount)} saved & synced!`
-      : `✅ Saved under ${expMonth} (${inr(amount)})!`);
+    if (isEdit) {
+      toast(expMonth === selectedMonth
+        ? `✅ Expense updated to ${inr(amount)}!`
+        : `✅ Expense moved to ${expMonth} (${inr(amount)})!`);
+    } else {
+      toast(expMonth === selectedMonth
+        ? `✅ Expense ${inr(amount)} saved & synced!`
+        : `✅ Saved under ${expMonth} (${inr(amount)})!`);
+    }
   }
 
   async function deleteMonthlyExpense(expId) {
     if (!(await requireAdminSession())) return;
     const item = cachedMonthlyExpenses.find(e => e.id === expId);
     if (!item) return;
-    const ok = await showAdminConfirm(`Delete expense "${item.category}" (${inr(item.amount)})?`, 'Delete Expense', 'Delete', 'btn-red');
-    if (!ok) return;
-    const monthStr = item.month || cachedMonthlyGstMonth || getMonthIST();
-    try {
-      await logAdminAction('MONTHLY_EXPENSE_DELETE', 'MONTHLY_EXPENSE', monthStr, { exp_id: expId, category: item.category, amount: item.amount });
-    } catch (_) {}
-    cachedMonthlyExpenses = cachedMonthlyExpenses.filter(e => e.id !== expId);
-    saveLocalExpensesForMonth(monthStr, cachedMonthlyExpenses);
-    renderMonthlyExpensesUI();
+    showAdminConfirm(
+      `Delete expense "${item.category}" (${inr(item.amount)})?`,
+      async () => {
+        if (!(await requireAdminSession())) return;
+        const monthStr = item.month || cachedMonthlyGstMonth || getMonthIST();
+        try {
+          await logAdminAction('MONTHLY_EXPENSE_DELETE', 'MONTHLY_EXPENSE', monthStr, {
+            exp_id: expId, category: item.category, amount: item.amount
+          });
+        } catch (_) {}
+        cachedMonthlyExpenses = cachedMonthlyExpenses.filter(e => e.id !== expId);
+        saveLocalExpensesForMonth(monthStr, cachedMonthlyExpenses);
+        if (document.getElementById('mExpEditId')?.value === expId) {
+          resetMonthlyExpenseForm();
+          document.getElementById('monthlyExpenseFormBox')?.classList.add('hidden');
+        }
+        renderMonthlyExpensesUI();
+        recalcMonthlyProfitKpis();
+        toast('🗑️ Expense deleted ✓');
+      },
+      'btn-red',
+      'Delete Expense'
+    );
+  }
+
+
+  function openExpensesFromGst() {
+    const mVal = document.getElementById('gstMonth')?.value || getMonthIST();
+    switchTab('settings', null);
+    openAdminSettingPage('expenses', '💸 Monthly Expenses');
+    const expM = document.getElementById('expMonthSelect');
+    if (expM) expM.value = mVal;
+    loadMonthlyExpenses(mVal);
+  }
+
+  async function onExpenseMonthChange() {
+    const expM = document.getElementById('expMonthSelect');
+    const mVal = expM?.value || getMonthIST();
+    const gstM = document.getElementById('gstMonth');
+    if (gstM) gstM.value = mVal;
+    cachedMonthlyGstMonth = mVal;
+    await loadMonthlyExpenses(mVal);
     recalcMonthlyProfitKpis();
-    toast('Expense deleted ✓');
   }
 
   function renderMonthlyExpensesUI() {
@@ -3630,6 +3799,8 @@
 
     const total = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
     if (bdgEl) bdgEl.textContent = inr(total);
+    const menuExpBdg = document.getElementById('setExpensesMonthBadge');
+    if (menuExpBdg) { menuExpBdg.textContent = inr(total); menuExpBdg.className = 'badge ' + (total > 0 ? 'b-red' : 'b-gray') + ' set-app-badge'; }
     if (subEl) {
       subEl.textContent = cachedMonthlyExpenses.length
         ? `${cachedMonthlyExpenses.length} expense${cachedMonthlyExpenses.length > 1 ? 's' : ''} logged for ${cachedMonthlyGstMonth || getMonthIST()} • Auto-deducted from Net Profit`
@@ -3664,9 +3835,10 @@
           </div>
           ${e.note ? `<div style="font-size:11.5px; color:#475569; margin-top:2px;">${esc(e.note)}</div>` : ''}
         </div>
-        <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
-          <strong style="font-size:13.5px; color:var(--red);">-${inr(e.amount)}</strong>
-          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; font-size:11px; color:var(--red); border-color:#fecaca;" onclick="deleteMonthlyExpense('${escJs(e.id)}')">🗑️</button>
+        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          <strong style="font-size:13.5px; color:var(--red); margin-right:2px;">-${inr(e.amount)}</strong>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; font-size:11px; color:var(--blue); border-color:#bfdbfe;" title="Edit Expense" onclick="editMonthlyExpense('${escJs(e.id)}')">✏️</button>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; font-size:11px; color:var(--red); border-color:#fecaca;" title="Delete Expense" onclick="deleteMonthlyExpense('${escJs(e.id)}')">🗑️</button>
         </div>
       </div>`).join('');
   }
@@ -4458,7 +4630,13 @@
     document.getElementById('settingsDetailTitle').textContent = titleText || 'Settings';
     document.querySelectorAll('.set-subpage').forEach(el => el.classList.add('hidden'));
     document.getElementById('setPage-' + pageKey)?.classList.remove('hidden');
-    if (pageKey === 'audit') { showAuditHistory = false; auditViewCutoffMs = getAuditLastSeenMs(); loadAuditLogs(); }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (pageKey === 'expenses') {
+      const mVal = document.getElementById('gstMonth')?.value || getMonthIST();
+      const expM = document.getElementById('expMonthSelect');
+      if (expM) expM.value = mVal;
+      loadMonthlyExpenses(mVal);
+    } else if (pageKey === 'audit') { showAuditHistory = false; auditViewCutoffMs = getAuditLastSeenMs(); loadAuditLogs(); }
     else if (pageKey === 'support') { backToAdminSupportRoleHub(); loadAdminSupportChats(); }
     else if (pageKey === 'users') loadCustomers();
     else if (pageKey === '2fa') loadMfaSettingsUI();
@@ -4478,6 +4656,7 @@
     document.getElementById('settingsDetailPage')?.classList.add('hidden');
     const menu = document.getElementById('settingsMenuPage');
     if (menu) { menu.classList.remove('hidden'); menu.classList.remove('slide-panel-enter'); void menu.offsetWidth; menu.classList.add('slide-panel-enter'); }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   async function logAdminAction(action, entityType = null, entityId = null, details = {}) {
@@ -4495,7 +4674,7 @@
     if (!ab) return;
     const cnt = cachedAuditLogs.filter(r => new Date(r.created_at).getTime() > getAuditLastSeenMs()).length;
     ab.textContent = cnt ? String(cnt) : '';
-    ab.className = cnt ? 'badge b-red' : 'badge b-red hidden';
+    ab.className = cnt ? 'badge b-red set-app-badge' : 'badge b-red set-app-badge hidden';
   }
   function toggleAuditLogsView() { showAuditHistory = !showAuditHistory; renderAuditLogsUI(); }
   function resetAuditFilters() { ['auditFilterCat','auditFilterAdmin','auditFilterDate','auditFilterSearch'].forEach(id => { const el = document.getElementById(id); if (el) el.value = id.startsWith('auditFilterCat') || id.startsWith('auditFilterAdmin') ? 'ALL' : ''; }); renderAuditLogsUI(); }
@@ -4784,7 +4963,7 @@
     cachedSupportChats = data || [];
     const openCnt = cachedSupportChats.filter(c => c.status === 'OPEN').length;
     const badge = document.getElementById('setSupportUnreadBadge');
-    if (badge) { badge.textContent = `${openCnt} Open`; badge.className = openCnt ? 'badge b-green' : 'badge b-gray'; }
+    if (badge) { badge.textContent = `${openCnt} Open`; badge.className = (openCnt ? 'badge b-green' : 'badge b-gray') + ' set-app-badge'; }
     updateSupportRoleBadges();
     updateSettingsNavDot();
     if (activeSupportRole) renderAdminSupportChatsList();
@@ -5336,7 +5515,7 @@
     const menuBdg = document.getElementById('setCouponsActiveBadge');
     if (menuBdg) {
       menuBdg.textContent = `${inr(currentPlatformFee)} Fee • ${liveCount} Live`;
-      menuBdg.className = liveCount > 0 ? 'badge b-green' : 'badge b-amber';
+      menuBdg.className = (liveCount > 0 ? 'badge b-green' : 'badge b-amber') + ' set-app-badge';
     }
 
     const box = document.getElementById('admCouponsList');
@@ -5627,9 +5806,9 @@
       const pendCnt = cachedEmailOutbox.filter(r => r.status === 'PENDING').length;
       const bdg = document.getElementById('setEmailsStatusBadge');
       if (bdg) {
-        if (failedCnt > 0) { bdg.className = 'badge b-red'; bdg.textContent = `${failedCnt} Failed`; }
-        else if (pendCnt > 0) { bdg.className = 'badge b-amber'; bdg.textContent = `${pendCnt} Pending`; }
-        else { bdg.className = 'badge b-green'; bdg.textContent = `${cachedEmailOutbox.length} Logs`; }
+        if (failedCnt > 0) { bdg.className = 'badge b-red set-app-badge'; bdg.textContent = `${failedCnt} Failed`; }
+        else if (pendCnt > 0) { bdg.className = 'badge b-amber set-app-badge'; bdg.textContent = `${pendCnt} Pending`; }
+        else { bdg.className = 'badge b-green set-app-badge'; bdg.textContent = `${cachedEmailOutbox.length} Logs`; }
       }
       renderAdminEmailOutbox();
     } catch (_) {}
@@ -5715,7 +5894,7 @@
     const { data } = await db.from('account_delete_requests').select('*').order('created_at', { ascending: false }).limit(100);
     cachedDeleteReqs = data || [];
     const cnt = cachedDeleteReqs.filter(x => x.status === 'PENDING').length;
-    const b = document.getElementById('setDelPendingBadge'); if (b) { b.textContent = String(cnt); b.className = 'badge ' + (cnt ? 'b-red' : 'b-gray'); }
+    const b = document.getElementById('setDelPendingBadge'); if (b) { b.textContent = String(cnt); b.className = 'badge ' + (cnt ? 'b-red' : 'b-gray') + ' set-app-badge'; }
     updateSettingsNavDot(); renderDeleteRequestsUI();
   }
   function renderDeleteRequestsUI() {
