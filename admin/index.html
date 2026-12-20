@@ -449,6 +449,32 @@
     }
     .sup-composer { display: flex; gap: 8px; align-items: center; }
     .sup-composer input { flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; }
+    /* Rider Insurance & Support Document Cards (Admin-Only Download) */
+    .sup-doc-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .sup-doc-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 11px;
+      padding: 8px 10px; color: var(--dark);
+    }
+    .sup-msg.admin .sup-doc-card {
+      background: rgba(255, 255, 255, 0.94); border-color: rgba(255, 255, 255, 0.65); color: var(--dark);
+    }
+    .sup-doc-info { min-width: 0; flex: 1; }
+    .sup-doc-name { font-size: 12.5px; font-weight: 800; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sup-doc-lock { font-size: 10px; font-weight: 800; color: #15803d; margin-top: 2px; }
+    .sup-doc-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .sup-doc-btn {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--dark);
+      padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .sup-doc-btn.dl { background: #16a34a; border-color: #15803d; color: #fff; }
+    .sup-doc-btn:active { transform: scale(0.95); }
+    .sup-doc-toolbar {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .sup-msg.admin .sup-doc-toolbar { border-top-color: rgba(255, 255, 255, 0.35); }
+
   
     /* ===== FULL-SCREEN SLIDE-IN HOTEL SETTINGS HUB (2-LEVEL DRILL-DOWN) ===== */
     .hs-backdrop {
@@ -1256,6 +1282,8 @@
             <div id="admSupportReplyArea">
               <div class="sup-quick-row" id="admSupportQuickRow"></div>
               <form class="sup-composer" onsubmit="sendAdminSupportReply(event)">
+                <input type="file" id="admSupportDocInput" accept="image/*,.pdf" class="hidden" onchange="uploadAdminSupportPolicyDoc(this)" />
+                <button type="button" class="btn btn-outline btn-sm" id="admSupportDocBtn" onclick="document.getElementById('admSupportDocInput')?.click()" title="Upload &amp; Send Insurance Policy PDF / Doc" style="padding:10px 11px;">📎 Policy</button>
                 <input type="text" id="admSupportReplyInput" maxlength="600" placeholder="Type reply..." required />
                 <button type="submit" class="btn btn-primary" id="admSupportSendBtn">Send ➤</button>
               </form>
@@ -2049,6 +2077,24 @@
 
     <div style="font-size:11.5px; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Recent Wallet Transactions</div>
     <div id="cwTxList" style="max-height:210px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ADMIN-ONLY SECURE DOCUMENT VIEWER MODAL (LOCKED TO ADMIN EMAIL) -->
+<div id="adminDocViewerModal" class="modal-bg hidden" style="z-index:145;" onclick="if(event.target===this) closeAdminDocViewer()">
+  <div class="modal-card" style="max-width:560px;">
+    <div class="card-hdr">
+      <div style="min-width:0; flex:1;">
+        <h4 id="advTitle" style="font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🔒 Document Preview</h4>
+        <div id="advSub" style="font-size:11px; color:var(--green); font-weight:700; margin-top:2px;">🔒 Admin-Only Verified Access (Signed 2m link)</div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminDocViewer()">✕</button>
+    </div>
+    <div id="advBody" style="background:#f1f5f9; border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; min-height:200px; max-height:62vh; overflow:auto; margin-bottom:12px;"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" class="btn btn-green" id="advDownloadBtn" onclick="downloadActiveViewedDoc()">⬇️ Download Document</button>
+      <button type="button" class="btn btn-outline" onclick="closeAdminDocViewer()">Close</button>
+    </div>
   </div>
 </div>
 
@@ -4363,6 +4409,7 @@
         { label: '🍽️ Food ready soon', text: 'Checked with hotel — order will be ready for pickup in 2-3 mins.' },
         { label: '📍 Customer contacted', text: 'We contacted the customer and confirmed the delivery location.' },
         { label: '💰 COD tally verified', text: 'Your COD cash collection & payout tally has been verified by Admin.' },
+        { label: '🛡️ Insurance Verified', text: 'Your 50+ orders Accidental Insurance details & documents are received and verified. We are issuing your 1-year policy shortly!' },
         { label: '✅ Issue resolved', text: 'Your rider support request is resolved. Ride safe!' }
       ]
     }
@@ -4375,8 +4422,8 @@
     if (explicit === 'CUSTOMER') return 'CUSTOMER';
     const nm = String(c?.customer_name || '');
     const cat = String(c?.issue_category || '');
-    if (/\(partner\)|\(hotel\)|🍽️/i.test(nm) || /(hotel|loyalty|split|stamp|approval|partner)/i.test(cat)) return 'HOTEL';
-    if (/\(rider\)|🛵/i.test(nm) || /(rider|delivery boy|kyc|cod)/i.test(cat)) return 'RIDER';
+    if (/\(partner\)|\(hotel\)|🍽️/i.test(nm) || /\b(hotel|loyalty|split|stamp|approval|partner)\b/i.test(cat)) return 'HOTEL';
+    if (/\(rider\)|🛵/i.test(nm) || /\b(rider|delivery boy|kyc|cod|insurance|accident|policy)\b/i.test(cat)) return 'RIDER';
     return 'CUSTOMER';
   }
 
@@ -4565,13 +4612,263 @@
     }
   }
 
+  let cachedSupportMsgsMap = {};
+  let activeViewedDoc = null;
+
+  async function requireStrictAdminEmail() {
+    if (!(await requireAdminSession())) return null;
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      const email = String(session?.user?.email || '').trim().toLowerCase();
+      const allowed = ALLOWED_ADMIN_EMAILS.map(e => String(e).trim().toLowerCase());
+      if (!email || !allowed.includes(email)) {
+        toast('🔒 Access Denied: Only authorized Admin email can download documents');
+        return null;
+      }
+      return email;
+    } catch (_) {
+      toast('🔒 Admin verification failed');
+      return null;
+    }
+  }
+
+  function extractStorageTarget(rawRef) {
+    const s = String(rawRef || '').trim();
+    if (!s) return null;
+    // Format 1: private storage reference "rider-kyc:path/to/file.jpg"
+    const mPriv = s.match(/^(rider-kyc|policy-docs|hotel-photos|menu-photos):(.+)$/i);
+    if (mPriv) return { bucket: mPriv[1], path: mPriv[2].replace(/^\/+/, '') };
+    // Format 2: full Supabase Storage URL containing /rider-kyc/...
+    const mUrl = s.match(/\/(rider-kyc|policy-docs)\/([^?]+)/i);
+    if (mUrl) return { bucket: mUrl[1], path: decodeURIComponent(mUrl[2]) };
+    return null;
+  }
+
+  async function getAdminSignedDocUrl(rawRef, expirySec = 120) {
+    const adminEmail = await requireStrictAdminEmail();
+    if (!adminEmail) return null;
+    const target = extractStorageTarget(rawRef);
+    if (target) {
+      const { data, error } = await db.storage.from(target.bucket).createSignedUrl(target.path, expirySec);
+      if (!error && data?.signedUrl) {
+        return { url: data.signedUrl, bucket: target.bucket, path: target.path, adminEmail };
+      }
+    }
+    if (/^https?:\/\//i.test(String(rawRef || '').trim())) {
+      return { url: String(rawRef).trim(), bucket: '', path: '', adminEmail };
+    }
+    toast('⚠️ Could not unlock document link — check Storage RLS policy');
+    return null;
+  }
+
+  function parseSupportMessageDocs(rawMsg) {
+    const lines = String(rawMsg || '').split('\n');
+    const textLines = [];
+    const docs = [];
+    lines.forEach(ln => {
+      const m = ln.match(/^\[DOC:([^|\]]+)\|([^\]]+)\]$/);
+      if (m) docs.push({ label: m[1].trim(), ref: m[2].trim() });
+      else textLines.push(ln);
+    });
+    return { text: textLines.join('\n').trim(), docs };
+  }
+
+  function sanitizeDownloadFilename(baseLabel, rawRef, contentType = '') {
+    const chat = cachedSupportChats.find(c => c.id === activeSupportChatId);
+    const who = cleanSupportDisplayName(chat?.customer_name || 'Rider').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24);
+    const lbl = String(baseLabel || 'Document').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32);
+    const cleanRef = String(rawRef || '').split('?')[0];
+    let ext = (cleanRef.match(/\.([a-zA-Z0-9]{2,5})$/) || [])[1]?.toLowerCase() || '';
+    if (!ext) ext = /pdf/i.test(contentType) ? 'pdf' : (/png/i.test(contentType) ? 'png' : 'jpg');
+    return `${who || 'MVV'}_${lbl || 'Doc'}.${ext}`;
+  }
+
+  function blobToDataUrlAdmin(blob) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onloadend = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  async function saveBlobViaAndroidBridgeAdmin(blob, filename, mimeType) {
+    try {
+      const b = window.AndroidDownloader || window.Android || window.AndroidInterface;
+      if (b && typeof b.saveBase64File === 'function') {
+        const d = await blobToDataUrlAdmin(blob);
+        const b64 = String(d).split(',')[1] || '';
+        if (b64) { b.saveBase64File(b64, filename, mimeType || blob.type || 'application/octet-stream'); return true; }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function downloadAdminSupportDoc(rawRef, docLabel, silentToast = false) {
+    const signed = await getAdminSignedDocUrl(rawRef, 120);
+    if (!signed) return false;
+    if (!silentToast) toast(`⏳ Downloading ${docLabel}...`);
+    try {
+      const resp = await fetch(signed.url);
+      if (!resp.ok) throw new Error('Download failed (' + resp.status + ')');
+      const blob = await resp.blob();
+      const fname = sanitizeDownloadFilename(docLabel, signed.path || rawRef, blob.type);
+      logAdminAction('RIDER_DOC_DOWNLOADED', 'SUPPORT_DOC', activeSupportChatId, { label: docLabel, file: fname, by: signed.adminEmail });
+
+      if (await saveBlobViaAndroidBridgeAdmin(blob, fname, blob.type)) {
+        if (!silentToast) toast(`⬇️ Saved ${fname} ✓`);
+        return true;
+      }
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(objUrl); }, 800);
+      if (!silentToast) toast(`⬇️ Downloaded ${fname} ✓`);
+      return true;
+    } catch (err) {
+      // Fallback: open short-lived signed URL in new tab so admin can save manually
+      window.open(signed.url, '_blank', 'noopener,noreferrer');
+      if (!silentToast) toast('Opened secure 2-min link to save document ✓');
+      return true;
+    }
+  }
+
+  async function viewAdminSupportDoc(rawRef, docLabel) {
+    const signed = await getAdminSignedDocUrl(rawRef, 120);
+    if (!signed) return;
+    activeViewedDoc = { ref: rawRef, label: docLabel, signedUrl: signed.url };
+    document.getElementById('advTitle').textContent = '🔒 ' + (docLabel || 'Document');
+    document.getElementById('advSub').textContent = `🔒 Verified Admin (${signed.adminEmail}) • 2-min private link`;
+    const body = document.getElementById('advBody');
+    const isPdf = /\.pdf(\?|$)/i.test(signed.path || rawRef);
+    if (body) {
+      if (isPdf) {
+        body.innerHTML = `<div style="padding:18px 10px;">
+          <div style="font-size:44px; margin-bottom:8px;">📄</div>
+          <div style="font-size:13.5px; font-weight:800; margin-bottom:10px;">${esc(docLabel)} (PDF Document)</div>
+          <a href="${esc(signed.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open PDF Preview ↗</a>
+        </div>`;
+      } else {
+        body.innerHTML = `<img src="${esc(signed.url)}" alt="${esc(docLabel)}" style="max-width:100%; max-height:56vh; border-radius:10px; object-fit:contain; box-shadow:0 4px 12px rgba(0,0,0,0.12);" />`;
+      }
+    }
+    document.getElementById('adminDocViewerModal')?.classList.remove('hidden');
+  }
+
+  function closeAdminDocViewer() {
+    document.getElementById('adminDocViewerModal')?.classList.add('hidden');
+    const body = document.getElementById('advBody');
+    if (body) body.innerHTML = '';
+    activeViewedDoc = null;
+  }
+
+  async function downloadActiveViewedDoc() {
+    if (!activeViewedDoc) return;
+    await downloadAdminSupportDoc(activeViewedDoc.ref, activeViewedDoc.label);
+  }
+
+  function copySupportMsgDetails(msgId) {
+    const parsed = cachedSupportMsgsMap[msgId];
+    if (!parsed || !parsed.text) return toast('Nothing to copy');
+    navigator.clipboard?.writeText(parsed.text);
+    toast('📋 Rider details copied — paste on Insurance portal ✓');
+  }
+
+  async function downloadAllSupportDocs(msgId) {
+    const adminEmail = await requireStrictAdminEmail();
+    if (!adminEmail) return;
+    const parsed = cachedSupportMsgsMap[msgId];
+    if (!parsed || !parsed.docs.length) return toast('No documents attached');
+    toast(`⏳ Downloading ${parsed.docs.length} documents...`);
+    let okCnt = 0;
+    for (const d of parsed.docs) {
+      const ok = await downloadAdminSupportDoc(d.ref, d.label, true);
+      if (ok) okCnt += 1;
+      await new Promise(r => setTimeout(r, 420));
+    }
+    toast(`✅ Downloaded ${okCnt}/${parsed.docs.length} documents ✓`);
+  }
+
+  async function uploadAdminSupportPolicyDoc(inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file || !activeSupportChatId) return;
+    const adminEmail = await requireStrictAdminEmail();
+    if (!adminEmail) { inputEl.value = ''; return; }
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    const isImg = /^image\//i.test(file.type || '');
+    if (!isPdf && !isImg) { inputEl.value = ''; return toast('Select valid PDF or image'); }
+    if (file.size > 10 * 1024 * 1024) { inputEl.value = ''; return toast('File must be under 10 MB'); }
+
+    const btn = document.getElementById('admSupportDocBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+    try {
+      const ext = isPdf ? 'pdf' : 'jpg';
+      const payload = isPdf ? file : await compressAdminImage(file, 1200, 0.85);
+      const path = `policies/${activeSupportChatId}/policy_${Date.now()}.${ext}`;
+      const { error: upErr } = await db.storage.from('rider-kyc').upload(path, payload, {
+        contentType: isPdf ? 'application/pdf' : 'image/jpeg',
+        upsert: false
+      });
+      if (upErr) throw upErr;
+      const { data: pub } = db.storage.from('rider-kyc').getPublicUrl(path);
+      const cleanName = String(file.name || 'Insurance_Policy.' + ext).replace(/[|\]]/g, '');
+      const docRef = pub?.publicUrl ? pub.publicUrl : `rider-kyc:${path}`;
+      const msg = `🛡️ Accidental Insurance Policy Issued!\n[DOC:${cleanName}|${docRef}]`;
+      const nowIso = new Date().toISOString();
+      await db.from('support_messages').insert([{ chat_id: activeSupportChatId, sender_role: 'ADMIN', message: msg }]);
+      await db.from('support_chats').update({ last_message: `🛡️ Policy Sent: ${cleanName}`, unread_admin: 0, updated_at: nowIso }).eq('id', activeSupportChatId);
+      logAdminAction('POLICY_DOC_SENT', 'SUPPORT_CHAT', activeSupportChatId, { file: cleanName, by: adminEmail });
+      await loadAdminSupportMessages(activeSupportChatId);
+      loadAdminSupportChats();
+      toast('🛡️ Policy document sent to Rider ✓');
+    } catch (err) {
+      toast('Upload failed: ' + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📎 Policy'; }
+      inputEl.value = '';
+    }
+  }
+
   async function loadAdminSupportMessages(chatId) {
     const box = document.getElementById('admSupportMsgsBox');
     const { data } = await db.from('support_messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: true });
     if (box) {
       const rows = data || [];
+      cachedSupportMsgsMap = {};
       box.innerHTML = rows.length
-        ? rows.map(m => `<div class="sup-msg ${m.sender_role === 'ADMIN' ? 'admin' : 'cust'}"><div>${esc(m.message)}</div><div class="sup-msg-time">${fmtTime(m.created_at)}</div></div>`).join('')
+        ? rows.map((m, idx) => {
+            const mKey = String(m.id || ('msg_' + idx));
+            const parsed = parseSupportMessageDocs(m.message || '');
+            cachedSupportMsgsMap[mKey] = parsed;
+            const docsHtml = parsed.docs.length
+              ? `<div class="sup-doc-list">${parsed.docs.map(d => `
+                  <div class="sup-doc-card">
+                    <div class="sup-doc-info">
+                      <div class="sup-doc-name">📄 ${esc(d.label)}</div>
+                      <div class="sup-doc-lock">🔒 Admin-Only Download</div>
+                    </div>
+                    <div class="sup-doc-btns">
+                      <button type="button" class="sup-doc-btn" onclick="viewAdminSupportDoc('${escJs(d.ref)}', '${escJs(d.label)}')">👁️ View</button>
+                      <button type="button" class="sup-doc-btn dl" onclick="downloadAdminSupportDoc('${escJs(d.ref)}', '${escJs(d.label)}')">⬇️ Download</button>
+                    </div>
+                  </div>`).join('')}</div>`
+              : '';
+            const showToolbar = parsed.docs.length > 0 || /INSURANCE CLAIM/i.test(parsed.text);
+            const toolbarHtml = showToolbar
+              ? `<div class="sup-doc-toolbar">
+                  <button type="button" class="sup-doc-btn" onclick="copySupportMsgDetails('${escJs(mKey)}')">📋 Copy Details</button>
+                  ${parsed.docs.length > 1 ? `<button type="button" class="sup-doc-btn dl" onclick="downloadAllSupportDocs('${escJs(mKey)}')">⬇️ Download All (${parsed.docs.length})</button>` : ''}
+                </div>`
+              : '';
+            return `<div class="sup-msg ${m.sender_role === 'ADMIN' ? 'admin' : 'cust'}">
+              ${parsed.text ? `<div style="white-space:pre-line;">${esc(parsed.text)}</div>` : ''}
+              ${docsHtml}${toolbarHtml}
+              <div class="sup-msg-time">${fmtTime(m.created_at)}</div>
+            </div>`;
+          }).join('')
         : `<div class="empty-msg" style="padding:18px;">No messages yet.</div>`;
       box.scrollTop = box.scrollHeight;
     }
