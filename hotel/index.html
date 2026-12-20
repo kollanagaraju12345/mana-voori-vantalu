@@ -2008,12 +2008,14 @@
         <div class="kpi"><div class="lbl" data-i18n="kpi_net">Net Receivable</div><div class="val" style="color:var(--green);" id="eNetPayout">₹0</div></div>
       </div>
 
+      <div id="eClaimedRewardShareBox" class="card hidden" style="margin-bottom:12px; border:1.5px solid #f59e0b; background:linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%); padding:12px 13px;"></div>
       <div id="eRewardSummaryBanner" class="reward-order-banner hidden" style="margin-bottom:12px;"></div>
 
       <div class="verdict-card">
         <div>
           <div style="font-size:11px; color:#fed7aa; font-weight:800; text-transform:uppercase; letter-spacing:0.4px;" data-i18n="payout_status_lbl">Payout Settlement Status</div>
           <div style="font-size:23px; font-weight:900; color:#4ade80; margin-top:3px;" id="eSettleAmt">₹0</div>
+          <div style="font-size:11px; color:#fed7aa; font-weight:700; margin-top:3px;" id="eSettleBreakSub" class="hidden"></div>
         </div>
         <div id="hotelSettleBadge"></div>
       </div>
@@ -2204,6 +2206,7 @@
       menu_hint: 'Switch <strong>OFF (Red)</strong> and it instantly shows "Sold Out" in the customer app.',
       select_date: 'SELECT DATE (IST)', btn_refresh: 'Refresh', payout_status_lbl: 'Payout Settlement Status', badge_settled: '✓ SETTLED', badge_pending: '⏳ PENDING',
       kpi_delivered: 'Delivered Orders', kpi_sales: 'Food Sales', kpi_comm: 'Comm + GST', kpi_net: 'Net Receivable',
+      kpi_reward_share: 'Customer Claimed Reward Share', reward_share_sub: 'Collected on scratch day (orders stay full rate, zero loss on orders)', reward_share_net_note: 'Order Payout {ord} − Reward Share {rew}',
       earn_hist: 'Completed & Cancelled Orders', nav_orders: 'Orders', nav_menu: 'Menu & Stock', nav_earn: 'Payout Tally', nav_settings: 'Settings',
       stat_rating: 'Rating', stat_min_ord: 'Min Order', stat_loyalty: 'Loyalty',
       grp_media_loy: 'Storefront & Loyalty', grp_rep_fb: 'Reports & Feedback', grp_acc_app: 'Security & App',
@@ -2348,6 +2351,7 @@
       menu_hint: 'స్విచ్ <strong>ఆఫ్ (ఎరుపు)</strong> చేస్తే కస్టమర్ యాప్‌లో వెంటనే "సోల్డ్ అవుట్" అవుతుంది.',
       select_date: 'తేదీ ఎంచుకోండి (ఐఎస్‌టీ)', btn_refresh: 'రిఫ్రెష్', payout_status_lbl: 'పేమెంట్ సెటిల్మెంట్ స్థితి', badge_settled: '✓ సెటిల్ అయింది', badge_pending: '⏳ పెండింగ్',
       kpi_delivered: 'డెలివరీ అయిన ఆర్డర్లు', kpi_sales: 'ఫుడ్ అమ్మకాలు', kpi_comm: 'కమిషన్ + జీఎస్టీ', kpi_net: 'నికరంగా రావలసినది',
+      kpi_reward_share: 'కస్టమర్ క్లెయిమ్ చేసిన రివార్డ్ వాటా', reward_share_sub: 'స్క్రాచ్ చేసిన రోజే జమ అవుతుంది (ఆర్డర్లపై ఎటువంటి తగ్గింపు ఉండదు)', reward_share_net_note: 'ఆర్డర్ పేఅవుట్ {ord} − రివార్డ్ వాటా {rew}',
       earn_hist: 'పూర్తయిన & రద్దైన ఆర్డర్లు', nav_orders: 'ఆర్డర్లు', nav_menu: 'మెనూ & స్టాక్', nav_earn: 'పేమెంట్ ట్యాలీ', nav_settings: 'సెట్టింగ్స్',
       stat_rating: 'రేటింగ్', stat_min_ord: 'కనిష్ట ఆర్డర్', stat_loyalty: 'లాయల్టీ',
       grp_media_loy: 'స్టోర్ & లాయల్టీ', grp_rep_fb: 'రిపోర్ట్స్ & ఫీడ్‌బ్యాక్', grp_acc_app: 'భద్రత & యాప్',
@@ -2510,6 +2514,7 @@
   let todayOrders = [];
   let earningsOrders = [];
   let earningsSettled = false;
+  let earningsRewardShares = [];
   let hotelMenu = [];
   let hotelPhotos = [];
   let photoUploading = false;
@@ -3702,12 +3707,14 @@
     const dateStr = (dateEl && dateEl.value) ? dateEl.value : getTodayIST();
     if (dateEl && !dateEl.value) dateEl.value = dateStr;
     const { start, end } = istRange(dateStr);
-    const [ordRes, setRes] = await Promise.all([
+    const [ordRes, setRes, rewRes] = await Promise.all([
       db.from('orders').select('*, order_items(*)').eq('hotel_id', currentHotel.id).gte('created_at', start).lte('created_at', end).order('created_at', { ascending: false }),
-      db.from('daily_settlements').select('*').eq('settlement_date', dateStr).eq('entity_type', 'HOTEL').eq('entity_id', currentHotel.id).eq('status', 'SETTLED')
+      db.from('daily_settlements').select('*').eq('settlement_date', dateStr).eq('entity_type', 'HOTEL').eq('entity_id', currentHotel.id).eq('status', 'SETTLED'),
+      db.rpc('get_hotel_reward_shares_by_date', { p_hotel_id: currentHotel.id, p_date: dateStr }).then(r => r).catch(() => ({ data: [] }))
     ]);
     if (!ordRes.error) earningsOrders = ordRes.data || [];
     earningsSettled = (setRes.data || []).length > 0;
+    earningsRewardShares = Array.isArray(rewRes?.data) ? rewRes.data : [];
     renderEarnings();
   }
 
@@ -3715,7 +3722,9 @@
     const delivered = earningsOrders.filter(o => o.status === 'DELIVERED');
     const foodSales = delivered.reduce((s, o) => s + Number(o.food_subtotal || 0), 0);
     const commDed = delivered.reduce((s, o) => s + Number(o.shop_commission_amt || 0) + Number(o.commission_gst || 0), 0);
-    const netPayout = delivered.reduce((s, o) => s + Number(o.hotel_payout || 0), 0);
+    const orderNetPayout = Number(delivered.reduce((s, o) => s + Number(o.hotel_payout || 0), 0).toFixed(2));
+    const claimedRewardShare = Number((earningsRewardShares || []).reduce((s, r) => s + Number(r.hotel_share_amt || 0), 0).toFixed(2));
+    const netPayout = Number((orderNetPayout - claimedRewardShare).toFixed(2));
     const rewardDelivered = delivered.filter(o => isLoyaltyRewardOrder(o));
 
     document.getElementById('eOrdersCount').textContent = delivered.length;
@@ -3723,6 +3732,42 @@
     document.getElementById('eCommDed').textContent = '-' + inr(commDed);
     document.getElementById('eNetPayout').textContent = inr(netPayout);
     document.getElementById('eSettleAmt').textContent = inr(netPayout);
+    const breakEl = document.getElementById('eSettleBreakSub');
+    if (breakEl) {
+      if (claimedRewardShare > 0) {
+        breakEl.classList.remove('hidden');
+        breakEl.textContent = t('reward_share_net_note', { ord: inr(orderNetPayout), rew: inr(claimedRewardShare) });
+      } else {
+        breakEl.classList.add('hidden');
+        breakEl.textContent = '';
+      }
+    }
+
+    const shareBox = document.getElementById('eClaimedRewardShareBox');
+    if (shareBox) {
+      if (claimedRewardShare > 0) {
+        shareBox.classList.remove('hidden');
+        const rowsHtml = earningsRewardShares.map(r => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; padding:5px 0; border-top:1px dashed #fde68a;">
+            <span style="color:#78350f; font-weight:700;">🎟️ ${esc(r.reward_code || 'WALLET')} (${inr(r.total_amount)} • ${Number(r.hotel_share_pct || 50)}%)</span>
+            <strong style="color:#b45309;">-${inr(r.hotel_share_amt)}</strong>
+          </div>
+        `).join('');
+        shareBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-size:12.5px; font-weight:900; color:#92400e;">🎁 ${esc(t('kpi_reward_share'))} (${earningsRewardShares.length})</div>
+              <div style="font-size:11px; color:#a16207; margin-top:2px;">${esc(t('reward_share_sub'))}</div>
+            </div>
+            <div style="font-size:16px; font-weight:900; color:#dc2626; white-space:nowrap;">-${inr(claimedRewardShare)}</div>
+          </div>
+          <div style="margin-top:6px;">${rowsHtml}</div>
+        `;
+      } else {
+        shareBox.classList.add('hidden');
+        shareBox.innerHTML = '';
+      }
+    }
     document.getElementById('hotelSettleBadge').innerHTML = earningsSettled
       ? `<span class="badge b-green" style="font-size:12px; padding:5px 10px;">${esc(t('badge_settled'))}</span>`
       : `<span class="badge b-orange" style="font-size:12px; padding:5px 10px;">${esc(t('badge_pending'))}</span>`;
