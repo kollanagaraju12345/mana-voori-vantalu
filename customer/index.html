@@ -6327,18 +6327,21 @@
     const CORE_HOTEL_COLS = 'id, name, area, is_open, is_blocked, approval_status, settings_configured, min_order_value, slab_threshold, fee_below_slab, fee_above_slab, gst_enabled, food_gst_pct, delivery_gst_pct, location_url, photos';
     try {
       [hRes, mRes] = await Promise.all([
-        db.from('hotels_public').select('*').order('is_open', { ascending: false }).order('name'),
+        db.rpc('get_public_hotels'),
         db.from('menu_items').select('*').order('category').order('name')
       ]);
       const hErrMsg = String(hRes.error?.message || '');
       if (hRes.error && /fetch|network|offline|failed to fetch|load failed/i.test(hErrMsg)) {
         throw hRes.error;
       }
-      // Fallback if hotels_public view is empty or blocked by security_invoker / missing grant
+      // Fallback if get_public_hotels() RPC is not created yet
       if (hRes.error || !Array.isArray(hRes.data) || hRes.data.length === 0) {
-        let fb = await db.from('hotels').select(SAFE_HOTEL_COLS).order('is_open', { ascending: false }).order('name');
-        if (fb.error && /column|does not exist/i.test(String(fb.error.message || ''))) {
-          fb = await db.from('hotels').select(CORE_HOTEL_COLS).order('is_open', { ascending: false }).order('name');
+        let fb = await db.from('hotels_public').select('*').order('is_open', { ascending: false }).order('name');
+        if (fb.error || !Array.isArray(fb.data) || fb.data.length === 0) {
+          fb = await db.from('hotels').select(SAFE_HOTEL_COLS).order('is_open', { ascending: false }).order('name');
+          if (fb.error && /column|does not exist/i.test(String(fb.error.message || ''))) {
+            fb = await db.from('hotels').select(CORE_HOTEL_COLS).order('is_open', { ascending: false }).order('name');
+          }
         }
         if (!fb.error && Array.isArray(fb.data) && fb.data.length > 0) {
           hRes = fb;
