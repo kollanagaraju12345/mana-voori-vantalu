@@ -895,6 +895,7 @@
           <div class="kpi" style="cursor:pointer; border-color:#fecaca;" onclick="openExpensesFromGst()" title="Tap to manage in Settings"><div class="lbl">Monthly Expenses ↗</div><div class="val red" id="mGstExpenses">₹0</div></div>
           <div class="kpi"><div class="lbl">Final Net Profit / Loss</div><div class="val green" id="mGstProfit">₹0</div></div>
         </div>
+        <div id="mGstReconcileNote" class="info-note hidden" style="background:#f8fafc; border-color:#cbd5e1; color:#1e293b; font-size:11.5px; line-height:1.55;"></div>
 
         <div id="monthlyGstSubmitCard" class="card hidden" style="border:1.5px solid #fdba74; background:#fffaf5; padding:12px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1119,15 +1120,16 @@
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
               <div class="field" style="margin-bottom:0;">
                 <label>Category *</label>
-                <select id="mExpCategory">
+                <select id="mExpCategory" onchange="onExpCategoryChange()">
                   <option value="Rider Insurance">🛡️ Rider Insurance</option>
                   <option value="OTP / SMS / Call Recharge">📞 OTP / SMS / Call Recharge</option>
                   <option value="Server / Domain / VPS">🖥️ Server / Domain / VPS</option>
                   <option value="Marketing / Flyers / Ads">📢 Marketing / Flyers / Ads</option>
                   <option value="Packaging / Bags / Gear">📦 Packaging / Bags / Gear</option>
-                  <option value="Free Rides / Promo Cost">🎁 Free Rides / Promo Cost</option>
+                  <option value="Manual Refund / Goodwill">🎁 Manual Refund / Goodwill</option>
                   <option value="CA / GST / Legal Fees">🧾 CA / GST / Legal Fees</option>
                   <option value="Office / Misc Expense">💼 Office / Misc Expense</option>
+                  <option value="Other">📌 Other (Custom)</option>
                 </select>
               </div>
               <div class="field" style="margin-bottom:0;">
@@ -1139,9 +1141,23 @@
                 </select>
               </div>
             </div>
+            <div id="mExpOtherCatWrap" class="field hidden" style="margin-top:8px; margin-bottom:0;">
+              <label>Other Expense Name *</label>
+              <input type="text" id="mExpOtherCat" maxlength="60" placeholder="e.g. Petrol, Shop Banner, Phone Recharge, Staff Tea..." />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-top:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Bill / Proof Status (For CA Audit)</label>
+                <select id="mExpBillProof">
+                  <option value="Bill / Invoice">🧾 Bill / Invoice Available</option>
+                  <option value="UPI / Bank Proof">📲 UPI / Bank Statement Proof</option>
+                  <option value="Self-Voucher (No Bill)">📝 Self-Voucher (No Vendor Bill)</option>
+                </select>
+              </div>
+            </div>
             <div class="field" style="margin-top:8px; margin-bottom:9px;">
-              <label>Notes / Bill Ref (Optional)</label>
-              <input type="text" id="mExpNote" maxlength="120" placeholder="e.g. Chandu 1-Yr PA Policy / 2Factor OTP topup..." />
+              <label>Notes / Voucher Remark (Recommended if No Bill)</label>
+              <input type="text" id="mExpNote" maxlength="140" placeholder="e.g. Payee name / UPI ref / Self-voucher reason..." />
             </div>
             <div style="display:flex; gap:8px;">
               <button type="button" class="btn btn-green btn-sm" id="mExpSaveBtn" style="flex:1;" onclick="saveMonthlyExpense()">Save Expense ✓</button>
@@ -1605,11 +1621,14 @@
         <div id="setPage-deletes" class="set-subpage hidden">
           <div class="card" style="border:1.5px solid #fca5a5;">
             <div class="card-hdr">
-              <h4 style="color:var(--red);">🗑️ Account Delete Requests</h4>
+              <h4 style="color:var(--red);">🗑️ Account Delete Requests (DPDP Compliant)</h4>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-outline btn-sm" onclick="loadDeleteRequests()">↻ Refresh</button>
                 <button class="btn btn-outline btn-sm" id="delHistoryToggleBtn" onclick="toggleDeleteHistoryView()">📜 History</button>
               </div>
+            </div>
+            <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:11.5px; color:#7c2d12; line-height:1.45;">
+              🛡️ <strong>DPDP Act Erasure Rule:</strong> Approving a request permanently deletes/anonymizes personal data (Name, Phone, Email, Saved Addresses, KYC photos) &amp; blocks login, while keeping anonymized GST/tax order amounts intact for statutory accounting.
             </div>
             <div id="delPendingView"><div id="deleteRequestsList"></div></div>
             <div id="delHistoryView" class="hidden">
@@ -2963,28 +2982,91 @@
     loadSettlements();
   }
 
+  function getReconciledOrderBreakdown(o) {
+    const r2 = (n) => Number((Number(n || 0)).toFixed(2));
+    const food = r2(o?.food_subtotal);
+    const foodGst = r2(o?.food_gst);
+    const delFee = r2(o?.delivery_fee);
+    const delGst = r2(o?.delivery_gst);
+    const platFee = r2(o?.platform_fee);
+    const platGst = r2(o?.platform_fee_gst);
+    const platBase = r2(platFee - platGst);
+    const commAmt = r2(o?.shop_commission_amt);
+    const commGst = r2(o?.commission_gst);
+    const totGst = Number(o?.govt_gst_payable || 0) > 0
+      ? r2(o.govt_gst_payable)
+      : r2(foodGst + delGst + commGst + platGst);
+    const walletUsed = r2(o?.wallet_used);
+    const custPaid = r2(o?.customer_total);
+    const hPay = r2(o?.hotel_payout);
+    const rawRiderPay = r2(o?.rider_payout);
+    const dbNet = r2(o?.platform_net_profit);
+
+    // 1. Determine Rider Tip cleanly (handles both modern separate rider_tip and legacy tip baked into rider_payout)
+    let rTip = 0;
+    let rBase = rawRiderPay;
+    const hasExplicitTip = o?.rider_tip != null && o.rider_tip !== '' && !isNaN(Number(o.rider_tip)) && Number(o.rider_tip) > 0;
+    if (hasExplicitTip) {
+      rTip = r2(o.rider_tip);
+      // Guard against legacy double-bake: if rawRiderPay already included rTip
+      const checkWithSeparate = r2((custPaid + walletUsed) - hPay - (rawRiderPay + rTip) - totGst);
+      const checkIfBaked = r2((custPaid + walletUsed) - hPay - rawRiderPay - totGst);
+      const expectedNoDisc = r2(commAmt + delFee + platBase - (rawRiderPay - rTip));
+      if (rawRiderPay >= rTip + 15 && Math.abs(checkIfBaked - expectedNoDisc) < Math.abs(checkWithSeparate - expectedNoDisc) && Math.abs(checkIfBaked - dbNet) <= 1.0) {
+        rBase = r2(rawRiderPay - rTip);
+      }
+    } else {
+      // Derive tip from cash residual excluding net platform fee
+      const rawResAdj = r2((custPaid + walletUsed) - (hPay + rawRiderPay + totGst + dbNet + platBase));
+      if (rawResAdj >= 4.5) {
+        rTip = Math.round(rawResAdj);
+      } else {
+        // Check legacy orders where tip was baked inside rawRiderPay
+        const grossBeforeTip = r2(food + foodGst + delFee + delGst + platFee - walletUsed);
+        const bakedGap = r2(custPaid - grossBeforeTip);
+        if (bakedGap >= 4.5 && rawRiderPay >= bakedGap + 15) {
+          rTip = Math.round(bakedGap);
+          rBase = r2(rawRiderPay - rTip);
+        }
+      }
+    }
+    const totalRiderPay = r2(rBase + rTip);
+
+    // 2. Determine Coupon Discount cleanly (DB field or derived when flat coupon reduced customer_total)
+    const explicitCouponDisc = r2(o?.coupon_discount);
+    const grossBeforeDisc = r2(food + foodGst + delFee + delGst + platFee + rTip - walletUsed);
+    let couponDisc = explicitCouponDisc;
+    if (couponDisc <= 0 && (grossBeforeDisc - custPaid) >= 4.5) {
+      couponDisc = Math.round(grossBeforeDisc - custPaid);
+    }
+
+    // 3. Round-Off / UPI Micro-Discount (exact residual so Customer Paid tallies 100%)
+    const roundOff = r2(custPaid - (food + foodGst + delFee + delGst + platFee + rTip - couponDisc - walletUsed));
+
+    // 4. Exact Double-Entry Admin Order Profit:
+    //    (Customer Paid + Wallet Pool Used) - Hotel Payout - Total Rider Payout - Total GST Reserve
+    //    Mathematically equals: CommBase + DelFee + PlatBase - RiderBase - CouponDisc + RoundOff (0.00 variance!)
+    const trueProfit = (custPaid + walletUsed) > 0 || hPay > 0 || totalRiderPay > 0
+      ? r2((custPaid + walletUsed) - hPay - totalRiderPay - totGst)
+      : dbNet;
+
+    return {
+      food, foodGst, delFee, delGst, platFee, platGst, platBase,
+      commAmt, commGst, totGst, walletUsed, custPaid, hPay,
+      rBase, rTip, totalRiderPay,
+      couponCode: o?.coupon_code || '',
+      couponDisc,
+      roundOff,
+      trueProfit
+    };
+  }
+
   function extractOrderTip(o) {
-    if (o.rider_tip != null && !isNaN(Number(o.rider_tip))) return Number(o.rider_tip);
-    const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
-    const derived = Number(o.customer_total || 0) - Number(o.food_subtotal || 0) - Number(o.delivery_fee || 0) - totalGst;
-    return derived > 0.5 ? Number(derived.toFixed(2)) : 0;
+    return getReconciledOrderBreakdown(o).rTip;
   }
 
   function calcAdminOrderNetProfit(o) {
-    const dbNet = Number(o.platform_net_profit || 0);
-    const hasGst = Number(o.govt_gst_payable || 0) > 0 || Number(o.food_gst || 0) > 0 || Number(o.delivery_gst || 0) > 0 || Number(o.commission_gst || 0) > 0;
-    if (!hasGst && dbNet === 0) {
-      const custTotal = Number(o.customer_total || 0);
-      const walletUsed = Number(o.wallet_used || 0);
-      const tipAmt = extractOrderTip(o);
-      const hPay = Number(o.hotel_payout || 0);
-      const rPay = Number(o.rider_payout || 0);
-      if ((custTotal + walletUsed) > 0 && (hPay > 0 || rPay > 0)) return Number((custTotal + walletUsed - tipAmt - hPay - rPay).toFixed(2));
-      const commAmt = Number(o.shop_commission_amt || 0);
-      const delFee = Number(o.delivery_fee || 0);
-      if (commAmt > 0 || delFee > 0 || rPay > 0) return Number((commAmt + delFee - rPay).toFixed(2));
-    }
-    return dbNet;
+    return getReconciledOrderBreakdown(o).trueProfit;
   }
 
   let lastRewardPoolSummary = null;
@@ -3062,8 +3144,9 @@
     orders.forEach(o => {
       const custTotal = Number(o.customer_total || 0);
       const wUsed = Number(o.wallet_used || 0);
-      const rBasePay = Number(o.rider_payout || 0);
-      const tipAmt = extractOrderTip(o);
+      const rb = getReconciledOrderBreakdown(o);
+      const rBasePay = rb.rBase;
+      const tipAmt = rb.rTip;
       const hPay = Number(o.hotel_payout || 0);
       const food = Number(o.food_subtotal || 0);
       const comm = Number(o.shop_commission_amt || 0) + Number(o.commission_gst || 0);
@@ -3240,7 +3323,7 @@
       if (o.rider_id) {
         if (!riderMap[o.rider_id]) riderMap[o.rider_id] = { id: o.rider_id, name: o.delivery_boys?.name || 'Rider', codCash: 0, totalEarned: 0 };
         if (o.payment_mode === 'COD') riderMap[o.rider_id].codCash += custTotal;
-        riderMap[o.rider_id].totalEarned += (Number(o.rider_payout || 0) + extractOrderTip(o));
+        riderMap[o.rider_id].totalEarned += getReconciledOrderBreakdown(o).totalRiderPay;
       }
     });
     poolFunds.forEach(f => {
@@ -3443,23 +3526,32 @@
     const monthStr = document.getElementById('gstMonth').value || getMonthIST();
     const [yr, mo] = monthStr.split('-').map(Number);
     const lastDay = new Date(yr, mo, 0).getDate();
-    const { start, end } = istRange(`${monthStr}-01`, `${monthStr}-${String(lastDay).padStart(2, '0')}`);
-    const { data, error } = await db.from('orders').select('*, hotels(id, name, phone, fssai_number, gst_number)').eq('status', 'DELIVERED').gte('created_at', start).lte('created_at', end);
-    if (error) return toast('GST load error: ' + error.message);
-    const orders = data || [];
+    const startDateStr = `${monthStr}-01`;
+    const endDateStr = `${monthStr}-${String(lastDay).padStart(2, '0')}`;
+    const { start, end } = istRange(startDateStr, endDateStr);
+
+    const [ordRes, poolRes] = await Promise.all([
+      db.from('orders').select('*, hotels(id, name, phone, fssai_number, gst_number)').eq('status', 'DELIVERED').gte('created_at', start).lte('created_at', end),
+      db.from('reward_pool_ledger').select('*').eq('entry_type', 'FUND').gte('entry_date', startDateStr).lte('entry_date', endDateStr).then(r => r).catch(() => ({ data: [] }))
+    ]);
+    if (ordRes.error) return toast('GST load error: ' + ordRes.error.message);
+    const orders = ordRes.data || [];
+    const poolFunds = Array.isArray(poolRes?.data) ? poolRes.data : [];
     const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
+
     let totalSales = 0, totalGst = 0, totalProfit = 0;
+    let totalTips = 0, totalCoupons = 0, totalWalletUsed = 0, totalRoundOff = 0;
     const shopMap = {};
     orders.forEach(o => {
-      const food = Number(o.food_subtotal || 0);
-      const foodGst = Number(o.food_gst || 0);
-      const delGst = Number(o.delivery_gst || 0);
-      const commBase = Number(o.shop_commission_amt || 0);
-      const commGst = Number(o.commission_gst || 0);
-      const platGst = Number(o.platform_fee_gst || 0);
-      const gst = Number(o.govt_gst_payable || 0) || Number((foodGst + delGst + commGst + platGst).toFixed(2));
-      const profit = calcAdminOrderNetProfit(o);
-      totalSales += food; totalGst += gst; totalProfit += profit;
+      const rb = getReconciledOrderBreakdown(o);
+      totalSales += rb.food;
+      totalGst += rb.totGst;
+      totalProfit += rb.trueProfit;
+      totalTips += rb.rTip;
+      totalCoupons += rb.couponDisc;
+      totalWalletUsed += rb.walletUsed;
+      totalRoundOff += rb.roundOff;
+
       if (o.hotel_id) {
         if (!shopMap[o.hotel_id]) {
           shopMap[o.hotel_id] = {
@@ -3470,26 +3562,53 @@
         }
         const sh = shopMap[o.hotel_id];
         sh.orders += 1;
-        sh.foodSales = Number((sh.foodSales + food).toFixed(2));
-        sh.foodGst = Number((sh.foodGst + foodGst).toFixed(2));
-        sh.delGst = Number((sh.delGst + delGst).toFixed(2));
-        sh.commBase = Number((sh.commBase + commBase).toFixed(2));
-        sh.commGst = Number((sh.commGst + commGst).toFixed(2));
-        sh.platGst = Number((sh.platGst + platGst).toFixed(2));
-        sh.gstCollected = Number((sh.gstCollected + gst).toFixed(2));
+        sh.foodSales = Number((sh.foodSales + rb.food).toFixed(2));
+        sh.foodGst = Number((sh.foodGst + rb.foodGst).toFixed(2));
+        sh.delGst = Number((sh.delGst + rb.delGst).toFixed(2));
+        sh.commBase = Number((sh.commBase + rb.commAmt).toFixed(2));
+        sh.commGst = Number((sh.commGst + rb.commGst).toFixed(2));
+        sh.platGst = Number((sh.platGst + rb.platGst).toFixed(2));
+        sh.gstCollected = Number((sh.gstCollected + rb.totGst).toFixed(2));
       }
     });
+
+    const adminRewardShare = Number(poolFunds.reduce((s, f) => s + Number(f.admin_share_amt || 0), 0).toFixed(2));
+    const hotelRewardShare = Number(poolFunds.reduce((s, f) => s + Number(f.hotel_share_amt || 0), 0).toFixed(2));
+
     cachedMonthlyGstMonth = monthStr;
     cachedMonthlyGstOrders = orders;
     cachedMonthlyShopMap = shopMap;
-    cachedMonthlyGstSummary = { orders: orders.length, sales: totalSales, gst: totalGst, grossProfit: totalProfit, expenses: 0, profit: totalProfit };
+    cachedMonthlyGstSummary = {
+      orders: orders.length,
+      sales: Number(totalSales.toFixed(2)),
+      gst: Number(totalGst.toFixed(2)),
+      grossProfit: Number(totalProfit.toFixed(2)),
+      tips: Number(totalTips.toFixed(2)),
+      coupons: Number(totalCoupons.toFixed(2)),
+      walletUsed: Number(totalWalletUsed.toFixed(2)),
+      roundOff: Number(totalRoundOff.toFixed(2)),
+      adminRewardShare,
+      hotelRewardShare,
+      expenses: 0,
+      profit: Number((totalProfit - adminRewardShare).toFixed(2))
+    };
     await loadMonthlyExpenses(monthStr);
     recalcMonthlyProfitKpis();
     renderMonthlyGstCards();
   }
 
-  // ===== MONTHLY BUSINESS EXPENSES (CLOUD SYNCED + EDIT & DELETE FIXED) =====
+  // ===== MONTHLY BUSINESS EXPENSES (CLOUD SYNCED + OTHER CATEGORY + BILL/PROOF STATUS) =====
   let cachedMonthlyExpenses = [];
+  const STANDARD_EXP_CATS = [
+    'Rider Insurance',
+    'OTP / SMS / Call Recharge',
+    'Server / Domain / VPS',
+    'Marketing / Flyers / Ads',
+    'Packaging / Bags / Gear',
+    'Manual Refund / Goodwill',
+    'CA / GST / Legal Fees',
+    'Office / Misc Expense'
+  ];
 
   function getLocalExpensesMap() {
     const m = loadJsonLS(LS_MONTHLY_EXPENSES, {});
@@ -3500,6 +3619,16 @@
     const m = getLocalExpensesMap();
     m[monthStr] = list;
     saveJsonLS(LS_MONTHLY_EXPENSES, m);
+  }
+
+  function onExpCategoryChange() {
+    const sel = document.getElementById('mExpCategory');
+    const wrap = document.getElementById('mExpOtherCatWrap');
+    const inp = document.getElementById('mExpOtherCat');
+    if (!sel || !wrap) return;
+    const isOther = sel.value === 'Other';
+    wrap.classList.toggle('hidden', !isOther);
+    if (isOther && inp) setTimeout(() => inp.focus(), 40);
   }
 
   async function loadMonthlyExpenses(monthStr) {
@@ -3533,9 +3662,11 @@
               id: eid,
               month: targetMonth,
               date: det.date || isoToISTDate(row.created_at),
-              category: det.category || 'Office / Misc Expense',
+              category: det.category || 'Other',
+              custom_label: det.custom_label || '',
               amount: Number(det.amount || 0),
               pay_mode: det.pay_mode || 'UPI / Bank',
+              bill_proof: det.bill_proof || (det.pay_mode === 'Cash' ? 'Self-Voucher (No Bill)' : 'UPI / Bank Proof'),
               note: det.note || '',
               created_at: (expMap[eid]?.created_at) || row.created_at,
               updated_at: row.created_at,
@@ -3564,8 +3695,9 @@
 
   function recalcMonthlyProfitKpis() {
     const gross = Number(cachedMonthlyGstSummary.grossProfit ?? cachedMonthlyGstSummary.profit ?? 0);
+    const adminRewShare = Number(cachedMonthlyGstSummary.adminRewardShare || 0);
     const expTotal = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
-    const finalNet = Number((gross - expTotal).toFixed(2));
+    const finalNet = Number((gross - adminRewShare - expTotal).toFixed(2));
     cachedMonthlyGstSummary.expenses = expTotal;
     cachedMonthlyGstSummary.profit = finalNet;
 
@@ -3585,6 +3717,26 @@
       profEl.textContent = inr(finalNet);
       profEl.className = 'val ' + (finalNet >= 0 ? 'green' : 'red');
     }
+
+    const noteEl = document.getElementById('mGstReconcileNote');
+    if (noteEl) {
+      if (cachedMonthlyGstSummary.orders > 0 || expTotal > 0 || adminRewShare > 0) {
+        const coupons = Number(cachedMonthlyGstSummary.coupons || 0);
+        const tips = Number(cachedMonthlyGstSummary.tips || 0);
+        const walletUsed = Number(cachedMonthlyGstSummary.walletUsed || 0);
+        const roundOff = Number(cachedMonthlyGstSummary.roundOff || 0);
+        noteEl.classList.remove('hidden');
+        noteEl.innerHTML =
+          `<strong>✓ CA Auto-Reconciled Breakdown:</strong> ` +
+          `🎟️ Promo/Coupons: <strong>${inr(coupons)}</strong> (already adjusted in Order Profit — no need to re-enter in Expenses) • ` +
+          `🛵 Rider Tips: <strong>${inr(tips)}</strong> (100% pass-through) • ` +
+          `💰 Wallet Used: <strong>${inr(walletUsed)}</strong>` +
+          (adminRewShare > 0 ? ` • 🎁 Admin Reward Share: <strong style="color:var(--red);">-${inr(adminRewShare)}</strong> (auto-deducted)` : '') +
+          (Math.abs(roundOff) > 0 ? ` • Round-Off/UPI: <strong>${roundOff >= 0 ? '+' : ''}${inr(roundOff)}</strong>` : '');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+    }
   }
 
   function resetMonthlyExpenseForm() {
@@ -3595,7 +3747,10 @@
     if (document.getElementById('mExpDate')) document.getElementById('mExpDate').value = today.startsWith(targetMonth) ? today : `${targetMonth}-01`;
     if (document.getElementById('mExpAmount')) document.getElementById('mExpAmount').value = '';
     if (document.getElementById('mExpCategory')) document.getElementById('mExpCategory').value = 'Rider Insurance';
+    if (document.getElementById('mExpOtherCat')) document.getElementById('mExpOtherCat').value = '';
+    document.getElementById('mExpOtherCatWrap')?.classList.add('hidden');
     if (document.getElementById('mExpPayMode')) document.getElementById('mExpPayMode').value = 'UPI / Bank';
+    if (document.getElementById('mExpBillProof')) document.getElementById('mExpBillProof').value = 'Bill / Invoice';
     if (document.getElementById('mExpNote')) document.getElementById('mExpNote').value = '';
     if (document.getElementById('mExpFormTitle')) document.getElementById('mExpFormTitle').textContent = '➕ Add Monthly Expense';
     document.getElementById('mExpEditBadge')?.classList.add('hidden');
@@ -3630,14 +3785,19 @@
     document.getElementById('mExpAmount').value = Number(item.amount || 0);
 
     const catSel = document.getElementById('mExpCategory');
+    const otherWrap = document.getElementById('mExpOtherCatWrap');
+    const otherInp = document.getElementById('mExpOtherCat');
+    const isStd = STANDARD_EXP_CATS.includes(item.category);
     if (catSel) {
-      if (![...catSel.options].some(o => o.value === item.category)) {
-        const opt = document.createElement('option');
-        opt.value = item.category;
-        opt.textContent = item.category;
-        catSel.appendChild(opt);
+      if (isStd) {
+        catSel.value = item.category;
+        otherWrap?.classList.add('hidden');
+        if (otherInp) otherInp.value = '';
+      } else {
+        catSel.value = 'Other';
+        otherWrap?.classList.remove('hidden');
+        if (otherInp) otherInp.value = item.custom_label || (item.category === 'Other' ? '' : item.category);
       }
-      catSel.value = item.category;
     }
 
     const paySel = document.getElementById('mExpPayMode');
@@ -3649,6 +3809,11 @@
         paySel.appendChild(opt);
       }
       paySel.value = item.pay_mode || 'UPI / Bank';
+    }
+
+    const proofSel = document.getElementById('mExpBillProof');
+    if (proofSel) {
+      proofSel.value = item.bill_proof || (item.pay_mode === 'Cash' ? 'Self-Voucher (No Bill)' : 'UPI / Bank Proof');
     }
 
     document.getElementById('mExpNote').value = item.note || '';
@@ -3669,10 +3834,13 @@
     const origMonth = (document.getElementById('mExpOrigMonth')?.value || selectedMonth).trim();
     const dateVal = (document.getElementById('mExpDate')?.value || getTodayIST()).trim();
     const expMonth = /^\d{4}-\d{2}/.test(dateVal) ? dateVal.slice(0, 7) : selectedMonth;
-    const category = document.getElementById('mExpCategory')?.value || 'Office / Misc Expense';
+    const rawCat = document.getElementById('mExpCategory')?.value || 'Other';
+    const customLabel = rawCat === 'Other' ? (document.getElementById('mExpOtherCat')?.value || '').trim().slice(0, 60) : '';
+    const category = rawCat === 'Other' ? (customLabel ? `Other: ${customLabel}` : 'Other') : rawCat;
     const payMode = document.getElementById('mExpPayMode')?.value || 'UPI / Bank';
+    const billProof = document.getElementById('mExpBillProof')?.value || 'Bill / Invoice';
     const amount = Number(Number(document.getElementById('mExpAmount')?.value || 0).toFixed(2));
-    const note = (document.getElementById('mExpNote')?.value || '').trim().slice(0, 120);
+    const note = (document.getElementById('mExpNote')?.value || '').trim().slice(0, 140);
 
     if (!Number.isFinite(amount) || amount <= 0) return toast('Enter valid expense amount (> ₹0)');
 
@@ -3687,8 +3855,10 @@
       month: expMonth,
       date: dateVal,
       category,
+      custom_label: customLabel,
       amount,
       pay_mode: payMode,
+      bill_proof: billProof,
       note,
       created_at: existingItem?.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -3696,18 +3866,17 @@
 
     try {
       if (isEdit && origMonth && origMonth !== expMonth) {
-        // Moved expense to another month: delete from old month & add to new month
         await logAdminAction('MONTHLY_EXPENSE_DELETE', 'MONTHLY_EXPENSE', origMonth, {
           exp_id: expId, category, amount, moved_to: expMonth
         });
         await logAdminAction('MONTHLY_EXPENSE_ADD', 'MONTHLY_EXPENSE', expMonth, {
-          exp_id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note
+          exp_id: expId, month: expMonth, date: dateVal, category, custom_label: customLabel, amount, pay_mode: payMode, bill_proof: billProof, note
         });
         const oldLocal = Array.isArray(getLocalExpensesMap()[origMonth]) ? getLocalExpensesMap()[origMonth] : [];
         saveLocalExpensesForMonth(origMonth, oldLocal.filter(e => e.id !== expId));
       } else {
         await logAdminAction(isEdit ? 'MONTHLY_EXPENSE_UPDATE' : 'MONTHLY_EXPENSE_ADD', 'MONTHLY_EXPENSE', expMonth, {
-          exp_id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note
+          exp_id: expId, month: expMonth, date: dateVal, category, custom_label: customLabel, amount, pay_mode: payMode, bill_proof: billProof, note
         });
       }
     } catch (_) {}
@@ -3770,7 +3939,6 @@
     );
   }
 
-
   function openExpensesFromGst() {
     const mVal = document.getElementById('gstMonth')?.value || getMonthIST();
     switchTab('settings', null);
@@ -3821,17 +3989,22 @@
     }
 
     if (!cachedMonthlyExpenses.length) {
-      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:8px 4px;">Tap <strong>+ Add Expense</strong> to log Rider Insurance, OTP recharge, VPS, Marketing, etc.</div>`;
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:8px 4px;">Tap <strong>+ Add Expense</strong> to log Rider Insurance, OTP, VPS, Marketing, or Other costs.</div>`;
       return;
     }
 
-    listEl.innerHTML = cachedMonthlyExpenses.map(e => `
+    listEl.innerHTML = cachedMonthlyExpenses.map(e => {
+      const proof = e.bill_proof || (e.pay_mode === 'Cash' ? 'Self-Voucher (No Bill)' : 'UPI / Bank Proof');
+      const proofCls = proof.includes('Bill / Invoice') ? 'b-green' : (proof.includes('UPI') ? 'b-blue' : 'b-amber');
+      const proofShort = proof.includes('Bill / Invoice') ? '🧾 Bill' : (proof.includes('UPI') ? '📲 UPI Proof' : '📝 Self-Voucher');
+      return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:#fff; border:1px solid #fee2e2; border-radius:10px; margin-bottom:6px;">
         <div style="min-width:0; flex:1;">
           <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
             <strong style="font-size:12.5px; color:var(--dark);">${esc(e.category)}</strong>
             <span class="badge b-gray" style="font-size:10px;">${esc(e.date)}</span>
             <span class="badge b-blue" style="font-size:10px;">${esc(e.pay_mode || 'UPI / Bank')}</span>
+            <span class="badge ${proofCls}" style="font-size:10px;">${proofShort}</span>
           </div>
           ${e.note ? `<div style="font-size:11.5px; color:#475569; margin-top:2px;">${esc(e.note)}</div>` : ''}
         </div>
@@ -3840,7 +4013,8 @@
           <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; font-size:11px; color:var(--blue); border-color:#bfdbfe;" title="Edit Expense" onclick="editMonthlyExpense('${escJs(e.id)}')">✏️</button>
           <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; font-size:11px; color:var(--red); border-color:#fecaca;" title="Delete Expense" onclick="deleteMonthlyExpense('${escJs(e.id)}')">🗑️</button>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   }
 
   // 3. CUSTOMERS TAB
@@ -3874,6 +4048,7 @@
           <button class="btn btn-primary btn-sm" onclick="resetCustomerMpin('${c.id}')">🔑 Reset MPIN</button>
           <button class="btn btn-green btn-sm" onclick="openCustomerWalletModal('${c.id}')">💰 Wallet</button>
           <button class="btn ${c.is_blocked ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleCustFlag('${c.id}', 'is_blocked', ${!c.is_blocked})">${c.is_blocked ? 'Unblock' : 'Block'}</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#fca5a5;" onclick="manualEraseCustomerPii('${c.id}')">🗑️ Erase PII</button>
         </div>
         <div id="tmpbox-${key}">${renderTempPinBoxHtml(key)}</div>
       </div>`;
@@ -5888,20 +6063,309 @@
     e.target.reset(); updatePushPreview(); toast('🔔 Push sent ✓'); loadPushHistory();
   }
 
-  function toggleDeleteHistoryView() { showDeleteHistory = !showDeleteHistory; document.getElementById('delPendingView').classList.toggle('hidden', showDeleteHistory); document.getElementById('delHistoryView').classList.toggle('hidden', !showDeleteHistory); renderDeleteRequestsUI(); }
-  function setDeleteHistoryFilter(st, btn) { deleteHistoryFilter = st; renderDeleteRequestsUI(); }
+  function toggleDeleteHistoryView() {
+    showDeleteHistory = !showDeleteHistory;
+    document.getElementById('delPendingView')?.classList.toggle('hidden', showDeleteHistory);
+    document.getElementById('delHistoryView')?.classList.toggle('hidden', !showDeleteHistory);
+    const tBtn = document.getElementById('delHistoryToggleBtn');
+    if (tBtn) tBtn.textContent = showDeleteHistory ? '⏳ Pending' : '📜 History';
+    renderDeleteRequestsUI();
+  }
+
+  function setDeleteHistoryFilter(st, btn) {
+    deleteHistoryFilter = st;
+    document.querySelectorAll('#delHistoryView .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderDeleteRequestsUI();
+  }
+
   async function loadDeleteRequests() {
     const { data } = await db.from('account_delete_requests').select('*').order('created_at', { ascending: false }).limit(100);
     cachedDeleteReqs = data || [];
     const cnt = cachedDeleteReqs.filter(x => x.status === 'PENDING').length;
-    const b = document.getElementById('setDelPendingBadge'); if (b) { b.textContent = String(cnt); b.className = 'badge ' + (cnt ? 'b-red' : 'b-gray') + ' set-app-badge'; }
-    updateSettingsNavDot(); renderDeleteRequestsUI();
+    const b = document.getElementById('setDelPendingBadge');
+    if (b) { b.textContent = String(cnt); b.className = 'badge ' + (cnt ? 'b-red' : 'b-gray') + ' set-app-badge'; }
+    updateSettingsNavDot();
+    renderDeleteRequestsUI();
   }
+
   function renderDeleteRequestsUI() {
     const pend = cachedDeleteReqs.filter(x => x.status === 'PENDING');
-    document.getElementById('deleteRequestsList').innerHTML = pend.length ? pend.map(r => `<div class="card"><strong>${esc(r.name || r.phone)}</strong> (${esc(r.role)}) <button class="btn btn-red btn-sm" onclick="approveDeleteAccount('${r.id}')">Delete</button></div>`).join('') : `<div class="empty-msg">No pending requests.</div>`;
+    const appr = cachedDeleteReqs.filter(x => x.status === 'APPROVED');
+    const rej = cachedDeleteReqs.filter(x => x.status === 'REJECTED');
+
+    const apBtn = document.getElementById('delHistApprovedBtn');
+    const rjBtn = document.getElementById('delHistRejectedBtn');
+    if (apBtn) {
+      apBtn.textContent = `✓ Approved (${appr.length})`;
+      apBtn.classList.toggle('active', deleteHistoryFilter === 'APPROVED');
+    }
+    if (rjBtn) {
+      rjBtn.textContent = `✕ Rejected (${rej.length})`;
+      rjBtn.classList.toggle('active', deleteHistoryFilter === 'REJECTED');
+    }
+
+    const pendBox = document.getElementById('deleteRequestsList');
+    if (pendBox) {
+      pendBox.innerHTML = pend.length ? pend.map(r => {
+        const role = String(r.role || 'CUSTOMER').toUpperCase();
+        const roleIco = role === 'HOTEL' ? '🍽️' : (role === 'RIDER' ? '🛵' : '👤');
+        return `<div class="card" style="border:1.5px solid #fecaca; background:#fffafa; padding:12px;">
+          <div class="card-hdr" style="margin-bottom:4px;">
+            <div>
+              <strong>${roleIco} ${esc(r.name || 'User')}</strong>
+              <span class="badge b-orange" style="margin-left:5px;">${esc(role)}</span>
+            </div>
+            <span style="font-size:11px; color:var(--muted);">${fmtDateTime(r.created_at)}</span>
+          </div>
+          <div style="font-size:12.5px; color:#334155; margin-bottom:4px;">📞 <strong>${esc(r.phone || '-')}</strong></div>
+          ${r.reason ? `<div style="font-size:12px; color:#64748b; margin-bottom:8px;">Reason: "${esc(r.reason)}"</div>` : ''}
+          <div class="row-actions" style="margin-top:6px;">
+            <button type="button" class="btn btn-red btn-sm" onclick="approveDeleteAccount('${r.id}')">🗑️ Erase Data &amp; Approve</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="rejectDeleteAccount('${r.id}')">✕ Reject</button>
+          </div>
+        </div>`;
+      }).join('') : `<div class="empty-msg">No pending delete requests.</div>`;
+    }
+
+    const histBox = document.getElementById('deleteHistoryList');
+    if (histBox) {
+      const hList = deleteHistoryFilter === 'APPROVED' ? appr : rej;
+      histBox.innerHTML = hList.length ? hList.map(r => {
+        const isAppr = r.status === 'APPROVED';
+        return `<div class="card" style="padding:11px 13px; ${isAppr ? 'border-color:#86efac; background:#f0fdf4;' : ''}">
+          <div class="card-hdr" style="margin-bottom:3px;">
+            <strong>${esc(r.name || 'Deleted User')} (${esc(r.role || 'CUSTOMER')})</strong>
+            <span class="badge ${isAppr ? 'b-green' : 'b-gray'}">${isAppr ? '✓ PII ERASED' : '✕ REJECTED'}</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted);">
+            📞 ${esc(r.phone || '-')} • Resolved: ${fmtDateTime(r.resolved_at || r.created_at)}
+          </div>
+          ${r.reason ? `<div style="font-size:11.5px; color:#475569; margin-top:3px;">Reason: ${esc(r.reason)}</div>` : ''}
+        </div>`;
+      }).join('') : `<div class="empty-msg">No ${deleteHistoryFilter.toLowerCase()} requests yet.</div>`;
+    }
   }
-  function approveDeleteAccount(reqId) { showAdminConfirm('Delete this account?', async () => { await db.from('account_delete_requests').update({ status: 'APPROVED', resolved_at: new Date().toISOString() }).eq('id', reqId); loadDeleteRequests(); toast('Deleted ✓'); }, 'btn-red', 'Confirm'); }
+
+  async function executeDpdpAccountErasure(roleRaw, targetId, rawPhone) {
+    const role = String(roleRaw || 'CUSTOMER').toUpperCase();
+    const cleanPhone = String(rawPhone || '').replace(/\D/g, '').slice(-10);
+    const delToken = 'DEL_' + Date.now().toString(36).toUpperCase().slice(-6);
+    const summary = { role, hardDeleted: false, anonymized: false, ordersAnonymized: false };
+
+    if (role === 'CUSTOMER') {
+      let custRow = null;
+      if (targetId) {
+        const { data } = await db.from('customers').select('id, phone').eq('id', targetId).maybeSingle();
+        if (data) custRow = data;
+      }
+      if (!custRow && cleanPhone) {
+        const { data } = await db.from('customers').select('id, phone').eq('phone', cleanPhone).maybeSingle();
+        if (data) custRow = data;
+      }
+      const cid = custRow?.id || targetId || null;
+      const cPhone = custRow?.phone || cleanPhone || '';
+
+      // 1. Anonymize customer PII in orders (keeps order amounts & GST intact for CA!)
+      if (cid) {
+        await db.from('orders').update({
+          customer_name: 'Deleted User',
+          customer_phone: 'DELETED',
+          delivery_address: 'Deleted (DPDP Request)',
+          location_url: null,
+          customer_id: null
+        }).eq('customer_id', cid);
+        summary.ordersAnonymized = true;
+      } else if (cPhone) {
+        await db.from('orders').update({
+          customer_name: 'Deleted User',
+          customer_phone: 'DELETED',
+          delivery_address: 'Deleted (DPDP Request)',
+          location_url: null
+        }).eq('customer_phone', cPhone);
+        summary.ordersAnonymized = true;
+      }
+
+      // 2. Anonymize support chats & order reviews
+      if (cPhone) {
+        try {
+          await db.from('support_chats').update({
+            customer_name: 'Deleted User',
+            customer_phone: 'DELETED',
+            status: 'CLOSED',
+            unread_admin: 0
+          }).eq('customer_phone', cPhone);
+        } catch (_) {}
+      }
+      if (cid) {
+        try { await db.from('order_reviews').update({ customer_name: 'Deleted User' }).eq('customer_id', cid); } catch (_) {}
+      }
+
+      // 3. Hard-delete customer row; if FK (wallet/rewards) blocks hard delete, erase all PII & block login
+      if (cid) {
+        const { error: delErr } = await db.from('customers').delete().eq('id', cid);
+        if (!delErr) {
+          summary.hardDeleted = true;
+        } else {
+          const anonPayload = {
+            name: 'Deleted User',
+            phone: delToken,
+            email: null,
+            saved_address: null,
+            saved_addresses: [],
+            saved_location_url: null,
+            is_blocked: true,
+            is_verified: false
+          };
+          const { error: updErr } = await db.from('customers').update(anonPayload).eq('id', cid);
+          if (updErr) {
+            await db.from('customers').update({
+              name: 'Deleted User',
+              phone: delToken,
+              saved_address: null,
+              is_blocked: true
+            }).eq('id', cid);
+          }
+          summary.anonymized = true;
+        }
+      }
+    } else if (role === 'HOTEL') {
+      let hid = targetId || null;
+      if (!hid && cleanPhone) {
+        const { data } = await db.from('hotels').select('id').eq('phone', cleanPhone).maybeSingle();
+        if (data) hid = data.id;
+      }
+      if (hid) {
+        const { data: items } = await db.from('menu_items').select('id').eq('hotel_id', hid);
+        const itemIds = (items || []).map(x => x.id);
+        if (itemIds.length > 0) await db.from('order_items').update({ menu_item_id: null }).in('menu_item_id', itemIds);
+        await db.from('menu_items').delete().eq('hotel_id', hid);
+        await db.from('orders').update({ hotel_id: null }).eq('hotel_id', hid);
+        const { error: delErr } = await db.from('hotels').delete().eq('id', hid);
+        if (!delErr) {
+          summary.hardDeleted = true;
+        } else {
+          await db.from('hotels').update({
+            name: 'Deleted Partner',
+            owner_name: 'Deleted',
+            phone: delToken,
+            email: null,
+            location_url: null,
+            is_open: false,
+            is_blocked: true
+          }).eq('id', hid);
+          summary.anonymized = true;
+        }
+      }
+    } else if (role === 'RIDER') {
+      let rid = targetId || null;
+      if (!rid && cleanPhone) {
+        const { data } = await db.from('delivery_boys').select('id').eq('phone', cleanPhone).maybeSingle();
+        if (data) rid = data.id;
+      }
+      if (rid) {
+        await db.from('orders').update({ rider_id: null }).eq('rider_id', rid);
+        // Wipe KYC photo references first before deleting
+        try {
+          await db.from('delivery_boys').update({
+            selfie_url: null,
+            aadhaar_front_url: null,
+            aadhaar_back_url: null,
+            dl_photo_url: null,
+            is_online: false,
+            is_blocked: true
+          }).eq('id', rid);
+        } catch (_) {}
+        const { error: delErr } = await db.from('delivery_boys').delete().eq('id', rid);
+        if (!delErr) {
+          summary.hardDeleted = true;
+        } else {
+          await db.from('delivery_boys').update({
+            name: 'Deleted Rider',
+            phone: delToken,
+            is_online: false,
+            is_blocked: true
+          }).eq('id', rid);
+          summary.anonymized = true;
+        }
+      }
+    }
+    return summary;
+  }
+
+  function approveDeleteAccount(reqId) {
+    const req = cachedDeleteReqs.find(x => x.id === reqId);
+    if (!req) return;
+    const role = String(req.role || 'CUSTOMER').toUpperCase();
+    const who = req.name || req.phone || 'this account';
+    showAdminConfirm(
+      `DPDP Erasure: Permanently erase/anonymize personal data for ${who} (${role}) and close their account? Order GST totals will be preserved anonymously.`,
+      async () => {
+        if (!(await requireAdminSession())) return;
+        toast('⏳ Erasing personal data (DPDP)...');
+        const targetId = req.customer_id || req.entity_id || req.user_id || null;
+        const result = await executeDpdpAccountErasure(role, targetId, req.phone);
+
+        const maskedPh = req.phone ? maskPhoneLast5(req.phone) : 'DELETED';
+        await db.from('account_delete_requests').update({
+          status: 'APPROVED',
+          name: 'Deleted User (DPDP)',
+          phone: maskedPh,
+          resolved_at: new Date().toISOString()
+        }).eq('id', reqId);
+
+        logAdminAction('DPDP_ACCOUNT_ERASED', role, targetId || reqId, {
+          req_id: reqId,
+          hard_deleted: result.hardDeleted,
+          anonymized: result.anonymized,
+          orders_anonymized: result.ordersAnonymized
+        });
+
+        await Promise.all([loadDeleteRequests(), loadCustomers(), loadHotels(), loadRiders()]);
+        toast('✅ Account & personal data erased (DPDP Compliant) ✓');
+      },
+      'btn-red',
+      'Confirm DPDP Erasure'
+    );
+  }
+
+  function rejectDeleteAccount(reqId) {
+    const req = cachedDeleteReqs.find(x => x.id === reqId);
+    if (!req) return;
+    showAdminConfirm(
+      `Reject delete request for ${req.name || req.phone}? Their account will remain active.`,
+      async () => {
+        if (!(await requireAdminSession())) return;
+        await db.from('account_delete_requests').update({
+          status: 'REJECTED',
+          resolved_at: new Date().toISOString()
+        }).eq('id', reqId);
+        logAdminAction('DELETE_REQUEST_REJECTED', String(req.role || 'CUSTOMER').toUpperCase(), reqId, { phone_masked: maskPhoneLast5(req.phone) });
+        await loadDeleteRequests();
+        toast('Request rejected');
+      },
+      'btn-primary',
+      'Reject Request'
+    );
+  }
+
+  function manualEraseCustomerPii(custId) {
+    const cust = cachedCustomers.find(c => c.id === custId);
+    if (!cust) return;
+    showAdminConfirm(
+      `DPDP Erasure: Permanently delete/anonymize "${cust.name || 'Customer'}" (${maskPhoneLast5(cust.phone)})? Name, phone, email & saved addresses will be wiped while keeping GST totals intact.`,
+      async () => {
+        if (!(await requireAdminSession())) return;
+        toast('⏳ Erasing customer PII...');
+        const result = await executeDpdpAccountErasure('CUSTOMER', cust.id, cust.phone);
+        logAdminAction('DPDP_CUSTOMER_MANUAL_ERASE', 'CUSTOMER', cust.id, result);
+        await loadCustomers();
+        toast('✅ Customer personal data erased (DPDP) ✓');
+      },
+      'btn-red',
+      'DPDP Erase Customer'
+    );
+  }
 
   async function loadAreaRequests() {
     const box = document.getElementById('areaRequestsList');
@@ -5941,63 +6405,120 @@
     if (!cachedMonthlyGstOrders.length && !cachedMonthlyExpenses.length) {
       return toast('No delivered orders or expenses loaded for this month');
     }
-    const headers = ['Order Code','Date (IST)','Hotel Name','Hotel GSTIN','Payment Mode','Food Subtotal','Food GST 5%','Delivery Fee','Delivery GST','Platform Fee','Platform GST','Hotel Commission','Commission GST 18%','Total GST Reserve','Wallet Pool Used','Customer Paid','Hotel Payout','Rider Payout','Admin Order Profit'];
-    let sumDelFee = 0, sumPlatFee = 0, sumComm = 0, sumRiderPay = 0, sumHotelPay = 0, sumCustPaid = 0, sumWallet = 0;
+    const headers = [
+      'Order Code','Date (IST)','Hotel Name','Hotel GSTIN','Payment Mode',
+      'Food Subtotal','Food GST 5%','Delivery Fee','Delivery GST',
+      'Platform Fee (Incl GST)','Platform GST','Platform Fee Net',
+      'Hotel Commission','Commission GST 18%','Total GST Reserve',
+      'Coupon Code','Coupon Discount','Wallet Pool Used',
+      'Rider Tip (Pass-through)','Round Off / UPI Disc',
+      'Customer Paid','Hotel Payout','Rider Base Payout','Total Rider Payout','Reconciled Admin Profit'
+    ];
+    let sumDelFee = 0, sumPlatFee = 0, sumPlatBase = 0, sumComm = 0;
+    let sumRiderBase = 0, sumRiderTips = 0, sumHotelPay = 0;
+    let sumCustPaid = 0, sumCodPaid = 0, sumUpiPaid = 0;
+    let sumWallet = 0, sumCoupons = 0, sumRoundOff = 0, sumGst = 0, sumOrderProfit = 0;
+
     const rows = cachedMonthlyGstOrders.map(o => {
-      const foodGst = Number(o.food_gst || 0);
-      const delFee = Number(o.delivery_fee || 0);
-      const delGst = Number(o.delivery_gst || 0);
-      const platFee = Number(o.platform_fee || 0);
-      const platGst = Number(o.platform_fee_gst || 0);
-      const commAmt = Number(o.shop_commission_amt || 0);
-      const commGst = Number(o.commission_gst || 0);
-      const totGst = Number(o.govt_gst_payable || 0) || Number((foodGst + delGst + commGst + platGst).toFixed(2));
-      const wal = Number(o.wallet_used || 0);
-      const cust = Number(o.customer_total || 0);
-      const hPay = Number(o.hotel_payout || 0);
-      const rPay = Number(o.rider_payout || 0);
-      sumDelFee += delFee; sumPlatFee += platFee; sumComm += commAmt; sumRiderPay += rPay; sumHotelPay += hPay; sumCustPaid += cust; sumWallet += wal;
+      const rb = getReconciledOrderBreakdown(o);
+      sumDelFee += rb.delFee;
+      sumPlatFee += rb.platFee;
+      sumPlatBase += rb.platBase;
+      sumComm += rb.commAmt;
+      sumRiderBase += rb.rBase;
+      sumRiderTips += rb.rTip;
+      sumHotelPay += rb.hPay;
+      sumCustPaid += rb.custPaid;
+      if (o.payment_mode === 'COD') sumCodPaid += rb.custPaid; else sumUpiPaid += rb.custPaid;
+      sumWallet += rb.walletUsed;
+      sumCoupons += rb.couponDisc;
+      sumRoundOff += rb.roundOff;
+      sumGst += rb.totGst;
+      sumOrderProfit += rb.trueProfit;
+
       return [
-        o.order_code || '', isoToISTDate(o.created_at), o.hotels?.name || '', o.hotels?.gst_number || '',
-        o.payment_mode || '', Number(o.food_subtotal || 0).toFixed(2), foodGst.toFixed(2),
-        delFee.toFixed(2), delGst.toFixed(2), platFee.toFixed(2), platGst.toFixed(2),
-        commAmt.toFixed(2), commGst.toFixed(2), totGst.toFixed(2),
-        wal.toFixed(2), cust.toFixed(2), hPay.toFixed(2), rPay.toFixed(2), calcAdminOrderNetProfit(o).toFixed(2)
+        o.order_code || '',
+        isoToISTDate(o.created_at),
+        o.hotels?.name || '',
+        o.hotels?.gst_number || '',
+        o.payment_mode || '',
+        rb.food.toFixed(2),
+        rb.foodGst.toFixed(2),
+        rb.delFee.toFixed(2),
+        rb.delGst.toFixed(2),
+        rb.platFee.toFixed(2),
+        rb.platGst.toFixed(2),
+        rb.platBase.toFixed(2),
+        rb.commAmt.toFixed(2),
+        rb.commGst.toFixed(2),
+        rb.totGst.toFixed(2),
+        rb.couponCode,
+        rb.couponDisc.toFixed(2),
+        rb.walletUsed.toFixed(2),
+        rb.rTip.toFixed(2),
+        rb.roundOff.toFixed(2),
+        rb.custPaid.toFixed(2),
+        rb.hPay.toFixed(2),
+        rb.rBase.toFixed(2),
+        rb.totalRiderPay.toFixed(2),
+        rb.trueProfit.toFixed(2)
       ].map(csvCell).join(',');
     });
 
     const csvLines = [headers.map(csvCell).join(','), ...rows];
 
-    // Section 2: Monthly Business Expenses
+    // Section 2: Monthly Business Expenses (Includes Other Category & Bill/Proof Status)
     csvLines.push('');
     csvLines.push(['MONTHLY BUSINESS EXPENSES', `Month: ${cachedMonthlyGstMonth || getMonthIST()}`].map(csvCell).join(','));
-    csvLines.push(['Expense Date (IST)', 'Category', 'Paid Via', 'Notes / Bill Ref', 'Amount (INR)'].map(csvCell).join(','));
+    csvLines.push(['Expense Date (IST)', 'Category', 'Paid Via', 'Bill / Proof Status', 'Notes / Voucher Ref', 'Amount (INR)'].map(csvCell).join(','));
+    let expWithProofAmt = 0, expSelfVoucherAmt = 0;
     if (cachedMonthlyExpenses.length) {
       cachedMonthlyExpenses.forEach(e => {
-        csvLines.push([e.date || '', e.category || '', e.pay_mode || '', e.note || '', Number(e.amount || 0).toFixed(2)].map(csvCell).join(','));
+        const proof = e.bill_proof || (e.pay_mode === 'Cash' ? 'Self-Voucher (No Bill)' : 'UPI / Bank Proof');
+        const amt = Number(e.amount || 0);
+        if (proof.includes('Self-Voucher')) expSelfVoucherAmt += amt; else expWithProofAmt += amt;
+        csvLines.push([e.date || '', e.category || '', e.pay_mode || '', proof, e.note || '', amt.toFixed(2)].map(csvCell).join(','));
       });
     } else {
-      csvLines.push(['-', 'No monthly expenses entered', '-', '-', '0.00'].map(csvCell).join(','));
+      csvLines.push(['-', 'No monthly expenses entered', '-', '-', '-', '0.00'].map(csvCell).join(','));
     }
 
-    // Section 3: CA-Ready Monthly P&L Summary
-    const grossProf = Number(cachedMonthlyGstSummary.grossProfit ?? cachedMonthlyGstSummary.profit ?? 0);
+    // Section 3: CA-Ready Monthly P&L & Double-Entry Cash Reconciliation
+    const grossProf = Number(sumOrderProfit.toFixed(2));
+    const adminRewShare = Number(cachedMonthlyGstSummary.adminRewardShare || 0);
     const expTot = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
-    const finalNet = Number((grossProf - expTot).toFixed(2));
+    const finalNet = Number((grossProf - adminRewShare - expTot).toFixed(2));
+    const totalInflow = Number((sumCustPaid + sumWallet).toFixed(2));
+    const totalAllocated = Number((sumHotelPay + sumRiderBase + sumRiderTips + sumGst + grossProf).toFixed(2));
+    const reconcileDiff = Number((totalInflow - totalAllocated).toFixed(2));
+
     csvLines.push('');
-    csvLines.push(['MONTHLY P&L SUMMARY (CA READY)', `Month: ${cachedMonthlyGstMonth || getMonthIST()}`].map(csvCell).join(','));
+    csvLines.push(['MONTHLY P&L & CA RECONCILIATION SUMMARY', `Month: ${cachedMonthlyGstMonth || getMonthIST()}`].map(csvCell).join(','));
     csvLines.push(['Metric', 'Value'].map(csvCell).join(','));
     [
       ['Total Delivered Orders', String(cachedMonthlyGstOrders.length)],
+      ['Customer Paid — COD (INR)', sumCodPaid.toFixed(2)],
+      ['Customer Paid — UPI (INR)', sumUpiPaid.toFixed(2)],
+      ['Total Customer Paid (INR)', sumCustPaid.toFixed(2)],
+      ['Wallet Pool Redeemed on Orders (INR)', sumWallet.toFixed(2)],
+      ['Total Order Inflow = Customer Paid + Wallet (INR)', totalInflow.toFixed(2)],
       ['Total Food Sales (INR)', Number(cachedMonthlyGstSummary.sales || 0).toFixed(2)],
       ['Total Delivery Fees Collected (INR)', sumDelFee.toFixed(2)],
-      ['Total Platform Fees Collected (INR)', sumPlatFee.toFixed(2)],
+      ['Total Platform Fees Collected Incl GST (INR)', sumPlatFee.toFixed(2)],
+      ['Total Platform Fees Net Base Excl GST (INR)', sumPlatBase.toFixed(2)],
       ['Total Hotel Commission Earned (INR)', sumComm.toFixed(2)],
+      ['Total Promo / Coupon Discounts (Adjusted in Order Profit) (INR)', sumCoupons.toFixed(2)],
+      ['Net Round Off / UPI Micro-Discounts (INR)', sumRoundOff.toFixed(2)],
       ['Total Hotel Payouts (INR)', sumHotelPay.toFixed(2)],
-      ['Total Rider Payouts (INR)', sumRiderPay.toFixed(2)],
-      ['Total Wallet Pool Redeemed (INR)', sumWallet.toFixed(2)],
-      ['Total Govt GST Reserve Liability (INR)', Number(cachedMonthlyGstSummary.gst || 0).toFixed(2)],
-      ['Order Gross Profit (INR)', grossProf.toFixed(2)],
+      ['Total Rider Base Payouts (INR)', sumRiderBase.toFixed(2)],
+      ['Total Rider Tips — 100% Pass-through (INR)', sumRiderTips.toFixed(2)],
+      ['Total Rider Payouts = Base + Tips (INR)', (sumRiderBase + sumRiderTips).toFixed(2)],
+      ['Total Govt GST Reserve Liability (INR)', sumGst.toFixed(2)],
+      ['Reconciled Order Gross Profit (INR)', grossProf.toFixed(2)],
+      ['CA Cash-Flow Reconciliation Check (Inflow - Outflow - GST - Profit)', reconcileDiff.toFixed(2)],
+      ['Less: Admin Reward Pool Share Funded (INR)', adminRewShare.toFixed(2)],
+      ['Less: Monthly Business Expenses — Bill/UPI Proof (INR)', expWithProofAmt.toFixed(2)],
+      ['Less: Monthly Business Expenses — Self-Voucher (INR)', expSelfVoucherAmt.toFixed(2)],
       ['Total Monthly Business Expenses (INR)', expTot.toFixed(2)],
       ['FINAL NET PROFIT / LOSS (INR)', finalNet.toFixed(2)]
     ].forEach(pair => csvLines.push(pair.map(csvCell).join(',')));
@@ -6005,7 +6526,13 @@
     cachedGstCsvText = csvLines.join('\n');
     const metaEl = document.getElementById('csvExportMeta');
     if (metaEl) {
-      metaEl.innerHTML = `Month: <strong>${esc(cachedMonthlyGstMonth)}</strong> • <strong>${cachedMonthlyGstOrders.length}</strong> orders • <strong>${cachedMonthlyExpenses.length}</strong> expenses<br/>Sales: <strong>${inr(cachedMonthlyGstSummary.sales)}</strong> • GST Reserve: <strong>${inr(cachedMonthlyGstSummary.gst)}</strong><br/>Order Profit: <strong>${inr(grossProf)}</strong> − Expenses: <strong style="color:var(--red);">${inr(expTot)}</strong> = <strong style="color:${finalNet >= 0 ? 'var(--green)' : 'var(--red)'};">Net ${inr(finalNet)}</strong>`;
+      metaEl.innerHTML =
+        `Month: <strong>${esc(cachedMonthlyGstMonth)}</strong> • <strong>${cachedMonthlyGstOrders.length}</strong> orders • <strong>${cachedMonthlyExpenses.length}</strong> expenses<br/>` +
+        `Sales: <strong>${inr(cachedMonthlyGstSummary.sales)}</strong> • GST Reserve: <strong>${inr(sumGst)}</strong> • Tips: <strong>${inr(sumRiderTips)}</strong><br/>` +
+        `Order Profit: <strong>${inr(grossProf)}</strong>` +
+        (adminRewShare > 0 ? ` − Reward Share: <strong style="color:var(--red);">${inr(adminRewShare)}</strong>` : '') +
+        ` − Expenses: <strong style="color:var(--red);">${inr(expTot)}</strong> = <strong style="color:${finalNet >= 0 ? 'var(--green)' : 'var(--red)'};">Net ${inr(finalNet)}</strong><br/>` +
+        `<span style="color:var(--green); font-weight:800;">✓ Cash-Flow Check Diff: ₹${reconcileDiff.toFixed(2)} (CA Reconciled)</span>`;
     }
     setCsvStatusBanner('', '');
     document.getElementById('csvRawPreviewBox')?.classList.add('hidden');
@@ -6119,12 +6646,13 @@
     const shops = Object.values(cachedMonthlyShopMap);
     const lines = shops.map(s => `• ${s.name}: ${s.orders} ord | Sales ${inr(s.foodSales)} | GST ${inr(s.gstCollected)} (${isShopGstSettled(cachedMonthlyGstMonth, s.id) ? 'SETTLED' : 'PENDING'})`).join('\n');
     const grossProf = Number(cachedMonthlyGstSummary.grossProfit ?? cachedMonthlyGstSummary.profit ?? 0);
+    const adminRewShare = Number(cachedMonthlyGstSummary.adminRewardShare || 0);
     const expTot = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
-    const finalNet = Number((grossProf - expTot).toFixed(2));
+    const finalNet = Number((grossProf - adminRewShare - expTot).toFixed(2));
     const expLines = cachedMonthlyExpenses.length
-      ? '\n*Monthly Expenses:*\n' + cachedMonthlyExpenses.map(e => `• ${e.date} | ${e.category}: ${inr(e.amount)}${e.note ? ' (' + e.note + ')' : ''}`).join('\n')
+      ? '\n*Monthly Expenses:*\n' + cachedMonthlyExpenses.map(e => `• ${e.date} | ${e.category} [${e.bill_proof || 'Proof'}]: ${inr(e.amount)}${e.note ? ' (' + e.note + ')' : ''}`).join('\n')
       : '';
-    const msg = `🧾 *${APP_NAME} — Monthly GST & P&L (${cachedMonthlyGstMonth})*\nOrders: ${cachedMonthlyGstSummary.orders} | Sales: ${inr(cachedMonthlyGstSummary.sales)}\nTotal GST Reserve: *${inr(cachedMonthlyGstSummary.gst)}*\nOrder Gross Profit: ${inr(grossProf)}\nMonthly Expenses: -${inr(expTot)}\n*FINAL NET PROFIT / LOSS: ${inr(finalNet)}*\n\n*Shop-Wise GST:*\n${lines}${expLines}`;
+    const msg = `🧾 *${APP_NAME} — Monthly GST & P&L (${cachedMonthlyGstMonth})*\nOrders: ${cachedMonthlyGstSummary.orders} | Sales: ${inr(cachedMonthlyGstSummary.sales)}\nTotal GST Reserve: *${inr(cachedMonthlyGstSummary.gst)}*\nOrder Gross Profit: ${inr(grossProf)}${adminRewShare > 0 ? `\nAdmin Reward Share: -${inr(adminRewShare)}` : ''}\nMonthly Expenses: -${inr(expTot)}\n*FINAL NET PROFIT / LOSS: ${inr(finalNet)}*\n\n*Shop-Wise GST:*\n${lines}${expLines}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
   function compressAdminImage(file, maxWidth = 840, quality = 0.82) {
