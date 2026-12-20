@@ -803,7 +803,70 @@
           <div class="kpi"><div class="lbl">Month Orders</div><div class="val" id="mGstOrders">0</div></div>
           <div class="kpi"><div class="lbl">Month Sales</div><div class="val blue" id="mGstSales">₹0</div></div>
           <div class="kpi"><div class="lbl">Total GST Reserve</div><div class="val orange" id="mGstTotal">₹0</div></div>
-          <div class="kpi"><div class="lbl">Month Profit / Loss</div><div class="val green" id="mGstProfit">₹0</div></div>
+          <div class="kpi"><div class="lbl">Order Gross Profit</div><div class="val" id="mGstGrossProfit">₹0</div></div>
+          <div class="kpi"><div class="lbl">Monthly Expenses</div><div class="val red" id="mGstExpenses">₹0</div></div>
+          <div class="kpi"><div class="lbl">Final Net Profit / Loss</div><div class="val green" id="mGstProfit">₹0</div></div>
+        </div>
+
+        <!-- MONTHLY BUSINESS EXPENSES MANAGER (CLOUD SYNCED + AUTO-DEDUCTED FROM NET PROFIT + IN CSV) -->
+        <div class="card" id="monthlyExpensesCard" style="border:1.5px solid #fecaca; background:#fffafa;">
+          <div class="card-hdr" style="margin-bottom:8px;">
+            <div>
+              <h4 style="font-size:14px; font-weight:900; color:#991b1b;">💸 Monthly Business Expenses</h4>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="mExpSummarySub">Add rider insurance, OTP, server, marketing &amp; other monthly costs</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="badge b-red" id="mExpTotalBadge" style="font-size:11.5px;">₹0</span>
+              <button type="button" class="btn btn-primary btn-sm" id="mExpToggleBtn" onclick="toggleMonthlyExpenseForm()">+ Add Expense</button>
+            </div>
+          </div>
+
+          <div id="monthlyExpenseFormBox" class="hidden" style="background:#ffffff; border:1px solid #fed7aa; border-radius:12px; padding:11px; margin-bottom:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Date (IST) *</label>
+                <input type="date" id="mExpDate" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Amount (₹) *</label>
+                <input type="number" id="mExpAmount" min="1" step="0.01" placeholder="e.g. 600" />
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Category *</label>
+                <select id="mExpCategory">
+                  <option value="Rider Insurance">🛡️ Rider Insurance</option>
+                  <option value="OTP / SMS / Call Recharge">📞 OTP / SMS / Call Recharge</option>
+                  <option value="Server / Domain / VPS">🖥️ Server / Domain / VPS</option>
+                  <option value="Marketing / Flyers / Ads">📢 Marketing / Flyers / Ads</option>
+                  <option value="Packaging / Bags / Gear">📦 Packaging / Bags / Gear</option>
+                  <option value="Free Rides / Promo Cost">🎁 Free Rides / Promo Cost</option>
+                  <option value="CA / GST / Legal Fees">🧾 CA / GST / Legal Fees</option>
+                  <option value="Office / Misc Expense">💼 Office / Misc Expense</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Paid Via</label>
+                <select id="mExpPayMode">
+                  <option value="UPI / Bank">📲 UPI / Bank</option>
+                  <option value="Current Account">🏦 Current Account</option>
+                  <option value="Cash">💵 Cash</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-top:8px; margin-bottom:9px;">
+              <label>Notes / Bill Ref (Optional)</label>
+              <input type="text" id="mExpNote" maxlength="120" placeholder="e.g. Chandu 1-Yr PA Policy / 2Factor OTP topup..." />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-green btn-sm" id="mExpSaveBtn" style="flex:1;" onclick="saveMonthlyExpense()">Save Expense ✓</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleMonthlyExpenseForm(false)">Cancel</button>
+            </div>
+          </div>
+
+          <div id="mExpCatPills" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
+          <div id="monthlyExpensesList"></div>
         </div>
         <div id="monthlyGstSubmitCard" class="card hidden" style="border:1.5px solid #fdba74; background:#fffaf5; padding:12px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -2018,17 +2081,22 @@
 
 <!-- CSV EXPORT MODAL -->
 <div id="csvExportModal" class="modal-bg hidden" style="z-index:142;" onclick="if(event.target===this) closeCsvExportModal()">
-  <div class="modal-card" style="max-width:440px;">
+  <div class="modal-card" style="max-width:460px;">
     <div class="card-hdr">
-      <h4>📊 Monthly GST CSV Ready</h4>
+      <h4>📊 Monthly GST &amp; Expenses CSV Ready</h4>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeCsvExportModal()">✕</button>
     </div>
-    <p id="csvExportMeta" style="font-size:12.5px; color:#374151; margin-bottom:12px; line-height:1.45;"></p>
+    <p id="csvExportMeta" style="font-size:12.5px; color:#374151; margin-bottom:10px; line-height:1.5;"></p>
+    <div id="csvDownloadStatusBox" class="hidden" style="font-size:11.5px; font-weight:700; padding:9px 11px; border-radius:10px; margin-bottom:10px; line-height:1.45;"></div>
     <div style="display:grid; gap:8px;">
-      <button type="button" class="btn btn-green btn-block" id="csvShareBtn" onclick="shareMonthlyGstCsv()">📤 Share CSV File</button>
-      <button type="button" class="btn btn-primary btn-block" onclick="downloadMonthlyGstCsvDirect()">⬇️ Download CSV</button>
-      <button type="button" class="btn btn-outline btn-block" onclick="copyMonthlyGstCsv()">📋 Copy CSV Data</button>
-      <button type="button" class="btn btn-dark btn-block" onclick="whatsappMonthlyGstSummary()">📲 Send Summary on WhatsApp</button>
+      <button type="button" class="btn btn-primary btn-block" id="csvDirectDlBtn" onclick="downloadMonthlyGstCsvDirect()">⬇️ Save CSV to Phone Storage (Downloads)</button>
+      <button type="button" class="btn btn-green btn-block" id="csvShareBtn" onclick="shareMonthlyGstCsv()">📤 Share CSV File (WhatsApp / Drive / Files)</button>
+      <button type="button" class="btn btn-outline btn-block" onclick="copyMonthlyGstCsv()">📋 Copy Full CSV Data</button>
+      <button type="button" class="btn btn-dark btn-block" onclick="whatsappMonthlyGstSummary()">📲 Send Monthly P&amp;L Summary on WhatsApp</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="toggleCsvRawPreview()" style="justify-self:center; font-size:11.5px;">👁️ Preview Raw CSV</button>
+    </div>
+    <div id="csvRawPreviewBox" class="hidden" style="margin-top:10px;">
+      <textarea id="csvRawPreviewArea" rows="6" readonly style="font-family:monospace; font-size:10.5px; background:#f8fafc; white-space:pre; overflow-x:auto;"></textarea>
     </div>
   </div>
 </div>
@@ -2135,6 +2203,7 @@
   const LS_DAY_CLOSE = 'mvv_admin_day_close_v1';
   const LS_HOTEL_GST_NOS = 'mvv_admin_hotel_gst_nos_v1';
   const LS_GST_SETTLED = 'mvv_admin_gst_settled_v1';
+  const LS_MONTHLY_EXPENSES = 'mvv_admin_monthly_expenses_v1';
   const LS_HOTEL_LOYALTY = 'mvv_admin_hotel_loyalty_v1';
 
   function loadJsonLS(key, fallback) {
@@ -3365,17 +3434,241 @@
         sh.gstCollected = Number((sh.gstCollected + gst).toFixed(2));
       }
     });
-    document.getElementById('mGstOrders').textContent = orders.length;
-    document.getElementById('mGstSales').textContent = inr(totalSales);
-    document.getElementById('mGstTotal').textContent = inr(totalGst);
-    const profEl = document.getElementById('mGstProfit');
-    profEl.textContent = inr(totalProfit);
-    profEl.className = 'val ' + (totalProfit >= 0 ? 'green' : 'red');
     cachedMonthlyGstMonth = monthStr;
     cachedMonthlyGstOrders = orders;
     cachedMonthlyShopMap = shopMap;
-    cachedMonthlyGstSummary = { orders: orders.length, sales: totalSales, gst: totalGst, profit: totalProfit };
+    cachedMonthlyGstSummary = { orders: orders.length, sales: totalSales, gst: totalGst, grossProfit: totalProfit, expenses: 0, profit: totalProfit };
+    await loadMonthlyExpenses(monthStr);
+    recalcMonthlyProfitKpis();
     renderMonthlyGstCards();
+  }
+
+  // ===== MONTHLY BUSINESS EXPENSES (CLOUD SYNCED VIA admin_audit_logs + LOCAL FALLBACK) =====
+  let cachedMonthlyExpenses = [];
+
+  function getLocalExpensesMap() {
+    const m = loadJsonLS(LS_MONTHLY_EXPENSES, {});
+    return (m && typeof m === 'object') ? m : {};
+  }
+
+  function saveLocalExpensesForMonth(monthStr, list) {
+    const m = getLocalExpensesMap();
+    m[monthStr] = list;
+    saveJsonLS(LS_MONTHLY_EXPENSES, m);
+  }
+
+  async function loadMonthlyExpenses(monthStr) {
+    const targetMonth = monthStr || cachedMonthlyGstMonth || document.getElementById('gstMonth')?.value || getMonthIST();
+    const expMap = {};
+    const deletedIds = new Set();
+
+    // 1) Load local cache first
+    const localList = Array.isArray(getLocalExpensesMap()[targetMonth]) ? getLocalExpensesMap()[targetMonth] : [];
+    localList.forEach(e => { if (e && e.id) expMap[e.id] = e; });
+
+    // 2) Sync from Supabase cloud (admin_audit_logs entity_type='MONTHLY_EXPENSE')
+    try {
+      const { data, error } = await db
+        .from('admin_audit_logs')
+        .select('id, action, entity_id, details, created_at, admin_email')
+        .eq('entity_type', 'MONTHLY_EXPENSE')
+        .eq('entity_id', targetMonth)
+        .order('created_at', { ascending: true })
+        .limit(500);
+      if (!error && Array.isArray(data)) {
+        data.forEach(row => {
+          const det = row.details || {};
+          const eid = String(det.exp_id || row.id);
+          if (row.action === 'MONTHLY_EXPENSE_DELETE') {
+            deletedIds.add(eid);
+            delete expMap[eid];
+          } else if (row.action === 'MONTHLY_EXPENSE_ADD' && !deletedIds.has(eid)) {
+            expMap[eid] = {
+              id: eid,
+              month: targetMonth,
+              date: det.date || isoToISTDate(row.created_at),
+              category: det.category || 'Office / Misc Expense',
+              amount: Number(det.amount || 0),
+              pay_mode: det.pay_mode || 'UPI / Bank',
+              note: det.note || '',
+              created_at: row.created_at,
+              by: row.admin_email || ''
+            };
+          }
+        });
+      }
+    } catch (_) {}
+
+    cachedMonthlyExpenses = Object.values(expMap)
+      .filter(e => Number(e.amount || 0) > 0 && !deletedIds.has(e.id))
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    saveLocalExpensesForMonth(targetMonth, cachedMonthlyExpenses);
+
+    // Pre-fill date input neatly for selected month
+    const dInp = document.getElementById('mExpDate');
+    if (dInp && (!dInp.value || !dInp.value.startsWith(targetMonth))) {
+      const today = getTodayIST();
+      dInp.value = today.startsWith(targetMonth) ? today : `${targetMonth}-01`;
+    }
+    renderMonthlyExpensesUI();
+    return cachedMonthlyExpenses;
+  }
+
+  function recalcMonthlyProfitKpis() {
+    const gross = Number(cachedMonthlyGstSummary.grossProfit ?? cachedMonthlyGstSummary.profit ?? 0);
+    const expTotal = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
+    const finalNet = Number((gross - expTotal).toFixed(2));
+    cachedMonthlyGstSummary.expenses = expTotal;
+    cachedMonthlyGstSummary.profit = finalNet;
+
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT('mGstOrders', cachedMonthlyGstSummary.orders || 0);
+    setT('mGstSales', inr(cachedMonthlyGstSummary.sales || 0));
+    setT('mGstTotal', inr(cachedMonthlyGstSummary.gst || 0));
+
+    const grossEl = document.getElementById('mGstGrossProfit');
+    if (grossEl) {
+      grossEl.textContent = inr(gross);
+      grossEl.className = 'val ' + (gross >= 0 ? 'green' : 'red');
+    }
+    setT('mGstExpenses', inr(expTotal));
+    const profEl = document.getElementById('mGstProfit');
+    if (profEl) {
+      profEl.textContent = inr(finalNet);
+      profEl.className = 'val ' + (finalNet >= 0 ? 'green' : 'red');
+    }
+  }
+
+  function toggleMonthlyExpenseForm(forceState = null) {
+    const box = document.getElementById('monthlyExpenseFormBox');
+    if (!box) return;
+    const shouldShow = forceState !== null ? forceState : box.classList.contains('hidden');
+    if (shouldShow) {
+      const targetMonth = cachedMonthlyGstMonth || document.getElementById('gstMonth')?.value || getMonthIST();
+      const dInp = document.getElementById('mExpDate');
+      if (dInp && (!dInp.value || !dInp.value.startsWith(targetMonth))) {
+        const today = getTodayIST();
+        dInp.value = today.startsWith(targetMonth) ? today : `${targetMonth}-01`;
+      }
+      box.classList.remove('hidden');
+      setTimeout(() => document.getElementById('mExpAmount')?.focus(), 60);
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  async function saveMonthlyExpense() {
+    if (!(await requireAdminSession())) return;
+    const selectedMonth = cachedMonthlyGstMonth || document.getElementById('gstMonth')?.value || getMonthIST();
+    const dateVal = (document.getElementById('mExpDate')?.value || getTodayIST()).trim();
+    const expMonth = /^\d{4}-\d{2}/.test(dateVal) ? dateVal.slice(0, 7) : selectedMonth;
+    const category = document.getElementById('mExpCategory')?.value || 'Office / Misc Expense';
+    const payMode = document.getElementById('mExpPayMode')?.value || 'UPI / Bank';
+    const amount = Number(Number(document.getElementById('mExpAmount')?.value || 0).toFixed(2));
+    const note = (document.getElementById('mExpNote')?.value || '').trim().slice(0, 120);
+
+    if (!Number.isFinite(amount) || amount <= 0) return toast('Enter valid expense amount (> ₹0)');
+
+    const btn = document.getElementById('mExpSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+    const expId = 'EXP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const entry = {
+      id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note,
+      created_at: new Date().toISOString()
+    };
+
+    try {
+      await logAdminAction('MONTHLY_EXPENSE_ADD', 'MONTHLY_EXPENSE', expMonth, {
+        exp_id: expId, month: expMonth, date: dateVal, category, amount, pay_mode: payMode, note
+      });
+    } catch (_) {}
+
+    if (expMonth === selectedMonth) {
+      cachedMonthlyExpenses.unshift(entry);
+      saveLocalExpensesForMonth(selectedMonth, cachedMonthlyExpenses);
+    } else {
+      const otherList = Array.isArray(getLocalExpensesMap()[expMonth]) ? getLocalExpensesMap()[expMonth] : [];
+      otherList.unshift(entry);
+      saveLocalExpensesForMonth(expMonth, otherList);
+    }
+
+    if (document.getElementById('mExpAmount')) document.getElementById('mExpAmount').value = '';
+    if (document.getElementById('mExpNote')) document.getElementById('mExpNote').value = '';
+    if (btn) { btn.disabled = false; btn.textContent = 'Save Expense ✓'; }
+    toggleMonthlyExpenseForm(false);
+    renderMonthlyExpensesUI();
+    recalcMonthlyProfitKpis();
+    toast(expMonth === selectedMonth
+      ? `✅ Expense ${inr(amount)} saved & synced!`
+      : `✅ Saved under ${expMonth} (${inr(amount)})!`);
+  }
+
+  async function deleteMonthlyExpense(expId) {
+    if (!(await requireAdminSession())) return;
+    const item = cachedMonthlyExpenses.find(e => e.id === expId);
+    if (!item) return;
+    const ok = await showAdminConfirm(`Delete expense "${item.category}" (${inr(item.amount)})?`, 'Delete Expense', 'Delete', 'btn-red');
+    if (!ok) return;
+    const monthStr = item.month || cachedMonthlyGstMonth || getMonthIST();
+    try {
+      await logAdminAction('MONTHLY_EXPENSE_DELETE', 'MONTHLY_EXPENSE', monthStr, { exp_id: expId, category: item.category, amount: item.amount });
+    } catch (_) {}
+    cachedMonthlyExpenses = cachedMonthlyExpenses.filter(e => e.id !== expId);
+    saveLocalExpensesForMonth(monthStr, cachedMonthlyExpenses);
+    renderMonthlyExpensesUI();
+    recalcMonthlyProfitKpis();
+    toast('Expense deleted ✓');
+  }
+
+  function renderMonthlyExpensesUI() {
+    const listEl = document.getElementById('monthlyExpensesList');
+    const pillsEl = document.getElementById('mExpCatPills');
+    const bdgEl = document.getElementById('mExpTotalBadge');
+    const subEl = document.getElementById('mExpSummarySub');
+    if (!listEl) return;
+
+    const total = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
+    if (bdgEl) bdgEl.textContent = inr(total);
+    if (subEl) {
+      subEl.textContent = cachedMonthlyExpenses.length
+        ? `${cachedMonthlyExpenses.length} expense${cachedMonthlyExpenses.length > 1 ? 's' : ''} logged for ${cachedMonthlyGstMonth || getMonthIST()} • Auto-deducted from Net Profit`
+        : `No monthly expenses entered for ${cachedMonthlyGstMonth || getMonthIST()} yet`;
+    }
+
+    if (pillsEl) {
+      if (!cachedMonthlyExpenses.length) {
+        pillsEl.innerHTML = '';
+      } else {
+        const byCat = {};
+        cachedMonthlyExpenses.forEach(e => { byCat[e.category] = Number(((byCat[e.category] || 0) + Number(e.amount || 0)).toFixed(2)); });
+        pillsEl.innerHTML = Object.entries(byCat)
+          .sort((a, b) => b[1] - a[1])
+          .map(([cat, amt]) => `<span class="badge b-orange" style="font-size:10.5px;">${esc(cat)}: ${inr(amt)}</span>`)
+          .join('');
+      }
+    }
+
+    if (!cachedMonthlyExpenses.length) {
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:8px 4px;">Tap <strong>+ Add Expense</strong> to log Rider Insurance, OTP recharge, VPS, Marketing, etc.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = cachedMonthlyExpenses.map(e => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:#fff; border:1px solid #fee2e2; border-radius:10px; margin-bottom:6px;">
+        <div style="min-width:0; flex:1;">
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <strong style="font-size:12.5px; color:var(--dark);">${esc(e.category)}</strong>
+            <span class="badge b-gray" style="font-size:10px;">${esc(e.date)}</span>
+            <span class="badge b-blue" style="font-size:10px;">${esc(e.pay_mode || 'UPI / Bank')}</span>
+          </div>
+          ${e.note ? `<div style="font-size:11.5px; color:#475569; margin-top:2px;">${esc(e.note)}</div>` : ''}
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+          <strong style="font-size:13.5px; color:var(--red);">-${inr(e.amount)}</strong>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; font-size:11px; color:var(--red); border-color:#fecaca;" onclick="deleteMonthlyExpense('${escJs(e.id)}')">🗑️</button>
+        </div>
+      </div>`).join('');
   }
 
   // 3. CUSTOMERS TAB
@@ -4692,13 +4985,46 @@
     });
   }
 
+  function getAdminAndroidBridge() {
+    const candidates = [window.AndroidDownloader, window.Android, window.AndroidInterface, window.MVVAndroid, window.WebViewBridge];
+    for (const b of candidates) {
+      if (b && (typeof b.saveBase64File === 'function' || typeof b.downloadBase64File === 'function' || typeof b.saveFile === 'function' || typeof b.downloadCsv === 'function')) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function utf8ToBase64Admin(str) {
+    try {
+      const bytes = new TextEncoder().encode(String(str || ''));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    } catch (_) {
+      return btoa(unescape(encodeURIComponent(String(str || ''))));
+    }
+  }
+
   async function saveBlobViaAndroidBridgeAdmin(blob, filename, mimeType) {
     try {
-      const b = window.AndroidDownloader || window.Android || window.AndroidInterface;
-      if (b && typeof b.saveBase64File === 'function') {
-        const d = await blobToDataUrlAdmin(blob);
-        const b64 = String(d).split(',')[1] || '';
-        if (b64) { b.saveBase64File(b64, filename, mimeType || blob.type || 'application/octet-stream'); return true; }
+      const b = getAdminAndroidBridge();
+      if (!b) return false;
+      const mime = mimeType || blob.type || 'application/octet-stream';
+      const d = await blobToDataUrlAdmin(blob);
+      const b64 = String(d).split(',')[1] || '';
+      if (!b64) return false;
+      if (typeof b.saveBase64File === 'function') {
+        b.saveBase64File(b64, filename, mime);
+        return true;
+      }
+      if (typeof b.downloadBase64File === 'function') {
+        b.downloadBase64File(b64, filename, mime);
+        return true;
+      }
+      if (typeof b.saveFile === 'function') {
+        b.saveFile(b64, filename, mime);
+        return true;
       }
     } catch (_) {}
     return false;
@@ -5409,29 +5735,101 @@
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
+  function setCsvStatusBanner(type, htmlMsg) {
+    const box = document.getElementById('csvDownloadStatusBox');
+    if (!box) return;
+    if (!htmlMsg) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    if (type === 'ok') {
+      box.style.background = '#f0fdf4'; box.style.border = '1.5px solid #86efac'; box.style.color = '#166534';
+    } else {
+      box.style.background = '#fffbeb'; box.style.border = '1.5px solid #fcd34d'; box.style.color = '#92400e';
+    }
+    box.innerHTML = htmlMsg;
+  }
+
+  function toggleCsvRawPreview() {
+    const box = document.getElementById('csvRawPreviewBox');
+    const area = document.getElementById('csvRawPreviewArea');
+    if (!box) return;
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden') && area) {
+      area.value = cachedGstCsvText || '';
+    }
+  }
+
   function exportMonthlyGstCsv() {
-    if (!cachedMonthlyGstOrders.length) return toast('No delivered orders loaded for this month');
-    const headers = ['Order Code','Date (IST)','Hotel Name','Hotel GSTIN','Payment Mode','Food Subtotal','Food GST 5%','Delivery Fee','Delivery GST','Platform Fee','Platform GST','Hotel Commission','Commission GST 18%','Total GST Reserve','Wallet Pool Used','Customer Paid','Hotel Payout','Rider Payout','Admin Net Profit'];
+    if (!cachedMonthlyGstOrders.length && !cachedMonthlyExpenses.length) {
+      return toast('No delivered orders or expenses loaded for this month');
+    }
+    const headers = ['Order Code','Date (IST)','Hotel Name','Hotel GSTIN','Payment Mode','Food Subtotal','Food GST 5%','Delivery Fee','Delivery GST','Platform Fee','Platform GST','Hotel Commission','Commission GST 18%','Total GST Reserve','Wallet Pool Used','Customer Paid','Hotel Payout','Rider Payout','Admin Order Profit'];
+    let sumDelFee = 0, sumPlatFee = 0, sumComm = 0, sumRiderPay = 0, sumHotelPay = 0, sumCustPaid = 0, sumWallet = 0;
     const rows = cachedMonthlyGstOrders.map(o => {
       const foodGst = Number(o.food_gst || 0);
+      const delFee = Number(o.delivery_fee || 0);
       const delGst = Number(o.delivery_gst || 0);
-      const commGst = Number(o.commission_gst || 0);
+      const platFee = Number(o.platform_fee || 0);
       const platGst = Number(o.platform_fee_gst || 0);
+      const commAmt = Number(o.shop_commission_amt || 0);
+      const commGst = Number(o.commission_gst || 0);
       const totGst = Number(o.govt_gst_payable || 0) || Number((foodGst + delGst + commGst + platGst).toFixed(2));
+      const wal = Number(o.wallet_used || 0);
+      const cust = Number(o.customer_total || 0);
+      const hPay = Number(o.hotel_payout || 0);
+      const rPay = Number(o.rider_payout || 0);
+      sumDelFee += delFee; sumPlatFee += platFee; sumComm += commAmt; sumRiderPay += rPay; sumHotelPay += hPay; sumCustPaid += cust; sumWallet += wal;
       return [
         o.order_code || '', isoToISTDate(o.created_at), o.hotels?.name || '', o.hotels?.gst_number || '',
         o.payment_mode || '', Number(o.food_subtotal || 0).toFixed(2), foodGst.toFixed(2),
-        Number(o.delivery_fee || 0).toFixed(2), delGst.toFixed(2), Number(o.platform_fee || 0).toFixed(2), platGst.toFixed(2),
-        Number(o.shop_commission_amt || 0).toFixed(2), commGst.toFixed(2), totGst.toFixed(2),
-        Number(o.wallet_used || 0).toFixed(2), Number(o.customer_total || 0).toFixed(2),
-        Number(o.hotel_payout || 0).toFixed(2), Number(o.rider_payout || 0).toFixed(2), calcAdminOrderNetProfit(o).toFixed(2)
+        delFee.toFixed(2), delGst.toFixed(2), platFee.toFixed(2), platGst.toFixed(2),
+        commAmt.toFixed(2), commGst.toFixed(2), totGst.toFixed(2),
+        wal.toFixed(2), cust.toFixed(2), hPay.toFixed(2), rPay.toFixed(2), calcAdminOrderNetProfit(o).toFixed(2)
       ].map(csvCell).join(',');
     });
-    cachedGstCsvText = [headers.map(csvCell).join(','), ...rows].join('\n');
+
+    const csvLines = [headers.map(csvCell).join(','), ...rows];
+
+    // Section 2: Monthly Business Expenses
+    csvLines.push('');
+    csvLines.push(['MONTHLY BUSINESS EXPENSES', `Month: ${cachedMonthlyGstMonth || getMonthIST()}`].map(csvCell).join(','));
+    csvLines.push(['Expense Date (IST)', 'Category', 'Paid Via', 'Notes / Bill Ref', 'Amount (INR)'].map(csvCell).join(','));
+    if (cachedMonthlyExpenses.length) {
+      cachedMonthlyExpenses.forEach(e => {
+        csvLines.push([e.date || '', e.category || '', e.pay_mode || '', e.note || '', Number(e.amount || 0).toFixed(2)].map(csvCell).join(','));
+      });
+    } else {
+      csvLines.push(['-', 'No monthly expenses entered', '-', '-', '0.00'].map(csvCell).join(','));
+    }
+
+    // Section 3: CA-Ready Monthly P&L Summary
+    const grossProf = Number(cachedMonthlyGstSummary.grossProfit ?? cachedMonthlyGstSummary.profit ?? 0);
+    const expTot = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
+    const finalNet = Number((grossProf - expTot).toFixed(2));
+    csvLines.push('');
+    csvLines.push(['MONTHLY P&L SUMMARY (CA READY)', `Month: ${cachedMonthlyGstMonth || getMonthIST()}`].map(csvCell).join(','));
+    csvLines.push(['Metric', 'Value'].map(csvCell).join(','));
+    [
+      ['Total Delivered Orders', String(cachedMonthlyGstOrders.length)],
+      ['Total Food Sales (INR)', Number(cachedMonthlyGstSummary.sales || 0).toFixed(2)],
+      ['Total Delivery Fees Collected (INR)', sumDelFee.toFixed(2)],
+      ['Total Platform Fees Collected (INR)', sumPlatFee.toFixed(2)],
+      ['Total Hotel Commission Earned (INR)', sumComm.toFixed(2)],
+      ['Total Hotel Payouts (INR)', sumHotelPay.toFixed(2)],
+      ['Total Rider Payouts (INR)', sumRiderPay.toFixed(2)],
+      ['Total Wallet Pool Redeemed (INR)', sumWallet.toFixed(2)],
+      ['Total Govt GST Reserve Liability (INR)', Number(cachedMonthlyGstSummary.gst || 0).toFixed(2)],
+      ['Order Gross Profit (INR)', grossProf.toFixed(2)],
+      ['Total Monthly Business Expenses (INR)', expTot.toFixed(2)],
+      ['FINAL NET PROFIT / LOSS (INR)', finalNet.toFixed(2)]
+    ].forEach(pair => csvLines.push(pair.map(csvCell).join(',')));
+
+    cachedGstCsvText = csvLines.join('\n');
     const metaEl = document.getElementById('csvExportMeta');
     if (metaEl) {
-      metaEl.innerHTML = `Month: <strong>${esc(cachedMonthlyGstMonth)}</strong> • <strong>${cachedMonthlyGstOrders.length}</strong> delivered orders<br/>Sales: <strong>${inr(cachedMonthlyGstSummary.sales)}</strong> • Total GST Reserve: <strong>${inr(cachedMonthlyGstSummary.gst)}</strong>`;
+      metaEl.innerHTML = `Month: <strong>${esc(cachedMonthlyGstMonth)}</strong> • <strong>${cachedMonthlyGstOrders.length}</strong> orders • <strong>${cachedMonthlyExpenses.length}</strong> expenses<br/>Sales: <strong>${inr(cachedMonthlyGstSummary.sales)}</strong> • GST Reserve: <strong>${inr(cachedMonthlyGstSummary.gst)}</strong><br/>Order Profit: <strong>${inr(grossProf)}</strong> − Expenses: <strong style="color:var(--red);">${inr(expTot)}</strong> = <strong style="color:${finalNet >= 0 ? 'var(--green)' : 'var(--red)'};">Net ${inr(finalNet)}</strong>`;
     }
+    setCsvStatusBanner('', '');
+    document.getElementById('csvRawPreviewBox')?.classList.add('hidden');
     document.getElementById('csvExportModal')?.classList.remove('hidden');
   }
 
@@ -5439,39 +5837,115 @@
 
   async function shareMonthlyGstCsv() {
     if (!cachedGstCsvText) return;
-    const fname = `MVV_GST_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
+    const fname = `MVV_GST_PnL_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
+    const csvWithBom = '\uFEFF' + cachedGstCsvText;
     try {
-      const file = new File([cachedGstCsvText], fname, { type: 'text/csv' });
+      const file = new File([csvWithBom], fname, { type: 'text/csv;charset=utf-8' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: fname });
+        await navigator.share({ files: [file], title: fname, text: `Mana Voori Vantalu Monthly GST & P&L (${cachedMonthlyGstMonth})` });
+        setCsvStatusBanner('ok', `✅ CSV shared / saved via Share Sheet: <strong>${esc(fname)}</strong>`);
         return toast('CSV shared ✓');
       }
+    } catch (shErr) {
+      if (shErr?.name === 'AbortError') return;
+    }
+    await downloadMonthlyGstCsvDirect();
+  }
+
+  async function downloadMonthlyGstCsvDirect() {
+    if (!cachedGstCsvText) return;
+    const fname = `MVV_GST_PnL_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
+    const csvWithBom = '\uFEFF' + cachedGstCsvText;
+    const blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8' });
+
+    // Layer 1: Native Android APK Bridge (saves directly to Phone Storage -> Downloads!)
+    if (await saveBlobViaAndroidBridgeAdmin(blob, fname, 'text/csv')) {
+      setCsvStatusBanner('ok', `✅ Saved directly to Phone Storage → <strong>Downloads/${esc(fname)}</strong>`);
+      return toast(`Saved to Downloads: ${fname} ✓`);
+    }
+
+    const ua = navigator.userAgent || '';
+    const isAndroidWebView = /Android/i.test(ua) && (/; wv\)|\bwv\b/i.test(ua) || !/Chrome\//i.test(ua));
+
+    // Layer 2: Inside Android WebView without native bridge -> try Web Share (File) first so user can Save to Files/Drive!
+    if (isAndroidWebView) {
+      try {
+        const csvFile = new File([csvWithBom], fname, { type: 'text/csv' });
+        if (navigator.canShare && navigator.canShare({ files: [csvFile] })) {
+          await navigator.share({ files: [csvFile], title: fname });
+          setCsvStatusBanner('ok', `✅ Opened Android Save/Share sheet for <strong>${esc(fname)}</strong>`);
+          return toast('Choose Save to Files / Drive / WhatsApp ✓');
+        }
+      } catch (e) {
+        if (e?.name === 'AbortError') return;
+      }
+      // Try base64 Data-URI download (supported by Android WebView DownloadListeners where blob: URLs fail!)
+      try {
+        const b64 = utf8ToBase64Admin(csvWithBom);
+        const dataUrl = 'data:text/csv;charset=utf-8;base64,' + b64;
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 500);
+        setCsvStatusBanner('warn', `📲 CSV sent to Android download handler (<strong>${esc(fname)}</strong>).<br/>Downloads folder lo kanipinchakapothe: <strong>📋 Copy Full CSV Data</strong> nokki paste cheyandi, leda Admin URL ni Chrome browser lo open chesi Download cheyyandi.`);
+        return toast(`Download triggered: ${fname}`);
+      } catch (_) {}
+    }
+
+    // Layer 3: Standard Chrome / Kiwi / Desktop browser (Data-URI + Blob fallback saves directly to Downloads!)
+    try {
+      const b64 = utf8ToBase64Admin(csvWithBom);
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8;base64,' + b64;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 500);
+      setCsvStatusBanner('ok', `✅ Downloaded <strong>${esc(fname)}</strong> to your device Downloads folder.`);
+      toast(`Downloaded ${fname} ✓`);
+    } catch (_) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 600);
+      toast(`Downloaded ${fname} ✓`);
+    }
+  }
+
+  async function copyMonthlyGstCsv() {
+    if (!cachedGstCsvText) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(cachedGstCsvText);
+        setCsvStatusBanner('ok', '✅ Full CSV (Orders + Expenses + P&amp;L) copied to clipboard!');
+        return toast('Full CSV data copied ✓');
+      }
     } catch (_) {}
-    downloadMonthlyGstCsvDirect();
-  }
-
-  function downloadMonthlyGstCsvDirect() {
-    if (!cachedGstCsvText) return;
-    const fname = `MVV_GST_${cachedMonthlyGstMonth || getMonthIST()}.csv`;
-    const blob = new Blob([cachedGstCsvText], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = fname;
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 400);
-    toast(`Downloaded ${fname} ✓`);
-  }
-
-  function copyMonthlyGstCsv() {
-    if (!cachedGstCsvText) return;
-    navigator.clipboard?.writeText(cachedGstCsvText);
-    toast('CSV data copied ✓');
+    // Fallback textarea copy for strict WebViews
+    const ta = document.createElement('textarea');
+    ta.value = cachedGstCsvText;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    setCsvStatusBanner('ok', '✅ Full CSV (Orders + Expenses + P&amp;L) copied to clipboard!');
+    toast('Full CSV data copied ✓');
   }
 
   function whatsappMonthlyGstSummary() {
     const shops = Object.values(cachedMonthlyShopMap);
     const lines = shops.map(s => `• ${s.name}: ${s.orders} ord | Sales ${inr(s.foodSales)} | GST ${inr(s.gstCollected)} (${isShopGstSettled(cachedMonthlyGstMonth, s.id) ? 'SETTLED' : 'PENDING'})`).join('\n');
-    const msg = `🧾 *${APP_NAME} — Monthly GST (${cachedMonthlyGstMonth})*\nOrders: ${cachedMonthlyGstSummary.orders} | Sales: ${inr(cachedMonthlyGstSummary.sales)}\nTotal GST Reserve: *${inr(cachedMonthlyGstSummary.gst)}*\n${lines}`;
+    const grossProf = Number(cachedMonthlyGstSummary.grossProfit ?? cachedMonthlyGstSummary.profit ?? 0);
+    const expTot = Number(cachedMonthlyExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2));
+    const finalNet = Number((grossProf - expTot).toFixed(2));
+    const expLines = cachedMonthlyExpenses.length
+      ? '\n*Monthly Expenses:*\n' + cachedMonthlyExpenses.map(e => `• ${e.date} | ${e.category}: ${inr(e.amount)}${e.note ? ' (' + e.note + ')' : ''}`).join('\n')
+      : '';
+    const msg = `🧾 *${APP_NAME} — Monthly GST & P&L (${cachedMonthlyGstMonth})*\nOrders: ${cachedMonthlyGstSummary.orders} | Sales: ${inr(cachedMonthlyGstSummary.sales)}\nTotal GST Reserve: *${inr(cachedMonthlyGstSummary.gst)}*\nOrder Gross Profit: ${inr(grossProf)}\nMonthly Expenses: -${inr(expTot)}\n*FINAL NET PROFIT / LOSS: ${inr(finalNet)}*\n\n*Shop-Wise GST:*\n${lines}${expLines}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
   function compressAdminImage(file, maxWidth = 840, quality = 0.82) {
