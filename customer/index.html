@@ -2405,6 +2405,63 @@
       opacity: 1; pointer-events: auto;
     }
 
+
+    /* ===== NO-INTERNET OFFLINE BANNER & GRACEFUL OFFLINE CARD ===== */
+    #mvvOfflineBanner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-150%);
+      width: min(94vw, 440px);
+      z-index: 270;
+      background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1.5px solid #fca5a5;
+      border-radius: 15px;
+      padding: 10px 13px;
+      box-shadow: 0 14px 34px rgba(127, 29, 29, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, background 0.25s ease;
+    }
+    #mvvOfflineBanner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #mvvOfflineBanner.online-recovered {
+      background: linear-gradient(135deg, #14532d 0%, #16a34a 100%);
+      border-color: #86efac;
+      box-shadow: 0 14px 34px rgba(22, 163, 74, 0.34);
+    }
+    .mvv-offline-retry-btn {
+      background: #ffffff;
+      color: #991b1b;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+    .mvv-offline-retry-btn:active { transform: scale(0.95); }
+    .mvv-offline-card {
+      background: #ffffff;
+      border: 1.5px dashed #fca5a5;
+      border-radius: 18px;
+      padding: 28px 18px;
+      text-align: center;
+      margin: 10px 0;
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.045);
+    }
+
 </style>
 </head>
 <body>
@@ -2444,6 +2501,19 @@
   </div>
   <button type="button" onclick="event.stopPropagation(); dismissCallOtpPopup()" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); color:#fff; font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; cursor:pointer; flex-shrink:0;">OK ✓</button>
 </div>
+
+<!-- NO-INTERNET OFFLINE BANNER (AUTO-DETECTS OFFLINE / NETWORK FAILURE) -->
+<div id="mvvOfflineBanner" role="alert" aria-live="assertive">
+  <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+    <span id="mvvOfflineIco" style="font-size:20px; flex-shrink:0;">📡</span>
+    <div style="min-width:0;">
+      <div id="mvvOfflineTitle" style="font-size:13px; font-weight:900; line-height:1.2;">No Internet Connection</div>
+      <div id="mvvOfflineSub" style="font-size:11px; opacity:0.92; margin-top:2px; line-height:1.3;">Check mobile data or Wi-Fi and tap Retry.</div>
+    </div>
+  </div>
+  <button type="button" class="mvv-offline-retry-btn" id="mvvOfflineRetryBtn" onclick="retryNetworkConnection()">↻ Retry</button>
+</div>
+
 
 
 <!-- BRAND SPLASH SCREEN -->
@@ -5155,6 +5225,7 @@
     applyLanguage();
     closeLangModal();
     toast(appLang === 'te' ? 'భాష తెలుగుకు మార్చబడింది ✓' : 'Language changed to English ✓');
+    if (typeof isAppOffline !== 'undefined' && isAppOffline) updateOfflineBannerUI(true, false);
   }
   function toggleAppLang() { openLangModal(); }
 
@@ -5616,6 +5687,102 @@
     } catch (_) {}
   }
 
+  let isAppOffline = !navigator.onLine;
+  let offlineRecoverTimer = null;
+
+  function updateOfflineBannerUI(offline, recovered = false) {
+    const el = document.getElementById('mvvOfflineBanner');
+    if (!el) return;
+    const ico = document.getElementById('mvvOfflineIco');
+    const titleEl = document.getElementById('mvvOfflineTitle');
+    const subEl = document.getElementById('mvvOfflineSub');
+    const btn = document.getElementById('mvvOfflineRetryBtn');
+    clearTimeout(offlineRecoverTimer);
+
+    if (recovered) {
+      el.classList.add('show', 'online-recovered');
+      if (ico) ico.textContent = '✅';
+      if (titleEl) titleEl.textContent = appLang === 'te' ? 'ఇంటర్నెట్ తిరిగి వచ్చింది!' : 'Back Online!';
+      if (subEl) subEl.textContent = appLang === 'te' ? 'హోటళ్లు & మెనూ లోడ్ అవుతున్నాయి...' : 'Refreshing hotels & menu...';
+      if (btn) btn.classList.add('hidden');
+      offlineRecoverTimer = setTimeout(() => {
+        el.classList.remove('show', 'online-recovered');
+      }, 2400);
+      return;
+    }
+
+    el.classList.remove('online-recovered');
+    if (offline) {
+      if (ico) ico.textContent = '📡';
+      if (titleEl) titleEl.textContent = appLang === 'te' ? 'ఇంటర్నెట్ కనెక్షన్ లేదు' : 'No Internet Connection';
+      if (subEl) subEl.textContent = appLang === 'te' ? 'మొబైల్ డేటా లేదా వై-ఫై చెక్ చేసి మళ్లీ ప్రయత్నించండి.' : 'Check mobile data or Wi-Fi and tap Retry.';
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = appLang === 'te' ? '↻ మళ్లీ ప్రయత్నించు' : '↻ Retry';
+      }
+      el.classList.add('show');
+    } else {
+      el.classList.remove('show');
+    }
+  }
+
+  function setOfflineState(offline) {
+    const wasOffline = isAppOffline;
+    isAppOffline = Boolean(offline);
+    if (isAppOffline) {
+      updateOfflineBannerUI(true, false);
+      if (!hotels.length) renderHotels();
+    } else if (wasOffline) {
+      updateOfflineBannerUI(false, true);
+    } else {
+      updateOfflineBannerUI(false, false);
+    }
+  }
+
+  function setupOfflineListeners() {
+    if (!navigator.onLine) setOfflineState(true);
+    window.addEventListener('offline', () => {
+      setOfflineState(true);
+    });
+    window.addEventListener('online', () => {
+      retryNetworkConnection(true);
+    });
+  }
+
+  async function retryNetworkConnection(fromOnlineEvent = false) {
+    const btn = document.getElementById('mvvOfflineRetryBtn');
+    if (btn && !fromOnlineEvent) {
+      btn.disabled = true;
+      btn.textContent = appLang === 'te' ? '⏳ చెక్...' : '⏳ Checking...';
+    }
+    if (!navigator.onLine) {
+      setOfflineState(true);
+      if (btn) { btn.disabled = false; btn.textContent = appLang === 'te' ? '↻ మళ్లీ ప్రయత్నించు' : '↻ Retry'; }
+      return toast(appLang === 'te' ? '📡 ఇంకా ఇంటర్నెట్ కనెక్ట్ కాలేదు' : '📡 Still offline — check mobile data / Wi-Fi');
+    }
+    try {
+      const { error } = await db.from('app_settings').select('id').eq('id', 1).single();
+      if (error && /fetch|network|offline|failed/i.test(String(error.message || ''))) throw error;
+      isAppOffline = false;
+      updateOfflineBannerUI(false, true);
+      await Promise.allSettled([
+        loadSettings(), loadActiveCoupons(), loadPromoBanners(),
+        loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()
+      ]);
+      if (customer && customer.id) {
+        loadMyOrders().catch(() => {});
+        loadCustomerWallet().catch(() => {});
+      }
+    } catch (_) {
+      setOfflineState(true);
+      if (btn) { btn.disabled = false; btn.textContent = appLang === 'te' ? '↻ మళ్లీ ప్రయత్నించు' : '↻ Retry'; }
+      if (!fromOnlineEvent) {
+        toast(appLang === 'te' ? '📡 సర్వర్‌కు కనెక్ట్ కాలేదు — మళ్లీ ప్రయత్నించండి' : '📡 Could not connect — please check internet');
+      }
+    }
+  }
+
   async function init() {
     purgeLegacyLocalRewardKeys();
     startLangObserver();
@@ -5623,23 +5790,41 @@
     startRotatingSearchPlaceholder();
     applyLanguage();
     updateAuthUI();
-    await Promise.all([loadSettings(), loadActiveCoupons(), loadPromoBanners(), loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()]);
+    setupOfflineListeners();
+
+    if (!navigator.onLine) {
+      renderHotels();
+      syncHomeHeroHeader();
+      updateCartUI();
+      return;
+    }
+
+    await Promise.allSettled([
+      loadSettings(), loadActiveCoupons(), loadPromoBanners(),
+      loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()
+    ]);
     syncHomeHeroHeader();
     updateCartUI();
-    subscribeRealtime();
+    try { subscribeRealtime(); } catch (_) {}
 
-    if (customer && customer.id) {
-      const { data } = await db.rpc('customer_me');
-      if (!data) {
-        setCustomerToken('');
-        saveCustomer(null);
-      } else if (data.is_blocked) {
-        forceLogoutBlockedCustomer();
-      } else {
-        saveCustomer(data);
-        loadMyOrders();
-        if (data.force_pin_change) openChangeMpinModal(true);
-        await resumePendingUpiHoldIfAny();
+    if (customer && customer.id && navigator.onLine) {
+      try {
+        const { data, error } = await db.rpc('customer_me');
+        if (error) {
+          if (/fetch|network|offline|failed/i.test(String(error.message || ''))) setOfflineState(true);
+        } else if (!data) {
+          setCustomerToken('');
+          saveCustomer(null);
+        } else if (data.is_blocked) {
+          forceLogoutBlockedCustomer();
+        } else {
+          saveCustomer(data);
+          loadMyOrders();
+          if (data.force_pin_change) openChangeMpinModal(true);
+          await resumePendingUpiHoldIfAny();
+        }
+      } catch (_) {
+        if (!navigator.onLine) setOfflineState(true);
       }
     }
   }
@@ -6086,10 +6271,21 @@
           </div>
         </div>`).join('');
     }
-    const [hRes, mRes] = await Promise.all([
-      db.from('hotels_public').select('*').order('is_open', { ascending: false }).order('name'),
-      db.from('menu_items').select('*').order('category').order('name')
-    ]);
+    let hRes = { data: null, error: null }, mRes = { data: null, error: null };
+    try {
+      [hRes, mRes] = await Promise.all([
+        db.from('hotels_public').select('*').order('is_open', { ascending: false }).order('name'),
+        db.from('menu_items').select('*').order('category').order('name')
+      ]);
+      if (hRes.error && (!navigator.onLine || /fetch|network|failed/i.test(String(hRes.error.message || '')))) {
+        throw hRes.error;
+      }
+      if (isAppOffline && navigator.onLine) setOfflineState(false);
+    } catch (_) {
+      setOfflineState(true);
+      renderHotels();
+      return;
+    }
     hotels = (hRes.data || []).filter(h => !h.is_blocked && (h.approval_status || 'APPROVED') === 'APPROVED');
     const rvv = hotels.find(h => /raja\s*vari\s*vindhu/i.test(String(h.name || '')));
     if (rvv?.location_url) {
@@ -6536,6 +6732,20 @@
     const filteredHotels = hotels.filter(h => hotelMatchesDietFilters(h) && hotelMatchesHomeCategory(h));
     document.getElementById('hotelCountLbl').textContent = `${filteredHotels.length} Hotels`;
     if (!filteredHotels.length) {
+      if (isAppOffline || !navigator.onLine) {
+        const tTitle = appLang === 'te' ? 'ఇంటర్నెట్ కనెక్షన్ లేదు' : 'No Internet Connection';
+        const tSub = appLang === 'te'
+          ? 'హోటళ్లు & మెనూ చూడటానికి మొబైల్ డేటా లేదా వై-ఫై ఆన్ చేసి కింద Retry నొక్కండి.'
+          : 'Turn on mobile data or Wi-Fi and tap Retry to load Bobbili hotels & menus.';
+        const tBtn = appLang === 'te' ? '↻ మళ్లీ ప్రయత్నించు' : '↻ Retry Connection';
+        box.innerHTML = `<div class="mvv-offline-card">
+          <div style="font-size:40px; margin-bottom:8px;">📡</div>
+          <h4 style="font-size:16px; font-weight:900; color:#991b1b; margin-bottom:5px;">${tTitle}</h4>
+          <p style="font-size:12.5px; color:#4b5563; line-height:1.45; margin-bottom:14px;">${tSub}</p>
+          <button type="button" class="btn btn-primary" onclick="retryNetworkConnection()">${tBtn}</button>
+        </div>`;
+        return;
+      }
       box.innerHTML = `<div class="card empty-box">${vegOnly || pureVegOnly || homeCategory !== 'ALL' ? 'Ee filter lo items levu.' : 'Hotels list loading or empty.'}</div>`;
       return;
     }
