@@ -140,9 +140,42 @@
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr);
       box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08);
     }
+    .hdr-profile-pill {
+      position: relative; display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
+      backdrop-filter: blur(6px); transition: all 0.15s ease;
+    }
+    .hdr-profile-pill:active { transform: scale(0.95); }
+    .hdr-profile-pill.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c); border-color: #fde68a;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.45);
+    }
+    .hdr-profile-pill .nav-dot { top: -2px; right: -2px; width: 9px; height: 9px; border: 1.5px solid #1e120c; }
+    .settings-menu-row.danger-row .settings-menu-ico { background: #fee2e2; border-color: #fecaca; }
+    .settings-menu-row.danger-row .settings-menu-title { color: var(--red); }
+    .settings-menu-row.danger-row .settings-menu-chev { background: #fee2e2; color: var(--red); }
+    .reward-pool-card {
+      background: linear-gradient(145deg, #1c100a 0%, #431407 52%, #7c2d12 100%);
+      color: #ffffff; border: 1.5px solid rgba(251, 191, 36, 0.45); border-radius: 18px;
+      padding: 15px; margin-bottom: 14px; box-shadow: 0 10px 24px rgba(124, 45, 18, 0.22);
+    }
+    .reward-pool-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 11px;
+    }
+    .reward-pool-tile {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px; padding: 9px 8px; text-align: center;
+    }
+    .reward-pool-tile.avail {
+      background: rgba(22, 163, 74, 0.22); border-color: rgba(74, 222, 128, 0.5);
+    }
+    .reward-pool-tile .rp-lbl { font-size: 9.5px; font-weight: 800; color: #fed7aa; text-transform: uppercase; letter-spacing: 0.35px; }
+    .reward-pool-tile .rp-val { font-size: 16.5px; font-weight: 900; color: #fff; margin-top: 3px; }
+    .reward-pool-tile.avail .rp-val { color: #4ade80; }
     .nav-btn {
       background: none; border: none; padding: 9px 4px 10px; font-size: 11px; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 700;
@@ -594,7 +627,7 @@
     <h2><span class="live-dot"></span> Mana Voori Vantalu <span class="role-tag">ADMIN</span></h2>
     <div class="hdr-actions">
       <button class="btn-sm-dark" onclick="refreshCurrentTab()">↻ Refresh</button>
-      <button class="btn-sm-dark" onclick="logoutAdmin()">Logout</button>
+      <button type="button" class="hdr-profile-pill" id="hdrProfileBtn" onclick="openAdminProfileTab()">👤 Profile</button>
     </div>
   </header>
 
@@ -659,6 +692,39 @@
           <div class="kpi"><div class="lbl">Your Net Profit</div><div class="val green" id="stNet">₹0</div></div>
         </div>
         <div id="stTipSummaryNote" class="info-note hidden"></div>
+        <div id="stWalletPoolNote" class="info-note hidden" style="background:#fffbeb; border-color:#fcd34d; color:#92400e;"></div>
+
+        <!-- 100% PRE-FUNDED REWARD WALLET POOL (HOTEL SHARE + ADMIN SHARE) -->
+        <div id="admRewardPoolCard" class="reward-pool-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11px; font-weight:800; color:#fde68a; letter-spacing:0.5px; text-transform:uppercase;">🎁 100% Reward Wallet Pool</div>
+              <div style="font-size:11.5px; color:#ffedd5; margin-top:2px;" id="rpShareSplitSub">Hotel Share ₹0 + Admin Share ₹0</div>
+            </div>
+            <button type="button" class="btn-sm-dark" style="padding:5px 9px; font-size:11px;" onclick="loadAdminRewardPoolSummary()">↻ Sync Pool</button>
+          </div>
+          <div class="reward-pool-grid">
+            <div class="reward-pool-tile">
+              <div class="rp-lbl">Total Funded (100%)</div>
+              <div class="rp-val" id="rpTotalFunded">₹0</div>
+            </div>
+            <div class="reward-pool-tile">
+              <div class="rp-lbl">Customer Used</div>
+              <div class="rp-val" style="color:#fbbf24;" id="rpTotalUsed">₹0</div>
+            </div>
+            <div class="reward-pool-tile avail">
+              <div class="rp-lbl">Current Balance</div>
+              <div class="rp-val" id="rpCurrentAvail">₹0</div>
+            </div>
+          </div>
+          <div id="rpDayActivityBar" style="margin-top:10px; padding-top:9px; border-top:1px dashed rgba(255,255,255,0.2); font-size:11.5px; color:#fef3c7; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span>Selected Date Pool: Loading...</span>
+          </div>
+          <div id="rpRecentToggleWrap" class="hidden" style="margin-top:8px;">
+            <button type="button" class="btn-sm-dark" style="width:100%; font-size:11px; padding:6px;" onclick="toggleBox('rpRecentEntriesBox')">📜 View Recent Pool Entries ▾</button>
+            <div id="rpRecentEntriesBox" class="hidden" style="margin-top:8px; background:rgba(15,23,42,0.45); border-radius:11px; padding:8px; max-height:190px; overflow-y:auto;"></div>
+          </div>
+        </div>
 
         <h3 style="font-size:15px; font-weight:800; margin:14px 0 8px;">1. Hotels Payout Settlement</h3>
         <div id="hotelSettleList"></div>
@@ -787,7 +853,10 @@
     <!-- 5. SETTINGS TAB -->
     <section id="tab-settings" class="tab-view">
       <div id="settingsMenuPage" class="slide-panel-enter">
-        <div class="section-title"><span>⚙️ Admin Settings</span></div>
+        <div class="settings-detail-hdr">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminProfileTab()">← Back</button>
+          <h3>👤 Admin Profile &amp; Settings</h3>
+        </div>
         <div class="settings-menu-card">
           <div class="settings-menu-row" onclick="openAdminSettingPage('upi', '💳 UPI &amp; QR Payments')">
             <div class="settings-menu-left">
@@ -926,12 +995,22 @@
               <span class="settings-menu-chev">›</span>
             </div>
           </div>
+
+          <div class="settings-menu-row danger-row" onclick="confirmLogoutAdmin()">
+            <div class="settings-menu-left">
+              <div class="settings-menu-ico">🚪</div>
+              <div class="settings-menu-title">Logout</div>
+            </div>
+            <div class="settings-menu-right">
+              <span class="settings-menu-chev">›</span>
+            </div>
+          </div>
         </div>
       </div>
 
       <div id="settingsDetailPage" class="hidden slide-panel-enter">
         <div class="settings-detail-hdr">
-          <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSettingPage()">← Settings</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSettingPage()">← Profile</button>
           <h3 id="settingsDetailTitle">Setting</h3>
         </div>
 
@@ -1422,11 +1501,10 @@
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('orders', this)"><span class="ico">📦</span>Orders</button>
-    <button class="nav-btn" onclick="switchTab('settlement', this)"><span class="ico">💰</span>Tally</button>
+    <button class="nav-btn active" id="nav-orders" onclick="switchTab('orders', this)"><span class="ico">📦</span>Orders</button>
+    <button class="nav-btn" id="nav-settlement" onclick="switchTab('settlement', this)"><span class="ico">💰</span>Tally</button>
     <button class="nav-btn" id="nav-hotels" onclick="switchTab('hotels', this)"><span class="ico">🍽️</span>Hotels</button>
     <button class="nav-btn" id="nav-riders" onclick="switchTab('riders', this)"><span class="ico">🛵</span>Riders</button>
-    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings', this)"><span class="ico">⚙️</span>Settings</button>
   </nav>
 </div>
 
@@ -2390,7 +2468,10 @@
       .subscribe();
   }
 
+  let lastNonProfileTab = 'orders';
+
   function switchTab(tab, btn) {
+    if (tab !== 'settings') lastNonProfileTab = tab;
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
     const target = document.getElementById('tab-' + tab);
@@ -2400,9 +2481,32 @@
       target.classList.add('active');
     }
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+    } else if (tab !== 'settings') {
+      document.getElementById('nav-' + tab)?.classList.add('active');
+    }
+    document.getElementById('hdrProfileBtn')?.classList.toggle('active', tab === 'settings');
     if (tab === 'settings') closeAdminSettingPage();
     refreshCurrentTab();
+  }
+
+  function openAdminProfileTab() {
+    if (currentTab === 'settings') {
+      if (activeSettingPage) closeAdminSettingPage();
+      else closeAdminProfileTab();
+      return;
+    }
+    switchTab('settings', null);
+  }
+
+  function closeAdminProfileTab() {
+    const backTab = lastNonProfileTab || 'orders';
+    switchTab(backTab, document.getElementById('nav-' + backTab));
+  }
+
+  function confirmLogoutAdmin() {
+    showAdminConfirm('Sign out from Admin Master Panel?', () => logoutAdmin(), 'btn-red', 'Confirm Logout');
   }
 
   async function refreshCurrentTab() {
@@ -2562,6 +2666,7 @@
           <span>Bill: <strong>${inr(o.customer_total)}</strong></span><span>Food: ${inr(o.food_subtotal)}</span><span>Fee: ${inr(o.delivery_fee)}</span>
           ${Number(o.platform_fee || 0) > 0 ? `<span>Plat: <strong>${inr(o.platform_fee)}</strong></span>` : ''}
           ${o.coupon_code ? `<span style="color:var(--green);">🎟️ <strong>${esc(o.coupon_code)}</strong> (-${inr(o.coupon_discount || 0)})</span>` : ''}
+          ${Number(o.wallet_used || 0) > 0 ? `<span style="color:#15803d;">💰 Wallet Pool: <strong>-${inr(o.wallet_used)}</strong></span>` : ''}
           <span>Hotel Pay: ${inr(o.hotel_payout)}</span><span>Rider: ${inr(o.rider_payout)}</span>
           <span>Net: <strong style="color:${calcAdminOrderNetProfit(o) >= 0 ? 'var(--green)' : 'var(--red)'}">${inr(calcAdminOrderNetProfit(o))}</strong></span>
         </div>
@@ -2701,15 +2806,68 @@
     const hasGst = Number(o.govt_gst_payable || 0) > 0 || Number(o.food_gst || 0) > 0 || Number(o.delivery_gst || 0) > 0 || Number(o.commission_gst || 0) > 0;
     if (!hasGst && dbNet === 0) {
       const custTotal = Number(o.customer_total || 0);
+      const walletUsed = Number(o.wallet_used || 0);
       const tipAmt = extractOrderTip(o);
       const hPay = Number(o.hotel_payout || 0);
       const rPay = Number(o.rider_payout || 0);
-      if (custTotal > 0 && (hPay > 0 || rPay > 0)) return Number((custTotal - tipAmt - hPay - rPay).toFixed(2));
+      if ((custTotal + walletUsed) > 0 && (hPay > 0 || rPay > 0)) return Number((custTotal + walletUsed - tipAmt - hPay - rPay).toFixed(2));
       const commAmt = Number(o.shop_commission_amt || 0);
       const delFee = Number(o.delivery_fee || 0);
       if (commAmt > 0 || delFee > 0 || rPay > 0) return Number((commAmt + delFee - rPay).toFixed(2));
     }
     return dbNet;
+  }
+
+  let lastRewardPoolSummary = null;
+  async function loadAdminRewardPoolSummary(targetDate = null) {
+    const dStr = targetDate || document.getElementById('settleToDate')?.value || getTodayIST();
+    try {
+      const { data, error } = await db.rpc('get_admin_reward_pool_summary', { p_date: dStr });
+      if (error || !data) return null;
+      lastRewardPoolSummary = data;
+      const elF = document.getElementById('rpTotalFunded');
+      const elU = document.getElementById('rpTotalUsed');
+      const elA = document.getElementById('rpCurrentAvail');
+      const elSub = document.getElementById('rpShareSplitSub');
+      const elDay = document.getElementById('rpDayActivityBar');
+      const elWrap = document.getElementById('rpRecentToggleWrap');
+      const elList = document.getElementById('rpRecentEntriesBox');
+
+      if (elF) elF.textContent = inr(data.total_pool_funded || 0);
+      if (elU) elU.textContent = inr(data.total_redeemed_net || 0);
+      if (elA) elA.textContent = inr(data.current_available_balance || 0);
+      if (elSub) {
+        elSub.textContent = `Hotel Share ${inr(data.hotel_share_total || 0)} + Admin Share ${inr(data.admin_share_total || 0)} = 100% Pool`;
+      }
+      if (elDay) {
+        elDay.innerHTML = `<span>📅 ${esc(data.date || dStr)} Funded: <strong>+${inr(data.day_funded_total || 0)}</strong> (Hotel ${inr(data.day_hotel_share || 0)} + Admin ${inr(data.day_admin_share || 0)})</span><span>Used: <strong>-${inr(data.day_redeemed_net || 0)}</strong></span>`;
+      }
+      const recent = Array.isArray(data.recent_entries) ? data.recent_entries : [];
+      if (elWrap && elList) {
+        if (recent.length) {
+          elWrap.classList.remove('hidden');
+          elList.innerHTML = recent.slice(0, 12).map(r => {
+            const tp = String(r.entry_type || '').toUpperCase();
+            const isFund = tp === 'FUND';
+            const isRef = tp === 'REFUND_BACK';
+            const sign = tp === 'REDEEM' ? '-' : '+';
+            const clr = isFund ? '#4ade80' : isRef ? '#93c5fd' : '#fbbf24';
+            const detail = isFund
+              ? `${esc(r.hotel_name || 'Hotel')} (${inr(r.hotel_share_amt)} H + ${inr(r.admin_share_amt)} A)`
+              : esc(r.note || r.reward_code || tp);
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 2px; border-bottom:1px dashed rgba(255,255,255,0.12); font-size:11px;">
+              <div style="min-width:0; flex:1;"><span class="badge ${isFund ? 'b-green' : isRef ? 'b-blue' : 'b-amber'}" style="font-size:9.5px; padding:1px 6px;">${esc(tp)}</span> <span style="color:#fff7ed;">${detail}</span></div>
+              <strong style="color:${clr}; white-space:nowrap;">${sign}${inr(r.total_amount)}</strong>
+            </div>`;
+          }).join('');
+        } else {
+          elWrap.classList.add('hidden');
+        }
+      }
+      return data;
+    } catch (_) {
+      return null;
+    }
   }
 
   async function loadSettlements() {
@@ -2718,31 +2876,36 @@
     if (fromDate > toDate) { toast('⚠️ From Date cannot be after To Date'); document.getElementById('settleToDate').value = fromDate; return; }
     const isSingleDay = fromDate === toDate;
     const { start, end } = istRange(fromDate, toDate);
-    const [ordersRes, settledRes] = await Promise.all([
+    const [ordersRes, settledRes, poolFundRes, poolSummary] = await Promise.all([
       db.from('orders').select('*, hotels(id, name, phone), delivery_boys(id, name, phone)').eq('status', 'DELIVERED').gte('created_at', start).lte('created_at', end),
-      db.from('daily_settlements').select('*').gte('settlement_date', fromDate).lte('settlement_date', toDate)
+      db.from('daily_settlements').select('*').gte('settlement_date', fromDate).lte('settlement_date', toDate),
+      db.from('reward_pool_ledger').select('*').eq('entry_type', 'FUND').gte('entry_date', fromDate).lte('entry_date', toDate).then(r => r).catch(() => ({ data: [] })),
+      loadAdminRewardPoolSummary(toDate)
     ]);
     if (ordersRes.error) return toast(ordersRes.error.message);
     const orders = ordersRes.data || [];
     const settledRows = settledRes.data || [];
+    const poolFunds = Array.isArray(poolFundRes?.data) ? poolFundRes.data : [];
     const isEntitySettled = (type, id) => settledRows.find(s => s.entity_type === type && s.entity_id === id && s.status === 'SETTLED');
 
-    let codTotal = 0, upiTotal = 0, gstTotal = 0, netTotal = 0, tipsTotal = 0;
+    let codTotal = 0, upiTotal = 0, gstTotal = 0, netTotal = 0, tipsTotal = 0, walletRedeemedTotal = 0;
     const riderMap = {}, hotelMap = {};
     orders.forEach(o => {
       const custTotal = Number(o.customer_total || 0);
+      const wUsed = Number(o.wallet_used || 0);
       const rBasePay = Number(o.rider_payout || 0);
       const tipAmt = extractOrderTip(o);
       const hPay = Number(o.hotel_payout || 0);
       const food = Number(o.food_subtotal || 0);
       const comm = Number(o.shop_commission_amt || 0) + Number(o.commission_gst || 0);
       if (o.payment_mode === 'COD') codTotal += custTotal; else upiTotal += custTotal;
+      walletRedeemedTotal += wUsed;
       gstTotal += Number(o.govt_gst_payable || 0);
       netTotal += calcAdminOrderNetProfit(o);
       tipsTotal += tipAmt;
       if (o.hotel_id) {
-        if (!hotelMap[o.hotel_id]) hotelMap[o.hotel_id] = { id: o.hotel_id, name: o.hotels?.name || 'Hotel', orders: 0, foodTotal: 0, commDeducted: 0, netPayout: 0 };
-        hotelMap[o.hotel_id].orders += 1; hotelMap[o.hotel_id].foodTotal += food; hotelMap[o.hotel_id].commDeducted += comm; hotelMap[o.hotel_id].netPayout += hPay;
+        if (!hotelMap[o.hotel_id]) hotelMap[o.hotel_id] = { id: o.hotel_id, name: o.hotels?.name || 'Hotel', orders: 0, foodTotal: 0, commDeducted: 0, orderPayout: 0, rewardShareDeducted: 0, rewardClaims: 0, netPayout: 0 };
+        hotelMap[o.hotel_id].orders += 1; hotelMap[o.hotel_id].foodTotal += food; hotelMap[o.hotel_id].commDeducted += comm; hotelMap[o.hotel_id].orderPayout += hPay;
       }
       if (o.rider_id) {
         if (!riderMap[o.rider_id]) riderMap[o.rider_id] = { id: o.rider_id, name: o.delivery_boys?.name || 'Rider', orders: 0, codCash: 0, basePayout: 0, tips: 0 };
@@ -2752,28 +2915,71 @@
       }
     });
 
+    // Deduct Customer Claimed Reward Share on Scratch Day (Order payouts remain 100% untouched!)
+    let totalHotelSharePeriod = 0, totalAdminSharePeriod = 0;
+    poolFunds.forEach(f => {
+      const hShare = Number(f.hotel_share_amt || 0);
+      const aShare = Number(f.admin_share_amt || 0);
+      totalHotelSharePeriod += hShare;
+      totalAdminSharePeriod += aShare;
+      if (f.hotel_id) {
+        if (!hotelMap[f.hotel_id]) {
+          const hObj = cachedHotels.find(x => x.id === f.hotel_id);
+          hotelMap[f.hotel_id] = { id: f.hotel_id, name: f.hotel_name || hObj?.name || 'Hotel', orders: 0, foodTotal: 0, commDeducted: 0, orderPayout: 0, rewardShareDeducted: 0, rewardClaims: 0, netPayout: 0 };
+        }
+        hotelMap[f.hotel_id].rewardShareDeducted = Number((hotelMap[f.hotel_id].rewardShareDeducted + hShare).toFixed(2));
+        hotelMap[f.hotel_id].rewardClaims += 1;
+      }
+    });
+
+    Object.values(hotelMap).forEach(h => {
+      h.netPayout = Number((h.orderPayout - h.rewardShareDeducted).toFixed(2));
+    });
+
+    // Adjust Admin Net Profit for Admin's pre-funded reward share on scratch day
+    const netProfitAfterRewardShare = Number((netTotal - totalAdminSharePeriod).toFixed(2));
+
     document.getElementById('stCod').textContent = inr(codTotal);
     document.getElementById('stUpi').textContent = inr(upiTotal);
     document.getElementById('stGst').textContent = inr(gstTotal);
-    document.getElementById('stNet').textContent = inr(netTotal);
+    document.getElementById('stNet').textContent = inr(netProfitAfterRewardShare);
     const tipNoteEl = document.getElementById('stTipSummaryNote');
     if (tipsTotal > 0) { tipNoteEl.classList.remove('hidden'); tipNoteEl.innerHTML = `🛵 <strong>Total Rider Tips (100% to Riders): ${inr(tipsTotal)}</strong>`; }
     else tipNoteEl.classList.add('hidden');
 
+    const poolNoteEl = document.getElementById('stWalletPoolNote');
+    if (poolNoteEl) {
+      if (walletRedeemedTotal > 0 || totalHotelSharePeriod > 0 || totalAdminSharePeriod > 0) {
+        const parts = [];
+        if (walletRedeemedTotal > 0) parts.push(`💰 <strong>Pool Redeemed on Orders: ${inr(walletRedeemedTotal)}</strong> (Cash ${inr(codTotal + upiTotal)} + Pool ${inr(walletRedeemedTotal)} = ${inr(codTotal + upiTotal + walletRedeemedTotal)})`);
+        if (totalHotelSharePeriod > 0 || totalAdminSharePeriod > 0) parts.push(`🎁 <strong>Scratch Claims Funded: ${inr(totalHotelSharePeriod + totalAdminSharePeriod)}</strong> (Hotel Share: ${inr(totalHotelSharePeriod)} • Admin Share: -${inr(totalAdminSharePeriod)})`);
+        poolNoteEl.classList.remove('hidden');
+        poolNoteEl.innerHTML = parts.join('<br/>');
+      } else {
+        poolNoteEl.classList.add('hidden');
+      }
+    }
+
     const hotelArr = Object.values(hotelMap);
     const riderArr = Object.values(riderMap);
     const rangeLabel = isSingleDay ? fromDate : `${fromDate} to ${toDate}`;
-    lastTallySummaryText = `📊 *${APP_NAME} — Tally (${rangeLabel})*\nCOD: ${inr(codTotal)} | UPI: ${inr(upiTotal)}\nGST Reserve: ${inr(gstTotal)} | Net Profit: ${inr(netTotal)}`;
-    lastTallySnapshot = { date: toDate, codTotal, upiTotal, gstTotal, netTotal, tipsTotal, ordersCount: orders.length };
+    const poolAvailTxt = poolSummary ? `\n🎁 Reward Pool Avail: ${inr(poolSummary.current_available_balance || 0)} (Funded ${inr(poolSummary.total_pool_funded || 0)} − Used ${inr(poolSummary.total_redeemed_net || 0)})` : '';
+    lastTallySummaryText = `📊 *${APP_NAME} — Tally (${rangeLabel})*\nCOD: ${inr(codTotal)} | UPI: ${inr(upiTotal)}${walletRedeemedTotal > 0 ? ` | Pool Used: ${inr(walletRedeemedTotal)}` : ''}\nGST Reserve: ${inr(gstTotal)} | Net Profit: ${inr(netProfitAfterRewardShare)}${poolAvailTxt}`;
+    lastTallySnapshot = { date: toDate, codTotal, upiTotal, gstTotal, netTotal: netProfitAfterRewardShare, tipsTotal, walletRedeemedTotal, ordersCount: orders.length };
 
     document.getElementById('hotelSettleList').innerHTML = !hotelArr.length
       ? `<div class="card empty-msg">No hotel payouts for this period.</div>`
       : hotelArr.map(h => {
           const settled = isSingleDay ? isEntitySettled('HOTEL', h.id) : null;
-          return `<div class="card" style="padding:12px 14px;"><div class="tally-compact-row">
-            <div><strong style="font-size:15px;">🍽️ ${esc(h.name)}</strong><div style="font-size:11px; color:var(--muted); margin-top:2px;">${h.orders} orders • Sales: ${inr(h.foodTotal)} • Comm+GST: -${inr(h.commDeducted)}</div></div>
+          const rewLine = h.rewardShareDeducted > 0
+            ? `<div style="font-size:11.5px; color:#b45309; font-weight:800; margin-top:3px;">🎁 Customer Claimed Reward Share (${h.rewardClaims}): -${inr(h.rewardShareDeducted)}</div>`
+            : '';
+          const payLbl = h.netPayout < 0 ? 'COLLECT SHARE' : 'PAY HOTEL';
+          const payClr = h.netPayout < 0 ? 'var(--red)' : 'var(--blue)';
+          return `<div class="card" style="padding:12px 14px; ${h.rewardShareDeducted > 0 ? 'border:1.5px solid #fcd34d;' : ''}"><div class="tally-compact-row">
+            <div><strong style="font-size:15px;">🍽️ ${esc(h.name)}</strong><div style="font-size:11px; color:var(--muted); margin-top:2px;">${h.orders} orders • Sales: ${inr(h.foodTotal)} • Comm+GST: -${inr(h.commDeducted)}</div>${rewLine}</div>
             <div style="text-align:right; display:flex; align-items:center; gap:8px;">
-              <div><div style="font-size:10px; color:var(--muted); font-weight:700;">PAY HOTEL</div><div class="tally-amt-big" style="color:var(--blue);">${inr(h.netPayout)}</div></div>
+              <div><div style="font-size:10px; color:var(--muted); font-weight:700;">${payLbl}</div><div class="tally-amt-big" style="color:${payClr};">${inr(Math.abs(h.netPayout))}</div></div>
               ${isSingleDay ? (settled ? `<span class="badge b-green">✓ PAID</span>` : `<button class="btn btn-blue btn-sm" onclick="markSettled('${fromDate}','HOTEL','${h.id}',${h.orders},0,${h.netPayout.toFixed(2)})">Mark Paid ✓</button>`) : ''}
             </div>
           </div></div>`;
@@ -2841,13 +3047,15 @@
   async function loadDayCloseStatus() {
     const dateStr = document.getElementById('dcDate').value || getTodayIST();
     const { start, end } = istRange(dateStr);
-    const [ordersRes, settledRes] = await Promise.all([
+    const [ordersRes, settledRes, poolFundRes] = await Promise.all([
       db.from('orders').select('*, hotels(id, name), delivery_boys(id, name)').eq('status', 'DELIVERED').gte('created_at', start).lte('created_at', end),
-      db.from('daily_settlements').select('*').eq('settlement_date', dateStr).eq('status', 'SETTLED')
+      db.from('daily_settlements').select('*').eq('settlement_date', dateStr).eq('status', 'SETTLED'),
+      db.from('reward_pool_ledger').select('*').eq('entry_type', 'FUND').eq('entry_date', dateStr).then(r => r).catch(() => ({ data: [] }))
     ]);
     if (ordersRes.error) return;
     const orders = ordersRes.data || [];
     const settledRows = settledRes.data || [];
+    const poolFunds = Array.isArray(poolFundRes?.data) ? poolFundRes.data : [];
     const isSettled = (type, id) => settledRows.some(s => s.entity_type === type && s.entity_id === id);
     let codTotal = 0, upiTotal = 0, gstTotal = 0, netTotal = 0;
     const hotelMap = {}, riderMap = {};
@@ -2864,6 +3072,13 @@
         if (!riderMap[o.rider_id]) riderMap[o.rider_id] = { id: o.rider_id, name: o.delivery_boys?.name || 'Rider', codCash: 0, totalEarned: 0 };
         if (o.payment_mode === 'COD') riderMap[o.rider_id].codCash += custTotal;
         riderMap[o.rider_id].totalEarned += (Number(o.rider_payout || 0) + extractOrderTip(o));
+      }
+    });
+    poolFunds.forEach(f => {
+      netTotal = Number((netTotal - Number(f.admin_share_amt || 0)).toFixed(2));
+      if (f.hotel_id) {
+        if (!hotelMap[f.hotel_id]) hotelMap[f.hotel_id] = { id: f.hotel_id, name: f.hotel_name || 'Hotel', netPayout: 0 };
+        hotelMap[f.hotel_id].netPayout = Number((hotelMap[f.hotel_id].netPayout - Number(f.hotel_share_amt || 0)).toFixed(2));
       }
     });
     const pendingHotels = Object.values(hotelMap).filter(h => !isSettled('HOTEL', h.id));
@@ -3722,11 +3937,11 @@
   let activeSupportChatId = null;
 
   function updateSettingsNavDot() {
-    const navDot = document.getElementById('nav-settings');
-    if (!navDot) return;
+    const profileBtn = document.getElementById('hdrProfileBtn');
+    if (!profileBtn) return;
     const needDot = cachedDeleteReqs.some(x => x.status === 'PENDING') || cachedSupportChats.some(c => c.status === 'OPEN' && Number(c.unread_admin || 0) > 0);
-    const existingDot = navDot.querySelector('.nav-dot');
-    if (needDot && !existingDot) navDot.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
+    const existingDot = profileBtn.querySelector('.nav-dot');
+    if (needDot && !existingDot) profileBtn.insertAdjacentHTML('beforeend', '<span class="nav-dot"></span>');
     if (!needDot && existingDot) existingDot.remove();
   }
 
