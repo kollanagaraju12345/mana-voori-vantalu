@@ -724,23 +724,37 @@
       background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
     }
     .scratch-box-stage {
-      position: relative; width: 230px; height: 150px; margin: 12px auto 14px;
-      border-radius: 18px; overflow: hidden;
-      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-      border: 2px solid #f59e0b;
+      position: relative; width: 264px; height: 174px; margin: 12px auto 12px;
+      border-radius: 20px; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #fffbeb 0%, #fef3c7 58%, #fde68a 100%);
+      border: 2.5px solid #f59e0b;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 12px; text-align: center;
-      box-shadow: 0 10px 24px rgba(217, 119, 6, 0.25);
-      user-select: none; cursor: pointer;
+      padding: 14px 16px; text-align: center;
+      box-shadow: 0 12px 28px rgba(217, 119, 6, 0.28), inset 0 0 0 2px rgba(255,255,255,0.6);
+      user-select: none; -webkit-user-select: none;
+      touch-action: none;
+      cursor: crosshair;
     }
-    .scratch-foil-cover {
-      position: absolute; inset: 0; z-index: 3;
-      background: repeating-linear-gradient(135deg, #f59e0b, #f59e0b 12px, #d97706 12px, #d97706 24px);
-      color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: opacity 0.45s ease, transform 0.45s ease;
+    .scratch-under-layer {
+      position: relative; z-index: 1; pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1.3, 0.36, 1);
     }
-    .scratch-foil-cover.scratched {
-      opacity: 0; transform: scale(1.12); pointer-events: none;
+    .scratch-box-stage.revealed .scratch-under-layer {
+      transform: scale(1.04);
+    }
+    .scratch-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4;
+      display: block; touch-action: none; cursor: grab;
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+    .scratch-canvas:active { cursor: grabbing; }
+    .scratch-canvas.scratched {
+      opacity: 0; transform: scale(1.08); pointer-events: none;
+    }
+    .scratch-quick-link {
+      background: none; border: none; color: var(--muted);
+      font-size: 11.5px; font-weight: 700; text-decoration: underline;
+      cursor: pointer; margin: 0 auto 10px; display: inline-block; padding: 4px 8px;
     }
 
     /* Modal */
@@ -3935,25 +3949,24 @@
   </div>
 </div>
 
-<!-- SCRATCH CARD REWARD MODAL (UNLOCKED ON 6/6 STAMPS) -->
+<!-- SCRATCH CARD REWARD MODAL (REAL FINGER-RUB CANVAS SCRATCH CARD) -->
 <div id="scratchCardModal" class="modal-backdrop hidden" style="z-index:127;" onclick="if(event.target===this) closeScratchCardModal()">
   <div class="modal-sheet" style="text-align:center;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <strong style="font-size:16px; font-weight:900; color:var(--primary-dark);" id="scModalHotel">🎁 Hotel Scratch Card</strong>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeScratchCardModal()">✕</button>
     </div>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:6px;" id="scModalHint">Tap the gold card below to scratch &amp; reveal your reward!</p>
-    <div class="scratch-box-stage" onclick="revealScratchReward()">
-      <div class="scratch-foil-cover" id="scFoilCover">
-        <div style="font-size:34px; margin-bottom:4px;">✨🎟️✨</div>
-        <strong style="font-size:15px; letter-spacing:0.4px;">TAP TO SCRATCH</strong>
-        <span style="font-size:11px; opacity:0.9; margin-top:2px;">6/6 Stamps Completed!</span>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:6px; font-weight:600;" id="scModalHint">Rub your finger across the gold card below to scratch &amp; reveal!</p>
+    <div class="scratch-box-stage" id="scStageBox">
+      <div class="scratch-under-layer">
+        <div style="font-size:36px; margin-bottom:4px;" id="scWinEmoji">🎉</div>
+        <div style="font-size:16px; font-weight:900; color:#9a3412; line-height:1.25;" id="scWinTitle">50% OFF on Next Order</div>
+        <div style="font-size:11.5px; font-weight:700; color:#7c2d12; margin-top:4px; line-height:1.35;" id="scWinSub">Valid for 15 days</div>
       </div>
-      <div style="font-size:32px; margin-bottom:4px;" id="scWinEmoji">🎉</div>
-      <div style="font-size:16px; font-weight:900; color:#9a3412; line-height:1.25;" id="scWinTitle">50% OFF on Next Order</div>
-      <div style="font-size:11.5px; font-weight:700; color:#7c2d12; margin-top:4px;" id="scWinSub">Valid for 15 days</div>
+      <canvas id="scScratchCanvas" class="scratch-canvas"></canvas>
     </div>
-    <button type="button" class="btn btn-green btn-block hidden" id="scDoneBtn" onclick="closeScratchCardModal()">✓ Saved to My Coupons (15 Days)</button>
+    <button type="button" class="scratch-quick-link" id="scQuickRevealBtn" onclick="revealScratchReward()">✨ Or tap here to reveal instantly</button>
+    <button type="button" class="btn btn-green btn-block hidden" id="scDoneBtn" onclick="doneScratchCardAndViewCoupons()">✓ Saved to My Coupons — View Now</button>
   </div>
 </div>
 
@@ -4110,45 +4123,93 @@
   const WALLET_MAX_PER_ORDER_RS = 50;
   let dbUnlockedRewards = [];
 
+  function getSyncedRewardsCacheKey() {
+    return customer?.id ? ('mvv_synced_rewards_v2_' + customer.id) : '';
+  }
+  function loadSyncedRewardsCache() {
+    const key = getSyncedRewardsCacheKey();
+    if (!key) return [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(raw) ? raw.map(r => normalizeRewardRecord(r)) : [];
+    } catch (_) { return []; }
+  }
+  function saveSyncedRewardsCache(list) {
+    const key = getSyncedRewardsCacheKey();
+    if (!key) return;
+    try { localStorage.setItem(key, JSON.stringify((list || []).slice(0, 60))); } catch (_) {}
+  }
+  function upsertLocalClaimedReward(rec) {
+    if (!rec || !customer?.id) return;
+    const norm = normalizeRewardRecord(rec);
+    const merged = [...(Array.isArray(dbUnlockedRewards) ? dbUnlockedRewards : [])];
+    const idx = merged.findIndex(x =>
+      (norm.code && x.code === norm.code) ||
+      (norm.hotel_id && x.hotel_id === norm.hotel_id && Number(x.cycle || 1) === Number(norm.cycle || 1))
+    );
+    if (idx >= 0) merged[idx] = { ...merged[idx], ...norm };
+    else merged.unshift(norm);
+    dbUnlockedRewards = merged;
+    saveSyncedRewardsCache(dbUnlockedRewards);
+  }
+  function mapRawRewardRow(r) {
+    return normalizeRewardRecord({
+      id: r.id,
+      hotel_id: r.hotel_id,
+      hotel_name: r.hotel_name || '',
+      cycle: Number(r.cycle || 1),
+      code: String(r.code || '').trim().toUpperCase(),
+      reward_type: r.reward_type,
+      title: r.title,
+      emoji: r.emoji || '🎁',
+      discount_amount: Number(r.discount_amount || 0),
+      uses_total: r.uses_total != null ? Number(r.uses_total) : null,
+      uses_remaining: r.uses_remaining != null ? Number(r.uses_remaining) : null,
+      validity_days: Number(r.validity_days || 15),
+      unlocked_at: r.created_at || r.unlocked_at || new Date().toISOString(),
+      expires_at: r.expires_at,
+      is_active: r.is_active !== false
+    });
+  }
+
   async function loadCustomerRewardsFromDb() {
     if (!customer?.id) {
       dbUnlockedRewards = [];
       return [];
     }
+    const cachedVerified = loadSyncedRewardsCache();
+    let dbRows = null;
     try {
-      let rows = null;
-      const { data, error } = await db
-        .from('customer_rewards')
-        .select('*')
-        .eq('customer_id', customer.id)
-        .order('created_at', { ascending: false })
-        .limit(100);
-      if (!error && Array.isArray(data)) {
-        rows = data;
-      } else {
-        const rpcRes = await db.rpc('get_my_customer_rewards', { p_customer_id: customer.id });
-        if (!rpcRes.error && Array.isArray(rpcRes.data)) rows = rpcRes.data;
+      // 1) ALWAYS call SECURITY DEFINER RPC first (direct table SELECT returns [] under strict RLS!)
+      const rpcRes = await db.rpc('get_my_customer_rewards', { p_customer_id: customer.id });
+      if (!rpcRes.error && rpcRes.data != null) {
+        if (Array.isArray(rpcRes.data)) dbRows = rpcRes.data;
+        else if (Array.isArray(rpcRes.data.rewards)) dbRows = rpcRes.data.rewards;
+        else if (Array.isArray(rpcRes.data.data)) dbRows = rpcRes.data.data;
       }
-      if (Array.isArray(rows)) {
-        dbUnlockedRewards = rows.map(r => normalizeRewardRecord({
-          id: r.id,
-          hotel_id: r.hotel_id,
-          hotel_name: r.hotel_name || '',
-          cycle: Number(r.cycle || 1),
-          code: String(r.code || '').trim().toUpperCase(),
-          reward_type: r.reward_type,
-          title: r.title,
-          emoji: r.emoji || '🎁',
-          discount_amount: Number(r.discount_amount || 0),
-          uses_total: r.uses_total != null ? Number(r.uses_total) : null,
-          uses_remaining: r.uses_remaining != null ? Number(r.uses_remaining) : null,
-          validity_days: Number(r.validity_days || 15),
-          unlocked_at: r.created_at || r.unlocked_at || new Date().toISOString(),
-          expires_at: r.expires_at,
-          is_active: r.is_active !== false
-        }));
+      // 2) Fallback to direct table only if RPC failed or returned null/empty
+      if (!dbRows || dbRows.length === 0) {
+        const tblRes = await db
+          .from('customer_rewards')
+          .select('*')
+          .eq('customer_id', customer.id)
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (!tblRes.error && Array.isArray(tblRes.data) && tblRes.data.length > 0) {
+          dbRows = tblRes.data;
+        }
       }
     } catch (_) {}
+
+    if (Array.isArray(dbRows) && dbRows.length > 0) {
+      dbUnlockedRewards = dbRows.map(mapRawRewardRow);
+      saveSyncedRewardsCache(dbUnlockedRewards);
+    } else if (cachedVerified.length > 0) {
+      // Preserve server-verified unlocked rewards if read RPC/RLS returned empty
+      dbUnlockedRewards = cachedVerified;
+    } else if (Array.isArray(dbRows)) {
+      dbUnlockedRewards = [];
+    }
     return dbUnlockedRewards;
   }
 
@@ -9094,35 +9155,249 @@
     }
   }
 
+  let scCanvasBound = false;
+  let scIsScratching = false;
+  let scLastPt = null;
+  let scStrokeMoves = 0;
+  let scLastVibMs = 0;
+
+  function drawScratchFoilCanvas(stampTarget = 6) {
+    const canvas = document.getElementById('scScratchCanvas');
+    const stage = document.getElementById('scStageBox');
+    if (!canvas || !stage) return;
+    const w = stage.clientWidth || 264;
+    const h = stage.clientHeight || 174;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.classList.remove('scratched');
+    stage.classList.remove('revealed');
+
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Metallic Gold Foil Gradient Base
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#f59e0b');
+    grad.addColorStop(0.32, '#fbbf24');
+    grad.addColorStop(0.55, '#d97706');
+    grad.addColorStop(0.82, '#fbbf24');
+    grad.addColorStop(1, '#b45309');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle Diagonal Foil Shimmer Stripes
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 10;
+    for (let x = -h; x < w + h; x += 24) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Inner Gold Border Frame
+    ctx.strokeStyle = 'rgba(255, 251, 235, 0.48)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
+
+    // Sparkle Dots
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    [[34, 34, 3], [w - 36, 36, 3.5], [44, h - 32, 2.5], [w - 42, h - 30, 3], [w / 2 - 58, 44, 2.2], [w / 2 + 60, 46, 2.5]].forEach(([sx, sy, sr]) => {
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Center Emblem & Instructions
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('✨🎟️✨', w / 2, h / 2 - 26);
+
+    ctx.font = '900 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(120, 53, 15, 0.45)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(appLang === 'te' ? 'వేలితో గీకండి ✨' : 'RUB TO SCRATCH ✨', w / 2, h / 2 + 12);
+    ctx.shadowBlur = 0;
+
+    ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillText(
+      appLang === 'te'
+        ? `${stampTarget}/${stampTarget} స్టాంపులు పూర్తయ్యాయి!`
+        : `${stampTarget}/${stampTarget} Stamps Completed!`,
+      w / 2, h / 2 + 34
+    );
+
+    scIsScratching = false;
+    scLastPt = null;
+    scStrokeMoves = 0;
+    bindScratchCanvasEvents();
+  }
+
+  function getScratchCanvasCoords(canvas, evt) {
+    const rect = canvas.getBoundingClientRect();
+    let clientX = 0, clientY = 0;
+    if (evt.touches && evt.touches.length) {
+      clientX = evt.touches[0].clientX;
+      clientY = evt.touches[0].clientY;
+    } else if (evt.changedTouches && evt.changedTouches.length) {
+      clientX = evt.changedTouches[0].clientX;
+      clientY = evt.changedTouches[0].clientY;
+    } else {
+      clientX = evt.clientX;
+      clientY = evt.clientY;
+    }
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function eraseScratchStroke(canvas, fromPt, toPt) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    const dpr = canvas.width / Math.max(1, canvas.clientWidth || 264);
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 42;
+    ctx.beginPath();
+    ctx.moveTo(fromPt.x, fromPt.y);
+    ctx.lineTo(toPt.x, toPt.y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(toPt.x, toPt.y, 21, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function calcScratchedPercent(canvas) {
+    try {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx || !canvas.width || !canvas.height) return 0;
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparent = 0, sampled = 0;
+      // Sample every 16th pixel for instant 60fps performance on mobile
+      for (let i = 3; i < data.length; i += 64) {
+        sampled += 1;
+        if (data[i] < 128) transparent += 1;
+      }
+      return sampled ? (transparent / sampled) * 100 : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function bindScratchCanvasEvents() {
+    if (scCanvasBound) return;
+    const canvas = document.getElementById('scScratchCanvas');
+    if (!canvas) return;
+    scCanvasBound = true;
+
+    const onStart = (e) => {
+      if (!pendingScratchCtx || pendingScratchCtx.revealed) return;
+      if (e.cancelable) e.preventDefault();
+      scIsScratching = true;
+      const pt = getScratchCanvasCoords(canvas, e);
+      scLastPt = pt;
+      eraseScratchStroke(canvas, pt, pt);
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+    };
+
+    const onMove = (e) => {
+      if (!scIsScratching || !pendingScratchCtx || pendingScratchCtx.revealed) return;
+      if (e.cancelable) e.preventDefault();
+      const pt = getScratchCanvasCoords(canvas, e);
+      eraseScratchStroke(canvas, scLastPt || pt, pt);
+      scLastPt = pt;
+      scStrokeMoves += 1;
+
+      const now = Date.now();
+      if (navigator.vibrate && now - scLastVibMs > 130) {
+        scLastVibMs = now;
+        try { navigator.vibrate(7); } catch (_) {}
+      }
+
+      if (scStrokeMoves % 5 === 0) {
+        const pct = calcScratchedPercent(canvas);
+        const hintEl = document.getElementById('scModalHint');
+        if (hintEl && pct >= 8 && pct < 36) {
+          hintEl.textContent = appLang === 'te'
+            ? `✨ గీకుతున్నారు... ${Math.round(pct)}% (కొంచెం ఇంకా గీకండి!)`
+            : `✨ Scratching... ${Math.round(pct)}% (Keep rubbing!)`;
+        }
+        if (pct >= 36) {
+          scIsScratching = false;
+          revealScratchReward();
+        }
+      }
+    };
+
+    const onEnd = () => {
+      if (!scIsScratching) return;
+      scIsScratching = false;
+      scLastPt = null;
+      if (pendingScratchCtx && !pendingScratchCtx.revealed) {
+        const pct = calcScratchedPercent(canvas);
+        if (pct >= 32) revealScratchReward();
+      }
+    };
+
+    canvas.addEventListener('touchstart', onStart, { passive: false });
+    canvas.addEventListener('touchmove', onMove, { passive: false });
+    canvas.addEventListener('touchend', onEnd, { passive: true });
+    canvas.addEventListener('touchcancel', onEnd, { passive: true });
+    canvas.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+  }
+
   function openScratchCardModal(hotelId, hotelName, cycleNum, stampTarget = 6) {
     const picked = pickWeightedScratchReward();
     const code = 'REW' + Math.floor(1000 + Math.random() * 9000);
-    pendingScratchCtx = { hotel_id: hotelId, hotel_name: hotelName, cycle: cycleNum, code, ...picked, revealed: false };
+    pendingScratchCtx = { hotel_id: hotelId, hotel_name: hotelName, cycle: cycleNum, code, ...picked, revealed: false, saving: false };
     document.getElementById('scModalHotel').textContent = `🎁 ${displayEntityName(hotelName)}`;
-    document.getElementById('scModalHint').textContent = 'Tap the gold card below to scratch & reveal your reward!';
-    const foilSpan = document.querySelector('#scFoilCover span');
-    if (foilSpan) foilSpan.textContent = `${stampTarget}/${stampTarget} Stamps Completed!`;
+    document.getElementById('scModalHint').textContent = appLang === 'te'
+      ? 'మీ రివార్డ్ చూడటానికి గోల్డ్ కార్డ్‌పై వేలితో గీకండి ✨'
+      : 'Rub your finger across the gold card below to scratch & reveal!';
     document.getElementById('scWinEmoji').textContent = picked.emoji;
     document.getElementById('scWinTitle').textContent = picked.title;
-    document.getElementById('scWinSub').textContent = picked.sub;
-    document.getElementById('scFoilCover')?.classList.remove('scratched');
+    document.getElementById('scWinSub').textContent = String(picked.sub || '').replace(/Auto-applies/gi, 'Tap APPLY');
+    document.getElementById('scQuickRevealBtn')?.classList.remove('hidden');
     const doneBtn = document.getElementById('scDoneBtn');
     if (doneBtn) {
       doneBtn.classList.add('hidden');
       doneBtn.textContent = picked.reward_type === 'WALLET_CASHBACK'
-        ? `✓ ₹${picked.discount_amount} Added to MVV Wallet (Auto-Applies on ₹${WALLET_MIN_ORDER_RS}+)`
-        : `✓ Saved to My Coupons (${picked.validity_days} Days • Auto-Applies)`;
+        ? `✓ ₹${picked.discount_amount} Added to MVV Wallet — View Wallet`
+        : `✓ Saved to My Coupons (${picked.validity_days} Days) — View`;
     }
     document.getElementById('scratchCardModal')?.classList.remove('hidden');
+    requestAnimationFrame(() => drawScratchFoilCanvas(stampTarget));
   }
 
   async function revealScratchReward() {
-    if (!pendingScratchCtx || pendingScratchCtx.revealed) return;
+    if (!pendingScratchCtx || pendingScratchCtx.revealed || pendingScratchCtx.saving) return;
     if (!customer?.id) return toast('Please login to unlock rewards');
-    pendingScratchCtx.revealed = true;
+    pendingScratchCtx.saving = true;
     const ctx = { ...pendingScratchCtx };
+    const canvas = document.getElementById('scScratchCanvas');
+    const stage = document.getElementById('scStageBox');
     const hintEl = document.getElementById('scModalHint');
-    if (hintEl) hintEl.textContent = '⏳ Saving reward to your account...';
+    document.getElementById('scQuickRevealBtn')?.classList.add('hidden');
+    if (canvas) canvas.classList.add('scratched');
+    if (stage) stage.classList.add('revealed');
+    if (navigator.vibrate) try { navigator.vibrate([20, 35, 30]); } catch (_) {}
+    if (hintEl) hintEl.textContent = appLang === 'te' ? '⏳ రివార్డ్ మీ ఖాతాలో సేవ్ అవుతోంది...' : '⏳ Saving reward to your account...';
 
     try {
       const { data: uRes, error: uErr } = await db.rpc('unlock_customer_reward_v1', {
@@ -9139,30 +9414,86 @@
         p_validity_days: Number(ctx.validity_days || 15)
       });
       if (uErr || !uRes?.success) {
-        pendingScratchCtx.revealed = false;
-        if (hintEl) hintEl.textContent = 'Tap the gold card below to scratch & reveal your reward!';
+        pendingScratchCtx.saving = false;
+        if (canvas) { canvas.classList.remove('scratched'); drawScratchFoilCanvas(6); }
+        if (stage) stage.classList.remove('revealed');
+        document.getElementById('scQuickRevealBtn')?.classList.remove('hidden');
+        if (hintEl) hintEl.textContent = 'Rub your finger across the gold card below to scratch & reveal!';
         return toast('Could not save reward: ' + (uErr?.message || uRes?.error || 'Try again'));
       }
 
-      document.getElementById('scFoilCover')?.classList.add('scratched');
-      document.getElementById('scDoneBtn')?.classList.remove('hidden');
+      pendingScratchCtx.revealed = true;
+      pendingScratchCtx.saving = false;
+
+      // Sync exact server reward row (handles both newly created & already-claimed idempotent response)
+      const srvRow = uRes.reward && typeof uRes.reward === 'object' ? uRes.reward : {};
+      const finalDays = Number(srvRow.validity_days || ctx.validity_days || 15);
+      const finalExp = srvRow.expires_at || new Date(Date.now() + finalDays * 86400000).toISOString();
+      const savedReward = normalizeRewardRecord({
+        id: srvRow.id || uRes.reward_id || ('local_' + Date.now()),
+        hotel_id: srvRow.hotel_id || ctx.hotel_id,
+        hotel_name: srvRow.hotel_name || ctx.hotel_name,
+        cycle: Number(srvRow.cycle || ctx.cycle || 1),
+        code: String(srvRow.code || uRes.code || ctx.code).trim().toUpperCase(),
+        reward_type: srvRow.reward_type || ctx.reward_type,
+        title: srvRow.title || ctx.title,
+        emoji: srvRow.emoji || ctx.emoji || '🎁',
+        discount_amount: Number(srvRow.discount_amount ?? ctx.discount_amount ?? 0),
+        uses_total: srvRow.uses_total !== undefined ? srvRow.uses_total : ctx.uses_total,
+        uses_remaining: srvRow.uses_remaining !== undefined ? srvRow.uses_remaining : ctx.uses_total,
+        validity_days: finalDays,
+        unlocked_at: srvRow.created_at || new Date().toISOString(),
+        expires_at: finalExp,
+        is_active: true
+      });
+
+      // Immediately persist into active memory + synced cache so Stamp Card & My Coupons update right away!
+      upsertLocalClaimedReward(savedReward);
+
+      document.getElementById('scWinEmoji').textContent = savedReward.emoji || ctx.emoji;
+      document.getElementById('scWinTitle').textContent = savedReward.title;
+      const doneBtn = document.getElementById('scDoneBtn');
+      if (doneBtn) {
+        doneBtn.classList.remove('hidden');
+        doneBtn.textContent = savedReward.reward_type === 'WALLET_CASHBACK'
+          ? `✓ ₹${savedReward.discount_amount} Added to MVV Wallet — View`
+          : `✓ Saved to My Coupons (${finalDays} Days) — View`;
+      }
       if (hintEl) {
-        hintEl.textContent = ctx.reward_type === 'WALLET_CASHBACK'
-          ? `🎉 Congrats! ₹${ctx.discount_amount} added to MVV Wallet (Max ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+)!`
-          : `🎉 Congrats! Tap APPLY in Cart to use for ${ctx.validity_days} days!`;
+        hintEl.textContent = savedReward.reward_type === 'WALLET_CASHBACK'
+          ? `🎉 Congrats! ₹${savedReward.discount_amount} added to MVV Wallet (Tap APPLY in Cart on ₹${WALLET_MIN_ORDER_RS}+)!`
+          : `🎉 Congrats! Saved to My Coupons — tap APPLY in Cart for ${finalDays} days!`;
       }
 
+      renderRewardsHub();
+      renderAccountHeroStats();
       await loadCustomerWallet(false);
     } catch (err) {
-      pendingScratchCtx.revealed = false;
-      if (hintEl) hintEl.textContent = 'Tap the gold card below to scratch & reveal your reward!';
+      pendingScratchCtx.saving = false;
+      if (canvas) { canvas.classList.remove('scratched'); drawScratchFoilCanvas(6); }
+      if (stage) stage.classList.remove('revealed');
+      document.getElementById('scQuickRevealBtn')?.classList.remove('hidden');
+      if (hintEl) hintEl.textContent = 'Rub your finger across the gold card below to scratch & reveal!';
       toast('Error saving reward: ' + (err?.message || err));
+    }
+  }
+
+  function doneScratchCardAndViewCoupons() {
+    const isWallet = pendingScratchCtx?.reward_type === 'WALLET_CASHBACK';
+    closeScratchCardModal();
+    if (isWallet) {
+      showSettingsSubView('WALLET');
+    } else {
+      switchRewardsTab('COUPONS');
+      renderRewardsHub();
     }
   }
 
   function closeScratchCardModal() {
     document.getElementById('scratchCardModal')?.classList.add('hidden');
     pendingScratchCtx = null;
+    if (activeAccountSubView === 'REWARDS') renderRewardsHub();
+    renderAccountHeroStats();
   }
 
   function handleAccountTopBack() {
