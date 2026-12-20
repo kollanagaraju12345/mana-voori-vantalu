@@ -2968,18 +2968,18 @@
         </div>
       </div>
 
-      <!-- MVV Wallet Redeem Box -->
+      <!-- MVV Wallet Redeem Box (Manual Apply Alongside 1 Offer) -->
       <div class="card hidden" id="cartWalletCard" style="border:1.5px solid #86efac; background:linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);">
-        <label style="display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer; margin:0;">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <label style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer; margin:0;">
             <input type="checkbox" id="chkUseWallet" onchange="toggleUseMvvWallet(this.checked)" style="width:20px; height:20px; accent-color:var(--green); flex-shrink:0; cursor:pointer;" />
             <div style="min-width:0;">
-              <div style="font-size:13.5px; font-weight:800; color:#166534;">💰 Use MVV Wallet Balance</div>
+              <div style="font-size:13.5px; font-weight:800; color:#166534;" id="cartWalletTitle">💰 Use MVV Wallet Balance</div>
               <div style="font-size:11.5px; color:#15803d; margin-top:2px;" id="cartWalletAvailSub">Available: ₹0 (Rewards &amp; Refunds)</div>
             </div>
-          </div>
-          <span class="badge b-green" id="cartWalletUseBadge" style="font-size:11.5px; padding:4px 9px; flex-shrink:0;">₹0</span>
-        </label>
+          </label>
+          <button type="button" class="btn btn-green btn-sm" id="cartWalletToggleBtn" onclick="toggleUseMvvWallet(!useMvvWallet)" style="padding:6px 11px; font-size:11.5px; flex-shrink:0;">APPLY</button>
+        </div>
       </div>
 
       <!-- Bill Details -->
@@ -3967,13 +3967,14 @@
   };
   let activeCoupons = [];
   let appliedCoupon = null;
-  let couponManualOptOut = false;
+  let appliedRewardPass = null;
+  let couponManualOptOut = true;
   let rewardPassManualOptOut = new Set();
   let pendingAutoCouponCode = '';
   let customerWalletBalance = 0;
   let customerWalletTxs = [];
-  let useMvvWallet = true;
-  let walletManualOptOut = false;
+  let useMvvWallet = false;
+  let walletManualOptOut = true;
   const WALLET_MIN_ORDER_RS = 159;
   const WALLET_MAX_PER_ORDER_RS = 50;
   let dbUnlockedRewards = [];
@@ -4037,7 +4038,10 @@
       if (!wRes.error && wRes.data) {
         customerWalletBalance = Math.max(0, Number(wRes.data.balance || 0));
         customerWalletTxs = Array.isArray(wRes.data.transactions) ? wRes.data.transactions : [];
-        useMvvWallet = customerWalletBalance > 0 && !walletManualOptOut;
+        if (customerWalletBalance <= 0) {
+          useMvvWallet = false;
+          walletManualOptOut = true;
+        }
         syncWalletBadges();
       }
       if (activeAccountSubView === 'WALLET') renderCustomerWalletView();
@@ -4078,9 +4082,37 @@
   }
 
   function toggleUseMvvWallet(checked) {
-    walletManualOptOut = !Boolean(checked);
-    useMvvWallet = Boolean(checked) && customerWalletBalance > 0;
-    renderCartPage();
+    const wantOn = Boolean(checked);
+    if (wantOn) {
+      if (!customer?.id || customerWalletBalance <= 0) {
+        useMvvWallet = false;
+        walletManualOptOut = true;
+        renderCartPage();
+        return toast(appLang === 'te' ? 'మీ MVV వాలెట్‌లో బ్యాలెన్స్ లేదు' : 'No balance in your MVV Wallet');
+      }
+      const billNow = getBillBreakdown();
+      if (billNow.subtotal < WALLET_MIN_ORDER_RS) {
+        useMvvWallet = false;
+        walletManualOptOut = true;
+        renderCartPage();
+        const shortAmt = Number((WALLET_MIN_ORDER_RS - billNow.subtotal).toFixed(2));
+        return toast(appLang === 'te'
+          ? `వాలెట్ వాడటానికి ఇంకా ${inr(shortAmt)} (కనీసం ₹${WALLET_MIN_ORDER_RS}) యాడ్ చేయండి`
+          : `Add ${inr(shortAmt)} more (Min ₹${WALLET_MIN_ORDER_RS}) to apply wallet`);
+      }
+      useMvvWallet = true;
+      walletManualOptOut = false;
+      renderCartPage();
+      const after = getBillBreakdown();
+      return toast(appLang === 'te'
+        ? `💰 MVV వాలెట్ (${inr(after.walletUsed)}) అప్లై అయింది!`
+        : `💰 MVV Wallet (${inr(after.walletUsed)}) applied!`);
+    } else {
+      useMvvWallet = false;
+      walletManualOptOut = true;
+      renderCartPage();
+      return toast(appLang === 'te' ? 'MVV వాలెట్ తొలగించబడింది' : 'MVV Wallet removed for this order');
+    }
   }
 
   function isHotelReadyForOrders(h) {
@@ -5173,7 +5205,10 @@
   function clearAccountCartAndSession() {
     cart = { hotel_id: null, hotel_name: '', items: [] };
     appliedCoupon = null;
+    appliedRewardPass = null;
+    couponManualOptOut = true;
     useMvvWallet = false;
+    walletManualOptOut = true;
     customerWalletBalance = 0;
     customerWalletTxs = [];
     riderTip = 0;
@@ -5218,7 +5253,7 @@
     // If switching to a different account on the same device, wipe previous account's cart & session
     if (nextCustId && ((prevCustId && prevCustId !== nextCustId) || (cartOwner && cartOwner !== 'GUEST' && cartOwner !== nextCustId))) {
       cart = { hotel_id: null, hotel_name: '', items: [] };
-      appliedCoupon = null;
+      appliedCoupon = null; appliedRewardPass = null; useMvvWallet = false; walletManualOptOut = true; couponManualOptOut = true;
       riderTip = 0;
       selectedAddrIndex = 0;
       cachedMyOrders = [];
@@ -5613,8 +5648,8 @@
       }
       const totalCouponSav = Number((bill.platformSavings + bill.deliverySavings + bill.flatDiscount).toFixed(2));
       document.getElementById('couponAppliedTitle').textContent = appLang === 'te'
-        ? `✓ ${lines.length} ఆఫర్ ఆటో-అప్లై అయింది (ఆదా ${inr(totalCouponSav)})`
-        : `✓ ${lines.length} Offer${lines.length > 1 ? 's' : ''} Auto-Applied (Saved ${inr(totalCouponSav)})`;
+        ? `✓ ఆఫర్ అప్లై అయింది (ఆదా ${inr(totalCouponSav)})`
+        : `✓ Offer Applied (Saved ${inr(totalCouponSav)})`;
       document.getElementById('couponAppliedSub').innerHTML = lines.join('<br/>');
     } else {
       entryBox.classList.remove('hidden');
@@ -5696,18 +5731,17 @@
     const code = (inp?.value || '').trim().toUpperCase();
     if (!code) return toast(appLang === 'te' ? 'కూపన్ కోడ్ ఇవ్వండి' : 'Enter a coupon code');
 
-    // 1) Check Customer's Live Unlocked Scratch Rewards FIRST (fixes REW... Invalid Coupon bug!)
+    // 1) Check Customer's Live Unlocked Scratch Rewards FIRST (mutually exclusive: strictly 1 offer at a time)
     const unlockedRew = getActiveUnlockedRewardsList().find(r => String(r.code || '').toUpperCase() === code);
     if (unlockedRew) {
       if (unlockedRew.reward_type === 'WALLET_CASHBACK') {
         if (inp) inp.value = '';
-        walletManualOptOut = false;
-        useMvvWallet = true;
-        renderCartPage();
-        return toast(appLang === 'te'
-          ? `💰 ₹${unlockedRew.discount_amount || 50} మీ MVV వాలెట్‌లో ఉంది! ₹${WALLET_MIN_ORDER_RS}+ ఆర్డర్‌పై ₹${WALLET_MAX_PER_ORDER_RS} ఆటో-అప్లై అవుతుంది.`
-          : `💰 Already credited to MVV Wallet! Auto-applies up to ₹${WALLET_MAX_PER_ORDER_RS} on ₹${WALLET_MIN_ORDER_RS}+ orders.`);
+        toggleUseMvvWallet(true);
+        return;
       }
+      appliedCoupon = null;
+      appliedRewardPass = unlockedRew;
+      couponManualOptOut = true;
       rewardPassManualOptOut.delete(unlockedRew.code);
       if (inp) inp.value = '';
       renderCartPage();
@@ -5716,10 +5750,10 @@
       if (isAppliedNow) {
         return toast(appLang === 'te' ? `🎉 రివార్డ్ ${unlockedRew.code} అప్లై అయింది!` : `🎉 Reward ${unlockedRew.code} applied!`);
       }
-      return toast(appLang === 'te' ? `✓ ${unlockedRew.code} యాక్టివ్‌లో ఉంది` : `✓ ${unlockedRew.code} is active on eligible fees`);
+      return toast(appLang === 'te' ? `✓ ${unlockedRew.code} సెలెక్ట్ అయింది` : `✓ ${unlockedRew.code} selected`);
     }
 
-    // 2) Validate against DB coupons / customer_rewards via RPC
+    // 2) Validate against DB coupons via RPC (replaces any previously selected coupon/reward pass)
     const bill = getBillBreakdown();
     const btn = document.getElementById('chkCouponApplyBtn');
     if (btn) { btn.disabled = true; btn.textContent = '...'; }
@@ -5728,6 +5762,7 @@
     if (error || !data?.success) {
       return toast(data?.error || error?.message || (appLang === 'te' ? 'చెల్లని కూపన్ కోడ్' : 'Invalid coupon code'));
     }
+    appliedRewardPass = null;
     couponManualOptOut = false;
     appliedCoupon = data.coupon;
     if (inp) inp.value = '';
@@ -5736,12 +5771,12 @@
   }
 
   function removeAppliedCoupon() {
-    const bill = getBillBreakdown();
-    (bill.appliedAutoRewards || []).forEach(r => rewardPassManualOptOut.add(r.code));
-    if (appliedCoupon) couponManualOptOut = true;
     appliedCoupon = null;
+    appliedRewardPass = null;
+    couponManualOptOut = true;
+    rewardPassManualOptOut.clear();
     renderCartPage();
-    toast(appLang === 'te' ? 'కూపన్ తొలగించబడింది' : 'Offer removed for this order');
+    toast(appLang === 'te' ? 'ఆఫర్ తొలగించబడింది' : 'Offer removed for this order');
   }
 
 
@@ -7003,9 +7038,11 @@
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
       appliedCoupon = null;
-      couponManualOptOut = false;
+      appliedRewardPass = null;
+      couponManualOptOut = true;
       rewardPassManualOptOut.clear();
-      walletManualOptOut = false;
+      useMvvWallet = false;
+      walletManualOptOut = true;
       clearLockedUpiMicroCents();
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
@@ -7102,7 +7139,7 @@
     if (cart.items[idx].qty <= 0) cart.items.splice(idx, 1);
     if (cart.items.length === 0) {
       cart = { hotel_id: null, hotel_name: '', items: [] };
-      appliedCoupon = null;
+      appliedCoupon = null; appliedRewardPass = null; useMvvWallet = false; walletManualOptOut = true; couponManualOptOut = true;
     }
     saveCart();
     refreshVisibleMenus();
@@ -7117,7 +7154,7 @@
         await loadCustomerWallet();
       }
       cart = { hotel_id: null, hotel_name: '', items: [] };
-      appliedCoupon = null;
+      appliedCoupon = null; appliedRewardPass = null; useMvvWallet = false; walletManualOptOut = true; couponManualOptOut = true;
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
       document.getElementById('receiverEditBox')?.classList.add('hidden');
@@ -7238,28 +7275,7 @@
     const foodGst = gstOn ? Number((subtotal * (hCfg.food_gst_pct / 100)).toFixed(2)) : 0;
     const baseDeliveryGst = gstOn ? Number((baseDeliveryFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
 
-    // Auto-select best eligible active offers & unlocked scratch passes
-    if (subtotal > 0) {
-      if (pendingAutoCouponCode) {
-        const want = pendingAutoCouponCode.toUpperCase();
-        const foundRew = getActiveUnlockedRewardsList().find(r => String(r.code || '').toUpperCase() === want);
-        const foundDb = (activeCoupons || []).find(c => String(c.code || '').toUpperCase() === want);
-        if (foundRew && foundRew.reward_type !== 'WALLET_CASHBACK') {
-          rewardPassManualOptOut.delete(foundRew.code);
-        } else if (foundDb && subtotal >= Number(foundDb.min_order_value || 0)) {
-          appliedCoupon = foundDb;
-          couponManualOptOut = false;
-        }
-        pendingAutoCouponCode = '';
-      }
-      if (!appliedCoupon && !couponManualOptOut && Array.isArray(activeCoupons) && activeCoupons.length) {
-        const eligibleAppCoupons = activeCoupons.filter(c => subtotal >= Number(c.min_order_value || 0));
-        if (eligibleAppCoupons.length) {
-          appliedCoupon = eligibleAppCoupons[0];
-        }
-      }
-    }
-
+    // Strictly MANUAL offers only (NO auto-apply for coupons or scratch reward passes!)
     let deliveryFee = baseDeliveryFee;
     let deliveryGst = baseDeliveryGst;
     let platformFee = basePlatformFee;
@@ -7272,56 +7288,44 @@
     let deliveryHalfOff = false;
     const appliedAutoRewards = [];
 
-    // 1) Apply Active Unlocked Scratch Rewards (Auto-Apply ALL active passes!)
-    const activeUnlocked = subtotal > 0 ? getActiveUnlockedRewardsList() : [];
-    const activePlatPass = activeUnlocked.find(r =>
-      (r.reward_type === 'WAIVE_PLATFORM_FEE' || r.tag === 'NOFEE') &&
-      !rewardPassManualOptOut.has(r.code)
-    );
-    const activeDelHalfPass = activeUnlocked.find(r =>
-      (r.reward_type === 'DELIVERY_50_OFF' || r.tag === 'DEL50') &&
-      (r.uses_remaining == null || Number(r.uses_remaining) > 0) &&
-      !rewardPassManualOptOut.has(r.code)
-    );
-    const activeLegacyFreeDel = activeUnlocked.find(r =>
-      (r.reward_type === 'FREE_DELIVERY' || r.tag === 'FREEDEL') &&
-      (r.uses_remaining == null || Number(r.uses_remaining) > 0) &&
-      !rewardPassManualOptOut.has(r.code)
-    );
-    const activeLegacyDisc50 = activeUnlocked.find(r =>
-      (r.reward_type === 'DISCOUNT_50' || r.tag === '50OFF') &&
-      (r.uses_remaining == null || Number(r.uses_remaining) > 0) &&
-      !rewardPassManualOptOut.has(r.code)
-    );
-
-    if (activePlatPass && platformFee > 0) {
-      platformFeeWaived = true;
-      platformSavings = basePlatformFee;
-      platformFee = 0;
-      appliedAutoRewards.push({ ...activePlatPass, savedAmt: platformSavings });
-    }
-
-    if (activeLegacyFreeDel && deliveryFee > 0) {
-      deliveryFeeWaived = true;
-      deliverySavings = Number((baseDeliveryFee + baseDeliveryGst).toFixed(2));
-      deliveryFee = 0;
-      deliveryGst = 0;
-      appliedAutoRewards.push({ ...activeLegacyFreeDel, savedAmt: deliverySavings });
-    } else if (activeDelHalfPass && deliveryFee > 0) {
-      deliveryHalfOff = true;
-      const newDelFee = Number((baseDeliveryFee * 0.5).toFixed(2));
-      const newDelGst = gstOn ? Number((newDelFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
-      deliverySavings = Number(((baseDeliveryFee - newDelFee) + (baseDeliveryGst - newDelGst)).toFixed(2));
-      deliveryFee = newDelFee;
-      deliveryGst = newDelGst;
-      appliedAutoRewards.push({ ...activeDelHalfPass, savedAmt: deliverySavings });
-    }
-
-    if (activeLegacyDisc50 && subtotal > 0) {
-      const cap = Number(activeLegacyDisc50.discount_amount || 75);
-      const d50 = Math.min(cap, Number((subtotal * 0.5).toFixed(2)));
-      flatDiscount = Number((flatDiscount + d50).toFixed(2));
-      appliedAutoRewards.push({ ...activeLegacyDisc50, savedAmt: d50 });
+    // 1) Apply ONLY the 1 manually selected Scratch Reward Pass (if customer clicked APPLY on it)
+    if (appliedRewardPass && subtotal > 0) {
+      const liveRew = getActiveUnlockedRewardsList().find(r =>
+        String(r.code || '').toUpperCase() === String(appliedRewardPass.code || '').toUpperCase() &&
+        r.reward_type !== 'WALLET_CASHBACK' &&
+        (r.uses_remaining == null || Number(r.uses_remaining) > 0)
+      );
+      if (!liveRew) {
+        appliedRewardPass = null;
+      } else {
+        appliedRewardPass = liveRew;
+        appliedCoupon = null; // Strictly 1 offer at a time
+        if ((liveRew.reward_type === 'WAIVE_PLATFORM_FEE' || liveRew.tag === 'NOFEE') && platformFee > 0) {
+          platformFeeWaived = true;
+          platformSavings = basePlatformFee;
+          platformFee = 0;
+          appliedAutoRewards.push({ ...liveRew, savedAmt: platformSavings });
+        } else if ((liveRew.reward_type === 'FREE_DELIVERY' || liveRew.tag === 'FREEDEL') && deliveryFee > 0) {
+          deliveryFeeWaived = true;
+          deliverySavings = Number((baseDeliveryFee + baseDeliveryGst).toFixed(2));
+          deliveryFee = 0;
+          deliveryGst = 0;
+          appliedAutoRewards.push({ ...liveRew, savedAmt: deliverySavings });
+        } else if ((liveRew.reward_type === 'DELIVERY_50_OFF' || liveRew.tag === 'DEL50') && deliveryFee > 0) {
+          deliveryHalfOff = true;
+          const newDelFee = Number((baseDeliveryFee * 0.5).toFixed(2));
+          const newDelGst = gstOn ? Number((newDelFee * (hCfg.delivery_gst_pct / 100)).toFixed(2)) : 0;
+          deliverySavings = Number(((baseDeliveryFee - newDelFee) + (baseDeliveryGst - newDelGst)).toFixed(2));
+          deliveryFee = newDelFee;
+          deliveryGst = newDelGst;
+          appliedAutoRewards.push({ ...liveRew, savedAmt: deliverySavings });
+        } else if (liveRew.reward_type === 'DISCOUNT_50' || liveRew.tag === '50OFF') {
+          const cap = Number(liveRew.discount_amount || 75);
+          const d50 = Math.min(cap, Number((subtotal * 0.5).toFixed(2)));
+          flatDiscount = Number((flatDiscount + d50).toFixed(2));
+          appliedAutoRewards.push({ ...liveRew, savedAmt: d50 });
+        }
+      }
     }
 
     // 2) Apply App Coupon (DB coupon or manually applied coupon)
@@ -7411,14 +7415,14 @@
       grandTotal = roundedRupeeTotal;
     }
 
-    // 3) MVV Wallet Auto-Apply (Min ₹159 Order Value, Max ₹50 Claim per Order!)
+    // 3) MVV Wallet Manual Apply (Customer must manually click/tick — Min ₹159 Order, Max ₹50/Order)
     const preWalletTotal = grandTotal;
     const walletEligible = Boolean(customer?.id && customerWalletBalance > 0 && subtotal >= WALLET_MIN_ORDER_RS);
     const walletShortfall = customer?.id && customerWalletBalance > 0 && subtotal < WALLET_MIN_ORDER_RS
       ? Number((WALLET_MIN_ORDER_RS - subtotal).toFixed(2))
       : 0;
-    if (walletEligible && !walletManualOptOut) {
-      useMvvWallet = true;
+    if (!walletEligible) {
+      useMvvWallet = false;
     }
     let walletUsed = 0;
     if (walletEligible && useMvvWallet && !walletManualOptOut && preWalletTotal > 0) {
@@ -7567,28 +7571,58 @@
     if (wCard) {
       if (customer?.id && customerWalletBalance > 0) {
         wCard.classList.remove('hidden');
+        const isWalApplied = bill.walletEligible && useMvvWallet && !walletManualOptOut && bill.walletUsed > 0;
+        const maxClaim = Math.min(WALLET_MAX_PER_ORDER_RS, customerWalletBalance);
+        wCard.style.borderColor = isWalApplied ? '#16a34a' : '#86efac';
+        wCard.style.background = isWalApplied
+          ? 'linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%)'
+          : 'linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)';
+
         const chk = document.getElementById('chkUseWallet');
         if (chk) {
           chk.disabled = !bill.walletEligible;
-          chk.checked = bill.walletEligible && useMvvWallet && !walletManualOptOut;
+          chk.checked = isWalApplied;
+        }
+        const wTitle = document.getElementById('cartWalletTitle');
+        if (wTitle) {
+          wTitle.textContent = isWalApplied
+            ? (appLang === 'te' ? `✓ MVV వాలెట్ అప్లై అయింది (-${inr(bill.walletUsed)})` : `✓ MVV Wallet Applied (-${inr(bill.walletUsed)})`)
+            : (appLang === 'te' ? '💰 MVV వాలెట్ బ్యాలెన్స్ వాడండి' : '💰 Use MVV Wallet Balance');
         }
         const sub = document.getElementById('cartWalletAvailSub');
         if (sub) {
-          if (bill.walletEligible) {
+          if (isWalApplied) {
             sub.textContent = appLang === 'te'
-              ? `బ్యాలెన్స్: ${inr(customerWalletBalance)} • ₹${WALLET_MIN_ORDER_RS}+ ఆర్డర్ — గరిష్టంగా ₹${WALLET_MAX_PER_ORDER_RS} ఆటో-అప్లై!`
-              : `Balance: ${inr(customerWalletBalance)} • Auto-applied (Max ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+)`;
+              ? `బ్యాలెన్స్: ${inr(customerWalletBalance)} • ఆఫర్‌తో పాటు -${inr(bill.walletUsed)} తగ్గింది`
+              : `Balance: ${inr(customerWalletBalance)} • -${inr(bill.walletUsed)} applied along with your offer`;
+          } else if (bill.walletEligible) {
+            sub.textContent = appLang === 'te'
+              ? `బ్యాలెన్స్: ${inr(customerWalletBalance)} • ₹${maxClaim} వరకు వాడటానికి అప్లై నొక్కండి`
+              : `Balance: ${inr(customerWalletBalance)} • Tap APPLY to use up to ₹${maxClaim} (with your offer)`;
           } else {
             sub.textContent = appLang === 'te'
-              ? `బ్యాలెన్స్: ${inr(customerWalletBalance)} • ₹${WALLET_MAX_PER_ORDER_RS} ఆటో-అప్లై కోసం ఇంకా ${inr(bill.walletShortfall)} (కనీసం ₹${WALLET_MIN_ORDER_RS}) చేర్చండి`
-              : `Balance: ${inr(customerWalletBalance)} • Add ${inr(bill.walletShortfall)} more (Min ₹${WALLET_MIN_ORDER_RS}) to auto-apply up to ₹${WALLET_MAX_PER_ORDER_RS}`;
+              ? `బ్యాలెన్స్: ${inr(customerWalletBalance)} • వాలెట్ వాడటానికి ఇంకా ${inr(bill.walletShortfall)} (కనీసం ₹${WALLET_MIN_ORDER_RS}) చేర్చండి`
+              : `Balance: ${inr(customerWalletBalance)} • Add ${inr(bill.walletShortfall)} more (Min ₹${WALLET_MIN_ORDER_RS}) to apply up to ₹${maxClaim}`;
           }
         }
-        const bdg = document.getElementById('cartWalletUseBadge');
-        if (bdg) {
-          bdg.textContent = bill.walletUsed > 0
-            ? `-${inr(bill.walletUsed)} AUTO`
-            : (bill.walletEligible ? `Up to ₹${Math.min(WALLET_MAX_PER_ORDER_RS, customerWalletBalance)}` : `Min ₹${WALLET_MIN_ORDER_RS}`);
+        const tBtn = document.getElementById('cartWalletToggleBtn');
+        if (tBtn) {
+          if (!bill.walletEligible) {
+            tBtn.disabled = true;
+            tBtn.className = 'btn btn-outline btn-sm';
+            tBtn.style.cssText = 'padding:6px 10px; font-size:11px; flex-shrink:0; opacity:0.65;';
+            tBtn.textContent = `Min ₹${WALLET_MIN_ORDER_RS}`;
+          } else if (isWalApplied) {
+            tBtn.disabled = false;
+            tBtn.className = 'btn btn-outline btn-sm';
+            tBtn.style.cssText = 'padding:6px 10px; font-size:11px; flex-shrink:0; color:var(--red); border-color:#fecaca; background:#fff;';
+            tBtn.textContent = appLang === 'te' ? '✕ తొలగించు' : '✕ Remove';
+          } else {
+            tBtn.disabled = false;
+            tBtn.className = 'btn btn-green btn-sm';
+            tBtn.style.cssText = 'padding:6px 12px; font-size:11.5px; flex-shrink:0;';
+            tBtn.textContent = appLang === 'te' ? 'అప్లై' : 'APPLY';
+          }
         }
       } else {
         wCard.classList.add('hidden');
@@ -8694,9 +8728,6 @@
   function applyCouponFromRewards(code) {
     if (!code) return;
     const upper = String(code).toUpperCase();
-    rewardPassManualOptOut.delete(upper);
-    couponManualOptOut = false;
-    pendingAutoCouponCode = upper;
     if (cart.items.length > 0) {
       closeSettingsModal();
       switchTab('cart');
@@ -8705,8 +8736,8 @@
       closeSettingsModal();
       switchTab('home');
       toast(appLang === 'te'
-        ? `🎉 ${upper} సెలెక్ట్ అయింది — ఐటమ్స్ యాడ్ చేయగానే కార్ట్‌లో ఆటో-అప్లై అవుతుంది!`
-        : `🎉 ${upper} activated — will auto-apply in Cart as soon as you add items!`);
+        ? `🎟️ ${upper} — ఐటమ్స్ యాడ్ చేసి కార్ట్‌లో APPLY నొక్కండి!`
+        : `🎟️ ${upper} — add items and tap APPLY in Cart!`);
     }
   }
 
@@ -8815,10 +8846,9 @@
       if (hintEl) {
         hintEl.textContent = ctx.reward_type === 'WALLET_CASHBACK'
           ? `🎉 Congrats! ₹${ctx.discount_amount} added to MVV Wallet (Max ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+)!`
-          : `🎉 Congrats! Auto-applies in Cart for ${ctx.validity_days} days!`;
+          : `🎉 Congrats! Tap APPLY in Cart to use for ${ctx.validity_days} days!`;
       }
 
-      walletManualOptOut = false;
       await loadCustomerWallet(false);
     } catch (err) {
       pendingScratchCtx.revealed = false;
@@ -9260,7 +9290,7 @@
           clearPendingUpiOrderState();
           cart = { hotel_id: null, hotel_name: '', items: [] };
           riderTip = 0;
-          appliedCoupon = null;
+          appliedCoupon = null; appliedRewardPass = null; useMvvWallet = false; walletManualOptOut = true; couponManualOptOut = true;
           ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
           document.getElementById('cookingNoteWrap')?.classList.add('hidden');
           document.getElementById('receiverEditBox')?.classList.add('hidden');
@@ -9498,7 +9528,7 @@
 
       const bill = getBillBreakdown();
       const secureItems = cart.items.map(i => ({ menu_item_id: i.menu_item_id, qty: i.qty }));
-      const currentSig = getCartSignature(cart.items, hotel.id) + `::tip=${bill.tip}::coup=${appliedCoupon?.code || ""}::wal=${bill.walletUsed}::addr=${orderAddressWithNote}`;
+      const currentSig = getCartSignature(cart.items, hotel.id) + `::tip=${bill.tip}::coup=${appliedCoupon?.code || appliedRewardPass?.code || ""}::wal=${bill.walletUsed}::addr=${orderAddressWithNote}`;
       const isExpiredPending = activePendingUpiOrder && (Date.now() - activePendingUpiOrder.created_at > UPI_PENDING_MAX_MS);
       const canReusePending = paymentMode === 'UPI' && activePendingUpiOrder && activePendingUpiOrder.order_id && activePendingUpiOrder.order_code && !isExpiredPending && activePendingUpiOrder.sig === currentSig;
 
@@ -9577,7 +9607,8 @@
             throw new Error(wRes?.error || wErr?.message || 'MVV Wallet could not be applied. Please try again.');
           }
           customerWalletBalance = Math.max(0, Number(wRes.new_balance ?? (customerWalletBalance - Number(wRes.wallet_used || bill.walletUsed))));
-          useMvvWallet = customerWalletBalance > 0 && !walletManualOptOut;
+          useMvvWallet = false;
+          walletManualOptOut = true;
           syncWalletBadges();
           if (wRes.customer_total != null && Number.isFinite(Number(wRes.customer_total))) {
             verifiedTotal = Number(wRes.customer_total);
@@ -9637,9 +9668,11 @@
       cart = { hotel_id: null, hotel_name: '', items: [] };
       riderTip = 0;
       appliedCoupon = null;
-      couponManualOptOut = false;
+      appliedRewardPass = null;
+      couponManualOptOut = true;
       rewardPassManualOptOut.clear();
-      walletManualOptOut = false;
+      useMvvWallet = false;
+      walletManualOptOut = true;
       clearLockedUpiMicroCents();
       ['chkCookingNote', 'chkDeliveryNote', 'chkReceiverName', 'chkReceiverPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cookingNoteWrap')?.classList.add('hidden');
