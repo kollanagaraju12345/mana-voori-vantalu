@@ -681,7 +681,8 @@
       background: linear-gradient(180deg, #fffbeb 0%, #ffffff 42%);
     }
     .stamp-grid-6 {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px;
+      display: grid; grid-template-columns: repeat(6, minmax(0, 52px)); gap: 9px;
+      justify-content: center;
       margin: 12px 0 10px;
     }
     .stamp-slot {
@@ -3674,12 +3675,12 @@
         </div>
       </div>
 
-      <!-- Featured Coupons & Rewards Card -->
+      <!-- Featured Stamps & Coupons Card -->
       <div class="acct-rewards-banner" onclick="showSettingsSubView('REWARDS')">
         <div class="acct-rew-ico">🎟️</div>
         <div style="flex:1; min-width:0;">
-          <div style="font-size:14.5px; font-weight:900; color:#9a3412; line-height:1.2;">Coupons &amp; Rewards</div>
-          <div style="font-size:11.5px; color:#7c2d12; font-weight:600; margin-top:2px;">Collect 6 Stamps (₹199+) → Scratch &amp; Win!</div>
+          <div style="font-size:14.5px; font-weight:900; color:#9a3412; line-height:1.2;">Stamps &amp; Coupons</div>
+          <div style="font-size:11.5px; color:#7c2d12; font-weight:600; margin-top:2px;">Collect hotel stamps → Scratch &amp; Win!</div>
         </div>
         <span class="acct-rew-badge" id="acctRewLiveBadge">View ▸</span>
       </div>
@@ -3839,11 +3840,11 @@
     <div id="settingsSub-REWARDS" class="hidden acct-subview-anim">
       <div class="rew-rule-strip">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <strong style="font-size:14.5px; color:#ffffff;">🏆 Hotel Stamp Rewards</strong>
+          <strong style="font-size:14.5px; color:#ffffff;">🏆 Stamps &amp; Coupons</strong>
           <span style="font-size:11px; font-weight:800; color:#4ade80;">100% Free</span>
         </div>
         <div style="font-size:11.5px; color:#cbd5e1; margin-top:3px; line-height:1.4;">
-          Collect 6 stamps at any hotel to unlock a Scratch Card &amp; win exciting discounts!
+          Collect stamps at participating hotels to unlock a Scratch Card &amp; win exciting discounts!
         </div>
         <div class="rew-rule-pills">
           <span class="rew-rule-pill">✨ Free Platform Fee (15–30d)</span>
@@ -4659,6 +4660,11 @@
     ['Stamps', null, 'స్టాంపులు'],
     ['Rewards', null, 'రివార్డులు'],
     ['Coupons & Rewards', null, 'కూపన్లు & రివార్డులు'],
+    ['Stamps & Coupons', null, 'స్టాంపులు & కూపన్లు'],
+    ['🎟️ Stamps & Coupons', null, '🎟️ స్టాంపులు & కూపన్లు'],
+    ['🏆 Stamps & Coupons', null, '🏆 స్టాంపులు & కూపన్లు'],
+    ['Collect hotel stamps → Scratch & Win!', null, 'హోటల్ స్టాంపులు సేకరించి → స్క్రాచ్ చేసి గెలవండి!'],
+    ['Collect stamps at participating hotels to unlock a Scratch Card & win exciting discounts!', null, 'పాల్గొనే హోటళ్లలో స్టాంపులు సేకరించి స్క్రాచ్ కార్డ్ అన్‌లాక్ చేసి డిస్కౌంట్లు గెలవండి!'],
     ['🎟️ Coupons & Rewards', null, '🎟️ కూపన్లు & రివార్డులు'],
     ['Collect 6 Stamps (₹199+) → Scratch & Win!', null, '6 స్టాంపులు (₹199+) సేకరించి → స్క్రాచ్ చేసి గెలవండి!'],
     ['🏆 Hotel Stamp Rewards', null, '🏆 హోటల్ స్టాంప్ రివార్డులు'],
@@ -6323,7 +6329,7 @@
     }
     lastHotelsLoadError = '';
     let hRes = { data: null, error: null }, mRes = { data: null, error: null };
-    const SAFE_HOTEL_COLS = 'id, name, area, is_open, is_blocked, approval_status, settings_configured, min_order_value, slab_threshold, fee_below_slab, fee_above_slab, gst_enabled, food_gst_pct, delivery_gst_pct, location_url, photos, fssai_number, gst_number, is_pure_veg';
+    const SAFE_HOTEL_COLS = 'id, name, area, is_open, is_blocked, approval_status, settings_configured, min_order_value, slab_threshold, fee_below_slab, fee_above_slab, gst_enabled, food_gst_pct, delivery_gst_pct, location_url, photos, fssai_number, gst_number, is_pure_veg, stamp_enabled, stamp_target, stamp_min_order, stamp_validity_days';
     const CORE_HOTEL_COLS = 'id, name, area, is_open, is_blocked, approval_status, settings_configured, min_order_value, slab_threshold, fee_below_slab, fee_above_slab, gst_enabled, food_gst_pct, delivery_gst_pct, location_url, photos';
     try {
       [hRes, mRes] = await Promise.all([
@@ -8984,8 +8990,8 @@
       if (!earnedCards.length) {
         const emptyTitle = appLang === 'te' ? 'ఇంకా స్టాంప్ కార్డులు లేవు' : 'No Stamp Cards Yet';
         const emptySub = appLang === 'te'
-          ? `ఏదైనా హోటల్‌లో ₹${STAMP_MIN_ORDER}+ ఆర్డర్ డెలివరీ అయ్యాక ఆ హోటల్ స్టాంప్ కార్డ్ ఇక్కడ కనిపిస్తుంది.`
-          : `Complete an eligible order at any hotel and its stamp card will appear right here.`;
+          ? `ఏదైనా హోటల్‌లో అర్హమైన ఆర్డర్ డెలివరీ అయ్యాక ఆ హోటల్ స్టాంప్ కార్డ్ ఇక్కడ కనిపిస్తుంది.`
+          : `Complete an eligible order at any participating hotel and its stamp card will appear right here.`;
         const browseLbl = appLang === 'te' ? 'హోటళ్లు చూడండి' : 'Browse Hotels';
         stampsPane.innerHTML = `<div class="card empty-box" style="padding:28px 16px;">
           <div style="font-size:36px; margin-bottom:8px;">🎟️</div>
@@ -9021,7 +9027,7 @@
               </div>
               <span class="badge ${c.canScratch ? 'b-green' : 'b-orange'}" style="font-size:11.5px; font-weight:900;">${c.currentProgress}/${reqCnt}</span>
             </div>
-            <div class="stamp-grid-6" style="grid-template-columns:repeat(${Math.min(6, reqCnt)}, 1fr);">${slotsHtml}</div>
+            <div class="stamp-grid-6" style="grid-template-columns:repeat(${Math.min(6, reqCnt)}, minmax(0, 52px));">${slotsHtml}</div>
             <div class="stamp-prog-track"><div class="stamp-prog-fill" style="width:${pct}%;"></div></div>
             ${actionHtml}
           </div>`;
@@ -9503,6 +9509,15 @@
     if (activeAccountSubView !== 'MENU') showSettingsSubView('MENU');
     else closeSettingsModal();
   }
+  async function refreshPublicHotelsStampConfig() {
+    try {
+      const { data, error } = await db.rpc('get_public_hotels');
+      if (!error && Array.isArray(data) && data.length > 0) {
+        hotels = data.filter(h => !h.is_blocked && (h.approval_status || 'APPROVED') === 'APPROVED');
+      }
+    } catch (_) {}
+  }
+
   function showSettingsSubView(viewName) {
     activeAccountSubView = viewName;
     ['MENU', 'WALLET', 'REWARDS', 'PROFILE', 'ADDRESSES', 'DELETE'].forEach(v => {
@@ -9521,7 +9536,7 @@
     const titles = {
       MENU: 'My Account',
       WALLET: '💰 MVV Wallet',
-      REWARDS: '🎟️ Coupons & Rewards',
+      REWARDS: '🎟️ Stamps & Coupons',
       PROFILE: '👤 Profile',
       ADDRESSES: '📍 Addresses',
       DELETE: '🗑️ Account Delete Request'
@@ -9535,9 +9550,14 @@
       loadCustomerWallet();
     } else if (viewName === 'REWARDS') {
       renderRewardsHub();
+      refreshPublicHotelsStampConfig().then(() => {
+        if (activeAccountSubView === 'REWARDS') renderRewardsHub();
+        renderAccountHeroStats();
+      });
       loadCustomerWallet(false);
     } else if (viewName === 'MENU') {
       renderAccountHeroStats();
+      refreshPublicHotelsStampConfig().then(() => renderAccountHeroStats());
       loadCustomerWallet(false);
     }
   }
