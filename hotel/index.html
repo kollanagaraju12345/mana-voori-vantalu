@@ -189,10 +189,10 @@
     .splash-mascot-wrap.use-fallback .mvv-fallback-emoji { display: flex; }
 
     #hotelSplashScreen.splash-play .splash-mascot-wrap {
-      animation: mvvSplashDrive 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: mvvSplashDrive 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     #hotelSplashScreen.splash-play .splash-ground-shadow {
-      animation: mvvSplashShadow 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: mvvSplashShadow 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .splash-brand-title {
       font-size: 31px;
@@ -204,7 +204,7 @@
       opacity: 0;
     }
     #hotelSplashScreen.splash-play .splash-brand-title {
-      animation: mvvSplashTitleReveal 2.75s var(--ease-out) forwards;
+      animation: mvvSplashTitleReveal 2.1s var(--ease-out) forwards;
     }
     .splash-brand-title::after {
       content: ".";
@@ -218,7 +218,7 @@
       opacity: 0;
     }
     #hotelSplashScreen.splash-play .splash-partner-pill {
-      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
+      animation: mvvSplashSubReveal 2.1s var(--ease-out) forwards;
     }
     .splash-loader-dots {
       display: inline-flex;
@@ -227,7 +227,7 @@
       opacity: 0;
     }
     #hotelSplashScreen.splash-play .splash-loader-dots {
-      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
+      animation: mvvSplashSubReveal 2.1s var(--ease-out) forwards;
     }
     .splash-loader-dots span {
       width: 8px;
@@ -1146,11 +1146,71 @@
     .sup-composer-inner input {
       flex: 1; padding: 10px 12px; border-radius: 11px; font-size: 13.5px;
     }
+
+    /* ===== NO-INTERNET OFFLINE BANNER (HOTEL KITCHEN PANEL) ===== */
+    #mvvHotelOfflineBanner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-160%);
+      width: min(94vw, 460px);
+      z-index: 280;
+      background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1.5px solid #fca5a5;
+      border-radius: 16px;
+      padding: 10px 13px;
+      box-shadow: 0 14px 34px rgba(127, 29, 29, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, background 0.25s ease;
+    }
+    #mvvHotelOfflineBanner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #mvvHotelOfflineBanner.online-recovered {
+      background: linear-gradient(135deg, #14532d 0%, #16a34a 100%);
+      border-color: #86efac;
+      box-shadow: 0 14px 34px rgba(22, 163, 74, 0.34);
+    }
+    .mvv-off-retry-btn {
+      background: #ffffff;
+      color: #991b1b;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+    .mvv-off-retry-btn:active { transform: scale(0.95); }
+
   </style>
 </head>
 <body>
 
 <div id="toast"></div>
+
+<!-- NO-INTERNET OFFLINE BANNER (AUTO-DETECTS NETWORK DROP & RECOVERS) -->
+<div id="mvvHotelOfflineBanner" role="alert" aria-live="assertive">
+  <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+    <span id="mvvHotelOffIco" style="font-size:20px; flex-shrink:0;">📡</span>
+    <div style="min-width:0;">
+      <div id="mvvHotelOffTitle" style="font-size:13px; font-weight:900; line-height:1.2;">No Internet Connection</div>
+      <div id="mvvHotelOffSub" style="font-size:11px; opacity:0.92; margin-top:2px; line-height:1.3;">Live orders paused. Check mobile data or Wi-Fi and tap Retry.</div>
+    </div>
+  </div>
+  <button type="button" class="mvv-off-retry-btn" id="mvvHotelOffRetryBtn" onclick="retryHotelNetworkConnection()">↻ Retry</button>
+</div>
 
 <!-- HOTEL BRAND SPLASH SCREEN (3D ORANGE CHEF ENTRY & EXIT) -->
 <div id="hotelSplashScreen" aria-hidden="true">
@@ -1750,6 +1810,42 @@
       </div>
     </div>
 
+    <div class="hs-group-lbl" data-i18n="grp_legal_dpdp">Legal &amp; Data Privacy</div>
+    <div class="hs-group-card">
+      <div class="hs-row" onclick="openInAppDoc('privacy', t('doc_privacy_title'))">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#f0fdf4; border-color:#86efac;">🛡️</div>
+          <div>
+            <div class="hs-row-title" data-i18n="link_privacy">Privacy Policy</div>
+            <div class="hs-row-sub" data-i18n="set_privacy_sub">How we protect your partner &amp; payout data</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev">›</span></div>
+      </div>
+
+      <div class="hs-row" onclick="openInAppDoc('hotel_terms', t('doc_terms_title'))">
+        <div class="hs-row-left">
+          <div class="hs-row-ico" style="background:#f8fafc; border-color:#cbd5e1;">📄</div>
+          <div>
+            <div class="hs-row-title" data-i18n="link_hotel_terms">Hotel Terms &amp; Conditions</div>
+            <div class="hs-row-sub" data-i18n="set_terms_sub">Commission, FSSAI, GST &amp; daily payout rules</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev">›</span></div>
+      </div>
+
+      <div class="hs-row danger" onclick="openHotelSettingSubView('DELETE', 'set_del_title')">
+        <div class="hs-row-left">
+          <div class="hs-row-ico">🗑️</div>
+          <div>
+            <div class="hs-row-title" data-i18n="set_del_title">Account Delete Request</div>
+            <div class="hs-row-sub" data-i18n="set_del_sub">Request permanent hotel account &amp; data deletion</div>
+          </div>
+        </div>
+        <div class="hs-row-right"><span class="hs-chev" style="background:#fee2e2; color:var(--red);">›</span></div>
+      </div>
+    </div>
+
     <div class="hs-group-lbl" data-i18n="grp_account">Account</div>
     <div class="hs-group-card">
       <div class="hs-row danger" onclick="confirmLogoutHotel()">
@@ -1888,6 +1984,37 @@
           </div>
         </div>
         <div id="taxMonthlyPreview"></div>
+      </div>
+    </div>
+
+    <!-- SUB-PAGE: DPDP ACCOUNT DELETE REQUEST -->
+    <div id="hpPane-DELETE" class="hp-pane hidden">
+      <div class="card" style="border:1.5px solid #fca5a5; background:#fffafa;">
+        <div class="card-hdr">
+          <strong style="font-size:15px; color:var(--red);" data-i18n="del_card_title">🗑️ Hotel Account Delete Request</strong>
+          <span class="badge b-red">DPDP</span>
+        </div>
+        <p style="font-size:12.5px; color:#7f1d1d; margin-bottom:12px; line-height:1.5;" data-i18n="del_card_desc">
+          To permanently delete your Hotel Partner account &amp; personal data, confirm your registered mobile number &amp; 4-digit Kitchen MPIN below. Admin will verify pending payouts and erase your account data.
+        </p>
+        <form id="hotelDeleteReqForm" onsubmit="submitHotelDeleteRequest(event)">
+          <div class="field">
+            <label data-i18n="lbl_reg_mobile">Registered Mobile Number *</label>
+            <div class="phone-wrap">
+              <span class="phone-prefix">+91</span>
+              <input type="tel" inputmode="numeric" id="hdReqPhone" maxlength="10" placeholder="9876543210" required />
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_kitchen_pin">4-Digit Kitchen MPIN *</label>
+            <input type="password" inputmode="numeric" id="hdReqPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+          </div>
+          <div class="field">
+            <label data-i18n="del_reason_lbl">Reason (Optional)</label>
+            <input type="text" id="hdReqReason" maxlength="140" placeholder="Optional reason..." data-i18n-ph="del_reason_ph" />
+          </div>
+          <button type="submit" class="btn btn-red btn-block" id="hdReqSubmitBtn" data-i18n="del_submit_btn">Submit Account Delete Request</button>
+        </form>
       </div>
     </div>
   </div>
@@ -2121,6 +2248,28 @@
       lbl_gstin: 'GSTIN Number (Optional)',
       btn_save_profile: '✓ Save Hotel Profile',
       toast_profile_saved: 'Hotel profile updated ✓',
+      grp_legal_dpdp: 'Legal & Data Privacy',
+      set_privacy_sub: 'How we protect your partner & payout data',
+      set_terms_sub: 'Commission, FSSAI, GST & daily payout rules',
+      set_del_title: 'Account Delete Request',
+      set_del_sub: 'Request permanent hotel account & data deletion',
+      del_card_title: '🗑️ Hotel Account Delete Request',
+      del_card_desc: 'To permanently delete your Hotel Partner account & personal data, confirm your registered mobile number & 4-digit Kitchen MPIN below. Admin will verify pending payouts and erase your account data.',
+      del_reason_lbl: 'Reason (Optional)',
+      del_reason_ph: 'Optional reason...',
+      del_submit_btn: 'Submit Account Delete Request',
+      del_confirm_title: 'Confirm Delete Request',
+      del_confirm_msg: 'Send your Hotel Account Delete Request to Admin? After settlement check, your hotel profile & menu will be permanently erased.',
+      del_sent_ok: '✓ Account delete request sent to Admin Support',
+      del_wrong_pin: 'Wrong registered mobile number or 4-digit Kitchen MPIN.',
+      off_title: 'No Internet Connection',
+      off_sub: 'Live orders paused. Check mobile data or Wi-Fi and tap Retry.',
+      off_retry: '↻ Retry',
+      off_checking: '⏳ Checking...',
+      off_back_title: 'Back Online!',
+      off_back_sub: 'Refreshing live kitchen orders & menu...',
+      off_still: '📡 Still offline — check mobile data / Wi-Fi',
+      err_offline_login: 'No internet connection — check mobile data / Wi-Fi and try again.',
       brand_login: '🍲 Mana Voori Vantalu • Partner',
       splash_brand: 'Mana Voori Vantalu',
       splash_tag: '🍽️ Hotel Partner Kitchen',
@@ -2266,6 +2415,28 @@
       lbl_gstin: 'GSTIN నంబర్ (ఐచ్ఛికం)',
       btn_save_profile: '✓ హోటల్ ప్రొఫైల్ సేవ్ చేయండి',
       toast_profile_saved: 'హోటల్ ప్రొఫైల్ అప్‌డేట్ అయ్యింది ✓',
+      grp_legal_dpdp: 'చట్టపరమైన & డేటా గోప్యత',
+      set_privacy_sub: 'మీ పార్టనర్ & పేమెంట్ డేటాను మేము ఎలా రక్షిస్తామో చూడండి',
+      set_terms_sub: 'కమిషన్, FSSAI, GST & రోజువారీ పేమెంట్ నియమాలు',
+      set_del_title: 'ఖాతా తొలగింపు అభ్యర్థన',
+      set_del_sub: 'హోటల్ ఖాతా & డేటా శాశ్వత తొలగింపు అభ్యర్థన',
+      del_card_title: '🗑️ హోటల్ ఖాతా తొలగింపు అభ్యర్థన',
+      del_card_desc: 'మీ హోటల్ పార్టనర్ ఖాతా & వ్యక్తిగత డేటాను శాశ్వతంగా తొలగించడానికి, కింద మీ రిజిస్టర్డ్ మొబైల్ నంబర్ & 4 అంకెల కిచెన్ ఎంపిన్ నిర్ధారించండి. పెండింగ్ పేమెంట్స్ చెక్ చేసి అడ్మిన్ ఖాతా తొలగిస్తారు.',
+      del_reason_lbl: 'కారణం (ఐచ్ఛికం)',
+      del_reason_ph: 'ఐచ్ఛిక కారణం...',
+      del_submit_btn: 'ఖాతా తొలగింపు అభ్యర్థన పంపండి',
+      del_confirm_title: 'తొలగింపు నిర్ధారించండి',
+      del_confirm_msg: 'మీ హోటల్ ఖాతా తొలగింపు అభ్యర్థనను అడ్మిన్‌కు పంపాలా? సెటిల్మెంట్ చెక్ తర్వాత మీ హోటల్ ప్రొఫైల్ & మెనూ శాశ్వతంగా తొలగించబడతాయి.',
+      del_sent_ok: '✓ ఖాతా తొలగింపు అభ్యర్థన అడ్మిన్‌కు పంపబడింది',
+      del_wrong_pin: 'రిజిస్టర్డ్ మొబైల్ నంబర్ లేదా 4 అంకెల కిచెన్ ఎంపిన్ తప్పు.',
+      off_title: 'ఇంటర్నెట్ కనెక్షన్ లేదు',
+      off_sub: 'లైవ్ ఆర్డర్లు ఆగిపోయాయి. మొబైల్ డేటా లేదా వై-ఫై చెక్ చేసి మళ్లీ ప్రయత్నించండి.',
+      off_retry: '↻ మళ్లీ ప్రయత్నించు',
+      off_checking: '⏳ చెక్...',
+      off_back_title: 'ఇంటర్నెట్ తిరిగి వచ్చింది!',
+      off_back_sub: 'లైవ్ కిచెన్ ఆర్డర్లు & మెనూ రిఫ్రెష్ అవుతున్నాయి...',
+      off_still: '📡 ఇంకా ఇంటర్నెట్ కనెక్ట్ కాలేదు — డేటా / వై-ఫై చెక్ చేయండి',
+      err_offline_login: 'ఇంటర్నెట్ కనెక్షన్ లేదు — మొబైల్ డేటా / వై-ఫై ఆన్ చేసి మళ్లీ ప్రయత్నించండి.',
       brand_login: '🍲 మన ఊరి వంటలు • పార్టనర్',
       splash_brand: 'మన ఊరి వంటలు',
       splash_tag: '🍽️ హోటల్ పార్టనర్ కిచెన్',
@@ -2486,6 +2657,7 @@
     updateSoundUI();
     if (!document.getElementById('pendingView').classList.contains('hidden') && currentHotel) renderPendingScreen(currentHotel);
     if (!document.getElementById('changePinModal').classList.contains('hidden')) setCpTitle();
+    if (typeof isHotelOffline !== 'undefined' && isHotelOffline) updateHotelOfflineBannerUI(true, false);
     if (!document.getElementById('appView').classList.contains('hidden') && currentHotel) {
       const hNameDisp = displayEntityName(currentHotel.name);
       document.getElementById('hdrHotelName').textContent = hNameDisp;
@@ -2691,21 +2863,45 @@
     } catch (e) {}
   }
 
-  function wirePinBoxes(boxes) {
+  function wirePinBoxes(boxes, onComplete) {
     boxes.forEach((box, idx) => {
       box.addEventListener('input', () => {
-        box.value = box.value.replace(/\D/g, '').slice(0, 1);
-        if (box.value && idx < 3) boxes[idx + 1].focus();
+        const digits = box.value.replace(/\D/g, '');
+        if (digits.length > 1) {
+          digits.slice(0, 4).split('').forEach((ch, i) => {
+            if (boxes[i]) boxes[i].value = ch;
+          });
+          const lastIdx = Math.min(3, digits.length - 1);
+          boxes[lastIdx]?.focus();
+          if (digits.length >= 4 && typeof onComplete === 'function') onComplete();
+          return;
+        }
+        box.value = digits.slice(0, 1);
+        if (box.value && idx < 3) {
+          boxes[idx + 1].focus();
+        } else if (box.value && idx === 3 && boxes.every(b => b.value.length === 1)) {
+          if (typeof onComplete === 'function') onComplete();
+        }
       });
       box.addEventListener('keydown', (e) => {
         if (e.key === 'Backspace' && !box.value && idx > 0) boxes[idx - 1].focus();
+      });
+      box.addEventListener('paste', (e) => {
+        const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        const digits = text.replace(/\D/g, '').slice(0, 4);
+        if (digits.length >= 2) {
+          e.preventDefault();
+          digits.split('').forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+          boxes[Math.min(3, digits.length - 1)]?.focus();
+          if (digits.length === 4 && typeof onComplete === 'function') onComplete();
+        }
       });
     });
   }
   const loginPinBoxes = ['hPin1', 'hPin2', 'hPin3', 'hPin4'].map(id => document.getElementById(id));
   const regPin1Boxes = Array.from(document.querySelectorAll('.reg-p1'));
   const regPin2Boxes = Array.from(document.querySelectorAll('.reg-p2'));
-  wirePinBoxes(loginPinBoxes); wirePinBoxes(regPin1Boxes); wirePinBoxes(regPin2Boxes);
+  wirePinBoxes(loginPinBoxes, () => { loginPinBoxes[3]?.blur(); document.getElementById('pinLoginBtn')?.focus(); }); wirePinBoxes(regPin1Boxes, () => regPin2Boxes[0]?.focus()); wirePinBoxes(regPin2Boxes, () => regPin2Boxes[3]?.blur());
 
   document.getElementById('hotelPhoneInput').addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
@@ -2783,12 +2979,143 @@
     if (hotel.force_pin_change) openChangePinModal(true);
   }
 
+  let isHotelOffline = !navigator.onLine;
+  let hotelOfflineRecoverTimer = null;
+
+  function isNetworkErrObj(err) {
+    if (!navigator.onLine) return true;
+    const msg = String(err?.message || err || '');
+    return /failed to fetch|network|offline|load failed|err_internet|timed out|abort/i.test(msg);
+  }
+
+  function updateHotelOfflineBannerUI(offline, recovered = false) {
+    const el = document.getElementById('mvvHotelOfflineBanner');
+    if (!el) return;
+    const ico = document.getElementById('mvvHotelOffIco');
+    const titleEl = document.getElementById('mvvHotelOffTitle');
+    const subEl = document.getElementById('mvvHotelOffSub');
+    const btn = document.getElementById('mvvHotelOffRetryBtn');
+    clearTimeout(hotelOfflineRecoverTimer);
+
+    if (recovered) {
+      el.classList.add('show', 'online-recovered');
+      if (ico) ico.textContent = '✅';
+      if (titleEl) titleEl.textContent = t('off_back_title');
+      if (subEl) subEl.textContent = t('off_back_sub');
+      if (btn) btn.classList.add('hidden');
+      hotelOfflineRecoverTimer = setTimeout(() => {
+        el.classList.remove('show', 'online-recovered');
+      }, 2400);
+      return;
+    }
+
+    el.classList.remove('online-recovered');
+    if (offline) {
+      if (ico) ico.textContent = '📡';
+      if (titleEl) titleEl.textContent = t('off_title');
+      if (subEl) subEl.textContent = t('off_sub');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = t('off_retry');
+      }
+      el.classList.add('show');
+    } else {
+      el.classList.remove('show');
+    }
+  }
+
+  function setHotelOfflineState(offline) {
+    const wasOffline = isHotelOffline;
+    isHotelOffline = Boolean(offline);
+    if (isHotelOffline) {
+      updateHotelOfflineBannerUI(true, false);
+    } else if (wasOffline) {
+      updateHotelOfflineBannerUI(false, true);
+    } else {
+      updateHotelOfflineBannerUI(false, false);
+    }
+  }
+
+  function setupHotelOfflineListeners() {
+    if (!navigator.onLine) setHotelOfflineState(true);
+    window.addEventListener('offline', () => setHotelOfflineState(true));
+    window.addEventListener('online', () => retryHotelNetworkConnection(true));
+  }
+
+  async function retryHotelNetworkConnection(fromOnlineEvent = false) {
+    const btn = document.getElementById('mvvHotelOffRetryBtn');
+    if (btn && !fromOnlineEvent) {
+      btn.disabled = true;
+      btn.textContent = t('off_checking');
+    }
+    if (!navigator.onLine) {
+      setHotelOfflineState(true);
+      if (btn) { btn.disabled = false; btn.textContent = t('off_retry'); }
+      return toast(t('off_still'));
+    }
+    try {
+      if (currentHotel && currentHotel.id) {
+        const { data, error } = await db.rpc('hotel_me');
+        if (error && isNetworkErrObj(error)) throw error;
+        isHotelOffline = false;
+        updateHotelOfflineBannerUI(false, true);
+        if (data) {
+          if (data.is_blocked) return forceLogoutBlockedHotel(t('toast_blocked'));
+          persistHotelSession(data);
+          syncSettingsHeroCard();
+          if (!document.getElementById('appView').classList.contains('hidden')) {
+            await refreshAll();
+          } else {
+            routeHotelState(data);
+          }
+        }
+      } else {
+        const { error } = await db.from('app_settings').select('id').eq('id', 1).single();
+        if (error && isNetworkErrObj(error)) throw error;
+        isHotelOffline = false;
+        updateHotelOfflineBannerUI(false, true);
+      }
+    } catch (_) {
+      setHotelOfflineState(true);
+      if (btn) { btn.disabled = false; btn.textContent = t('off_retry'); }
+      if (!fromOnlineEvent) toast(t('off_still'));
+    }
+  }
+
   async function init() {
     applyLang();
+    setupHotelOfflineListeners();
     if (currentHotel && currentHotel.id) {
-      const { data } = await db.rpc('hotel_me');
-      if (data) { routeHotelState(data); return; }
-      else { setHotelToken(''); persistHotelSession(null); }
+      // Offline-Safe Session Protection: Never wipe logged-in hotel session when internet is off
+      if (!navigator.onLine) {
+        setHotelOfflineState(true);
+        routeHotelState(currentHotel);
+        return;
+      }
+      try {
+        const { data, error } = await db.rpc('hotel_me');
+        if (error && isNetworkErrObj(error)) {
+          setHotelOfflineState(true);
+          routeHotelState(currentHotel);
+          return;
+        }
+        if (data) {
+          routeHotelState(data);
+          return;
+        } else {
+          setHotelToken('');
+          persistHotelSession(null);
+        }
+      } catch (err) {
+        if (isNetworkErrObj(err)) {
+          setHotelOfflineState(true);
+          routeHotelState(currentHotel);
+          return;
+        }
+        setHotelToken('');
+        persistHotelSession(null);
+      }
     }
     showScreen('loginView');
   }
@@ -2803,15 +3130,39 @@
     const btn = document.getElementById('pinLoginBtn');
     if (!/^\d{10}$/.test(phone)) { errEl.textContent = t('err_phone10'); errEl.style.display = 'block'; return; }
     if (!/^\d{4}$/.test(pin)) { errEl.textContent = t('err_pin4'); errEl.style.display = 'block'; return; }
-    errEl.style.display = 'none'; loginInFlight = true; btn.disabled = true; btn.textContent = t('verifying');
-    const { data: rpcRes, error } = await db.rpc('login_hotel_phone_v2', { p_phone: phone, p_pin: pin });
-    loginInFlight = false; btn.disabled = false; btn.textContent = t('btn_open_dash');
-    if (error || !rpcRes || !rpcRes.success) {
-      loginCooldownUntil = Date.now() + 2000;
-      errEl.textContent = rpcRes?.error || t('err_login'); errEl.style.display = 'block';
-      loginPinBoxes.forEach(b => b.value = ''); loginPinBoxes[0].focus(); return;
+    if (!navigator.onLine) {
+      setHotelOfflineState(true);
+      errEl.textContent = t('err_offline_login');
+      errEl.style.display = 'block';
+      return;
     }
-    setHotelToken(rpcRes.token); routeHotelState(rpcRes.hotel);
+    errEl.style.display = 'none'; loginInFlight = true; btn.disabled = true; btn.textContent = t('verifying');
+    try {
+      const { data: rpcRes, error } = await db.rpc('login_hotel_phone_v2', { p_phone: phone, p_pin: pin });
+      loginInFlight = false; btn.disabled = false; btn.textContent = t('btn_open_dash');
+      if (error && isNetworkErrObj(error)) {
+        setHotelOfflineState(true);
+        errEl.textContent = t('err_offline_login');
+        errEl.style.display = 'block';
+        return;
+      }
+      if (error || !rpcRes || !rpcRes.success) {
+        loginCooldownUntil = Date.now() + 2000;
+        errEl.textContent = rpcRes?.error || t('err_login'); errEl.style.display = 'block';
+        loginPinBoxes.forEach(b => b.value = ''); loginPinBoxes[0].focus(); return;
+      }
+      if (isHotelOffline) setHotelOfflineState(false);
+      setHotelToken(rpcRes.token); routeHotelState(rpcRes.hotel);
+    } catch (err) {
+      loginInFlight = false; btn.disabled = false; btn.textContent = t('btn_open_dash');
+      if (isNetworkErrObj(err)) {
+        setHotelOfflineState(true);
+        errEl.textContent = t('err_offline_login');
+      } else {
+        errEl.textContent = t('err_login');
+      }
+      errEl.style.display = 'block';
+    }
   });
 
   function captureHotelGPS() {
@@ -2864,7 +3215,7 @@
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           sp.classList.add('splash-play');
-          setTimeout(dismissHotelSplash, 2850);
+          setTimeout(dismissHotelSplash, 2150);
         });
       });
     } else {
@@ -2874,7 +3225,7 @@
   (function initHotelMascotAssetsAndSplash() {
     const imgs = Array.from(document.querySelectorAll('img[data-mvv-asset]'));
     const splashImg = document.getElementById('mvvHotelSplash3dImg');
-    const safeStart = setTimeout(startHotelSplashMotion, 1800);
+    const safeStart = setTimeout(startHotelSplashMotion, 500);
     const readyGo = () => { clearTimeout(safeStart); startHotelSplashMotion(); };
 
     function bindImg(img) {
@@ -2946,9 +3297,7 @@
         p_fssai_number: pendingRegData.fssai, p_location_url: pendingRegData.loc, p_area: pendingRegData.area, p_pin: pin1
       }));
     }
-    if (!error && res?.success && pendingRegData.email) {
-      try { await db.from('hotels').update({ email: pendingRegData.email }).eq('id', res.hotel_id); } catch (_) {}
-    }
+    // Strict-RLS clean flow: email is saved inside register_hotel_self_v2 RPC (no direct table update)
     btn.disabled = false; btn.textContent = t('btn_submit_app');
     if (error || !res || !res.success) { errEl.textContent = res?.error || error?.message || t('reg_failed'); errEl.style.display = 'block'; return; }
     setHotelToken(res.token);
@@ -2989,7 +3338,7 @@
   function closeHotelSupportChat() {
     document.getElementById('hotelSupportModal')?.classList.add('hidden');
     if (hotelSupportChannel) {
-      try { db.removeChannel(hotelSupportChannel); } catch (_) {}
+      try { clearInterval(hotelSupportChannel); } catch (_) {}
       hotelSupportChannel = null;
     }
   }
@@ -3001,16 +3350,12 @@
   async function loadOrInitHotelSupportChat() {
     if (!currentHotel?.phone) return;
     try {
-      const { data: chats, error } = await db
-        .from('support_chats')
-        .select('*')
-        .eq('customer_phone', String(currentHotel.phone))
-        .eq('status', 'OPEN')
-        .order('updated_at', { ascending: false })
-        .limit(1);
+      const { data: res, error } = await db.rpc('hotel_get_support_chat');
       if (error) throw error;
-      if (chats && chats.length > 0) {
-        activeHotelSupportChatId = chats[0].id;
+      if (res && res.success === false) throw new Error(res.error || 'Session expired');
+      const chat = res && res.chat;
+      if (chat && chat.id) {
+        activeHotelSupportChatId = chat.id;
         document.getElementById('hsSupStatusBadge').textContent = 'OPEN';
         await loadHotelSupportMessages(activeHotelSupportChatId);
       } else {
@@ -3026,13 +3371,9 @@
   async function loadHotelSupportMessages(chatId) {
     if (!chatId) return;
     const box = document.getElementById('hsSupMessages');
-    const { data, error } = await db
-      .from('support_messages')
-      .select('*')
-      .eq('chat_id', chatId)
-      .order('created_at', { ascending: true });
-    if (error) return;
-    const rows = data || [];
+    const { data: res, error } = await db.rpc('hotel_get_support_messages', { p_chat_id: chatId });
+    if (error || !res || res.success === false) return;
+    const rows = res.messages || [];
     if (!rows.length) {
       box.innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('sup_empty'))}</div>`;
       return;
@@ -3047,17 +3388,13 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  // Secure version: no direct table access / realtime on support tables. Polls the secured RPC every 8s while chat is open.
   function subscribeHotelSupportRealtime() {
-    if (hotelSupportChannel) {
-      try { db.removeChannel(hotelSupportChannel); } catch (_) {}
-    }
-    hotelSupportChannel = db.channel('hotel-support-' + String(currentHotel?.id || 'guest'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages' }, (payload) => {
-        if (activeHotelSupportChatId && payload?.new?.chat_id === activeHotelSupportChatId) {
-          loadHotelSupportMessages(activeHotelSupportChatId);
-        }
-      })
-      .subscribe();
+    if (hotelSupportChannel) { try { clearInterval(hotelSupportChannel); } catch (_) {} }
+    hotelSupportChannel = setInterval(() => {
+      if (document.hidden || !activeHotelSupportChatId) return;
+      loadHotelSupportMessages(activeHotelSupportChatId);
+    }, 8000);
   }
 
   function sendHotelSupportQuick(text) {
@@ -3074,37 +3411,15 @@
 
     if (btn) { btn.disabled = true; btn.textContent = t('sup_sending'); }
     try {
-      const nowIso = new Date().toISOString();
-      if (!activeHotelSupportChatId) {
-        const { data: created, error: cErr } = await db
-          .from('support_chats')
-          .insert([{
-            customer_name: `🍽️ ${currentHotel.name || 'Hotel'} (Partner)`,
-            customer_phone: String(currentHotel.phone),
-            issue_category: activeHotelSupportTopic || 'Hotel Partner Support',
-            status: 'OPEN',
-            last_message: msg,
-            unread_admin: 1,
-            updated_at: nowIso
-          }])
-          .select('id')
-          .single();
-        if (cErr || !created?.id) throw (cErr || new Error('Could not start support chat'));
-        activeHotelSupportChatId = created.id;
-        document.getElementById('hsSupStatusBadge').textContent = 'OPEN';
-      } else {
-        await db
-          .from('support_chats')
-          .update({ last_message: msg, status: 'OPEN', unread_admin: 1, updated_at: nowIso })
-          .eq('id', activeHotelSupportChatId);
-      }
-
-      const { error: mErr } = await db.from('support_messages').insert([{
-        chat_id: activeHotelSupportChatId,
-        sender_role: 'CUSTOMER',
-        message: msg
-      }]);
-      if (mErr) throw mErr;
+      const { data: res, error } = await db.rpc('hotel_send_support_message', {
+        p_message: msg,
+        p_topic: activeHotelSupportTopic || 'Hotel Partner Support',
+        p_chat_id: activeHotelSupportChatId
+      });
+      if (error) throw error;
+      if (!res || res.success === false) throw new Error(res?.error || 'Could not send message');
+      activeHotelSupportChatId = res.chat_id;
+      document.getElementById('hsSupStatusBadge').textContent = 'OPEN';
 
       inp.value = '';
       await loadHotelSupportMessages(activeHotelSupportChatId);
@@ -3226,11 +3541,13 @@
       hotelPollTimer = setInterval(async () => {
         if (document.hidden || !currentHotel) return;
         hotelPollTicks += 1;
+        if (!navigator.onLine) { setHotelOfflineState(true); return; }
         if (hotelPollTicks % 8 === 0) {
           try {
-            const { data: me } = await db.rpc('hotel_me');
-            if (!me || me.is_blocked || me.approval_status !== 'APPROVED') return forceLogoutBlockedHotel(me?.is_blocked ? t('toast_blocked') : undefined);
-            persistHotelSession(me); syncSettingsHeroCard();
+            const { data: me, error: meErr } = await db.rpc('hotel_me');
+            if (meErr && isNetworkErrObj(meErr)) { setHotelOfflineState(true); return; }
+            if (!meErr && (!me || me.is_blocked || me.approval_status !== 'APPROVED')) return forceLogoutBlockedHotel(me?.is_blocked ? t('toast_blocked') : undefined);
+            if (me) { persistHotelSession(me); syncSettingsHeroCard(); }
           } catch (_) {}
         }
         loadHotelOrders();
@@ -3313,6 +3630,7 @@
     else if (paneKey === 'LOYALTY') renderLoyaltyRulesPage();
     else if (paneKey === 'RATINGS') loadRatingsSubPage();
     else if (paneKey === 'TAX') openTaxBillsSubPage();
+    else if (paneKey === 'DELETE') populateHotelDeleteForm();
   }
 
   function closeHotelSettingSubView(instant = false) {
@@ -3347,9 +3665,20 @@
   async function loadHotelOrders() {
     if (!currentHotel?.id) return;
     const { start, end } = istRange(getTodayIST());
-    const { data, error } = await db.from('orders').select('*, delivery_boys(name, phone), order_items(*)')
-      .eq('hotel_id', currentHotel.id).gte('created_at', start).lte('created_at', end).order('created_at', { ascending: false });
-    if (error) return;
+    if (!navigator.onLine) { setHotelOfflineState(true); return; }
+    let data = null, error = null;
+    try {
+      ({ data, error } = await db.from('orders').select('*, delivery_boys(name, phone), order_items(*)')
+        .eq('hotel_id', currentHotel.id).gte('created_at', start).lte('created_at', end).order('created_at', { ascending: false }));
+      if (error) {
+        if (isNetworkErrObj(error)) setHotelOfflineState(true);
+        return;
+      }
+      if (isHotelOffline && navigator.onLine) setHotelOfflineState(false);
+    } catch (err) {
+      if (isNetworkErrObj(err)) setHotelOfflineState(true);
+      return;
+    }
     todayOrders = data || [];
     const newOrders = todayOrders.filter(o => o.status === 'PLACED');
     if (newOrders.length > lastNewOrderCount) { playBell(); toast(t('toast_new_orders', { n: newOrders.length })); }
@@ -4048,6 +4377,79 @@
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = origTxt; }
     }
+  }
+
+
+  function populateHotelDeleteForm() {
+    const phInp = document.getElementById('hdReqPhone');
+    const pinInp = document.getElementById('hdReqPin');
+    const rsnInp = document.getElementById('hdReqReason');
+    if (phInp) phInp.value = String(currentHotel?.phone || '').replace(/\D/g, '').slice(-10);
+    if (pinInp) pinInp.value = '';
+    if (rsnInp) rsnInp.value = '';
+  }
+
+  function submitHotelDeleteRequest(e) {
+    e.preventDefault();
+    if (!currentHotel?.id) return;
+    const phone = (document.getElementById('hdReqPhone')?.value || '').replace(/\D/g, '').slice(0, 10);
+    const pin = (document.getElementById('hdReqPin')?.value || '').replace(/\D/g, '').slice(0, 4);
+    const reason = (document.getElementById('hdReqReason')?.value || '').trim().slice(0, 140);
+    const regPhone = String(currentHotel.phone || '').replace(/\D/g, '').slice(-10);
+
+    if (!/^\d{10}$/.test(phone) || phone !== regPhone) return toast(t('del_wrong_pin'));
+    if (!/^\d{4}$/.test(pin)) return toast(t('err_pin4'));
+    if (!navigator.onLine) { setHotelOfflineState(true); return toast(t('err_offline_login')); }
+
+    document.getElementById('hcTitle').textContent = t('del_confirm_title');
+    document.getElementById('hcOkBtn').textContent = t('btn_delete');
+    showHotelConfirm(t('del_confirm_msg'), async () => {
+      const btn = document.getElementById('hdReqSubmitBtn');
+      const origTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = t('submitting'); }
+      try {
+        // Verify MPIN cleanly before submitting DPDP deletion request
+        const { data: authRes, error: authErr } = await db.rpc('login_hotel_phone_v2', { p_phone: phone, p_pin: pin });
+        if (authErr || !authRes || !authRes.success) {
+          toast(t('del_wrong_pin'));
+          return;
+        }
+        if (authRes.token) setHotelToken(authRes.token);
+
+        // 1) Try inserting directly into account_delete_requests (links to Admin Panel v9 DPDP Erasure tab)
+        let submitted = false;
+        try {
+          const { error: insErr } = await db.from('account_delete_requests').insert([{
+            role: 'HOTEL',
+            name: currentHotel.name || 'Hotel Partner',
+            phone: phone,
+            reason: reason || 'Hotel partner requested DPDP account deletion',
+            status: 'PENDING'
+          }]);
+          if (!insErr) submitted = true;
+        } catch (_) {}
+
+        // 2) Fallback via secured RPC hotel_send_support_message if strict RLS blocks direct table insert
+        if (!submitted) {
+          const msg = `🗑️ [DPDP ACCOUNT DELETE REQUEST]\nHotel: ${currentHotel.name || 'Hotel'}\nPhone: ${phone}\nReason: ${reason || 'Requested permanent account deletion'}`;
+          const { data: supRes, error: supErr } = await db.rpc('hotel_send_support_message', {
+            p_message: msg,
+            p_topic: 'Account Delete Request',
+            p_chat_id: activeHotelSupportChatId || null
+          });
+          if (supErr || (supRes && supRes.success === false)) {
+            throw (supErr || new Error(supRes?.error || 'Request failed'));
+          }
+        }
+
+        toast(t('del_sent_ok'));
+        closeHotelSettingSubView();
+      } catch (err) {
+        toast(t('err_prefix') + (err?.message || err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      }
+    });
   }
 
   ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
