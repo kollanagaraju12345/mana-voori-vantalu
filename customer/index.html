@@ -873,6 +873,364 @@
     }
     .dist-pill.near { background: #dcfce7; border-color: #86efac; color: #166534; }
 
+    /* ===== LIVE 3D RIDER TRACKING (ANIMATED ROAD + INTERACTIVE STREET MAP) ===== */
+    .lo-live-map-card {
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.12);
+    }
+    .lo-map-top-bar {
+      background: linear-gradient(135deg, #9a3412 0%, #ea580c 58%, #f97316 100%);
+      color: #ffffff;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lo-map-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      color: #fff7ed;
+    }
+    .lo-map-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lo-map-eta-pill {
+      background: #fef08a;
+      color: #7c2d12;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .lo-map-ctrl-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .lo-map-ctrl-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.32); }
+    .lo-map-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      background: #f3eae2;
+      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lo-map-canvas-wrap.expanded { height: 370px; }
+    #loLeafletMapCanvas { width: 100%; height: 100%; z-index: 1; }
+    .lo-map-legend {
+      background: #fffaf5;
+      border-top: 1px solid #fed7aa;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #7c2d12;
+    }
+
+    /* Custom Leaflet Map Markers (Hotel, Home, 3D Rider Scooter) */
+    .lo-pin-bubble {
+      width: 36px;
+      height: 36px;
+      border-radius: 50% 50% 50% 4px;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 5px 12px rgba(17, 24, 39, 0.3);
+    }
+    .lo-pin-bubble span { transform: rotate(45deg); font-size: 16px; line-height: 1; }
+    .lo-pin-bubble.hotel { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .lo-pin-bubble.home { background: linear-gradient(135deg, #22c55e, #15803d); }
+
+    .lo-rider-marker-shell {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lo-rider-radar {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: rgba(249, 115, 22, 0.28);
+      border: 2px solid rgba(234, 88, 12, 0.65);
+      animation: mvvRadarRing 1.8s ease-out infinite;
+    }
+    @keyframes mvvRadarRing {
+      0% { transform: scale(0.72); opacity: 0.9; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    .lo-rider-disc {
+      position: relative;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%);
+      border: 2.5px solid #ea580c;
+      box-shadow: 0 6px 14px rgba(124, 45, 18, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+    .lo-rider-disc.flip-left img { transform: scaleX(-1); }
+    .lo-rider-disc img {
+      width: 112%;
+      height: 112%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 3D Animated Road Track Card (Swiggy/Zomato Moving Scooter Stage) */
+    .mvv-track-card {
+      margin-top: 10px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, #fffaf5 0%, #fff7ed 58%, #ffedd5 100%);
+      border: 1.5px solid #fdba74;
+      padding: 12px 13px 11px;
+      box-shadow: 0 5px 16px rgba(234, 88, 12, 0.1);
+      overflow: hidden;
+    }
+    .mvv-track-card.arrived {
+      background: linear-gradient(160deg, #f0fdf4 0%, #dcfce7 100%);
+      border-color: #4ade80;
+    }
+    .mvv-track-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .mvv-track-headline {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #7c2d12;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mvv-track-card.arrived .mvv-track-headline { color: #166534; }
+    .mvv-track-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .mvv-track-eta {
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+    }
+    .mvv-track-card.arrived .mvv-track-eta { background: #16a34a; }
+
+    .mvv-road-stage {
+      position: relative;
+      height: 76px;
+      margin: 4px 2px 6px;
+      padding: 0 18px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .mvv-road-strip {
+      position: relative;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: #2c1810;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .mvv-road-dashes {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 200%;
+      height: 2.5px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(90deg, rgba(254, 240, 138, 0.78) 0 12px, transparent 12px 24px);
+    }
+    .mvv-road-stage.is-moving .mvv-road-dashes {
+      animation: mvvRoadScroll 1.1s linear infinite;
+    }
+    @keyframes mvvRoadScroll {
+      0% { transform: translate(0, -50%); }
+      100% { transform: translate(-24px, -50%); }
+    }
+    .mvv-road-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #f97316 55%, #ea580c 100%);
+      opacity: 0.85;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mvv-track-card.arrived .mvv-road-progress {
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+    }
+
+    .mvv-road-end {
+      position: absolute;
+      bottom: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #ea580c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      z-index: 3;
+      box-shadow: 0 3px 8px rgba(124, 45, 18, 0.22);
+    }
+    .mvv-road-end.start { left: 0; }
+    .mvv-road-end.end { right: 0; border-color: #16a34a; }
+    .mvv-road-stage.cooking-pulse .mvv-road-end.start {
+      animation: mvvEndpointPulse 1.6s ease-in-out infinite;
+    }
+    .mvv-track-card.arrived .mvv-road-end.end {
+      background: #16a34a;
+      color: #ffffff;
+      animation: mvvEndpointPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes mvvEndpointPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.45); }
+      50% { box-shadow: 0 0 0 9px rgba(234, 88, 12, 0); }
+    }
+
+    .mvv-road-rider-wrap {
+      position: absolute;
+      bottom: 13px;
+      left: 14%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 60px;
+      z-index: 5;
+      pointer-events: none;
+      transition: left 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .mvv-road-rider-shadow {
+      position: absolute;
+      bottom: 1px;
+      width: 44px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(67, 20, 7, 0.45) 0%, transparent 72%);
+    }
+    .mvv-track-rider-img {
+      position: relative;
+      z-index: 2;
+      width: 62px;
+      height: 58px;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .mvv-road-stage.is-moving .mvv-track-rider-img {
+      animation: mvvTrackScoot 0.52s ease-in-out infinite;
+    }
+    @keyframes mvvTrackScoot {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-2.5px) rotate(-1.5deg); }
+    }
+    .mvv-wind-lines {
+      position: absolute;
+      left: -14px;
+      bottom: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mvv-road-stage.is-moving .mvv-wind-lines { display: flex; }
+    .mvv-wind-lines span {
+      display: block;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #f97316);
+      animation: mvvWindDash 0.7s ease-in-out infinite;
+    }
+    .mvv-wind-lines span:nth-child(1) { width: 15px; }
+    .mvv-wind-lines span:nth-child(2) { width: 11px; animation-delay: 0.2s; }
+    .mvv-wind-lines span:nth-child(3) { width: 13px; animation-delay: 0.4s; }
+    @keyframes mvvWindDash {
+      0% { opacity: 0.15; transform: translateX(4px); }
+      50% { opacity: 0.95; transform: translateX(-4px); }
+      100% { opacity: 0.15; transform: translateX(4px); }
+    }
+
+    .mvv-road-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #7c2d12;
+      margin-bottom: 6px;
+    }
+    .mvv-track-card.arrived .mvv-road-labels { color: #166534; }
+    .mvv-track-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #443731;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(234, 88, 12, 0.24);
+    }
+    .mvv-track-card.arrived .mvv-track-footer {
+      border-top-color: rgba(22, 163, 74, 0.28);
+      color: #166534;
+    }
+
+
     /* In-App Free Map Pin Picker (Leaflet + OpenStreetMap) */
     .map-picker-sheet {
       background: #fff; width: 100%; max-width: 560px; height: 88vh;
@@ -2856,7 +3214,30 @@
     </div>
     <button type="button" class="btn btn-outline btn-sm" id="loDetailRefreshBtn" onclick="refreshLiveOrderDetail()">↻ Refresh</button>
   </div>
-  <div class="order-detail-body" id="liveOrderDetailBody"></div>
+  <div class="order-detail-body" id="liveOrderDetailBody">
+    <!-- Persistent Live Street Map (No Flicker on 3.5s GPS Pings!) -->
+    <div id="loLiveMapSection" class="lo-live-map-card hidden">
+      <div class="lo-map-top-bar">
+        <div class="lo-map-live-pill">
+          <span class="live-pulse-dot"></span>
+          <span id="loMapTopLabel">LIVE RIDER TRACKING</span>
+        </div>
+        <div class="lo-map-top-right">
+          <span class="lo-map-eta-pill" id="loMapEtaPill">~12 mins</span>
+          <button type="button" class="lo-map-ctrl-btn" onclick="recenterLiveOrderMap()" title="Recenter">🎯</button>
+          <button type="button" class="lo-map-ctrl-btn" id="loMapExpandBtn" onclick="toggleLiveOrderMapSize()" title="Expand Map">⤢</button>
+        </div>
+      </div>
+      <div class="lo-map-canvas-wrap" id="loMapCanvasWrap">
+        <div id="loLeafletMapCanvas"></div>
+      </div>
+      <div class="lo-map-legend" id="loMapLegendBar"></div>
+    </div>
+    <!-- Persistent Smooth-Gliding 3D Road Track -->
+    <div id="loPersistentRoadWrap" class="hidden" style="margin-bottom:12px;"></div>
+    <!-- Order Summary, Rider Info, Items & Bill -->
+    <div id="loDetailContent"></div>
+  </div>
 </div>
 
 <!-- IN-APP SUPPORT CENTER (AUTO-BOT FOR LIVE ORDERS + LIVE ADMIN CHAT AFTER DELIVERY) -->
@@ -4641,6 +5022,7 @@
     if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
     updateFloatingCartBar();
     if (typeof updateLiveOrderFloatBar === 'function') updateLiveOrderFloatBar();
+    if (!document.getElementById('liveOrderDetailModal')?.classList.contains('hidden')) { loRoadTrackOrderId = null; renderLiveOrderDetailModal(); }
     if (typeof cachedMyOrders !== 'undefined' && customer &&
         document.getElementById('tab-orders')?.classList.contains('active')) {
       renderOrdersTab();
@@ -6580,7 +6962,8 @@
       }
       clearPendingUpiOrderState();
       stop1MinCancelTimer();
-      if (customer) loadMyOrders();
+      if (customer) { await loadCustomerWallet(); loadMyOrders(); }
+      if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
       toast(appLang === 'te' ? '✓ 1 నిమిషం లోపు ఆర్డర్ క్యాన్సిల్ అయింది. UPI డబ్బు కట్ అయితే అడ్మిన్ రీఫండ్ చేస్తారు.' : '✓ Order cancelled within 1-min window. If UPI was debited, Admin will refund.', 4500);
       return;
     }
@@ -6731,6 +7114,7 @@
       if (activePendingUpiOrder?.order_id) {
         try { await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: 'Cart Cleared Before Payment' }); } catch (_) {}
         clearPendingUpiOrderState();
+        await loadCustomerWallet();
       }
       cart = { hotel_id: null, hotel_name: '', items: [] };
       appliedCoupon = null;
@@ -8883,7 +9267,7 @@
           [0, 10, 20, 30, 50].forEach(v => { document.getElementById('tipBtn' + v)?.classList.toggle('selected', v === 0); });
           saveCart();
           refreshVisibleMenus();
-          if (customer) await loadMyOrders();
+          if (customer) await Promise.all([loadMyOrders(), loadCustomerWallet()]);
           switchTab('home');
           openLiveOrderDetailModal();
           toast(appLang === 'te'
@@ -8907,6 +9291,8 @@
         refreshVisibleMenus();
       }
       clearPendingUpiOrderState();
+      await loadCustomerWallet();
+      if (document.getElementById('tab-cart')?.classList.contains('active')) renderCartPage();
     }
     toast('Payment cancelled — mee cart items safe ga unnayi ✓');
   }
@@ -9112,7 +9498,7 @@
 
       const bill = getBillBreakdown();
       const secureItems = cart.items.map(i => ({ menu_item_id: i.menu_item_id, qty: i.qty }));
-      const currentSig = getCartSignature(cart.items, hotel.id) + `::tip=${bill.tip}::coup=${appliedCoupon?.code || ""}::addr=${orderAddressWithNote}`;
+      const currentSig = getCartSignature(cart.items, hotel.id) + `::tip=${bill.tip}::coup=${appliedCoupon?.code || ""}::wal=${bill.walletUsed}::addr=${orderAddressWithNote}`;
       const isExpiredPending = activePendingUpiOrder && (Date.now() - activePendingUpiOrder.created_at > UPI_PENDING_MAX_MS);
       const canReusePending = paymentMode === 'UPI' && activePendingUpiOrder && activePendingUpiOrder.order_id && activePendingUpiOrder.order_code && !isExpiredPending && activePendingUpiOrder.sig === currentSig;
 
@@ -9126,6 +9512,7 @@
         if (paymentMode === 'UPI' && activePendingUpiOrder?.order_id) {
           try { await db.rpc('cancel_my_order', { p_order_id: activePendingUpiOrder.order_id, p_reason: isExpiredPending ? 'UPI Order ID Session Expired' : 'Cart/Details Updated Before Payment' }); } catch (_) {}
           clearPendingUpiOrderState();
+          await loadCustomerWallet();
         }
         const lockedMicroCents = paymentMode === 'UPI' ? getLockedUpiMicroCents() : 0;
         const { data: rpcRes, error: ordErr } = await db.rpc('place_order_secure_v3', {
@@ -9173,25 +9560,30 @@
           }
         }
 
-        // Auto-debit MVV Wallet (capped at ₹50 on ₹159+ orders)
+        // Auto-debit MVV Wallet atomically + update orders.customer_total on server (capped at ₹50 on ₹159+ orders)
         if (bill.walletUsed > 0 && rpcRes.order_id && customer?.id) {
-          try {
-            const { data: wRes } = await db.rpc('mvv_wallet_adjust', {
-              p_customer_id: customer.id,
-              p_amount: bill.walletUsed,
-              p_tx_type: 'DEBIT',
-              p_reason: `Used on Order ${orderCode} (Max ₹${WALLET_MAX_PER_ORDER_RS}/order)`,
-              p_order_id: rpcRes.order_id
-            });
-            if (wRes?.success) {
-              customerWalletBalance = Number(wRes.new_balance || 0);
-              useMvvWallet = customerWalletBalance > 0 && !walletManualOptOut;
-              syncWalletBadges();
-              if (verifiedTotal != null) {
-                verifiedTotal = Math.max(0, Number((Number(verifiedTotal) - bill.walletUsed).toFixed(2)));
-              }
-            }
-          } catch (_) {}
+          const { data: wRes, error: wErr } = await db.rpc('customer_apply_wallet_to_order_v1', {
+            p_order_id: rpcRes.order_id,
+            p_requested_amount: bill.walletUsed
+          });
+          if (wErr || !wRes || !wRes.success) {
+            try {
+              await db.rpc('cancel_my_order', {
+                p_order_id: rpcRes.order_id,
+                p_reason: 'MVV Wallet Apply Failed — Prevented Overcharge'
+              });
+            } catch (_) {}
+            await loadCustomerWallet();
+            throw new Error(wRes?.error || wErr?.message || 'MVV Wallet could not be applied. Please try again.');
+          }
+          customerWalletBalance = Math.max(0, Number(wRes.new_balance ?? (customerWalletBalance - Number(wRes.wallet_used || bill.walletUsed))));
+          useMvvWallet = customerWalletBalance > 0 && !walletManualOptOut;
+          syncWalletBadges();
+          if (wRes.customer_total != null && Number.isFinite(Number(wRes.customer_total))) {
+            verifiedTotal = Number(wRes.customer_total);
+          } else if (verifiedTotal != null) {
+            verifiedTotal = Math.max(0, Number((Number(verifiedTotal) - Number(wRes.wallet_used || bill.walletUsed)).toFixed(2)));
+          }
         }
         const serverMicroCents = rpcRes.upi_micro_discount != null
           ? Math.round(Number(rpcRes.upi_micro_discount) * 100)
@@ -9295,61 +9687,478 @@
     return appLang === 'te' ? `${roadKm.toFixed(1)} కి.మీ` : `${roadKm.toFixed(1)} km`;
   }
 
-  function buildLiveDistanceHtml(o) {
-    if (!o || !o.rider_id || ['DELIVERED', 'CANCELLED', 'PAYMENT_PENDING'].includes(o.status)) return '';
+  const MVV_SCOOTER_SVG_FALLBACK = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100"><circle cx="34" cy="76" r="13" fill="#1e293b"/><circle cx="34" cy="76" r="6" fill="#f8fafc"/><circle cx="88" cy="76" r="13" fill="#1e293b"/><circle cx="88" cy="76" r="6" fill="#f8fafc"/><rect x="14" y="34" width="28" height="24" rx="6" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/><path d="M20 72 C20 58 32 54 48 54 H70 L80 34 H92 L96 72 H20 Z" fill="#f97316" stroke="#9a3412" stroke-width="2"/><circle cx="62" cy="24" r="10" fill="#fdba74"/><path d="M51 24 C51 15 58 11 65 11 C71 11 75 16 75 22 H55 Z" fill="#ea580c"/><path d="M56 36 L68 54 H50 Z" fill="#fb923c"/></svg>'
+  );
+  const MVV_RIDER_IMG_CANDIDATES = [
+    'rider/rider-splash.png',
+    './rider/rider-splash.png',
+    '/rider/rider-splash.png',
+    '../rider/rider-splash.png'
+  ];
+  let mvvResolvedRiderImgSrc = MVV_RIDER_IMG_CANDIDATES[0];
+
+  function mvvTrackImgFallback(img) {
+    if (!img) return;
+    const idx = Number(img.dataset.fbIdx || 0) + 1;
+    img.dataset.fbIdx = String(idx);
+    if (idx < MVV_RIDER_IMG_CANDIDATES.length) {
+      img.src = MVV_RIDER_IMG_CANDIDATES[idx];
+    } else if (img.src !== MVV_SCOOTER_SVG_FALLBACK) {
+      img.src = MVV_SCOOTER_SVG_FALLBACK;
+    }
+  }
+  function mvvTrackImgLoaded(img) {
+    if (img && img.naturalWidth > 0 && !img.src.startsWith('data:')) {
+      mvvResolvedRiderImgSrc = img.getAttribute('src') || mvvResolvedRiderImgSrc;
+    }
+  }
+
+  function fmtEtaMinutesFromKm(straightKm, extraPrepMins = 0) {
+    const isTe = appLang === 'te';
+    if (straightKm == null || !Number.isFinite(straightKm)) return null;
+    const roadKm = Math.max(0.1, straightKm * 1.25);
+    const travelMins = Math.max(2, Math.round((roadKm / 20) * 60));
+    const total = travelMins + extraPrepMins;
+    return isTe ? `~${total} నిమి` : `~${total} mins`;
+  }
+
+  function getOrderTrackingSnapshot(o) {
     const tr = liveTrackingMap[o.id] || {};
     const hasRiderGps = tr.rider_lat != null && tr.rider_lng != null && !isNaN(Number(tr.rider_lat)) && !isNaN(Number(tr.rider_lng));
-    const riderLat = hasRiderGps ? Number(tr.rider_lat) : null;
-    const riderLng = hasRiderGps ? Number(tr.rider_lng) : null;
+    const riderCoords = hasRiderGps ? { lat: Number(tr.rider_lat), lng: Number(tr.rider_lng) } : null;
     const hPub = hotels.find(x => x.id === o.hotel_id) || {};
     const hotelCoords = extractCoordsFromUrl(tr.hotel_location_url || o.hotels?.location_url || hPub.location_url || '');
     const custCoords = extractCoordsFromUrl(tr.order_location_url || o.location_url || '');
     const isTe = appLang === 'te';
-    const liveBadge = `<span class="live-dist-badge"><span class="live-pulse-dot"></span> ${isTe ? 'లైవ్ దూరం' : 'LIVE DISTANCE'}</span>`;
+    const isArrived = o.status === 'PICKED_UP' && Boolean(o.arrived_at);
+
+    let pct = 12;
+    let isMoving = false;
+    let cookingPulse = false;
+    let headline = '';
+    let etaText = '';
+    let distPillText = '';
+    let distNear = false;
+    let footerLeft = '';
+    let footerRight = '';
+
+    if (o.status === 'PLACED') {
+      pct = 10;
+      cookingPulse = true;
+      headline = isTe ? 'హోటల్ ఆమోదం కోసం వేచి ఉంది' : 'Waiting for hotel confirmation';
+      etaText = isTe ? '~25 నిమి' : '~25 mins';
+      footerLeft = isTe ? '🧾 ఆర్డర్ హోటల్‌కు పంపబడింది' : '🧾 Order sent to restaurant';
+    } else if (o.status === 'ACCEPTED' || o.status === 'PREPARING' || o.status === 'READY') {
+      cookingPulse = o.status !== 'READY';
+      isMoving = Boolean(o.rider_id);
+      const rToHKm = (riderCoords && hotelCoords) ? haversineKm(riderCoords.lat, riderCoords.lng, hotelCoords.lat, hotelCoords.lng) : null;
+      const hToCKm = (hotelCoords && custCoords) ? haversineKm(hotelCoords.lat, hotelCoords.lng, custCoords.lat, custCoords.lng) : null;
+      const rToH = rToHKm != null ? fmtRoadDistance(rToHKm) : null;
+      const hToC = hToCKm != null ? fmtRoadDistance(hToCKm) : null;
+
+      if (o.status === 'READY') {
+        pct = rToHKm != null ? Math.round(Math.max(22, Math.min(34, 34 - rToHKm * 5))) : 30;
+        headline = o.rider_id
+          ? (isTe ? 'ఫుడ్ సిద్ధం — రైడర్ పికప్ చేసుకుంటున్నారు' : 'Food ready — rider picking up')
+          : (isTe ? 'ఫుడ్ సిద్ధం — రైడర్ అసైన్ అవుతున్నారు' : 'Food packed & ready for pickup');
+        etaText = fmtEtaMinutesFromKm((rToHKm || 0.4) + (hToCKm || 1.2), 2) || (isTe ? '~12 నిమి' : '~12 mins');
+      } else {
+        pct = o.rider_id
+          ? (rToHKm != null ? Math.round(Math.max(14, Math.min(28, 28 - rToHKm * 6))) : 22)
+          : 16;
+        headline = o.rider_id
+          ? (isTe ? 'వంట అవుతోంది • రైడర్ హోటల్ వైపు వెళ్తున్నారు' : 'Cooking • Rider heading to Hotel')
+          : (isTe ? 'హోటల్‌లో మీ భోజనం తాజాగా వండుతున్నారు' : 'Hotel is freshly preparing your food');
+        etaText = fmtEtaMinutesFromKm(hToCKm != null ? hToCKm : 1.5, 10) || (isTe ? '~20 నిమి' : '~20 mins');
+      }
+
+      if (rToH) {
+        distPillText = `${isTe ? 'హోటల్‌కు' : 'To Hotel'}: ${rToH}`;
+        footerLeft = `🛵 ${isTe ? 'రైడర్ ➔ హోటల్' : 'Rider ➔ Hotel'}: ${rToH}`;
+      } else if (o.rider_id) {
+        footerLeft = isTe ? '🛵 రైడర్ అసైన్ అయ్యారు — పికప్ వైపు వెళ్తున్నారు' : '🛵 Rider assigned — heading for pickup';
+      } else {
+        footerLeft = isTe ? '🍳 వంట పూర్తవగానే రైడర్ పికప్ చేసుకుంటారు' : '🍳 Rider will pick up once food is ready';
+      }
+      if (hToC) footerRight = `🍽️ ➔ 🏠 ${hToC}`;
+    } else if (o.status === 'PICKED_UP') {
+      if (isArrived) {
+        pct = 93;
+        isMoving = false;
+        headline = isTe ? 'రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు!' : 'Rider has arrived at your doorstep!';
+        etaText = isTe ? 'చేరుకున్నారు' : 'ARRIVED';
+        distPillText = isTe ? 'ఇంటి వద్దే' : 'At Doorstep';
+        distNear = true;
+        footerLeft = isTe ? '📍 దయచేసి బయటకు వచ్చి మీ ఆర్డర్ తీసుకోండి.' : '📍 Please step out & collect your hot meal.';
+      } else {
+        isMoving = true;
+        headline = isTe ? 'రైడర్ మీ ఇంటికి వస్తున్నారు!' : 'Rider is on the way to you!';
+        if (riderCoords && custCoords) {
+          const remKm = haversineKm(riderCoords.lat, riderCoords.lng, custCoords.lat, custCoords.lng);
+          const totalKm = hotelCoords
+            ? Math.max(0.4, haversineKm(hotelCoords.lat, hotelCoords.lng, custCoords.lat, custCoords.lng))
+            : Math.max(1.5, remKm + 0.5);
+          const ratio = Math.max(0.06, Math.min(0.95, 1 - (remKm / Math.max(totalKm, remKm * 1.05))));
+          pct = Math.round(32 + ratio * 58);
+          const distStr = fmtRoadDistance(remKm);
+          etaText = fmtEtaMinutesFromKm(remKm, 0) || (isTe ? '~5 నిమి' : '~5 mins');
+          distPillText = `${distStr} ${isTe ? 'దూరం' : 'away'}`;
+          distNear = (remKm * 1.25) < 0.35;
+          footerLeft = `🛵 ${isTe ? 'రైడర్ ➔ మీ ఇల్లు' : 'Rider ➔ Your Home'}: ${distStr}`;
+          footerRight = isTe ? 'లైవ్ GPS యాక్టివ్' : 'Live GPS Active';
+        } else if (riderCoords && hotelCoords) {
+          const movedKm = haversineKm(riderCoords.lat, riderCoords.lng, hotelCoords.lat, hotelCoords.lng);
+          const ratio = Math.max(0.12, Math.min(0.88, movedKm / 1.8));
+          pct = Math.round(35 + ratio * 52);
+          const distStr = fmtRoadDistance(movedKm);
+          etaText = isTe ? '~8 నిమి' : '~8 mins';
+          distPillText = `${distStr} ${isTe ? 'ముందుకు' : 'covered'}`;
+          footerLeft = isTe ? `హోటల్ నుండి ${distStr} ముందుకు వచ్చారు` : `Moved ${distStr} from Hotel towards you`;
+        } else {
+          pct = 62;
+          etaText = isTe ? '~10 నిమి' : '~10 mins';
+          footerLeft = isTe ? '🛵 రైడర్ మీ ఇంటి వైపు వస్తున్నారు' : '🛵 Rider is heading towards your address';
+        }
+      }
+    }
+
+    return {
+      tr, riderCoords, hotelCoords, custCoords, hasRiderGps: Boolean(riderCoords),
+      isArrived, pct, isMoving, cookingPulse, headline, etaText, distPillText, distNear, footerLeft, footerRight
+    };
+  }
+
+  function buildRoadTrackInnerHtml(o, snap, idPrefix = '') {
+    const isTe = appLang === 'te';
+    const hotelLabel = esc(displayEntityName(o.hotels?.name || (isTe ? 'హోటల్' : 'Hotel')));
+    const homeLabel = isTe ? 'మీ ఇల్లు' : 'Your Home';
+    const livePill = snap.isArrived
+      ? `<span class="live-dist-badge" style="background:#16a34a; color:#fff; border-color:#15803d;">${isTe ? 'చేరుకున్నారు' : 'ARRIVED'}</span>`
+      : `<span class="live-dist-badge"><span class="live-pulse-dot"></span> ${snap.hasRiderGps ? (isTe ? 'లైవ్' : 'LIVE') : (isTe ? 'ట్రాకింగ్' : 'TRACKING')}</span>`;
+    const riderIdAttr = idPrefix ? `id="${idPrefix}RiderWrap"` : '';
+    const progIdAttr = idPrefix ? `id="${idPrefix}ProgFill"` : '';
+    const stageIdAttr = idPrefix ? `id="${idPrefix}Stage"` : '';
+
+    return `
+      <div class="mvv-track-top">
+        <div class="mvv-track-headline">
+          <span>${snap.isArrived ? '📍' : '🛵'}</span>
+          <span>${esc(snap.headline)}</span>
+        </div>
+        <div class="mvv-track-badges">
+          ${snap.etaText ? `<span class="mvv-track-eta">${esc(snap.etaText)}</span>` : ''}
+          ${livePill}
+        </div>
+      </div>
+
+      <div class="mvv-road-stage ${snap.isMoving ? 'is-moving' : ''} ${snap.cookingPulse ? 'cooking-pulse' : ''}" ${stageIdAttr}>
+        <div class="mvv-road-end start" title="Hotel">🍽️</div>
+        <div class="mvv-road-strip">
+          <div class="mvv-road-progress" ${progIdAttr} style="width:${snap.pct}%;"></div>
+          <div class="mvv-road-dashes"></div>
+        </div>
+        <div class="mvv-road-rider-wrap" ${riderIdAttr} style="left:${snap.pct}%;">
+          <div class="mvv-wind-lines"><span></span><span></span><span></span></div>
+          <div class="mvv-road-rider-shadow"></div>
+          <img class="mvv-track-rider-img" src="${esc(mvvResolvedRiderImgSrc)}" alt="Delivery Rider" loading="eager" decoding="sync" onload="mvvTrackImgLoaded(this)" onerror="mvvTrackImgFallback(this)">
+        </div>
+        <div class="mvv-road-end end" title="Home">${snap.isArrived ? '✓' : '🏠'}</div>
+      </div>
+
+      <div class="mvv-road-labels">
+        <span style="max-width:48%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🍽️ ${hotelLabel}</span>
+        <span>🏠 ${homeLabel}</span>
+      </div>
+
+      <div class="mvv-track-footer">
+        <span>${esc(snap.footerLeft)}</span>
+        ${snap.distPillText ? `<span class="dist-pill ${snap.distNear ? 'near' : ''}">${esc(snap.distPillText)}</span>` : (snap.footerRight ? `<span style="color:var(--primary-dark); font-weight:800;">${esc(snap.footerRight)}</span>` : '')}
+      </div>
+    `;
+  }
+
+  function buildLiveDistanceHtml(o) {
+    if (!o || ['DELIVERED', 'CANCELLED', 'PAYMENT_PENDING'].includes(o.status)) return '';
+    const snap = getOrderTrackingSnapshot(o);
+    return `<div class="mvv-track-card ${snap.isArrived ? 'arrived' : ''}">${buildRoadTrackInnerHtml(o, snap, '')}</div>`;
+  }
+
+  // ===== PERSISTENT LIVE INTERACTIVE STREET MAP (LEAFLET + SMOOTH 3D SCOOTER GLIDE) =====
+  let loLeafletMap = null;
+  let loMapOrderId = null;
+  let loHotelMarker = null;
+  let loHomeMarker = null;
+  let loRiderMarker = null;
+  let loRouteLineMain = null;
+  let loRouteLineSub = null;
+  let loRiderLastLatLng = null;
+  let loRiderAnimRaf = null;
+  let loMapFittedOnce = false;
+  let loRoadTrackOrderId = null;
+
+  function destroyLiveOrderMap() {
+    if (loRiderAnimRaf) { cancelAnimationFrame(loRiderAnimRaf); loRiderAnimRaf = null; }
+    if (loLeafletMap) {
+      try { loLeafletMap.remove(); } catch (_) {}
+      loLeafletMap = null;
+    }
+    loMapOrderId = null;
+    loHotelMarker = null;
+    loHomeMarker = null;
+    loRiderMarker = null;
+    loRouteLineMain = null;
+    loRouteLineSub = null;
+    loRiderLastLatLng = null;
+    loMapFittedOnce = false;
+    loRoadTrackOrderId = null;
+    document.getElementById('loLiveMapSection')?.classList.add('hidden');
+    document.getElementById('loPersistentRoadWrap')?.classList.add('hidden');
+    document.getElementById('loMapCanvasWrap')?.classList.remove('expanded');
+  }
+
+  function makeLivePinIcon(kind, emoji) {
+    return L.divIcon({
+      className: '',
+      html: `<div class="lo-pin-bubble ${kind}"><span>${emoji}</span></div>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 36],
+      popupAnchor: [0, -34]
+    });
+  }
+
+  function makeLiveRiderIcon(flipLeft = false) {
+    return L.divIcon({
+      className: '',
+      html: `<div class="lo-rider-marker-shell"><div class="lo-rider-radar"></div><div class="lo-rider-disc ${flipLeft ? 'flip-left' : ''}"><img src="${esc(mvvResolvedRiderImgSrc)}" alt="Rider" loading="eager" decoding="sync" onload="mvvTrackImgLoaded(this)" onerror="mvvTrackImgFallback(this)"></div></div>`,
+      iconSize: [56, 56],
+      iconAnchor: [28, 28]
+    });
+  }
+
+  function animateLiveRiderMarker(targetLat, targetLng) {
+    if (!loRiderMarker) return;
+    if (!loRiderLastLatLng) {
+      loRiderLastLatLng = { lat: targetLat, lng: targetLng };
+      loRiderMarker.setLatLng([targetLat, targetLng]);
+      return;
+    }
+    const startLat = loRiderLastLatLng.lat;
+    const startLng = loRiderLastLatLng.lng;
+    const dLat = targetLat - startLat;
+    const dLng = targetLng - startLng;
+
+    // Flip 3D scooter horizontally if moving West (left) vs East (right)
+    if (Math.abs(dLng) > 0.00003) {
+      const disc = loRiderMarker.getElement()?.querySelector('.lo-rider-disc');
+      if (disc) disc.classList.toggle('flip-left', dLng < 0);
+    }
+
+    if (Math.abs(dLat) < 0.000005 && Math.abs(dLng) < 0.000005) {
+      loRiderMarker.setLatLng([targetLat, targetLng]);
+      return;
+    }
+
+    if (loRiderAnimRaf) cancelAnimationFrame(loRiderAnimRaf);
+    const duration = 1200;
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const curLat = startLat + dLat * ease;
+      const curLng = startLng + dLng * ease;
+      if (loRiderMarker) loRiderMarker.setLatLng([curLat, curLng]);
+      if (p < 1) {
+        loRiderAnimRaf = requestAnimationFrame(step);
+      } else {
+        loRiderLastLatLng = { lat: targetLat, lng: targetLng };
+        loRiderAnimRaf = null;
+      }
+    };
+    loRiderAnimRaf = requestAnimationFrame(step);
+  }
+
+  function recenterLiveOrderMap() {
+    if (!loLeafletMap) return;
+    const pts = [];
+    if (loHotelMarker) pts.push(loHotelMarker.getLatLng());
+    if (loHomeMarker) pts.push(loHomeMarker.getLatLng());
+    if (loRiderMarker) pts.push(loRiderMarker.getLatLng());
+    if (pts.length >= 2) {
+      loLeafletMap.fitBounds(L.latLngBounds(pts), { padding: [38, 38], maxZoom: 16 });
+    } else if (pts.length === 1) {
+      loLeafletMap.setView(pts[0], 16, { animate: true });
+    }
+  }
+
+  function toggleLiveOrderMapSize() {
+    const wrap = document.getElementById('loMapCanvasWrap');
+    const btn = document.getElementById('loMapExpandBtn');
+    if (!wrap) return;
+    const exp = wrap.classList.toggle('expanded');
+    if (btn) btn.textContent = exp ? '⤡' : '⤢';
+    setTimeout(() => { if (loLeafletMap) { loLeafletMap.invalidateSize(); recenterLiveOrderMap(); } }, 300);
+  }
+
+  function syncPersistentLiveVisuals(o) {
+    const mapSection = document.getElementById('loLiveMapSection');
+    const roadWrap = document.getElementById('loPersistentRoadWrap');
+    const isLive = Boolean(o && !['DELIVERED', 'CANCELLED', 'PAYMENT_PENDING'].includes(o.status));
+
+    if (!isLive) {
+      destroyLiveOrderMap();
+      return;
+    }
+
+    const snap = getOrderTrackingSnapshot(o);
+    const isTe = appLang === 'te';
+
+    // 1. Update Persistent 3D Animated Road Track WITHOUT breaking smooth CSS transitions
+    if (roadWrap) {
+      roadWrap.classList.remove('hidden');
+      const existingCard = roadWrap.querySelector('.mvv-track-card');
+      if (existingCard && loRoadTrackOrderId === o.id) {
+        existingCard.classList.toggle('arrived', snap.isArrived);
+        const stage = document.getElementById('loRoadStage');
+        if (stage) {
+          stage.classList.toggle('is-moving', snap.isMoving);
+          stage.classList.toggle('cooking-pulse', snap.cookingPulse);
+        }
+        const riderWrap = document.getElementById('loRoadRiderWrap');
+        if (riderWrap) riderWrap.style.left = `${snap.pct}%`;
+        const progFill = document.getElementById('loRoadProgFill');
+        if (progFill) progFill.style.width = `${snap.pct}%`;
+        const headSpan = existingCard.querySelector('.mvv-track-headline');
+        if (headSpan) headSpan.innerHTML = `<span>${snap.isArrived ? '📍' : '🛵'}</span><span>${esc(snap.headline)}</span>`;
+        const etaEl = existingCard.querySelector('.mvv-track-eta');
+        if (etaEl && snap.etaText) etaEl.textContent = snap.etaText;
+        const endEl = existingCard.querySelector('.mvv-road-end.end');
+        if (endEl) endEl.textContent = snap.isArrived ? '✓' : '🏠';
+        const ftr = existingCard.querySelector('.mvv-track-footer');
+        if (ftr) {
+          ftr.innerHTML = `<span>${esc(snap.footerLeft)}</span>${snap.distPillText ? `<span class="dist-pill ${snap.distNear ? 'near' : ''}">${esc(snap.distPillText)}</span>` : (snap.footerRight ? `<span style="color:var(--primary-dark); font-weight:800;">${esc(snap.footerRight)}</span>` : '')}`;
+        }
+      } else {
+        loRoadTrackOrderId = o.id;
+        roadWrap.innerHTML = `<div class="mvv-track-card ${snap.isArrived ? 'arrived' : ''}" style="margin-top:0;">${buildRoadTrackInnerHtml(o, snap, 'loRoad')}</div>`;
+      }
+    }
+
+    // 2. Sync Persistent Interactive Leaflet Street Map (Option C: Smart Combo!)
+    const hasAnyCoords = Boolean(snap.riderCoords || snap.hotelCoords || snap.custCoords);
+    if (!mapSection || !hasAnyCoords || typeof L === 'undefined') {
+      if (loLeafletMap) { try { loLeafletMap.remove(); } catch (_) {} loLeafletMap = null; }
+      mapSection?.classList.add('hidden');
+      return;
+    }
+
+    mapSection.classList.remove('hidden');
+    const topLbl = document.getElementById('loMapTopLabel');
+    if (topLbl) {
+      topLbl.textContent = snap.isArrived
+        ? (isTe ? 'రైడర్ చేరుకున్నారు' : 'RIDER ARRIVED')
+        : (snap.hasRiderGps ? (isTe ? 'లైవ్ రైడర్ మ్యాప్' : 'LIVE RIDER MAP') : (isTe ? 'డెలివరీ రూట్ మ్యాప్' : 'DELIVERY ROUTE MAP'));
+    }
+    const etaPill = document.getElementById('loMapEtaPill');
+    if (etaPill) {
+      etaPill.textContent = snap.etaText || (isTe ? 'లైవ్' : 'LIVE');
+    }
+    const legendBar = document.getElementById('loMapLegendBar');
+    if (legendBar) {
+      const rTxt = snap.hasRiderGps ? (isTe ? '🛵 రైడర్ (లైవ్)' : '🛵 Rider (Live)') : (isTe ? '🛵 రైడర్ GPS వేచి ఉంది' : '🛵 Waiting for Rider GPS');
+      legendBar.innerHTML = `<span>🍽️ ${isTe ? 'హోటల్' : 'Hotel'}</span><span>${rTxt}</span><span>🏠 ${isTe ? 'మీ ఇల్లు' : 'Home'}</span>`;
+    }
+
+    if (loLeafletMap && loMapOrderId !== o.id) {
+      try { loLeafletMap.remove(); } catch (_) {}
+      loLeafletMap = null;
+      loHotelMarker = null; loHomeMarker = null; loRiderMarker = null;
+      loRouteLineMain = null; loRouteLineSub = null; loRiderLastLatLng = null; loMapFittedOnce = false;
+    }
+
+    const initCenter = snap.riderCoords || snap.custCoords || snap.hotelCoords;
+    if (!loLeafletMap) {
+      loMapOrderId = o.id;
+      loLeafletMap = L.map('loLeafletMapCanvas', {
+        zoomControl: false,
+        attributionControl: false
+      }).setView([initCenter.lat, initCenter.lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(loLeafletMap);
+      setTimeout(() => { if (loLeafletMap) { loLeafletMap.invalidateSize(); recenterLiveOrderMap(); } }, 220);
+    }
+
+    // Hotel Marker
+    if (snap.hotelCoords) {
+      if (!loHotelMarker) {
+        loHotelMarker = L.marker([snap.hotelCoords.lat, snap.hotelCoords.lng], {
+          icon: makeLivePinIcon('hotel', '🍽️'),
+          zIndexOffset: 200
+        }).addTo(loLeafletMap);
+        loHotelMarker.bindTooltip(esc(displayEntityName(o.hotels?.name || 'Hotel')), { direction: 'top', offset: [0, -32] });
+      } else {
+        loHotelMarker.setLatLng([snap.hotelCoords.lat, snap.hotelCoords.lng]);
+      }
+    }
+
+    // Customer Home Marker
+    if (snap.custCoords) {
+      if (!loHomeMarker) {
+        loHomeMarker = L.marker([snap.custCoords.lat, snap.custCoords.lng], {
+          icon: makeLivePinIcon('home', '🏠'),
+          zIndexOffset: 210
+        }).addTo(loLeafletMap);
+        loHomeMarker.bindTooltip(isTe ? 'మీ ఇల్లు' : 'Your Home', { direction: 'top', offset: [0, -32] });
+      } else {
+        loHomeMarker.setLatLng([snap.custCoords.lat, snap.custCoords.lng]);
+      }
+    }
+
+    // Live 3D Rider Scooter Marker
+    if (snap.riderCoords) {
+      if (!loRiderMarker) {
+        const flipInit = Boolean(snap.custCoords && snap.custCoords.lng < snap.riderCoords.lng);
+        loRiderMarker = L.marker([snap.riderCoords.lat, snap.riderCoords.lng], {
+          icon: makeLiveRiderIcon(flipInit),
+          zIndexOffset: 500
+        }).addTo(loLeafletMap);
+        loRiderLastLatLng = { lat: snap.riderCoords.lat, lng: snap.riderCoords.lng };
+      } else {
+        animateLiveRiderMarker(snap.riderCoords.lat, snap.riderCoords.lng);
+      }
+    }
+
+    // Route Polylines (Active leg solid/dashed orange, secondary leg subtle gray-orange)
+    if (loRouteLineMain) { try { loLeafletMap.removeLayer(loRouteLineMain); } catch (_) {} loRouteLineMain = null; }
+    if (loRouteLineSub) { try { loLeafletMap.removeLayer(loRouteLineSub); } catch (_) {} loRouteLineSub = null; }
 
     if (o.status === 'PICKED_UP') {
-      if (o.arrived_at) {
-        return `<div class="live-dist-card" style="background:#dcfce7; border:1.5px solid #22c55e;">
-          <div class="live-dist-hdr" style="margin-bottom:4px;">
-            <strong style="font-size:13px; color:#15803d;">📍 ${isTe ? 'రైడర్ మీ లొకేషన్‌కు చేరుకున్నారు!' : 'Rider has arrived at your location!'}</strong>
-            <span class="live-dist-badge" style="background:#16a34a; color:#fff; border-color:#15803d;">${isTe ? 'చేరుకున్నారు' : 'ARRIVED'}</span>
-          </div>
-          <div style="font-size:12px; color:#166534; font-weight:700;">${isTe ? 'దయచేసి బయటకు వచ్చి మీ ఆర్డర్ తీసుకోండి.' : 'Please step out &amp; collect your order.'}</div>
-        </div>`;
+      if (snap.riderCoords && snap.custCoords) {
+        loRouteLineMain = L.polyline([[snap.riderCoords.lat, snap.riderCoords.lng], [snap.custCoords.lat, snap.custCoords.lng]], {
+          color: snap.isArrived ? '#16a34a' : '#ea580c', weight: 4.5, dashArray: snap.isArrived ? null : '8, 7', opacity: 0.92
+        }).addTo(loLeafletMap);
       }
-      if (hasRiderGps && custCoords) {
-        const km = haversineKm(riderLat, riderLng, custCoords.lat, custCoords.lng);
-        const distStr = fmtRoadDistance(km);
-        return `<div class="live-dist-card">
-          <div class="live-dist-hdr"><strong style="font-size:12px; color:#166534;">🛵 ${isTe ? 'రైడర్ మీ ఇంటికి వస్తున్నారు' : 'Rider is on the way to you'}</strong>${liveBadge}</div>
-          <div class="dist-route-row"><span>🛵 ${isTe ? 'రైడర్' : 'Rider'} ➔ 🏠 ${isTe ? 'మీ ఇల్లు' : 'Your Home'}</span><span class="dist-pill ${(km * 1.25) < 0.35 ? 'near' : ''}">${esc(distStr)} ${isTe ? 'దూరం' : 'away'}</span></div>
-        </div>`;
+      if (snap.hotelCoords && snap.riderCoords) {
+        loRouteLineSub = L.polyline([[snap.hotelCoords.lat, snap.hotelCoords.lng], [snap.riderCoords.lat, snap.riderCoords.lng]], {
+          color: '#fb923c', weight: 3, opacity: 0.55
+        }).addTo(loLeafletMap);
       }
-      if (hasRiderGps && hotelCoords) {
-        const distStr = fmtRoadDistance(haversineKm(riderLat, riderLng, hotelCoords.lat, hotelCoords.lng));
-        return `<div class="live-dist-card">
-          <div class="live-dist-hdr"><strong style="font-size:12px; color:#166534;">🛵 ${isTe ? 'రైడర్ ఫుడ్ తీసుకుని బయలుదేరారు' : 'Rider picked up & on the way'}</strong>${liveBadge}</div>
-          <div style="font-size:12px; color:#1f2937; font-weight:700;">${isTe ? `హోటల్ నుండి ${esc(distStr)} ముందుకు వచ్చారు` : `Moved ${esc(distStr)} from Hotel towards your address`}</div>
-        </div>`;
+    } else {
+      if (snap.riderCoords && snap.hotelCoords) {
+        loRouteLineMain = L.polyline([[snap.riderCoords.lat, snap.riderCoords.lng], [snap.hotelCoords.lat, snap.hotelCoords.lng]], {
+          color: '#ea580c', weight: 4.5, dashArray: '8, 7', opacity: 0.92
+        }).addTo(loLeafletMap);
       }
-      return `<div class="live-dist-card"><div class="live-dist-hdr"><strong style="font-size:12px; color:#166534;">🛵 ${isTe ? 'రైడర్ మీ ఇంటికి దారిలో ఉన్నారు' : 'Rider is on the way to your address'}</strong>${liveBadge}</div></div>`;
+      if (snap.hotelCoords && snap.custCoords) {
+        loRouteLineSub = L.polyline([[snap.hotelCoords.lat, snap.hotelCoords.lng], [snap.custCoords.lat, snap.custCoords.lng]], {
+          color: '#9a3412', weight: 3, dashArray: '5, 8', opacity: 0.45
+        }).addTo(loLeafletMap);
+      }
     }
 
-    const rToH = (hasRiderGps && hotelCoords) ? fmtRoadDistance(haversineKm(riderLat, riderLng, hotelCoords.lat, hotelCoords.lng)) : null;
-    const hToC = (hotelCoords && custCoords) ? fmtRoadDistance(haversineKm(hotelCoords.lat, hotelCoords.lng, custCoords.lat, custCoords.lng)) : null;
-    if (rToH || hToC) {
-      return `<div class="live-dist-card">
-        <div class="live-dist-hdr"><strong style="font-size:12px; color:#1e40af;">🛵 ${isTe ? 'రైడర్ హోటల్ వైపు వెళ్తున్నారు' : 'Rider heading to Hotel for pickup'}</strong>${liveBadge}</div>
-        <div class="dist-route-row">
-          ${rToH ? `<span>🛵 ${isTe ? 'రైడర్ ➔ హోటల్' : 'Rider ➔ Hotel'}: <span class="dist-pill">${esc(rToH)}</span></span>` : ''}
-          ${hToC ? `<span>🍽️ ${isTe ? 'హోటల్ ➔ ఇల్లు' : 'Hotel ➔ Home'}: <span class="dist-pill">${esc(hToC)}</span></span>` : ''}
-        </div>
-      </div>`;
+    if (!loMapFittedOnce) {
+      loMapFittedOnce = true;
+      recenterLiveOrderMap();
     }
-    const waitMsg = !hasRiderGps
-      ? (isTe ? 'రైడర్ అసైన్ అయ్యారు — రైడర్ GPS సిగ్నల్ కోసం వేచి ఉంది...' : 'Rider assigned — waiting for rider GPS ping...')
-      : (isTe ? 'రైడర్ అసైన్ అయ్యారు — త్వరలో పికప్ అవుతుంది' : 'Rider assigned — heading to pickup');
-    return `<div class="live-dist-card"><div class="live-dist-hdr"><strong style="font-size:12px; color:#1e40af;">🛵 ${waitMsg}</strong>${liveBadge}</div></div>`;
   }
 
   async function refreshLiveTrackingOnly() {
@@ -9454,8 +10263,8 @@
       return;
     }
     activeLiveDetailOrderId = target.id;
-    renderLiveOrderDetailModal();
     document.getElementById('liveOrderDetailModal')?.classList.remove('hidden');
+    renderLiveOrderDetailModal();
     if (liveDetailFastTimer) clearInterval(liveDetailFastTimer);
     if (!['DELIVERED', 'CANCELLED'].includes(target.status)) {
       refreshLiveTrackingOnly();
@@ -9468,6 +10277,7 @@
 
   function closeLiveOrderDetailModal() {
     if (liveDetailFastTimer) { clearInterval(liveDetailFastTimer); liveDetailFastTimer = null; }
+    destroyLiveOrderMap();
     document.getElementById('liveOrderDetailModal')?.classList.add('hidden');
     activeLiveDetailOrderId = null;
   }
@@ -9479,7 +10289,7 @@
 
   function renderLiveOrderDetailModal() {
     const modal = document.getElementById('liveOrderDetailModal');
-    const body = document.getElementById('liveOrderDetailBody');
+    const body = document.getElementById('loDetailContent');
     if (!modal || !body) return;
     const o = cachedMyOrders.find(x => x.id === activeLiveDetailOrderId) || getActiveLiveOrder();
     if (!o) { closeLiveOrderDetailModal(); return; }
@@ -9533,6 +10343,9 @@
     const coupDisc = Number(o.coupon_discount || 0);
     const totalGst = Number(o.food_gst || 0) + Number(o.delivery_gst || 0);
     const tipAmt = Number(o.rider_tip || 0);
+    const walletUsedAmt = Number(o.wallet_used || 0);
+
+    syncPersistentLiveVisuals(o);
 
     body.innerHTML = `
       <div class="card" style="border:2px solid var(--primary);">
@@ -9544,7 +10357,6 @@
           <strong>${esc(o.order_code)}</strong> • ${esc(fmtDateTime(o.created_at))}
         </div>
         ${trackerHtml}
-        ${buildLiveDistanceHtml(o)}
       </div>
 
       ${riderHtml}
@@ -9559,10 +10371,11 @@
           ${o.coupon_code ? `<div class="bill-row" style="color:var(--green);"><span>Coupon (${esc(o.coupon_code)})</span><strong>Saved ${inr(coupDisc)}</strong></div>` : ''}
           ${totalGst > 0 ? `<div class="bill-row"><span>GST (5%)</span><strong>${inr(totalGst)}</strong></div>` : ''}
           ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
+          ${walletUsedAmt > 0 ? `<div class="bill-row" style="color:var(--green); font-weight:700;"><span>💰 ${esc(appLang === 'te' ? 'MVV వాలెట్ తగ్గింపు' : 'MVV Wallet Applied')}</span><strong style="color:var(--green);">-${inr(walletUsedAmt)}</strong></div>` : ''}
           ${(() => {
             const cTot = Number(o.customer_total || 0);
             const isUpi = String(o.payment_mode || '').toUpperCase() === 'UPI';
-            const preDiscSum = Number((foodSub + delFee + platFee + totalGst + tipAmt - coupDisc).toFixed(2));
+            const preDiscSum = Number((foodSub + delFee + platFee + totalGst + tipAmt - coupDisc - walletUsedAmt).toFixed(2));
             const roVal = isUpi ? 0 : Number(o.round_off || 0);
             let discP = 0;
             if (isUpi) {
@@ -9680,7 +10493,7 @@
             Total: <strong>${inr(o.customer_total)}</strong> <span class="badge b-gray">${o.payment_mode}</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${isLive ? `<button class="btn btn-outline btn-sm" onclick="loadMyOrders()">↻ Refresh</button>` : ''}
+            ${isLive ? `<button class="btn btn-primary btn-sm" onclick="openLiveOrderDetailModal('${o.id}')">🗺️ ${appLang === 'te' ? 'లైవ్ ట్రాక్' : 'Live Track'}</button><button class="btn btn-outline btn-sm" onclick="loadMyOrders()">↻ Refresh</button>` : ''}
             ${reviewActionHtml}
             <button class="btn btn-outline btn-sm" onclick="openSupportCenter('${o.id}')">💬 Help</button>
             <button class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
@@ -9991,12 +10804,13 @@
     const coupDisc = Number(o.coupon_discount || 0);
     const totalGst = Number((foodGst + delGst).toFixed(2));
     const tipAmt = Number(o.rider_tip || 0);
+    const walletUsedOrd = Number(o.wallet_used || 0);
     const cTot = Number(o.customer_total || 0);
     const isUpiOrd = String(o.payment_mode || '').toUpperCase() === 'UPI';
-    const preDiscOrd = Number((foodSub + delFee + platFee + totalGst + tipAmt - coupDisc).toFixed(2));
+    const preDiscOrd = Number((foodSub + delFee + platFee + totalGst + tipAmt - coupDisc - walletUsedOrd).toFixed(2));
     const upiDiscVal = isUpiOrd && preDiscOrd > cTot ? Number((preDiscOrd - cTot).toFixed(2)) : 0;
     const roundOffVal = isUpiOrd ? 0 : ((o.round_off !== undefined && o.round_off !== null)
-      ? Number(o.round_off) : Number((cTot - (foodSub + delFee + platFee + tipAmt + totalGst - coupDisc)).toFixed(2)));
+      ? Number(o.round_off) : Number((cTot - (foodSub + delFee + platFee + tipAmt + totalGst - coupDisc - walletUsedOrd)).toFixed(2)));
 
     document.getElementById('invTotalsBox').innerHTML = `
       <div class="bill-row"><span>Taxable Food Value</span><strong>${inr(foodSub)}</strong></div>
@@ -10008,6 +10822,7 @@
       ${tipAmt > 0 ? `<div class="bill-row"><span>Rider Tip</span><strong>${inr(tipAmt)}</strong></div>` : ''}
       ${Math.abs(roundOffVal) >= 0.01 ? `<div class="bill-row"><span>Round Off</span><strong>${roundOffVal > 0 ? '+' : '-'}${inr(Math.abs(roundOffVal))}</strong></div>` : ''}
       ${upiDiscVal > 0 ? `<div class="bill-row" style="color:var(--green);"><span>${esc(T('Instant UPI Discount'))}</span><strong>-₹${upiDiscVal.toFixed(2)}</strong></div>` : ''}
+      ${walletUsedOrd > 0 ? `<div class="bill-row" style="color:var(--green); font-weight:700;"><span>💰 ${esc(appLang === 'te' ? 'MVV వాలెట్ తగ్గింపు' : 'MVV Wallet Applied')}</span><strong style="color:var(--green);">-${inr(walletUsedOrd)}</strong></div>` : ''}
       <div class="bill-row total"><span>Grand Total</span><span>${cTot % 1 !== 0 ? `₹${cTot.toFixed(2)}` : inr(cTot)}</span></div>`;
 
     document.getElementById('invAddressBox').innerHTML = `<strong>Customer:</strong> ${esc(o.customer_name || customer?.name || '')}<br/><strong>Delivery Address:</strong> ${esc(o.delivery_address || '')}`;
