@@ -1266,6 +1266,135 @@
       text-align: center; padding: 13px; font-size: 12px; color: #6b7280;
       border-top: 1px solid #e5e7eb; background: #fafafa;
     }
+  
+    /* ================= 50-ORDER INSURANCE CLAIM BUTTON, FORM MODAL & RIDER SUPPORT CHAT ================= */
+    .ins-claim-btn {
+      position: relative; z-index: 2;
+      margin-top: 11px; width: 100%;
+      background: linear-gradient(135deg, #ffffff 0%, #fef9c3 100%);
+      color: #9a3412; border: 1.5px solid #fde047;
+      border-radius: 14px; padding: 11px 14px;
+      font-size: 13.5px; font-weight: 900; letter-spacing: 0.1px;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer; box-shadow: 0 6px 16px rgba(67, 20, 7, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.15s ease;
+    }
+    .ins-claim-btn:active { transform: scale(0.97); }
+    .ins-claim-btn.submitted {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #166534; border-color: #86efac;
+    }
+
+    .ins-modal-sheet {
+      width: 100%; max-width: 500px; max-height: 90vh;
+      background: #fff; border-radius: 24px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 56px rgba(28, 16, 10, 0.36);
+      animation: mvvModalPop 0.26s var(--ease-out) both;
+    }
+    .ins-modal-hdr {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      flex-shrink: 0;
+    }
+    .ins-modal-body {
+      flex: 1; overflow-y: auto; padding: 14px 16px 24px;
+    }
+    .ins-modal-body textarea {
+      width: 100%; padding: 11px 13px; border: 1.5px solid #eadfd6; border-radius: 15px;
+      font-size: 14px; background: #fdfaf7; color: var(--dark); resize: vertical;
+      font-family: inherit;
+    }
+    .ins-modal-body textarea:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14);
+    }
+    .ins-sec-title {
+      font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--brand-deep); background: #fff7ed; border: 1px solid #fed7aa;
+      padding: 6px 10px; border-radius: 10px; margin: 14px 0 10px;
+    }
+    .ins-sec-title:first-child { margin-top: 0; }
+    .ins-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .ins-doc-tile {
+      border: 1.5px dashed #fdba74; border-radius: 14px; background: #fffaf5;
+      padding: 10px 12px; margin-bottom: 9px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: all 0.14s ease;
+    }
+    .ins-doc-tile.ready { border-style: solid; border-color: #4ade80; background: #f0fdf4; }
+    .ins-doc-tile:active { transform: scale(0.985); }
+    .ins-doc-meta { min-width: 0; flex: 1; }
+    .ins-doc-lbl { font-size: 13px; font-weight: 800; color: var(--dark); }
+    .ins-doc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ins-doc-tile.ready .ins-doc-sub { color: #15803d; font-weight: 700; }
+
+    /* Rider In-App Support Chat Fullscreen Overlay */
+    .rsup-fullscreen {
+      position: fixed; inset: 0; z-index: 140;
+      background: linear-gradient(180deg, #faf7f4 0%, #f3eae2 100%);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .rsup-hdr {
+      background: linear-gradient(145deg, #9a3412 0%, #ea580c 60%, #f97316 100%);
+      color: #fff; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 9px;
+      flex-shrink: 0; box-shadow: 0 4px 16px rgba(154, 52, 18, 0.25);
+    }
+    .rsup-body {
+      flex: 1; overflow-y: auto; padding: 12px 14px;
+      max-width: 680px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .rsup-msg-list {
+      flex: 1; display: flex; flex-direction: column; gap: 9px;
+      overflow-y: auto; padding: 4px 2px 10px;
+    }
+    .rsup-bubble {
+      max-width: 88%; padding: 10px 13px; border-radius: 16px;
+      font-size: 13px; line-height: 1.48; word-wrap: break-word;
+      box-shadow: 0 2px 8px rgba(28, 20, 16, 0.07);
+    }
+    .rsup-bubble.me {
+      align-self: flex-end; background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; border-bottom-right-radius: 4px;
+    }
+    .rsup-bubble.admin {
+      align-self: flex-start; background: #fff; color: var(--dark);
+      border: 1px solid var(--border); border-bottom-left-radius: 4px;
+    }
+    .rsup-meta { font-size: 10px; opacity: 0.78; margin-top: 4px; text-align: right; font-weight: 700; }
+    .rsup-doc-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 6px; padding: 7px 10px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 11.5px; font-weight: 700;
+    }
+    .rsup-bubble.admin .rsup-doc-chip {
+      background: #fff7ed; border-color: #fed7aa; color: #9a3412;
+    }
+    .rsup-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .rsup-chips::-webkit-scrollbar { display: none; }
+    .rsup-chip {
+      white-space: nowrap; background: #fff; color: var(--brand-deep);
+      border: 1px solid #fdba74; padding: 6px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .rsup-composer {
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 9px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      flex-shrink: 0;
+    }
+    .rsup-composer-inner {
+      max-width: 680px; margin: 0 auto; display: flex; gap: 7px; align-items: center;
+    }
+    .rsup-composer-inner input[type="text"] {
+      flex: 1; padding: 10px 12px; border-radius: 12px; font-size: 13.5px;
+    }
+
   </style>
 </head>
 <body>
@@ -2095,6 +2224,9 @@
           <div class="ins-bar-fill" id="insProgressBar" style="width:0%;"></div>
         </div>
         <div class="ins-note" id="insNoteText"></div>
+        <button type="button" id="insClaimBtn" class="ins-claim-btn hidden" onclick="handleInsClaimBtnClick()">
+          🛡️ Claim Your Insurance →
+        </button>
       </div>
 
       <div id="availableOrdersSection"></div>
@@ -2277,6 +2409,22 @@
         </div>
       </div>
 
+      <div class="settings-item" onclick="openRiderSupportChat('Rider Support')">
+        <div class="settings-item-left">
+          <div class="settings-ico" style="background:#dcfce7; color:#15803d;">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div>
+            <div class="settings-title" data-i18n="setSupTitle">Admin Support Chat</div>
+            <div class="settings-sub" data-i18n="setSupSub">Insurance claim documents &amp; live Admin help</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="badge b-green" data-i18n="supLiveBadge">CHAT</span>
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+
       <div class="settings-item" id="langBtnRider" onclick="toggleRiderLang()">
         <div class="settings-item-left">
           <div class="settings-ico" style="background:#eff6ff; color:#2563eb;">
@@ -2317,6 +2465,219 @@
       <span data-i18n="navSettings">Settings</span>
     </button>
   </nav>
+</div>
+
+
+<!-- RIDER ACCIDENTAL INSURANCE CLAIM FORM MODAL (50+ ORDERS) -->
+<div id="riderInsuranceModal" class="modal-bg hidden" style="z-index:135;" onclick="if(event.target===this) closeRiderInsuranceModal()">
+  <div class="ins-modal-sheet">
+    <div class="ins-modal-hdr">
+      <div>
+        <div style="font-size:16px; font-weight:900; color:var(--brand-deep);" data-i18n="insFormTitle">🛡️ Claim Your Accidental Insurance</div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" data-i18n="insFormSub">Fill details &amp; upload documents — sent directly to Admin Support Chat</div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeRiderInsuranceModal()">✕</button>
+    </div>
+
+    <div class="ins-modal-body">
+      <form id="riderInsuranceForm" onsubmit="submitRiderInsuranceClaim(event)">
+        <div class="ins-sec-title" data-i18n="insSecRider">1. Rider Personal Details</div>
+        <div class="field">
+          <label data-i18n="insFullNameLbl">Full Name (As per Aadhaar) *</label>
+          <input type="text" id="insFullName" maxlength="80" required placeholder="Enter full name as per Aadhaar" />
+        </div>
+        <div class="ins-form-row">
+          <div class="field">
+            <label data-i18n="insDobLbl">Date of Birth *</label>
+            <input type="date" id="insDob" required />
+          </div>
+          <div class="field">
+            <label data-i18n="insGenderLbl">Gender *</label>
+            <select id="insGender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="ins-form-row">
+          <div class="field">
+            <label data-i18n="insPhoneLbl">Mobile Number *</label>
+            <input type="tel" inputmode="numeric" id="insPhone" maxlength="10" required placeholder="10-digit mobile" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
+          </div>
+          <div class="field">
+            <label data-i18n="insBloodLbl">Blood Group (Optional)</label>
+            <select id="insBlood">
+              <option value="">Select</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="insEmailLbl">Email Address (For Policy PDF) *</label>
+          <input type="email" id="insEmail" maxlength="100" required placeholder="rider@gmail.com" />
+        </div>
+        <div class="field">
+          <label data-i18n="insAddrLbl">Complete Permanent Address &amp; Pincode *</label>
+          <textarea id="insAddress" rows="2" maxlength="220" required placeholder="House No, Street, Village/Town, Bobbili - 535558"></textarea>
+        </div>
+        <div class="ins-form-row">
+          <div class="field">
+            <label data-i18n="insAadhaarLbl">Aadhaar Number (12 Digits) *</label>
+            <input type="tel" inputmode="numeric" id="insAadhaar" maxlength="12" required placeholder="12-digit number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)" />
+          </div>
+          <div class="field">
+            <label data-i18n="insPanLbl">PAN Number (If available)</label>
+            <input type="text" id="insPan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10)" />
+          </div>
+        </div>
+        <div class="ins-form-row">
+          <div class="field">
+            <label data-i18n="insVehLbl">Bike / Vehicle No. (Optional)</label>
+            <input type="text" id="insVehicle" maxlength="18" placeholder="AP39 AB 1234" style="text-transform:uppercase;" />
+          </div>
+          <div class="field">
+            <label data-i18n="insHealthLbl">Any Existing Disability? *</label>
+            <select id="insDisability" required>
+              <option value="No">No (Fit &amp; Healthy)</option>
+              <option value="Yes">Yes (Specify in Chat)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ins-sec-title" data-i18n="insSecNominee">2. Nominee Details (Mandatory)</div>
+        <div class="field">
+          <label data-i18n="insNomNameLbl">Nominee Full Name *</label>
+          <input type="text" id="insNomName" maxlength="80" required placeholder="Mother / Father / Spouse Name" />
+        </div>
+        <div class="ins-form-row">
+          <div class="field">
+            <label data-i18n="insNomRelLbl">Relationship *</label>
+            <select id="insNomRel" required>
+              <option value="Mother">Mother</option>
+              <option value="Father">Father</option>
+              <option value="Spouse">Spouse (Wife/Husband)</option>
+              <option value="Brother">Brother</option>
+              <option value="Sister">Sister</option>
+              <option value="Son">Son</option>
+              <option value="Daughter">Daughter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="insNomDobLbl">Nominee DOB *</label>
+            <input type="date" id="insNomDob" required />
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="insNomPhoneLbl">Nominee Mobile Number *</label>
+          <input type="tel" inputmode="numeric" id="insNomPhone" maxlength="10" required placeholder="10-digit mobile" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
+        </div>
+
+        <div class="ins-sec-title" data-i18n="insSecDocs">3. Upload Required Documents</div>
+        <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px; line-height:1.4;" data-i18n="insDocsHint">
+          Upload clear photos or PDFs. Already uploaded KYC photos are auto-attached — tap any document if you want to upload a fresh copy. Files are locked so ONLY Admin can download them.
+        </p>
+
+        <div class="ins-doc-tile" id="insTile-aadhaar_front" onclick="triggerInsDocPick('aadhaar_front')">
+          <div class="ins-doc-meta">
+            <div class="ins-doc-lbl" data-i18n="insDocAF">🪪 Aadhaar Card — Front *</div>
+            <div class="ins-doc-sub" id="insDocLbl-aadhaar_front">Tap to upload photo or PDF</div>
+          </div>
+          <span class="badge b-orange" id="insDocBdg-aadhaar_front">Upload</span>
+          <input type="file" id="insFile-aadhaar_front" accept="image/*,.pdf" class="hidden" onchange="onInsDocPicked('aadhaar_front', this)" />
+        </div>
+
+        <div class="ins-doc-tile" id="insTile-aadhaar_back" onclick="triggerInsDocPick('aadhaar_back')">
+          <div class="ins-doc-meta">
+            <div class="ins-doc-lbl" data-i18n="insDocAB">🪪 Aadhaar Card — Back *</div>
+            <div class="ins-doc-sub" id="insDocLbl-aadhaar_back">Tap to upload photo or PDF</div>
+          </div>
+          <span class="badge b-orange" id="insDocBdg-aadhaar_back">Upload</span>
+          <input type="file" id="insFile-aadhaar_back" accept="image/*,.pdf" class="hidden" onchange="onInsDocPicked('aadhaar_back', this)" />
+        </div>
+
+        <div class="ins-doc-tile" id="insTile-pan_card" onclick="triggerInsDocPick('pan_card')">
+          <div class="ins-doc-meta">
+            <div class="ins-doc-lbl" data-i18n="insDocPan">💳 PAN Card Photo (Recommended)</div>
+            <div class="ins-doc-sub" id="insDocLbl-pan_card">Tap to upload PAN photo (optional if no PAN)</div>
+          </div>
+          <span class="badge b-amber" id="insDocBdg-pan_card">Optional</span>
+          <input type="file" id="insFile-pan_card" accept="image/*,.pdf" class="hidden" onchange="onInsDocPicked('pan_card', this)" />
+        </div>
+
+        <div class="ins-doc-tile" id="insTile-driving_license" onclick="triggerInsDocPick('driving_license')">
+          <div class="ins-doc-meta">
+            <div class="ins-doc-lbl" data-i18n="insDocDl">🏍️ Driving License Photo *</div>
+            <div class="ins-doc-sub" id="insDocLbl-driving_license">Tap to upload DL photo or PDF</div>
+          </div>
+          <span class="badge b-orange" id="insDocBdg-driving_license">Upload</span>
+          <input type="file" id="insFile-driving_license" accept="image/*,.pdf" class="hidden" onchange="onInsDocPicked('driving_license', this)" />
+        </div>
+
+        <div class="ins-doc-tile" id="insTile-rider_photo" onclick="triggerInsDocPick('rider_photo')">
+          <div class="ins-doc-meta">
+            <div class="ins-doc-lbl" data-i18n="insDocSelfie">🤳 Passport Photo / Clear Selfie *</div>
+            <div class="ins-doc-sub" id="insDocLbl-rider_photo">Tap to upload clear photo</div>
+          </div>
+          <span class="badge b-orange" id="insDocBdg-rider_photo">Upload</span>
+          <input type="file" id="insFile-rider_photo" accept="image/*" class="hidden" onchange="onInsDocPicked('rider_photo', this)" />
+        </div>
+
+        <div class="ins-doc-tile" id="insTile-nominee_id" onclick="triggerInsDocPick('nominee_id')">
+          <div class="ins-doc-meta">
+            <div class="ins-doc-lbl" data-i18n="insDocNom">👪 Nominee Aadhaar / ID Photo *</div>
+            <div class="ins-doc-sub" id="insDocLbl-nominee_id">Tap to upload nominee ID proof</div>
+          </div>
+          <span class="badge b-orange" id="insDocBdg-nominee_id">Upload</span>
+          <input type="file" id="insFile-nominee_id" accept="image/*,.pdf" class="hidden" onchange="onInsDocPicked('nominee_id', this)" />
+        </div>
+
+        <p id="insFormErr" style="color:var(--red); font-size:12px; font-weight:700; margin:6px 0 10px; display:none; text-align:center;"></p>
+
+        <button type="submit" class="btn btn-green btn-block" id="insSubmitBtn" style="padding:14px; font-size:15px;" data-i18n="insSubmitBtn">
+          🛡️ Submit &amp; Send to Support Chat →
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- RIDER IN-APP ADMIN SUPPORT CHAT OVERLAY -->
+<div id="riderSupportModal" class="rsup-fullscreen hidden">
+  <div class="rsup-hdr">
+    <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+      <button type="button" class="btn-dark-sm" onclick="closeRiderSupportChat()" data-i18n="btnBack">← Back</button>
+      <div style="min-width:0;">
+        <div style="font-size:15px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" data-i18n="setSupTitle">💬 Admin Support Chat</div>
+        <div style="font-size:11px; color:#ffedd5; font-weight:600;" id="rsupTopicSub">Rider Support</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="btn-dark-sm hidden" id="rsupReclaimBtn" onclick="openRiderInsuranceModal()" title="Open Insurance Claim Form">🛡️ Form</button>
+      <button type="button" class="btn-dark-sm ico-only" onclick="loadOrInitRiderSupportChat()" title="Refresh">↻</button>
+    </div>
+  </div>
+
+  <div class="rsup-body">
+    <div class="rsup-msg-list" id="rsupMessages"></div>
+    <div class="rsup-chips">
+      <button type="button" class="rsup-chip" onclick="sendRiderSupportQuick('Hi Admin, please check my 50+ orders Accidental Insurance documents.')">🛡️ Insurance Status</button>
+      <button type="button" class="rsup-chip" onclick="sendRiderSupportQuick('Hi Admin, I have a question about my COD cash tally.')">💰 COD Tally</button>
+      <button type="button" class="rsup-chip" onclick="sendRiderSupportQuick('Hi Admin, please help with my current delivery order.')">📦 Delivery Help</button>
+    </div>
+  </div>
+
+  <div class="rsup-composer">
+    <form class="rsup-composer-inner" onsubmit="sendRiderSupportMessage(event)">
+      <input type="file" id="rsupAttachInput" accept="image/*,.pdf" class="hidden" onchange="uploadRiderChatAttachment(this)" />
+      <button type="button" class="btn btn-outline btn-sm" id="rsupAttachBtn" onclick="document.getElementById('rsupAttachInput')?.click()" title="Attach Document" style="padding:10px 11px;">📎</button>
+      <input type="text" id="rsupInput" maxlength="600" placeholder="Type your message to Admin..." data-i18n-placeholder="rsupInputPh" required />
+      <button type="submit" class="btn btn-primary btn-sm" id="rsupSendBtn" style="padding:10px 14px;" data-i18n="rsupSend">Send ➤</button>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -2418,7 +2779,7 @@
     try { db.rpc('mvv_logout'); } catch (_) {}
     setRiderToken('');
     persistRiderSession(null);
-    ['changePinModal', 'fullAddressModal', 'riderConfirmModal', 'riderRatingsModal', 'mpinResetModal', 'riderProfileModal'].forEach(id => {
+    ['changePinModal', 'fullAddressModal', 'riderConfirmModal', 'riderRatingsModal', 'mpinResetModal', 'riderProfileModal', 'riderInsuranceModal', 'riderSupportModal'].forEach(id => {
       document.getElementById(id)?.classList.add('hidden');
     });
     showScreen('loginView');
@@ -2586,6 +2947,45 @@
       setPinSub: 'Update your 4-digit private rider login MPIN',
       setLangTitle: 'Change Language',
       setLangSub: 'Switch between English and తెలుగు',
+      setSupTitle: 'Admin Support Chat',
+      setSupSub: 'Insurance claim documents & live Admin help',
+      supLiveBadge: 'CHAT',
+      btnBack: '← Back',
+      rsupInputPh: 'Type your message to Admin...',
+      rsupSend: 'Send ➤',
+      insClaimBtn: '🛡️ Claim Your Insurance →',
+      insClaimedBtn: '✅ Insurance Claim Submitted — View Chat →',
+      insFormTitle: '🛡️ Claim Your Accidental Insurance',
+      insFormSub: 'Fill details & upload documents — sent directly to Admin Support Chat',
+      insSecRider: '1. Rider Personal Details',
+      insFullNameLbl: 'Full Name (As per Aadhaar) *',
+      insDobLbl: 'Date of Birth *',
+      insGenderLbl: 'Gender *',
+      insPhoneLbl: 'Mobile Number *',
+      insBloodLbl: 'Blood Group (Optional)',
+      insEmailLbl: 'Email Address (For Policy PDF) *',
+      insAddrLbl: 'Complete Permanent Address & Pincode *',
+      insAadhaarLbl: 'Aadhaar Number (12 Digits) *',
+      insPanLbl: 'PAN Number (If available)',
+      insVehLbl: 'Bike / Vehicle No. (Optional)',
+      insHealthLbl: 'Any Existing Disability? *',
+      insSecNominee: '2. Nominee Details (Mandatory)',
+      insNomNameLbl: 'Nominee Full Name *',
+      insNomRelLbl: 'Relationship *',
+      insNomDobLbl: 'Nominee DOB *',
+      insNomPhoneLbl: 'Nominee Mobile Number *',
+      insSecDocs: '3. Upload Required Documents',
+      insDocsHint: 'Upload clear photos or PDFs. Already uploaded KYC photos are auto-attached — tap any document if you want to upload a fresh copy. Files are locked so ONLY Admin can download them.',
+      insDocAF: '🪪 Aadhaar Card — Front *',
+      insDocAB: '🪪 Aadhaar Card — Back *',
+      insDocPan: '💳 PAN Card Photo (Recommended)',
+      insDocDl: '🏍️ Driving License Photo *',
+      insDocSelfie: '🤳 Passport Photo / Clear Selfie *',
+      insDocNom: '👪 Nominee Aadhaar / ID Photo *',
+      insSubmitBtn: '🛡️ Submit & Send to Support Chat →',
+      insSubmitting: '⏳ Uploading Documents & Sending...',
+      insSentToast: '🎉 Insurance details & documents sent to Admin Support Chat!',
+      rsupEmpty: 'No messages yet. Type below or attach a document to message Admin Support.',
       noActiveTitle: 'No new or assigned orders right now',
       noActiveSub: 'Stay online — orders accepted by hotels will appear here with a bell sound.',
       availHeader: '🔔 New Hotel-Accepted Orders ({n})',
@@ -2826,6 +3226,45 @@
       setPinSub: 'మీ 4 అంకెల ప్రైవేట్ రైడర్ లాగిన్ ఎంపిన్ అప్‌డేట్ చేయండి',
       setLangTitle: 'భాష మార్చండి',
       setLangSub: 'తెలుగు మరియు English మధ్య మార్చుకోండి',
+      setSupTitle: 'అడ్మిన్ సపోర్ట్ చాట్',
+      setSupSub: 'ఇన్సూరెన్స్ డాక్యుమెంట్లు & లైవ్ అడ్మిన్ సహాయం',
+      supLiveBadge: 'చాట్',
+      btnBack: '← వెనక్కి',
+      rsupInputPh: 'అడ్మిన్‌కు మీ మెసేజ్ టైప్ చేయండి...',
+      rsupSend: 'పంపు ➤',
+      insClaimBtn: '🛡️ మీ ఇన్సూరెన్స్ క్లెయిమ్ చేయండి →',
+      insClaimedBtn: '✅ ఇన్సూరెన్స్ క్లెయిమ్ పంపబడింది — చాట్ చూడండి →',
+      insFormTitle: '🛡️ ప్రమాద బీమా క్లెయిమ్ ఫారమ్',
+      insFormSub: 'వివరాలు నింపి డాక్యుమెంట్లు అప్‌లోడ్ చేయండి — నేరుగా అడ్మిన్ చాట్‌కు వెళ్తాయి',
+      insSecRider: '1. రైడర్ వ్యక్తిగత వివరాలు',
+      insFullNameLbl: 'పూర్తి పేరు (ఆధార్ ప్రకారం) *',
+      insDobLbl: 'పుట్టిన తేదీ (DOB) *',
+      insGenderLbl: 'లింగం *',
+      insPhoneLbl: 'మొబైల్ నంబర్ *',
+      insBloodLbl: 'బ్లడ్ గ్రూప్ (ఐచ్ఛికం)',
+      insEmailLbl: 'ఈమెయిల్ అడ్రస్ (పాలసీ PDF కోసం) *',
+      insAddrLbl: 'పూర్తి శాశ్వత చిరునామా & పిన్‌కోడ్ *',
+      insAadhaarLbl: 'ఆధార్ నంబర్ (12 అంకెలు) *',
+      insPanLbl: 'పాన్ నంబర్ (ఉంటే ఇవ్వండి)',
+      insVehLbl: 'బైక్ / వాహనం నంబర్ (ఐచ్ఛికం)',
+      insHealthLbl: 'ఏదైనా వైకల్యం ఉందా? *',
+      insSecNominee: '2. నామినీ వివరాలు (తప్పనిసరి)',
+      insNomNameLbl: 'నామినీ పూర్తి పేరు *',
+      insNomRelLbl: 'నామినీతో సంబంధం *',
+      insNomDobLbl: 'నామినీ పుట్టిన తేదీ *',
+      insNomPhoneLbl: 'నామినీ మొబైల్ నంబర్ *',
+      insSecDocs: '3. అవసరమైన డాక్యుమెంట్లు అప్‌లోడ్ చేయండి',
+      insDocsHint: 'స్పష్టమైన ఫోటోలు లేదా PDF అప్‌లోడ్ చేయండి. KYC లో ఇప్పటికే ఉన్న ఫోటోలు ఆటోమేటిక్‌గా జత అవుతాయి. ఈ ఫైల్స్ అడ్మిన్ మాత్రమే డౌన్‌లోడ్ చేసేలా లాక్ చేయబడతాయి.',
+      insDocAF: '🪪 ఆధార్ కార్డ్ — ముందు భాగం *',
+      insDocAB: '🪪 ఆధార్ కార్డ్ — వెనుక భాగం *',
+      insDocPan: '💳 పాన్ కార్డ్ ఫోటో (సూచించబడింది)',
+      insDocDl: '🏍️ డ్రైవింగ్ లైసెన్స్ ఫోటో *',
+      insDocSelfie: '🤳 పాస్‌పోర్ట్ ఫోటో / సెల్ఫీ *',
+      insDocNom: '👪 నామినీ ఆధార్ / ఐడి ఫోటో *',
+      insSubmitBtn: '🛡️ సబ్మిట్ చేసి సపోర్ట్ చాట్‌కు పంపండి →',
+      insSubmitting: '⏳ డాక్యుమెంట్లు అప్‌లోడ్ చేసి పంపుతున్నాం...',
+      insSentToast: '🎉 ఇన్సూరెన్స్ వివరాలు & డాక్యుమెంట్లు అడ్మిన్ చాట్‌కు పంపబడ్డాయి!',
+      rsupEmpty: 'ఇంకా మెసేజ్‌లు లేవు. కింద టైప్ చేసి లేదా డాక్యుమెంట్ జత చేసి అడ్మిన్‌కు పంపండి.',
       noActiveTitle: 'ప్రస్తుతం కొత్త లేదా కేటాయించిన ఆర్డర్లు లేవు',
       noActiveSub: 'ఆన్‌లైన్‌లో ఉండండి — హోటల్ ఆమోదించిన ఆర్డర్లు బెల్ సౌండ్‌తో ఇక్కడ కనిపిస్తాయి.',
       availHeader: '🔔 హోటల్ ఆమోదించిన కొత్త ఆర్డర్లు ({n})',
@@ -3214,6 +3653,11 @@
     el.innerHTML = document.getElementById('dutySwitch').checked ? t('dutyOnline') : t('dutyOffline');
   }
 
+  function isRiderInsuranceSubmitted() {
+    if (!currentRider?.id) return false;
+    try { return localStorage.getItem('mvv_rider_ins_submitted_' + currentRider.id) === '1'; } catch (_) { return false; }
+  }
+
   function renderInsurance() {
     const pct = Math.min(100, Math.round((insDone / 50) * 100));
     document.getElementById('insProgressText').textContent = t('insOrders', { n: insDone });
@@ -3221,6 +3665,17 @@
     document.getElementById('insNoteText').innerHTML = insDone >= 50
       ? t('insNoteDone')
       : t('insNoteRem', { n: 50 - insDone });
+    const claimBtn = document.getElementById('insClaimBtn');
+    if (claimBtn) {
+      if (insDone >= 50) {
+        const done = isRiderInsuranceSubmitted();
+        claimBtn.classList.remove('hidden');
+        claimBtn.classList.toggle('submitted', done);
+        claimBtn.textContent = done ? t('insClaimedBtn') : t('insClaimBtn');
+      } else {
+        claimBtn.classList.add('hidden');
+      }
+    }
   }
 
   function renderKycHints() {
@@ -4556,6 +5011,424 @@
         </div>
       </div>
     `).join('');
+  }
+
+
+  /* =====================  50-ORDER ACCIDENTAL INSURANCE CLAIM & RIDER SUPPORT CHAT  ===================== */
+  const INS_DOC_KEYS = ['aadhaar_front', 'aadhaar_back', 'pan_card', 'driving_license', 'rider_photo', 'nominee_id'];
+  const INS_DOC_LABELS = {
+    aadhaar_front: 'Aadhaar Front',
+    aadhaar_back: 'Aadhaar Back',
+    pan_card: 'PAN Card',
+    driving_license: 'Driving License',
+    rider_photo: 'Passport Photo',
+    nominee_id: 'Nominee ID Proof'
+  };
+  const insFiles = { aadhaar_front: null, aadhaar_back: null, pan_card: null, driving_license: null, rider_photo: null, nominee_id: null };
+  const insExistingRefs = { aadhaar_front: '', aadhaar_back: '', pan_card: '', driving_license: '', rider_photo: '', nominee_id: '' };
+
+  function normalizePrivateDocRef(rawVal) {
+    const s = String(rawVal || '').trim();
+    if (!s) return '';
+    if (/^rider-kyc:/i.test(s)) return s;
+    const m = s.match(/\/rider-kyc\/([^?]+)/i);
+    if (m && m[1]) return 'rider-kyc:' + decodeURIComponent(m[1]);
+    return s;
+  }
+
+  function handleInsClaimBtnClick() {
+    if (insDone < 50) return toast(rdrLang === 'te' ? 'ఇన్సూరెన్స్ కోసం 50 ఆర్డర్లు పూర్తి చేయండి' : 'Complete 50 orders to unlock Accidental Insurance');
+    if (isRiderInsuranceSubmitted()) {
+      openRiderSupportChat('Rider Accidental Insurance Claim');
+    } else {
+      openRiderInsuranceModal();
+    }
+  }
+
+  function refreshInsDocTilesUI() {
+    INS_DOC_KEYS.forEach(k => {
+      const tile = document.getElementById('insTile-' + k);
+      const lbl = document.getElementById('insDocLbl-' + k);
+      const bdg = document.getElementById('insDocBdg-' + k);
+      if (!tile || !lbl || !bdg) return;
+      if (insFiles[k]) {
+        tile.classList.add('ready');
+        lbl.textContent = '✓ ' + insFiles[k].name;
+        bdg.className = 'badge b-green';
+        bdg.textContent = 'Selected ✓';
+      } else if (insExistingRefs[k]) {
+        tile.classList.add('ready');
+        lbl.textContent = rdrLang === 'te' ? '✓ KYC ఫోటో జత అయింది (మార్చాలంటే ట్యాప్ చేయండి)' : '✓ Auto-attached from KYC (Tap to replace)';
+        bdg.className = 'badge b-green';
+        bdg.textContent = 'KYC ✓';
+      } else {
+        tile.classList.remove('ready');
+        lbl.textContent = k === 'pan_card'
+          ? (rdrLang === 'te' ? 'పాన్ కార్డ్ ఉంటే అప్‌లోడ్ చేయండి (ఐచ్ఛికం)' : 'Tap to upload PAN photo (optional if no PAN)')
+          : (rdrLang === 'te' ? 'ఫోటో / PDF అప్‌లోడ్ చేయడానికి ట్యాప్ చేయండి' : 'Tap to upload photo or PDF');
+        bdg.className = k === 'pan_card' ? 'badge b-amber' : 'badge b-orange';
+        bdg.textContent = k === 'pan_card' ? 'Optional' : 'Upload';
+      }
+    });
+  }
+
+  function triggerInsDocPick(key) {
+    const inp = document.getElementById('insFile-' + key);
+    if (inp) { inp.value = ''; inp.click(); }
+  }
+
+  function onInsDocPicked(key, inp) {
+    const file = inp?.files?.[0];
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    const isImg = /^image\//i.test(file.type || '');
+    if (!isPdf && !isImg) return toast(t('invalidImg'));
+    if (file.size > MAX_KYC_BYTES) return toast(t('invalidImg'));
+    insFiles[key] = file;
+    refreshInsDocTilesUI();
+  }
+
+  async function openRiderInsuranceModal() {
+    if (!currentRider?.id) return;
+    if (insDone < 50) return toast('Complete 50 orders to claim insurance');
+    INS_DOC_KEYS.forEach(k => { insFiles[k] = null; insExistingRefs[k] = ''; });
+
+    document.getElementById('insFullName').value = currentRider.name || '';
+    document.getElementById('insPhone').value = String(currentRider.phone || '').replace(/\D/g, '').slice(-10);
+    const emEl = document.getElementById('insEmail');
+    if (emEl && !emEl.value) emEl.value = currentRider.email || '';
+    const errEl = document.getElementById('insFormErr');
+    if (errEl) errEl.style.display = 'none';
+
+    document.getElementById('riderInsuranceModal')?.classList.remove('hidden');
+    refreshInsDocTilesUI();
+
+    // Try auto-attaching existing KYC docs from live rider_me() response (kept in memory only, never persisted)
+    try {
+      const { data: liveMe } = await db.rpc('rider_me');
+      if (liveMe) {
+        if (liveMe.aadhaar_front_url) insExistingRefs.aadhaar_front = normalizePrivateDocRef(liveMe.aadhaar_front_url);
+        if (liveMe.aadhaar_back_url) insExistingRefs.aadhaar_back = normalizePrivateDocRef(liveMe.aadhaar_back_url);
+        if (liveMe.dl_photo_url) insExistingRefs.driving_license = normalizePrivateDocRef(liveMe.dl_photo_url);
+        if (liveMe.selfie_url) insExistingRefs.rider_photo = normalizePrivateDocRef(liveMe.selfie_url);
+        const aaEl = document.getElementById('insAadhaar');
+        if (aaEl && !aaEl.value && liveMe.aadhaar_number) {
+          aaEl.value = String(liveMe.aadhaar_number).replace(/\D/g, '').slice(0, 12);
+        }
+        refreshInsDocTilesUI();
+      }
+    } catch (_) {}
+  }
+
+  function closeRiderInsuranceModal() {
+    document.getElementById('riderInsuranceModal')?.classList.add('hidden');
+  }
+
+  async function uploadInsuranceDocFile(key, file) {
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    let payload = file;
+    let ext = 'jpg';
+    let contentType = 'image/jpeg';
+    if (isPdf) {
+      ext = 'pdf';
+      contentType = 'application/pdf';
+    } else {
+      payload = await compressImage(file);
+    }
+    const path = `${currentRider.id}/insurance/${key}_${Date.now()}.${ext}`;
+    const { error } = await db.storage.from('rider-kyc').upload(path, payload, { contentType, upsert: false });
+    if (error) throw new Error(`${INS_DOC_LABELS[key] || key} upload failed: ${error.message}`);
+    // Return private storage ref so ONLY authorized Admin email can sign & download in Admin Panel
+    return `rider-kyc:${path}`;
+  }
+
+  async function submitRiderInsuranceClaim(e) {
+    e.preventDefault();
+    if (!currentRider?.id) return;
+    const errEl = document.getElementById('insFormErr');
+    const btn = document.getElementById('insSubmitBtn');
+    const showErr = (m) => { if (errEl) { errEl.textContent = m; errEl.style.display = 'block'; } toast(m); };
+    if (errEl) errEl.style.display = 'none';
+
+    const fullName = (document.getElementById('insFullName').value || '').trim();
+    const dob = (document.getElementById('insDob').value || '').trim();
+    const gender = (document.getElementById('insGender').value || 'Male').trim();
+    const phone = (document.getElementById('insPhone').value || '').replace(/\D/g, '').slice(0, 10);
+    const blood = (document.getElementById('insBlood').value || '').trim();
+    const email = (document.getElementById('insEmail').value || '').trim().toLowerCase();
+    const address = (document.getElementById('insAddress').value || '').trim();
+    const aadhaar = (document.getElementById('insAadhaar').value || '').replace(/\D/g, '').slice(0, 12);
+    const pan = (document.getElementById('insPan').value || '').trim().toUpperCase();
+    const vehicle = (document.getElementById('insVehicle').value || '').trim().toUpperCase();
+    const disability = (document.getElementById('insDisability').value || 'No').trim();
+    const nomName = (document.getElementById('insNomName').value || '').trim();
+    const nomRel = (document.getElementById('insNomRel').value || '').trim();
+    const nomDob = (document.getElementById('insNomDob').value || '').trim();
+    const nomPhone = (document.getElementById('insNomPhone').value || '').replace(/\D/g, '').slice(0, 10);
+
+    if (!fullName || !dob || !address || !nomName || !nomDob) return showErr('Please fill all required (*) fields');
+    if (!/^\d{10}$/.test(phone)) return showErr(t('err10'));
+    if (!/^\d{10}$/.test(nomPhone)) return showErr('Enter valid 10-digit nominee mobile number');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showErr(t('errEmail'));
+    if (!/^\d{12}$/.test(aadhaar)) return showErr(t('err12'));
+    if (pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) return showErr('Enter valid 10-char PAN (e.g. ABCDE1234F) or leave blank');
+
+    const reqDocs = ['aadhaar_front', 'aadhaar_back', 'driving_license', 'rider_photo', 'nominee_id'];
+    for (const rk of reqDocs) {
+      if (!insFiles[rk] && !insExistingRefs[rk]) {
+        return showErr(`Please upload ${INS_DOC_LABELS[rk]}`);
+      }
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = t('insSubmitting'); }
+    try {
+      const uploadedDocs = [];
+      for (const k of INS_DOC_KEYS) {
+        let finalRef = insExistingRefs[k] || '';
+        if (insFiles[k]) {
+          finalRef = await uploadInsuranceDocFile(k, insFiles[k]);
+        }
+        if (finalRef) uploadedDocs.push({ label: INS_DOC_LABELS[k], ref: finalRef });
+      }
+
+      const lines = [
+        `🛡️ RIDER ACCIDENTAL INSURANCE CLAIM (${insDone} Orders Completed)`,
+        `────────────────────────`,
+        `👤 Rider Name: ${fullName}`,
+        `📅 DOB: ${dob} | Gender: ${gender}${blood ? ` | Blood: ${blood}` : ''}`,
+        `📞 Mobile: ${phone} | 📧 Email: ${email}`,
+        `🏠 Address: ${address}`,
+        `🪪 Aadhaar: ${aadhaar}${pan ? ` | 💳 PAN: ${pan}` : ''}${vehicle ? ` | 🏍️ Vehicle: ${vehicle}` : ''}`,
+        `🩺 Existing Disability: ${disability} | Occupation: Delivery Partner (2-Wheeler)`,
+        `────────────────────────`,
+        `👪 Nominee: ${nomName} (${nomRel})`,
+        `📅 Nominee DOB: ${nomDob} | 📞 Nominee Ph: ${nomPhone}`,
+        `────────────────────────`,
+        `📎 Attached Documents (${uploadedDocs.length} — Admin-Only Download):`,
+        ...uploadedDocs.map(d => `[DOC:${d.label}|${d.ref}]`)
+      ];
+      const fullMsg = lines.join('\n');
+
+      await sendRiderSupportSystemMessage(
+        'Rider Accidental Insurance Claim',
+        fullMsg,
+        `🛡️ Insurance Claim Submitted (${insDone} orders, ${uploadedDocs.length} docs)`
+      );
+
+      try { localStorage.setItem('mvv_rider_ins_submitted_' + currentRider.id, '1'); } catch (_) {}
+      renderInsurance();
+      closeRiderInsuranceModal();
+      toast(t('insSentToast'));
+      await openRiderSupportChat('Rider Accidental Insurance Claim');
+    } catch (err) {
+      showErr(err?.message || 'Submission failed — please try again');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = t('insSubmitBtn'); }
+    }
+  }
+
+  // ---- RIDER IN-APP ADMIN SUPPORT CHAT ----
+  let activeRiderSupportChatId = null;
+  let activeRiderSupportTopic = 'Rider Support';
+  let riderSupportChannel = null;
+
+  async function ensureRiderSupportChat(topic, previewLastMsg) {
+    const phoneStr = String(currentRider.phone || '');
+    const nowIso = new Date().toISOString();
+    const { data: chats, error } = await db
+      .from('support_chats')
+      .select('*')
+      .eq('customer_phone', phoneStr)
+      .eq('status', 'OPEN')
+      .order('updated_at', { ascending: false })
+      .limit(1);
+    if (error) throw error;
+    if (chats && chats.length > 0) {
+      activeRiderSupportChatId = chats[0].id;
+      await db.from('support_chats').update({
+        customer_name: `🛵 ${currentRider.name || 'Rider'} (Rider)`,
+        issue_category: topic || chats[0].issue_category || 'Rider Support',
+        last_message: previewLastMsg,
+        status: 'OPEN',
+        unread_admin: 1,
+        updated_at: nowIso
+      }).eq('id', activeRiderSupportChatId);
+      return activeRiderSupportChatId;
+    }
+    const { data: created, error: cErr } = await db
+      .from('support_chats')
+      .insert([{
+        customer_name: `🛵 ${currentRider.name || 'Rider'} (Rider)`,
+        customer_phone: phoneStr,
+        issue_category: topic || 'Rider Support',
+        status: 'OPEN',
+        last_message: previewLastMsg,
+        unread_admin: 1,
+        updated_at: nowIso
+      }])
+      .select('id')
+      .single();
+    if (cErr || !created?.id) throw (cErr || new Error('Could not open support chat'));
+    activeRiderSupportChatId = created.id;
+    return activeRiderSupportChatId;
+  }
+
+  async function sendRiderSupportSystemMessage(topic, fullMessage, shortPreview) {
+    const chatId = await ensureRiderSupportChat(topic, shortPreview || fullMessage.slice(0, 120));
+    const { error: mErr } = await db.from('support_messages').insert([{
+      chat_id: chatId,
+      sender_role: 'CUSTOMER',
+      message: fullMessage
+    }]);
+    if (mErr) throw mErr;
+  }
+
+  async function openRiderSupportChat(topic = 'Rider Support') {
+    if (!currentRider?.phone) return toast('Please login first');
+    activeRiderSupportTopic = topic || 'Rider Support';
+    document.getElementById('rsupTopicSub').textContent = `${displayEntityName(currentRider.name || 'Rider')} • ${activeRiderSupportTopic}`;
+    const reclaimBtn = document.getElementById('rsupReclaimBtn');
+    if (reclaimBtn) reclaimBtn.classList.toggle('hidden', insDone < 50);
+    document.getElementById('rsupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">Loading chat...</div>`;
+    document.getElementById('riderSupportModal')?.classList.remove('hidden');
+    await loadOrInitRiderSupportChat();
+    subscribeRiderSupportRealtime();
+  }
+
+  function closeRiderSupportChat() {
+    document.getElementById('riderSupportModal')?.classList.add('hidden');
+    if (riderSupportChannel) {
+      try { db.removeChannel(riderSupportChannel); } catch (_) {}
+      riderSupportChannel = null;
+    }
+  }
+
+  function formatRiderChatMessageHtml(rawMsg) {
+    const lines = String(rawMsg || '').split('\n');
+    const textParts = [];
+    const docs = [];
+    lines.forEach(ln => {
+      const m = ln.match(/^\[DOC:([^|\]]+)\|([^\]]+)\]$/);
+      if (m) docs.push({ label: m[1].trim(), ref: m[2].trim() });
+      else textParts.push(esc(ln));
+    });
+    const docsHtml = docs.map(d => {
+      const isPrivateRef = /^(rider-kyc|policy-docs):/i.test(d.ref) || /\/rider-kyc\//i.test(d.ref);
+      const rightEl = isPrivateRef
+        ? `<span style="font-size:10.5px; opacity:0.92; flex-shrink:0;">🔒 Sent Securely ✓</span>`
+        : `<a href="${esc(d.ref)}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:underline; font-weight:900; flex-shrink:0;">Open ↗</a>`;
+      return `<div class="rsup-doc-chip">
+        <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${esc(d.label)}</span>
+        ${rightEl}
+      </div>`;
+    }).join('');
+    return `<div style="white-space:pre-line;">${textParts.join('\n')}</div>${docsHtml}`;
+  }
+
+  async function loadOrInitRiderSupportChat() {
+    if (!currentRider?.phone) return;
+    try {
+      const { data: chats, error } = await db
+        .from('support_chats')
+        .select('*')
+        .eq('customer_phone', String(currentRider.phone))
+        .order('updated_at', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      if (chats && chats.length > 0) {
+        activeRiderSupportChatId = chats[0].id;
+        await loadRiderSupportMessages(activeRiderSupportChatId);
+      } else {
+        activeRiderSupportChatId = null;
+        document.getElementById('rsupMessages').innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('rsupEmpty'))}</div>`;
+      }
+    } catch (err) {
+      document.getElementById('rsupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">${esc(t('error') + (err?.message || err))}</div>`;
+    }
+  }
+
+  async function loadRiderSupportMessages(chatId) {
+    if (!chatId) return;
+    const box = document.getElementById('rsupMessages');
+    const { data, error } = await db
+      .from('support_messages')
+      .select('*')
+      .eq('chat_id', chatId)
+      .order('created_at', { ascending: true });
+    if (error) return;
+    const rows = data || [];
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('rsupEmpty'))}</div>`;
+      return;
+    }
+    box.innerHTML = rows.map(m => {
+      const isAdmin = String(m.sender_role || '').toUpperCase() === 'ADMIN';
+      return `<div class="rsup-bubble ${isAdmin ? 'admin' : 'me'}">
+        ${formatRiderChatMessageHtml(m.message || '')}
+        <div class="rsup-meta">${isAdmin ? 'Admin' : 'You'} • ${fmtTime(m.created_at)}</div>
+      </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function subscribeRiderSupportRealtime() {
+    if (riderSupportChannel) {
+      try { db.removeChannel(riderSupportChannel); } catch (_) {}
+    }
+    riderSupportChannel = db.channel('rider-support-' + String(currentRider?.id || 'guest'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages' }, (payload) => {
+        if (activeRiderSupportChatId && payload?.new?.chat_id === activeRiderSupportChatId) {
+          loadRiderSupportMessages(activeRiderSupportChatId);
+        }
+      })
+      .subscribe();
+  }
+
+  function sendRiderSupportQuick(txt) {
+    const inp = document.getElementById('rsupInput');
+    if (inp) { inp.value = txt; sendRiderSupportMessage(null); }
+  }
+
+  async function sendRiderSupportMessage(e) {
+    if (e) e.preventDefault();
+    const inp = document.getElementById('rsupInput');
+    const btn = document.getElementById('rsupSendBtn');
+    const msg = (inp?.value || '').trim();
+    if (!msg || !currentRider?.phone) return;
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    try {
+      await sendRiderSupportSystemMessage(activeRiderSupportTopic, msg, msg.slice(0, 120));
+      inp.value = '';
+      await loadRiderSupportMessages(activeRiderSupportChatId);
+    } catch (err) {
+      toast(t('error') + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = t('rsupSend'); }
+    }
+  }
+
+  async function uploadRiderChatAttachment(inp) {
+    const file = inp?.files?.[0];
+    if (!file || !currentRider?.id) return;
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    const isImg = /^image\//i.test(file.type || '');
+    if (!isPdf && !isImg) return toast(t('invalidImg'));
+    if (file.size > MAX_KYC_BYTES) return toast(t('invalidImg'));
+    const btn = document.getElementById('rsupAttachBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+    try {
+      const docRef = await uploadInsuranceDocFile('chat_doc', file);
+      const cleanName = String(file.name || 'Document').replace(/[|\]]/g, '');
+      const msg = `📎 Rider Document Attached:\n[DOC:${cleanName}|${docRef}]`;
+      await sendRiderSupportSystemMessage(activeRiderSupportTopic, msg, `📎 Document: ${cleanName}`);
+      await loadRiderSupportMessages(activeRiderSupportChatId);
+      toast('📎 Document sent securely to Admin ✓');
+    } catch (err) {
+      toast(t('error') + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📎'; }
+      if (inp) inp.value = '';
+    }
   }
 
   ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
