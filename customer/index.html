@@ -2366,6 +2366,45 @@
       font-size: 13.5px; font-weight: 800; color: #c2410c; line-height: 1.35;
     }
 
+
+    /* ===== CALL OTP NOTICE STRIP & FLOATING INCOMING CALL POPUP ===== */
+    .mvv-call-otp-notice {
+      display: flex; align-items: flex-start; gap: 9px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #f59e0b; border-radius: 11px;
+      padding: 9px 11px; margin-bottom: 10px;
+      font-size: 11.5px; line-height: 1.45; color: #78350f;
+    }
+    .mvv-call-otp-ico {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #ea580c; color: #fff; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      animation: mvvCallRing 1.5s ease-in-out infinite;
+    }
+    @keyframes mvvCallRing {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-14deg) scale(1.06); }
+      40% { transform: rotate(14deg) scale(1.06); }
+      60% { transform: rotate(-10deg) scale(1.03); }
+      80% { transform: rotate(10deg) scale(1.03); }
+    }
+    #mvvCallOtpPopup {
+      position: fixed; top: 14px; left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: min(94vw, 430px); z-index: 255;
+      background: linear-gradient(135deg, #1c100a 0%, #431407 100%);
+      color: #ffffff; border: 1.5px solid #fbbf24;
+      border-radius: 16px; padding: 12px 14px;
+      box-shadow: 0 16px 36px rgba(17, 24, 39, 0.42);
+      display: flex; align-items: flex-start; gap: 11px;
+      opacity: 0; pointer-events: none;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    #mvvCallOtpPopup.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1; pointer-events: auto;
+    }
+
 </style>
 </head>
 <body>
@@ -2395,6 +2434,17 @@
   </div>
   <button type="button" onclick="event.stopPropagation(); dismissPushBanner()" style="background:none; border:none; color:#9ca3af; font-size:15px; font-weight:800; cursor:pointer; padding:2px 4px;">✕</button>
 </div>
+
+<!-- INCOMING CALL OTP POPUP NOTICE (AUTO-SHOWN WHEN OTP CALL TRIGGERS) -->
+<div id="mvvCallOtpPopup" role="status" aria-live="polite" onclick="dismissCallOtpPopup()">
+  <div class="mvv-call-otp-ico" style="width:36px; height:36px; font-size:18px; background:linear-gradient(135deg,#22c55e,#16a34a);">📞</div>
+  <div style="flex:1; min-width:0;">
+    <div style="font-size:13px; font-weight:900; color:#fde68a; line-height:1.25;" id="mvvCallOtpPopTitle">📞 Incoming OTP Phone Call!</div>
+    <div style="font-size:12px; color:#ffedd5; line-height:1.42; margin-top:3px;" id="mvvCallOtpPopBody">OTP comes via Phone Call (No SMS). Please lift the incoming call &amp; enter the 6-digit OTP.</div>
+  </div>
+  <button type="button" onclick="event.stopPropagation(); dismissCallOtpPopup()" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); color:#fff; font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; cursor:pointer; flex-shrink:0;">OK ✓</button>
+</div>
+
 
 <!-- BRAND SPLASH SCREEN -->
 <div id="brandSplashScreen" aria-hidden="true">
@@ -2470,18 +2520,25 @@
     </div>
 
     <div id="frOtpBox" style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px; margin-bottom:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-        <strong style="font-size:12.5px; color:var(--primary-dark);">📲 Mobile Number SMS OTP Verification *</strong>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px;">
+        <strong style="font-size:12.5px; color:var(--primary-dark);">📞 Mobile Number Call OTP Verification *</strong>
         <span class="badge b-amber" id="frOtpStatusBadge">Not Verified</span>
+      </div>
+      <div class="mvv-call-otp-notice" id="frCallOtpNotice">
+        <div class="mvv-call-otp-ico">📞</div>
+        <div>
+          <strong style="color:#9a3412; display:block; margin-bottom:1px;">OTP comes via Phone Call (No SMS)</strong>
+          <span>Please answer the incoming automated call on your mobile and enter the 6-digit OTP below.</span>
+        </div>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="tel" inputmode="numeric" id="frOtpInput" maxlength="6" placeholder="Enter 6-digit OTP" style="flex:1; font-weight:800; letter-spacing:2px;" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
-        <button type="button" class="btn btn-primary btn-sm" id="frSendOtpBtn" onclick="sendOtpForPurpose('REGISTER', document.getElementById('frPhone').value.trim(), 'frSendOtpBtn', 'frOtpHint', 'SMS')">Send SMS OTP</button>
+        <button type="button" class="btn btn-primary btn-sm" id="frSendOtpBtn" onclick="sendOtpForPurpose('REGISTER', document.getElementById('frPhone').value.trim(), 'frSendOtpBtn', 'frOtpHint', 'SMS')">Send Call OTP</button>
         <button type="button" class="btn btn-green btn-sm" id="frVerifyOtpBtn" onclick="verifyOtpForPurpose('REGISTER', document.getElementById('frPhone').value.trim(), document.getElementById('frOtpInput').value.trim(), 'frVerifyOtpBtn', 'frOtpStatusBadge', 'frOtpHint')">Verify</button>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
-        <span id="frOtpHint" style="font-size:11px; color:#7c2d12;">SMS OTP preferred first.</span>
-        <button type="button" id="frCallbackBtn" class="hidden" onclick="requestOtpVoiceCallback('REGISTER', document.getElementById('frPhone').value.trim(), 'frCallbackBtn', 'frOtpHint')" style="background:none; border:1px solid #fdba74; color:#9a3412; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; cursor:pointer;">📞 Request Call Back</button>
+        <span id="frOtpHint" style="font-size:11px; color:#7c2d12;">OTP is sent via automated phone call (no SMS).</span>
+        <button type="button" id="frCallbackBtn" class="hidden" onclick="requestOtpVoiceCallback('REGISTER', document.getElementById('frPhone').value.trim(), 'frCallbackBtn', 'frOtpHint')" style="background:none; border:1px solid #fdba74; color:#9a3412; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; cursor:pointer;">📞 Call Again</button>
       </div>
     </div>
 
@@ -3022,7 +3079,7 @@
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
               <button type="button" class="btn btn-primary btn-sm" onclick="verifyCheckoutMpin()">Verify &amp; Unlock Address</button>
-              <button type="button" id="chkForgotLink" onclick="startForgotMpinOtpFlow(document.getElementById('chkPhone').value.trim())" style="background:none; border:none; font-size:12px; color:var(--blue); font-weight:800; cursor:pointer; padding:0;">🔑 Forgot MPIN (SMS OTP)</button>
+              <button type="button" id="chkForgotLink" onclick="startForgotMpinOtpFlow(document.getElementById('chkPhone').value.trim())" style="background:none; border:none; font-size:12px; color:var(--blue); font-weight:800; cursor:pointer; padding:0;">🔑 Forgot MPIN (Call OTP)</button>
             </div>
           </div>
 
@@ -3380,7 +3437,7 @@
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:13px; font-size:12px;">
         <a href="#" onclick="resetAuthModal(); return false;" style="color:var(--muted); font-weight:700; text-decoration:none;">← Change Number</a>
-        <button type="button" id="mForgotOtpBtn" onclick="startForgotMpinOtpFlow(document.getElementById('mPhone').value.trim())" style="background:none; border:none; color:var(--blue); font-weight:800; font-size:12px; cursor:pointer; padding:0;">🔑 Forgot MPIN (SMS OTP)</button>
+        <button type="button" id="mForgotOtpBtn" onclick="startForgotMpinOtpFlow(document.getElementById('mPhone').value.trim())" style="background:none; border:none; color:var(--blue); font-weight:800; font-size:12px; cursor:pointer; padding:0;">🔑 Forgot MPIN (Call OTP)</button>
       </div>
     </div>
 
@@ -3396,36 +3453,40 @@
   </div>
 </div>
 
-<!-- FORGOT MPIN VIA 2FACTOR SMS OTP MODAL -->
+<!-- FORGOT MPIN VIA CALL OTP MODAL -->
 <div id="forgotMpinOtpModal" class="modal-backdrop hidden" style="z-index:119;" onclick="if(event.target===this) closeForgotMpinOtpModal()">
   <div class="modal-sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="font-size:18px; font-weight:800;">🔑 Reset MPIN via SMS OTP</h3>
+      <h3 style="font-size:18px; font-weight:800;">🔑 Reset MPIN via Call OTP</h3>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeForgotMpinOtpModal()">✕</button>
     </div>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-      SMS OTP is sent first. After 1 minute (60s), you can choose a voice call back if needed.
-    </p>
+    <div class="mvv-call-otp-notice" id="fpCallOtpNotice">
+      <div class="mvv-call-otp-ico">📞</div>
+      <div>
+        <strong style="color:#9a3412; display:block; margin-bottom:1px;">OTP comes via Phone Call (No SMS)</strong>
+        <span>Please answer the incoming automated call on your mobile and enter the 6-digit OTP below.</span>
+      </div>
+    </div>
 
     <div class="field">
       <label>Registered 10-Digit Mobile Number *</label>
       <div style="display:flex; gap:8px;">
         <input type="tel" inputmode="numeric" id="fpPhone" maxlength="10" placeholder="9876543210" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
-        <button type="button" class="btn btn-primary btn-sm" id="fpSendOtpBtn" onclick="sendOtpForPurpose('RESET_MPIN', document.getElementById('fpPhone').value.trim(), 'fpSendOtpBtn', 'fpStatusHint', 'SMS')">Send SMS OTP</button>
+        <button type="button" class="btn btn-primary btn-sm" id="fpSendOtpBtn" onclick="sendOtpForPurpose('RESET_MPIN', document.getElementById('fpPhone').value.trim(), 'fpSendOtpBtn', 'fpStatusHint', 'SMS')">Send Call OTP</button>
       </div>
     </div>
 
     <div class="field">
-      <label>Enter SMS OTP *</label>
+      <label>Enter Call OTP *</label>
       <div class="mvv-pot-stage compact" id="fpPotStage" onclick="document.getElementById('fpOtpCode')?.focus()"></div>
-      <div class="mvv-auth-status" id="fpLockStatus" style="text-align:center; margin-bottom:6px; font-size:12px;">Enter 6-digit SMS OTP</div>
+      <div class="mvv-auth-status" id="fpLockStatus" style="text-align:center; margin-bottom:6px; font-size:12px;">Enter 6-digit Call OTP</div>
       <div style="display:flex; gap:8px;">
         <input type="tel" inputmode="numeric" id="fpOtpCode" maxlength="6" placeholder="6-digit OTP" style="font-weight:800; letter-spacing:2px; text-align:center;" oninput="onFpOtpCodeInput()" />
         <button type="button" class="btn btn-dark btn-sm" id="fpVerifyOtpBtn" onclick="verifyOtpForPurpose('RESET_MPIN', document.getElementById('fpPhone').value.trim(), document.getElementById('fpOtpCode').value.trim(), 'fpVerifyOtpBtn', 'fpOtpBadge', 'fpStatusHint')">Verify OTP</button>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
         <span class="badge b-amber" id="fpOtpBadge">OTP Pending</span>
-        <button type="button" id="fpCallbackBtn" class="hidden" onclick="requestOtpVoiceCallback('RESET_MPIN', document.getElementById('fpPhone').value.trim(), 'fpCallbackBtn', 'fpStatusHint')" style="background:none; border:1px solid #fdba74; color:#9a3412; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; cursor:pointer;">📞 Request Call Back</button>
+        <button type="button" id="fpCallbackBtn" class="hidden" onclick="requestOtpVoiceCallback('RESET_MPIN', document.getElementById('fpPhone').value.trim(), 'fpCallbackBtn', 'fpStatusHint')" style="background:none; border:1px solid #fdba74; color:#9a3412; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; cursor:pointer;">📞 Call Again</button>
       </div>
     </div>
 
@@ -4190,6 +4251,23 @@
     ['Wrong MPIN — pins rejected', null, 'తప్పు ఎంపిన్ — పిన్‌లు తిరస్కరించబడ్డాయి'],
     ['Enter 6-digit SMS OTP', null, '6 అంకెల SMS OTP ఇవ్వండి'],
     ['Ready — tap Verify OTP', null, 'సిద్ధం — OTP ధృవీకరించు నొక్కండి'],
+    ['🔑 Forgot MPIN (Call OTP)', null, '🔑 ఎంపిన్ మర్చిపోయారా? (కాల్ OTP)'],
+    ['🔑 Reset MPIN via Call OTP', null, '🔑 కాల్ OTP ద్వారా ఎంపిన్ రీసెట్'],
+    ['📞 Mobile Number Call OTP Verification *', null, '📞 మొబైల్ నంబర్ కాల్ OTP ధృవీకరణ *'],
+    ['OTP comes via Phone Call (No SMS)', null, 'OTP ఫోన్ కాల్ ద్వారా వస్తుంది (SMS రాదు)'],
+    ['Please answer the incoming automated call on your mobile and enter the 6-digit OTP below.', null, 'మీ మొబైల్‌కు వచ్చే ఆటోమేటెడ్ కాల్ లిఫ్ట్ చేసి, చెప్పే 6 అంకెల OTP ఇక్కడ ఇవ్వండి.'],
+    ['Send Call OTP', null, 'కాల్ OTP పంపు'],
+    ['Resend Call OTP', null, 'కాల్ OTP మళ్లీ పంపు'],
+    ['Enter Call OTP *', null, 'కాల్ OTP ఇవ్వండి *'],
+    ['Enter 6-digit Call OTP', null, '6 అంకెల కాల్ OTP ఇవ్వండి'],
+    ['📞 Call Again', null, '📞 మళ్లీ కాల్ చేయి'],
+    ['OTP is sent via automated phone call (no SMS).', null, 'OTP ఆటోమేటెడ్ ఫోన్ కాల్ ద్వారా వస్తుంది (SMS రాదు).'],
+    ['📞 Sending OTP Call...', null, '📞 OTP కాల్ పంపుతున్నాం...'],
+    ['📞 OTP Call incoming — lift call & enter OTP!', null, '📞 OTP కాల్ వస్తోంది — కాల్ లిఫ్ట్ చేసి OTP ఇవ్వండి!'],
+    ['📞 Incoming OTP Phone Call!', null, '📞 OTP ఫోన్ కాల్ వస్తోంది!'],
+    ['OTP comes via Phone Call (No SMS). Please lift the incoming call & enter the 6-digit OTP.', null, 'OTP ఫోన్ కాల్ ద్వారా వస్తుంది (SMS రాదు). దయచేసి కాల్ లిఫ్ట్ చేసి చెప్పే 6 అంకెల OTP ఇవ్వండి.'],
+    ['Mundhu Send Call OTP nokkandi', 'Please tap Send Call OTP first', 'ముందుగా కాల్ OTP పంపు నొక్కండి'],
+    ['60 seconds tarvatha malli Call OTP pampavachu', 'You can request Call OTP again after 60 seconds', '60 సెకన్ల తర్వాత మళ్లీ కాల్ OTP పంపవచ్చు'],
     ['🔑 Forgot MPIN (SMS OTP)', null, '🔑 ఎంపిన్ మర్చిపోయారా? (SMS OTP)'],
     ['🔑 Reset MPIN via SMS OTP', null, '🔑 SMS OTP ద్వారా ఎంపిన్ రీసెట్'],
     ['SMS OTP is sent first. After 1 minute (60s), you can choose a voice call back if needed.', null, 'ముందుగా SMS OTP పంపబడుతుంది. 1 నిమిషం (60 సెకన్లు) తర్వాత అవసరమైతే వాయిస్ కాల్ బ్యాక్ ఎంచుకోవచ్చు.'],
@@ -4842,6 +4920,8 @@
   const PATTERNS = [
     [/^Signing in to (\+91 .+)$/, null, '$1 ఖాతాలోకి సైన్ ఇన్ అవుతున్నారు'],
     [/^Resend \((\d+)s\)$/, null, 'మళ్లీ పంపు ($1s)'],
+    [/^📞 OTP Call sent to \+91 (\d{10}) — please answer the call \(No SMS\)$/, null, '📞 +91 $1 కు OTP కాల్ వస్తోంది — కాల్ లిఫ్ట్ చేయండి (SMS రాదు)'],
+    [/^Call not received\? Request another OTP Call to \+91 (\d{10})\?$/, null, 'కాల్ రాలేదా? +91 $1 నంబర్‌కు మళ్లీ OTP కాల్ పంపాలా?'],
     [/^✅ SMS OTP sent to \+91 (\d{10}) \(1-min window; call back option unlocks after 60s\)$/, null, '✅ +91 $1 కు SMS OTP పంపబడింది (60 సెకన్ల తర్వాత కాల్ బ్యాక్ ఆప్షన్ వస్తుంది)'],
     [/^📞 Voice call back triggered to \+91 (\d{10}) per your choice$/, null, '📞 మీ ఎంపిక మేరకు +91 $1 కు వాయిస్ కాల్ బ్యాక్ పంపబడింది'],
     [/^SMS not received\? Request a Voice Call Back to \+91 (\d{10})\?$/, null, 'SMS రాలేదా? +91 $1 నంబర్‌కు వాయిస్ కాల్ బ్యాక్ కోరాలా?'],
@@ -8290,7 +8370,7 @@
     const stEl = document.getElementById('fpLockStatus');
     if (stEl) {
       stEl.className = 'mvv-auth-status';
-      stEl.textContent = el.value.length === 6 ? T('Ready — tap Verify OTP') : T('Enter 6-digit SMS OTP');
+      stEl.textContent = el.value.length === 6 ? T('Ready — tap Verify OTP') : T('Enter 6-digit Call OTP');
     }
   }
 
@@ -11307,6 +11387,32 @@
     st.timerId = setInterval(tick, 1000);
   }
 
+  let callOtpPopupTimer = null;
+  function showCallOtpIncomingPopup(phone) {
+    const el = document.getElementById('mvvCallOtpPopup');
+    if (!el) return;
+    const tEl = document.getElementById('mvvCallOtpPopTitle');
+    const bEl = document.getElementById('mvvCallOtpPopBody');
+    const masked = phone ? `+91 ${String(phone).slice(0, 2)}••••${String(phone).slice(-4)}` : '';
+    if (tEl) {
+      tEl.textContent = appLang === 'te'
+        ? `📞 ${masked} కు OTP కాల్ వస్తోంది!`
+        : `📞 Incoming OTP Call to ${masked}!`;
+    }
+    if (bEl) {
+      bEl.textContent = appLang === 'te'
+        ? 'OTP SMS ద్వారా రాదు — ఫోన్ కాల్ వస్తుంది. దయచేసి కాల్ లిఫ్ట్ చేసి చెప్పే 6 అంకెల OTP ఇక్కడ ఇవ్వండి.'
+        : 'OTP comes via Phone Call (No SMS). Please lift the incoming call & enter the 6-digit OTP.';
+    }
+    el.classList.add('show');
+    clearTimeout(callOtpPopupTimer);
+    callOtpPopupTimer = setTimeout(dismissCallOtpPopup, 6000);
+  }
+  function dismissCallOtpPopup() {
+    document.getElementById('mvvCallOtpPopup')?.classList.remove('show');
+    clearTimeout(callOtpPopupTimer);
+  }
+
   async function sendOtpForPurpose(purpose, rawPhone, sendBtnId, hintId, channel = 'SMS', callbackBtnId = null) {
     const phone = String(rawPhone || '').replace(/\D/g, '').trim();
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit mobile number enter cheyandi');
@@ -11315,7 +11421,7 @@
     }
     const st = otpState[purpose];
     if (channel === 'SMS' && Date.now() < st.cooldownUntil) {
-      return toast('60 seconds tarvatha malli SMS OTP pampavachu');
+      return toast('60 seconds tarvatha malli Call OTP pampavachu');
     }
 
     const btn = document.getElementById(sendBtnId);
@@ -11323,8 +11429,8 @@
     const cbId = callbackBtnId || (purpose === 'REGISTER' ? 'frCallbackBtn' : 'fpCallbackBtn');
     const isVoice = channel === 'VOICE';
 
-    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
-    if (hintEl) hintEl.textContent = isVoice ? '📞 Requesting voice call back...' : '⏳ Sending SMS OTP (SMS preferred first)...';
+    if (btn) { btn.disabled = true; btn.textContent = T('Sending...'); }
+    if (hintEl) hintEl.textContent = T('📞 Sending OTP Call...');
 
     try {
       const payload = { action: 'SEND', purpose, phone, channel: isVoice ? 'VOICE' : 'SMS' };
@@ -11337,7 +11443,7 @@
       });
       const resJson = await resp.json().catch(() => ({}));
       if (!resp.ok || !resJson?.success || !resJson?.otp_req_id) {
-        if (btn) { btn.disabled = false; btn.textContent = 'Send SMS OTP'; }
+        if (btn) { btn.disabled = false; btn.textContent = T('Send Call OTP'); }
         if (hintEl) hintEl.textContent = '⚠️ ' + (resJson?.error || 'OTP request failed');
         return toast(resJson?.error || 'OTP request failed');
       }
@@ -11345,17 +11451,13 @@
       st.phone = phone;
       st.otpReqId = resJson.otp_req_id;
       st.verified = false;
-      startOtpCooldown(purpose, sendBtnId, cbId, 'Resend SMS OTP');
+      startOtpCooldown(purpose, sendBtnId, cbId, T('Resend Call OTP'));
 
-      if (isVoice) {
-        if (hintEl) hintEl.textContent = `📞 Voice call back triggered to +91 ${phone} per your choice`;
-        toast('📞 Voice call back requested!');
-      } else {
-        if (hintEl) hintEl.textContent = `✅ SMS OTP sent to +91 ${phone} (1-min window; call back option unlocks after 60s)`;
-        toast('📩 SMS OTP sent!');
-      }
+      if (hintEl) hintEl.textContent = T(`📞 OTP Call sent to +91 ${phone} — please answer the call (No SMS)`);
+      showCallOtpIncomingPopup(phone);
+      toast(T('📞 OTP Call incoming — lift call & enter OTP!'));
     } catch (_) {
-      if (btn) { btn.disabled = false; btn.textContent = 'Send SMS OTP'; }
+      if (btn) { btn.disabled = false; btn.textContent = T('Send Call OTP'); }
       if (hintEl) hintEl.textContent = '⚠️ Network error sending OTP';
       toast('Network error sending OTP');
     }
@@ -11367,11 +11469,11 @@
     const st = otpState[purpose];
     if (Date.now() < st.callbackUnlockAt) {
       const rem = Math.ceil((st.callbackUnlockAt - Date.now()) / 1000);
-      return toast(`SMS wait (${rem}s) complete ayyaka call back raise cheyachu`);
+      return toast(appLang === 'te' ? `${rem} సెకన్ల తర్వాత మళ్లీ కాల్ కోరవచ్చు` : `Wait ${rem}s before requesting another OTP call`);
     }
     const sendBtnId = purpose === 'REGISTER' ? 'frSendOtpBtn' : 'fpSendOtpBtn';
     showAppConfirm(
-      T(`SMS not received? Request a Voice Call Back to +91 ${phone}?`),
+      T(`Call not received? Request another OTP Call to +91 ${phone}?`),
       () => sendOtpForPurpose(purpose, phone, sendBtnId, hintId, 'VOICE', cbBtnId)
     );
   }
@@ -11382,7 +11484,7 @@
     const st = otpState[purpose];
 
     if (!/^\d{10}$/.test(phone)) return toast('Exact 10-digit mobile number enter cheyandi');
-    if (!st.otpReqId || st.phone !== phone) return toast('Mundhu Send SMS OTP nokkandi');
+    if (!st.otpReqId || st.phone !== phone) return toast('Mundhu Send Call OTP nokkandi');
     if (otp.length < 4) return toast('Enter valid OTP code');
 
     const btn = document.getElementById(verifyBtnId);
@@ -11413,6 +11515,7 @@
         return toast(resJson?.error || 'Invalid OTP');
       }
       st.verified = true;
+      dismissCallOtpPopup();
       if (st.timerId) { clearInterval(st.timerId); st.timerId = null; }
       document.getElementById(purpose === 'REGISTER' ? 'frCallbackBtn' : 'fpCallbackBtn')?.classList.add('hidden');
       if (badge) { badge.className = 'badge b-green'; badge.textContent = '✓ Verified'; }
@@ -11442,7 +11545,7 @@
     document.getElementById('fpStatusHint').textContent = '';
     updatePadlockPins('fpLockStage', 'fp', 6, '', 'idle');
     const fpSt = document.getElementById('fpLockStatus');
-    if (fpSt) { fpSt.className = 'mvv-lock-status'; fpSt.textContent = T('Enter 6-digit SMS OTP'); }
+    if (fpSt) { fpSt.className = 'mvv-lock-status'; fpSt.textContent = T('Enter 6-digit Call OTP'); }
     document.getElementById('forgotMpinOtpModal')?.classList.remove('hidden');
     if (/^\d{10}$/.test(cleanPh)) {
       sendOtpForPurpose('RESET_MPIN', cleanPh, 'fpSendOtpBtn', 'fpStatusHint', 'SMS', 'fpCallbackBtn');
