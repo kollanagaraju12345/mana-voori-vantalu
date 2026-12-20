@@ -5687,7 +5687,8 @@
     } catch (_) {}
   }
 
-  let isAppOffline = !navigator.onLine;
+  let isAppOffline = false;
+  let lastHotelsLoadError = '';
   let offlineRecoverTimer = null;
 
   function updateOfflineBannerUI(offline, recovered = false) {
@@ -5741,7 +5742,6 @@
   }
 
   function setupOfflineListeners() {
-    if (!navigator.onLine) setOfflineState(true);
     window.addEventListener('offline', () => {
       setOfflineState(true);
     });
@@ -5756,11 +5756,7 @@
       btn.disabled = true;
       btn.textContent = appLang === 'te' ? '⏳ చెక్...' : '⏳ Checking...';
     }
-    if (!navigator.onLine) {
-      setOfflineState(true);
-      if (btn) { btn.disabled = false; btn.textContent = appLang === 'te' ? '↻ మళ్లీ ప్రయత్నించు' : '↻ Retry'; }
-      return toast(appLang === 'te' ? '📡 ఇంకా ఇంటర్నెట్ కనెక్ట్ కాలేదు' : '📡 Still offline — check mobile data / Wi-Fi');
-    }
+    // Always test real fetch (Android WebViews can report stale navigator.onLine)
     try {
       const { error } = await db.from('app_settings').select('id').eq('id', 1).single();
       if (error && /fetch|network|offline|failed/i.test(String(error.message || ''))) throw error;
@@ -5792,13 +5788,6 @@
     updateAuthUI();
     setupOfflineListeners();
 
-    if (!navigator.onLine) {
-      renderHotels();
-      syncHomeHeroHeader();
-      updateCartUI();
-      return;
-    }
-
     await Promise.allSettled([
       loadSettings(), loadActiveCoupons(), loadPromoBanners(),
       loadServiceZoneCenter(), loadHotelsAndMenus(), loadAllRatings()
@@ -5807,7 +5796,7 @@
     updateCartUI();
     try { subscribeRealtime(); } catch (_) {}
 
-    if (customer && customer.id && navigator.onLine) {
+    if (customer && customer.id) {
       try {
         const { data, error } = await db.rpc('customer_me');
         if (error) {
@@ -6271,17 +6260,33 @@
           </div>
         </div>`).join('');
     }
+    lastHotelsLoadError = '';
     let hRes = { data: null, error: null }, mRes = { data: null, error: null };
+    const SAFE_HOTEL_COLS = 'id, name, area, is_open, is_blocked, approval_status, settings_configured, min_order_value, slab_threshold, fee_below_slab, fee_above_slab, gst_enabled, food_gst_pct, delivery_gst_pct, location_url, photos, fssai_number, gst_number, is_pure_veg';
+    const CORE_HOTEL_COLS = 'id, name, area, is_open, is_blocked, approval_status, settings_configured, min_order_value, slab_threshold, fee_below_slab, fee_above_slab, gst_enabled, food_gst_pct, delivery_gst_pct, location_url, photos';
     try {
       [hRes, mRes] = await Promise.all([
         db.from('hotels_public').select('*').order('is_open', { ascending: false }).order('name'),
         db.from('menu_items').select('*').order('category').order('name')
       ]);
-      if (hRes.error && (!navigator.onLine || /fetch|network|failed/i.test(String(hRes.error.message || '')))) {
+      const hErrMsg = String(hRes.error?.message || '');
+      if (hRes.error && /fetch|network|offline|failed to fetch|load failed/i.test(hErrMsg)) {
         throw hRes.error;
       }
-      if (isAppOffline && navigator.onLine) setOfflineState(false);
-    } catch (_) {
+      // Fallback if hotels_public view is empty or blocked by security_invoker / missing grant
+      if (hRes.error || !Array.isArray(hRes.data) || hRes.data.length === 0) {
+        let fb = await db.from('hotels').select(SAFE_HOTEL_COLS).order('is_open', { ascending: false }).order('name');
+        if (fb.error && /column|does not exist/i.test(String(fb.error.message || ''))) {
+          fb = await db.from('hotels').select(CORE_HOTEL_COLS).order('is_open', { ascending: false }).order('name');
+        }
+        if (!fb.error && Array.isArray(fb.data) && fb.data.length > 0) {
+          hRes = fb;
+        } else if (hRes.error || fb.error) {
+          lastHotelsLoadError = String(hRes.error?.message || fb.error?.message || '');
+        }
+      }
+      if (isAppOffline) setOfflineState(false);
+    } catch (netErr) {
       setOfflineState(true);
       renderHotels();
       return;
@@ -6732,7 +6737,7 @@
     const filteredHotels = hotels.filter(h => hotelMatchesDietFilters(h) && hotelMatchesHomeCategory(h));
     document.getElementById('hotelCountLbl').textContent = `${filteredHotels.length} Hotels`;
     if (!filteredHotels.length) {
-      if (isAppOffline || !navigator.onLine) {
+      if (isAppOffline) {
         const tTitle = appLang === 'te' ? 'ఇంటర్నెట్ కనెక్షన్ లేదు' : 'No Internet Connection';
         const tSub = appLang === 'te'
           ? 'హోటళ్లు & మెనూ చూడటానికి మొబైల్ డేటా లేదా వై-ఫై ఆన్ చేసి కింద Retry నొక్కండి.'
@@ -6746,7 +6751,15 @@
         </div>`;
         return;
       }
-      box.innerHTML = `<div class="card empty-box">${vegOnly || pureVegOnly || homeCategory !== 'ALL' ? 'Ee filter lo items levu.' : 'Hotels list loading or empty.'}</div>`;
+      if (vegOnly || pureVegOnly || homeCategory !== 'ALL') {
+        box.innerHTML = `<div class="card empty-box">Ee filter lo items levu.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="card empty-box">
+        <div style="margin-bottom:8px;">Hotels list loading or empty.</div>
+        ${lastHotelsLoadError ? `<div style="font-size:11px; color:#b91c1c; margin-bottom:10px; word-break:break-word;">⚠️ ${esc(lastHotelsLoadError)}</div>` : ''}
+        <button type="button" class="btn btn-primary btn-sm" onclick="loadHotelsAndMenus()">↻ Retry</button>
+      </div>`;
       return;
     }
     box.innerHTML = filteredHotels.map(h => buildHotelCardHtml(h)).join('');
