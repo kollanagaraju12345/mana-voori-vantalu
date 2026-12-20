@@ -40,14 +40,20 @@
 
     /* ================= REALISTIC SCOOTER & FOODIE MOTION KEYFRAMES ================= */
     @keyframes mvvSplashDrive {
-      0%   { transform: translateX(-92vw) rotate(-2.5deg) scale(0.92); opacity: 0; }
-      9%   { opacity: 1; }
-      28%  { transform: translateX(8px) rotate(1.8deg) scale(1.01); opacity: 1; }
-      35%  { transform: translateX(0px) rotate(0deg) scale(1); opacity: 1; }
-      54%  { transform: translateX(0px) translateY(-4px) rotate(-0.6deg) scale(1.01); opacity: 1; }
-      72%  { transform: translateX(0px) translateY(0px) rotate(0deg) scale(1); opacity: 1; }
-      79%  { transform: translateX(-14px) rotate(-4.5deg) scale(1.02); opacity: 1; }
-      100% { transform: translateX(102vw) rotate(-3deg) scale(1.03); opacity: 0.15; }
+      0%   { transform: perspective(900px) translate3d(-92vw, 10px, -110px) rotateY(22deg) rotateZ(-4deg) scale(0.84); opacity: 0; }
+      11%  { opacity: 1; }
+      30%  { transform: perspective(900px) translate3d(10px, -2px, 28px) rotateY(-8deg) rotateZ(2.2deg) scale(1.04); opacity: 1; }
+      38%  { transform: perspective(900px) translate3d(0px, 0px, 14px) rotateY(0deg) rotateZ(0deg) scale(1.01); opacity: 1; }
+      56%  { transform: perspective(900px) translate3d(0px, -7px, 26px) rotateY(4deg) rotateZ(-1deg) scale(1.03); opacity: 1; }
+      72%  { transform: perspective(900px) translate3d(0px, 0px, 12px) rotateY(0deg) rotateZ(0deg) scale(1); opacity: 1; }
+      80%  { transform: perspective(900px) translate3d(-14px, 2px, 22px) rotateY(-10deg) rotateZ(-5.5deg) scale(1.04); opacity: 1; }
+      100% { transform: perspective(900px) translate3d(104vw, -8px, 60px) rotateY(-18deg) rotateZ(-4deg) scale(1.08); opacity: 0.12; }
+    }
+    @keyframes mvvSplashSheen {
+      0%   { transform: translateX(-120%) skewX(-20deg); opacity: 0; }
+      35%  { opacity: 0.55; }
+      70%  { transform: translateX(140%) skewX(-20deg); opacity: 0; }
+      100% { opacity: 0; }
     }
     @keyframes mvvSplashShadow {
       0%   { transform: translateX(-92vw) scaleX(0.6); opacity: 0; }
@@ -79,14 +85,14 @@
 
     /* Login Hero 3D Mascot Spring Glide-In + Gentle 3D Float */
     @keyframes mvvHeroBikeDriveIn {
-      0%   { transform: translateX(140px) translateY(8px) scale(0.9) rotate(3deg); opacity: 0; }
+      0%   { transform: perspective(800px) translate3d(140px, 12px, -80px) rotateY(-24deg) rotateZ(4deg) scale(0.86); opacity: 0; }
       22%  { opacity: 1; }
-      78%  { transform: translateX(-6px) translateY(-2px) scale(1.02) rotate(-1.5deg); opacity: 1; }
-      100% { transform: translateX(0px) translateY(0px) scale(1) rotate(0deg); opacity: 1; }
+      76%  { transform: perspective(800px) translate3d(-6px, -4px, 20px) rotateY(7deg) rotateZ(-2deg) scale(1.04); opacity: 1; }
+      100% { transform: perspective(800px) translate3d(0px, 0px, 0px) rotateY(0deg) rotateZ(0deg) scale(1); opacity: 1; }
     }
     @keyframes mvvHeroFloat {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-6px); }
+      0%, 100% { transform: perspective(800px) translate3d(0, 0px, 0) rotateY(0deg); }
+      50%      { transform: perspective(800px) translate3d(0, -7px, 16px) rotateY(-4deg); }
     }
     @keyframes mvvHeroWheelRoll {
       0%   { transform: rotate(720deg); }
@@ -205,13 +211,13 @@
 
     /* Start splash animations ONLY after WebView/image load paints (.splash-play) */
     #riderSplashScreen.splash-play .splash-mascot-wrap {
-      animation: mvvSplashDrive 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: mvvSplashDrive 2.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     #riderSplashScreen.splash-play .splash-ground-shadow {
-      animation: mvvSplashShadow 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: mvvSplashShadow 2.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     #riderSplashScreen.splash-play .splash-mascot-wrap .mvv-wheel {
-      animation: mvvSplashWheelSpin 2.75s var(--ease-out) forwards;
+      animation: mvvSplashWheelSpin 2.15s var(--ease-out) forwards;
     }
     .splash-brand-title {
       font-size: 31px;
@@ -223,7 +229,7 @@
       opacity: 0;
     }
     #riderSplashScreen.splash-play .splash-brand-title {
-      animation: mvvSplashTitleReveal 2.75s var(--ease-out) forwards;
+      animation: mvvSplashTitleReveal 2.15s var(--ease-out) forwards;
     }
     .splash-brand-title::after {
       content: ".";
@@ -237,7 +243,7 @@
       opacity: 0;
     }
     #riderSplashScreen.splash-play .splash-partner-pill {
-      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
+      animation: mvvSplashSubReveal 2.15s var(--ease-out) forwards;
     }
     .splash-loader-dots {
       display: inline-flex;
@@ -246,7 +252,7 @@
       opacity: 0;
     }
     #riderSplashScreen.splash-play .splash-loader-dots {
-      animation: mvvSplashSubReveal 2.75s var(--ease-out) forwards;
+      animation: mvvSplashSubReveal 2.15s var(--ease-out) forwards;
     }
     .splash-loader-dots span {
       width: 8px;
@@ -370,7 +376,8 @@
 
     /* Triggered right when splash finishes or screen switches */
     .auth-screen.mvv-entered .auth-hero-art {
-      animation: mvvHeroBikeDriveIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: mvvHeroBikeDriveIn 0.82s cubic-bezier(0.22, 1, 0.36, 1) both, mvvHeroFloat 3.2s ease-in-out 0.85s infinite;
+      transform-style: preserve-3d;
     }
     .auth-screen.mvv-entered .auth-hero-art .mvv-wheel {
       animation: mvvHeroWheelRoll 0.85s var(--ease-out) both;
@@ -1395,11 +1402,80 @@
       flex: 1; padding: 10px 12px; border-radius: 12px; font-size: 13.5px;
     }
 
+
+    .splash-stage { perspective: 950px; transform-style: preserve-3d; }
+    .splash-mascot-wrap { will-change: transform, opacity; transform-style: preserve-3d; }
+    .splash-3d-img { filter: drop-shadow(0 16px 26px rgba(124, 45, 18, 0.24)); }
+    #riderSplashScreen.splash-play .splash-aura::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.65) 50%, transparent 75%);
+      animation: mvvSplashSheen 2.15s ease-in-out forwards;
+    }
+
+    /* ===== NO-INTERNET OFFLINE BANNER (RIDER PARTNER PANEL) ===== */
+    #mvvRiderOfflineBanner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-160%);
+      width: min(94vw, 460px);
+      z-index: 285;
+      background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1.5px solid #fca5a5;
+      border-radius: 16px;
+      padding: 10px 13px;
+      box-shadow: 0 14px 34px rgba(127, 29, 29, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, background 0.25s ease;
+    }
+    #mvvRiderOfflineBanner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #mvvRiderOfflineBanner.online-recovered {
+      background: linear-gradient(135deg, #14532d 0%, #16a34a 100%);
+      border-color: #86efac;
+      box-shadow: 0 14px 34px rgba(22, 163, 74, 0.34);
+    }
+    .mvv-off-retry-btn {
+      background: #ffffff;
+      color: #991b1b;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+    .mvv-off-retry-btn:active { transform: scale(0.95); }
+
   </style>
 </head>
 <body>
 
 <div id="toast"></div>
+
+<!-- NO-INTERNET OFFLINE BANNER (AUTO-DETECTS NETWORK DROP & RECOVERS) -->
+<div id="mvvRiderOfflineBanner" role="alert" aria-live="assertive">
+  <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+    <span id="mvvRiderOffIco" style="font-size:20px; flex-shrink:0;">📡</span>
+    <div style="min-width:0;">
+      <div id="mvvRiderOffTitle" style="font-size:13px; font-weight:900; line-height:1.2;">No Internet Connection</div>
+      <div id="mvvRiderOffSub" style="font-size:11px; opacity:0.92; margin-top:2px; line-height:1.3;">Live orders paused. Check mobile data or Wi-Fi and tap Retry.</div>
+    </div>
+  </div>
+  <button type="button" class="mvv-off-retry-btn" id="mvvRiderOffRetryBtn" onclick="retryRiderNetworkConnection()">↻ Retry</button>
+</div>
 
 <!-- RIDER BRAND SPLASH SCREEN (BIKE DRIVES IN FROM LEFT -> PAUSES -> ZOOMS OFF RIGHT) -->
 <div id="riderSplashScreen" aria-hidden="true">
@@ -2440,6 +2516,45 @@
           <span class="settings-chevron">›</span>
         </div>
       </div>
+
+      <div class="settings-item" onclick="openInAppDoc('privacy', t('privacyDocTitle'))">
+        <div class="settings-item-left">
+          <div class="settings-ico" style="background:#f0fdf4; color:#15803d;">🛡️</div>
+          <div>
+            <div class="settings-title" data-i18n="privacyLink">Privacy Policy</div>
+            <div class="settings-sub" data-i18n="setPrivacySub">How we protect your KYC, GPS &amp; payout data</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+
+      <div class="settings-item" onclick="openInAppDoc('partner_terms', t('termsDocTitle'))">
+        <div class="settings-item-left">
+          <div class="settings-ico" style="background:#f8fafc; color:#475569;">📄</div>
+          <div>
+            <div class="settings-title" data-i18n="partnerTermsLink">Partner Terms &amp; Conditions</div>
+            <div class="settings-sub" data-i18n="setTermsSub">COD settlement, 15-day rule &amp; insurance benefits</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="settings-chevron">›</span>
+        </div>
+      </div>
+
+      <div class="settings-item" style="border-color:#fecaca; background:#fffafa;" onclick="openRiderDeleteModal()">
+        <div class="settings-item-left">
+          <div class="settings-ico" style="background:#fee2e2; color:#dc2626;">🗑️</div>
+          <div>
+            <div class="settings-title" style="color:var(--red);" data-i18n="setDelTitle">Account Delete Request</div>
+            <div class="settings-sub" data-i18n="setDelSub">Request permanent rider account &amp; KYC data erasure</div>
+          </div>
+        </div>
+        <div class="settings-right">
+          <span class="settings-chevron" style="background:#fee2e2; color:var(--red);">›</span>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -2645,6 +2760,40 @@
   </div>
 </div>
 
+
+<!-- RIDER DPDP ACCOUNT DELETE REQUEST MODAL -->
+<div id="riderDeleteModal" class="modal-bg hidden" style="z-index:138;" onclick="if(event.target===this) closeRiderDeleteModal()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div class="brand-pill" style="margin:0; background:#fee2e2; border-color:#fca5a5; color:#991b1b;">🗑️ DPDP Erasure</div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeRiderDeleteModal()">✕</button>
+    </div>
+    <h3 style="font-size:18px; font-weight:800; color:var(--red); margin-bottom:5px;" data-i18n="delModalTitle">Rider Account Delete Request</h3>
+    <p style="font-size:12px; color:#7f1d1d; line-height:1.48; margin-bottom:14px;" data-i18n="delModalDesc">
+      Confirm your registered mobile number &amp; 4-digit Rider MPIN to permanently erase your rider profile &amp; KYC documents. Admin will verify COD tally before closing your account.
+    </p>
+    <form id="riderDeleteReqForm" onsubmit="submitRiderDeleteRequest(event)">
+      <div class="field">
+        <label data-i18n="lblMobile">Registered Mobile Number *</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" inputmode="numeric" id="rdReqPhone" maxlength="10" placeholder="9876543210" required />
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="lblMpin">4-Digit Rider MPIN *</label>
+        <input type="password" inputmode="numeric" id="rdReqPin" maxlength="4" pattern="\d{4}" placeholder="••••" required />
+      </div>
+      <div class="field">
+        <label data-i18n="delReasonLbl">Reason (Optional)</label>
+        <input type="text" id="rdReqReason" maxlength="140" placeholder="Optional reason..." data-i18n-placeholder="delReasonPh" />
+      </div>
+      <button type="submit" class="btn btn-block" id="rdReqSubmitBtn" style="background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff;" data-i18n="delSubmitBtn">Submit Account Delete Request</button>
+      <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeRiderDeleteModal()" data-i18n="cancel">Cancel</button>
+    </form>
+  </div>
+</div>
+
 <!-- RIDER IN-APP ADMIN SUPPORT CHAT OVERLAY -->
 <div id="riderSupportModal" class="rsup-fullscreen hidden">
   <div class="rsup-hdr">
@@ -2779,7 +2928,7 @@
     try { db.rpc('mvv_logout'); } catch (_) {}
     setRiderToken('');
     persistRiderSession(null);
-    ['changePinModal', 'fullAddressModal', 'riderConfirmModal', 'riderRatingsModal', 'mpinResetModal', 'riderProfileModal', 'riderInsuranceModal', 'riderSupportModal'].forEach(id => {
+    ['changePinModal', 'fullAddressModal', 'riderConfirmModal', 'riderRatingsModal', 'mpinResetModal', 'riderProfileModal', 'riderInsuranceModal', 'riderSupportModal', 'riderDeleteModal'].forEach(id => {
       document.getElementById(id)?.classList.add('hidden');
     });
     showScreen('loginView');
@@ -2986,6 +3135,28 @@
       insSubmitting: '⏳ Uploading Documents & Sending...',
       insSentToast: '🎉 Insurance details & documents sent to Admin Support Chat!',
       rsupEmpty: 'No messages yet. Type below or attach a document to message Admin Support.',
+      setPrivacySub: 'How we protect your KYC, GPS & payout data',
+      setTermsSub: 'COD settlement, 15-day rule & insurance benefits',
+      setDelTitle: 'Account Delete Request',
+      setDelSub: 'Request permanent rider account & KYC data erasure',
+      delModalTitle: 'Rider Account Delete Request',
+      delModalDesc: 'Confirm your registered mobile number & 4-digit Rider MPIN to permanently erase your rider profile & KYC documents. Admin will verify COD tally before closing your account.',
+      delReasonLbl: 'Reason (Optional)',
+      delReasonPh: 'Optional reason...',
+      delSubmitBtn: 'Submit Account Delete Request',
+      delSubmitting: 'Submitting Request...',
+      delConfirmTitle: 'Confirm Delete Request',
+      delConfirmMsg: 'Send your Rider Account Delete Request to Admin? After COD tally check, your profile & KYC photos will be permanently erased.',
+      delSentOk: '✓ Account delete request sent to Admin Support',
+      delWrongPin: 'Wrong registered mobile number or 4-digit Rider MPIN.',
+      offTitle: 'No Internet Connection',
+      offSub: 'Live orders paused. Check mobile data or Wi-Fi and tap Retry.',
+      offRetry: '↻ Retry',
+      offChecking: '⏳ Checking...',
+      offBackTitle: 'Back Online!',
+      offBackSub: 'Refreshing live orders & GPS sync...',
+      offStill: '📡 Still offline — check mobile data / Wi-Fi',
+      errOfflineLogin: 'No internet connection — check mobile data / Wi-Fi and try again.',
       noActiveTitle: 'No new or assigned orders right now',
       noActiveSub: 'Stay online — orders accepted by hotels will appear here with a bell sound.',
       availHeader: '🔔 New Hotel-Accepted Orders ({n})',
@@ -3265,6 +3436,28 @@
       insSubmitting: '⏳ డాక్యుమెంట్లు అప్‌లోడ్ చేసి పంపుతున్నాం...',
       insSentToast: '🎉 ఇన్సూరెన్స్ వివరాలు & డాక్యుమెంట్లు అడ్మిన్ చాట్‌కు పంపబడ్డాయి!',
       rsupEmpty: 'ఇంకా మెసేజ్‌లు లేవు. కింద టైప్ చేసి లేదా డాక్యుమెంట్ జత చేసి అడ్మిన్‌కు పంపండి.',
+      setPrivacySub: 'మీ KYC, GPS & పేమెంట్ డేటాను మేము ఎలా రక్షిస్తామో చూడండి',
+      setTermsSub: 'COD సెటిల్మెంట్, 15 రోజుల నియమం & బీమా ప్రయోజనాలు',
+      setDelTitle: 'ఖాతా తొలగింపు అభ్యర్థన',
+      setDelSub: 'రైడర్ ఖాతా & KYC డేటా శాశ్వత తొలగింపు అభ్యర్థన',
+      delModalTitle: 'రైడర్ ఖాతా తొలగింపు అభ్యర్థన',
+      delModalDesc: 'మీ రైడర్ ప్రొఫైల్ & KYC డాక్యుమెంట్లను శాశ్వతంగా తొలగించడానికి రిజిస్టర్డ్ మొబైల్ నంబర్ & 4 అంకెల రైడర్ ఎంపిన్ నిర్ధారించండి. COD ట్యాలీ చెక్ తర్వాత అడ్మిన్ ఖాతా తొలగిస్తారు.',
+      delReasonLbl: 'కారణం (ఐచ్ఛికం)',
+      delReasonPh: 'ఐచ్ఛిక కారణం...',
+      delSubmitBtn: 'ఖాతా తొలగింపు అభ్యర్థన పంపండి',
+      delSubmitting: 'అభ్యర్థన పంపుతోంది...',
+      delConfirmTitle: 'తొలగింపు నిర్ధారించండి',
+      delConfirmMsg: 'మీ రైడర్ ఖాతా తొలగింపు అభ్యర్థనను అడ్మిన్‌కు పంపాలా? COD ట్యాలీ చెక్ తర్వాత మీ ప్రొఫైల్ & KYC ఫోటోలు శాశ్వతంగా తొలగించబడతాయి.',
+      delSentOk: '✓ ఖాతా తొలగింపు అభ్యర్థన అడ్మిన్‌కు పంపబడింది',
+      delWrongPin: 'రిజిస్టర్డ్ మొబైల్ నంబర్ లేదా 4 అంకెల రైడర్ ఎంపిన్ తప్పు.',
+      offTitle: 'ఇంటర్నెట్ కనెక్షన్ లేదు',
+      offSub: 'లైవ్ ఆర్డర్లు ఆగిపోయాయి. మొబైల్ డేటా లేదా వై-ఫై చెక్ చేసి మళ్లీ ప్రయత్నించండి.',
+      offRetry: '↻ మళ్లీ ప్రయత్నించు',
+      offChecking: '⏳ చెక్...',
+      offBackTitle: 'ఇంటర్నెట్ తిరిగి వచ్చింది!',
+      offBackSub: 'లైవ్ ఆర్డర్లు & GPS రిఫ్రెష్ అవుతున్నాయి...',
+      offStill: '📡 ఇంకా ఇంటర్నెట్ కనెక్ట్ కాలేదు — డేటా / వై-ఫై చెక్ చేయండి',
+      errOfflineLogin: 'ఇంటర్నెట్ కనెక్షన్ లేదు — మొబైల్ డేటా / వై-ఫై ఆన్ చేసి మళ్లీ ప్రయత్నించండి.',
       noActiveTitle: 'ప్రస్తుతం కొత్త లేదా కేటాయించిన ఆర్డర్లు లేవు',
       noActiveSub: 'ఆన్‌లైన్‌లో ఉండండి — హోటల్ ఆమోదించిన ఆర్డర్లు బెల్ సౌండ్‌తో ఇక్కడ కనిపిస్తాయి.',
       availHeader: '🔔 హోటల్ ఆమోదించిన కొత్త ఆర్డర్లు ({n})',
@@ -3748,6 +3941,7 @@
     if (currentRider && (currentRider.kyc_status === 'PENDING_APPROVAL' || currentRider.kyc_status === 'REJECTED')) {
       renderPendingScreen(currentRider);
     }
+    if (typeof isRiderOffline !== 'undefined' && isRiderOffline) updateRiderOfflineBannerUI(true, false);
     if (!document.getElementById('appView').classList.contains('hidden')) renderActiveOrders();
   }
 
@@ -3782,7 +3976,7 @@
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           sp.classList.add('splash-play');
-          setTimeout(dismissRiderSplash, 2850);
+          setTimeout(dismissRiderSplash, 2200);
         });
       });
     } else {
@@ -3793,7 +3987,7 @@
   (function initMascotAssetsAndSplash() {
     const imgs = Array.from(document.querySelectorAll('img[data-mvv-asset]'));
     const splashImg = document.getElementById('mvvSplash3dImg');
-    const safeStart = setTimeout(startRiderSplashMotion, 1800);
+    const safeStart = setTimeout(startRiderSplashMotion, 500);
     const readyGo = () => {
       clearTimeout(safeStart);
       startRiderSplashMotion();
@@ -3920,11 +4114,34 @@
   const pinInputs = ['rPin1', 'rPin2', 'rPin3', 'rPin4'].map(id => document.getElementById(id));
   pinInputs.forEach((box, idx) => {
     box.addEventListener('input', () => {
-      box.value = box.value.replace(/\D/g, '').slice(0, 1);
-      if (box.value && idx < 3) pinInputs[idx + 1].focus();
+      const digits = box.value.replace(/\D/g, '');
+      if (digits.length > 1) {
+        digits.slice(0, 4).split('').forEach((ch, i) => { if (pinInputs[i]) pinInputs[i].value = ch; });
+        const last = Math.min(3, digits.length - 1);
+        pinInputs[last]?.focus();
+        if (digits.length >= 4) { pinInputs[3]?.blur(); document.getElementById('pinLoginBtn')?.focus(); }
+        return;
+      }
+      box.value = digits.slice(0, 1);
+      if (box.value && idx < 3) {
+        pinInputs[idx + 1].focus();
+      } else if (box.value && idx === 3 && pinInputs.every(b => b.value.length === 1)) {
+        pinInputs[3]?.blur();
+        document.getElementById('pinLoginBtn')?.focus();
+      }
     });
     box.addEventListener('keydown', (e) => {
       if (e.key === 'Backspace' && !box.value && idx > 0) pinInputs[idx - 1].focus();
+    });
+    box.addEventListener('paste', (e) => {
+      const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      const digits = text.replace(/\D/g, '').slice(0, 4);
+      if (digits.length >= 2) {
+        e.preventDefault();
+        digits.split('').forEach((ch, i) => { if (pinInputs[i]) pinInputs[i].value = ch; });
+        pinInputs[Math.min(3, digits.length - 1)]?.focus();
+        if (digits.length === 4) { pinInputs[3]?.blur(); document.getElementById('pinLoginBtn')?.focus(); }
+      }
     });
   });
 
@@ -4119,14 +4336,129 @@
     document.getElementById('riderRatingsModal').classList.add('hidden');
   }
 
+  let isRiderOffline = false;
+  let riderOfflineRecoverTimer = null;
+
+  function isRiderNetworkErr(err) {
+    if (!navigator.onLine) return true;
+    const msg = String(err?.message || err || '');
+    return /failed to fetch|network|offline|load failed|err_internet|timed out|abort/i.test(msg);
+  }
+
+  function updateRiderOfflineBannerUI(offline, recovered = false) {
+    const el = document.getElementById('mvvRiderOfflineBanner');
+    if (!el) return;
+    const ico = document.getElementById('mvvRiderOffIco');
+    const titleEl = document.getElementById('mvvRiderOffTitle');
+    const subEl = document.getElementById('mvvRiderOffSub');
+    const btn = document.getElementById('mvvRiderOffRetryBtn');
+    clearTimeout(riderOfflineRecoverTimer);
+
+    if (recovered) {
+      el.classList.add('show', 'online-recovered');
+      if (ico) ico.textContent = '✅';
+      if (titleEl) titleEl.textContent = t('offBackTitle');
+      if (subEl) subEl.textContent = t('offBackSub');
+      if (btn) btn.classList.add('hidden');
+      riderOfflineRecoverTimer = setTimeout(() => {
+        el.classList.remove('show', 'online-recovered');
+      }, 2400);
+      return;
+    }
+
+    el.classList.remove('online-recovered');
+    if (offline) {
+      if (ico) ico.textContent = '📡';
+      if (titleEl) titleEl.textContent = t('offTitle');
+      if (subEl) subEl.textContent = t('offSub');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = t('offRetry');
+      }
+      el.classList.add('show');
+    } else {
+      el.classList.remove('show');
+    }
+  }
+
+  function setRiderOfflineState(offline) {
+    const wasOffline = isRiderOffline;
+    isRiderOffline = Boolean(offline);
+    if (isRiderOffline) {
+      updateRiderOfflineBannerUI(true, false);
+    } else if (wasOffline) {
+      updateRiderOfflineBannerUI(false, true);
+    } else {
+      updateRiderOfflineBannerUI(false, false);
+    }
+  }
+
+  function setupRiderOfflineListeners() {
+    window.addEventListener('offline', () => setRiderOfflineState(true));
+    window.addEventListener('online', () => retryRiderNetworkConnection(true));
+  }
+
+  async function retryRiderNetworkConnection(fromOnlineEvent = false) {
+    const btn = document.getElementById('mvvRiderOffRetryBtn');
+    if (btn && !fromOnlineEvent) {
+      btn.disabled = true;
+      btn.textContent = t('offChecking');
+    }
+    try {
+      if (currentRider && currentRider.id) {
+        const { data, error } = await db.rpc('rider_me');
+        if (error && isRiderNetworkErr(error)) throw error;
+        isRiderOffline = false;
+        updateRiderOfflineBannerUI(false, true);
+        if (data) {
+          if (data.is_blocked) return forceLogoutBlockedRider('ADMIN_BLOCKED', data.name, data.phone);
+          persistRiderSession(data);
+          renderHeaderSub();
+          if (!document.getElementById('appView').classList.contains('hidden')) {
+            await refreshAll();
+            pingRiderLiveGpsOnce();
+          } else {
+            await routeRiderState(data);
+          }
+        }
+      } else {
+        const { error } = await db.from('app_settings').select('id').eq('id', 1).single();
+        if (error && isRiderNetworkErr(error)) throw error;
+        isRiderOffline = false;
+        updateRiderOfflineBannerUI(false, true);
+      }
+    } catch (_) {
+      setRiderOfflineState(true);
+      if (btn) { btn.disabled = false; btn.textContent = t('offRetry'); }
+      if (!fromOnlineEvent) toast(t('offStill'));
+    }
+  }
+
   async function init() {
     applyRiderLang();
+    setupRiderOfflineListeners();
     if (currentRider && currentRider.id) {
-      const { data } = await db.rpc('rider_me');
-      if (data) {
-        routeRiderState(data);
-        return;
-      } else {
+      try {
+        const { data, error } = await db.rpc('rider_me');
+        if (error && isRiderNetworkErr(error)) {
+          setRiderOfflineState(true);
+          routeRiderState(currentRider);
+          return;
+        }
+        if (data) {
+          routeRiderState(data);
+          return;
+        } else {
+          setRiderToken('');
+          persistRiderSession(null);
+        }
+      } catch (err) {
+        if (isRiderNetworkErr(err)) {
+          setRiderOfflineState(true);
+          routeRiderState(currentRider);
+          return;
+        }
         setRiderToken('');
         persistRiderSession(null);
       }
@@ -4134,7 +4466,7 @@
     showScreen('loginView');
   }
 
-  // LOGIN SUBMIT (Level 4 cooldown & double-tap guard)
+  // LOGIN SUBMIT (Level 4 cooldown & double-tap guard + offline handling)
   document.getElementById('riderLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (loginInFlight) return;
@@ -4161,14 +4493,26 @@
     btn.disabled = true;
     btn.textContent = t('verifying');
 
-    const { data: rpcRes, error } = await db.rpc('login_rider_phone_v2', {
-      p_phone: phone,
-      p_pin: pin
-    });
+    let rpcRes = null, error = null;
+    try {
+      ({ data: rpcRes, error } = await db.rpc('login_rider_phone_v2', {
+        p_phone: phone,
+        p_pin: pin
+      }));
+    } catch (netErr) {
+      error = netErr;
+    }
 
     loginInFlight = false;
     btn.disabled = false;
     btn.textContent = t('startDuty');
+
+    if (error && isRiderNetworkErr(error)) {
+      setRiderOfflineState(true);
+      errEl.textContent = t('errOfflineLogin');
+      errEl.style.display = 'block';
+      return;
+    }
 
     if (error || !rpcRes || !rpcRes.success) {
       loginCooldownUntil = Date.now() + 2000;
@@ -4185,6 +4529,7 @@
       return;
     }
 
+    if (isRiderOffline) setRiderOfflineState(false);
     setRiderToken(rpcRes.token);
     unlockAudioContext();
     if (rpcRes.rider && rpcRes.rider.kyc_status === 'APPROVED' && !rpcRes.rider.is_blocked) {
@@ -4545,13 +4890,16 @@
     riderPollTimer = setInterval(async () => {
       if (document.hidden || !currentRider) return;
       riderPollTicks += 1;
+      if (!navigator.onLine) { setRiderOfflineState(true); return; }
       if (riderPollTicks % 8 === 0) {
         try {
-          const { data: me } = await db.rpc('rider_me');
-          if (!me || me.is_blocked || me.kyc_status !== 'APPROVED') {
+          const { data: me, error: meErr } = await db.rpc('rider_me');
+          if (meErr && isRiderNetworkErr(meErr)) { setRiderOfflineState(true); return; }
+          if (!meErr && (!me || me.is_blocked || me.kyc_status !== 'APPROVED')) {
             forceLogoutBlockedRider(me?.is_blocked ? 'ADMIN_BLOCKED' : null, me?.name || currentRider?.name, me?.phone || currentRider?.phone);
             return;
           }
+          if (me) { persistRiderSession(me); renderHeaderSub(); }
         } catch (_) {}
       }
       loadActiveOrders();
@@ -4573,18 +4921,27 @@
 
   async function loadActiveOrders() {
     if (!currentRider?.id) return;
-    const [myRes, poolRes] = await Promise.all([
-      db.from('orders')
-        .select('*, hotels(name, phone, area, location_url), order_items(item_name, qty)')
-        .eq('rider_id', currentRider.id)
-        .not('status', 'in', '("DELIVERED","CANCELLED")')
-        .order('created_at', { ascending: true }),
-      currentRider.is_online
-        ? db.rpc('get_available_pool_orders')
-        : Promise.resolve({ data: [] })
-    ]);
-
-    if (myRes.error) return;
+    let myRes = { data: null, error: null }, poolRes = { data: [] };
+    try {
+      [myRes, poolRes] = await Promise.all([
+        db.from('orders')
+          .select('*, hotels(name, phone, area, location_url), order_items(item_name, qty)')
+          .eq('rider_id', currentRider.id)
+          .not('status', 'in', '("DELIVERED","CANCELLED")')
+          .order('created_at', { ascending: true }),
+        currentRider.is_online
+          ? db.rpc('get_available_pool_orders')
+          : Promise.resolve({ data: [] })
+      ]);
+      if (myRes.error) {
+        if (isRiderNetworkErr(myRes.error)) setRiderOfflineState(true);
+        return;
+      }
+      if (isRiderOffline) setRiderOfflineState(false);
+    } catch (err) {
+      if (isRiderNetworkErr(err)) setRiderOfflineState(true);
+      return;
+    }
     activeOrders = myRes.data || [];
     availableOrders = Array.isArray(poolRes?.data) ? poolRes.data : [];
     syncRiderLiveGpsState();
@@ -5232,55 +5589,16 @@
   let activeRiderSupportTopic = 'Rider Support';
   let riderSupportChannel = null;
 
-  async function ensureRiderSupportChat(topic, previewLastMsg) {
-    const phoneStr = String(currentRider.phone || '');
-    const nowIso = new Date().toISOString();
-    const { data: chats, error } = await db
-      .from('support_chats')
-      .select('*')
-      .eq('customer_phone', phoneStr)
-      .eq('status', 'OPEN')
-      .order('updated_at', { ascending: false })
-      .limit(1);
-    if (error) throw error;
-    if (chats && chats.length > 0) {
-      activeRiderSupportChatId = chats[0].id;
-      await db.from('support_chats').update({
-        customer_name: `🛵 ${currentRider.name || 'Rider'} (Rider)`,
-        issue_category: topic || chats[0].issue_category || 'Rider Support',
-        last_message: previewLastMsg,
-        status: 'OPEN',
-        unread_admin: 1,
-        updated_at: nowIso
-      }).eq('id', activeRiderSupportChatId);
-      return activeRiderSupportChatId;
-    }
-    const { data: created, error: cErr } = await db
-      .from('support_chats')
-      .insert([{
-        customer_name: `🛵 ${currentRider.name || 'Rider'} (Rider)`,
-        customer_phone: phoneStr,
-        issue_category: topic || 'Rider Support',
-        status: 'OPEN',
-        last_message: previewLastMsg,
-        unread_admin: 1,
-        updated_at: nowIso
-      }])
-      .select('id')
-      .single();
-    if (cErr || !created?.id) throw (cErr || new Error('Could not open support chat'));
-    activeRiderSupportChatId = created.id;
-    return activeRiderSupportChatId;
-  }
-
   async function sendRiderSupportSystemMessage(topic, fullMessage, shortPreview) {
-    const chatId = await ensureRiderSupportChat(topic, shortPreview || fullMessage.slice(0, 120));
-    const { error: mErr } = await db.from('support_messages').insert([{
-      chat_id: chatId,
-      sender_role: 'CUSTOMER',
-      message: fullMessage
-    }]);
-    if (mErr) throw mErr;
+    const { data: res, error } = await db.rpc('rider_send_support_message', {
+      p_message: fullMessage,
+      p_topic: topic || 'Rider Support',
+      p_preview: shortPreview || String(fullMessage || '').slice(0, 120)
+    });
+    if (error) throw error;
+    if (!res || res.success === false) throw new Error(res?.error || 'Could not send message');
+    activeRiderSupportChatId = res.chat_id;
+    return activeRiderSupportChatId;
   }
 
   async function openRiderSupportChat(topic = 'Rider Support') {
@@ -5298,7 +5616,7 @@
   function closeRiderSupportChat() {
     document.getElementById('riderSupportModal')?.classList.add('hidden');
     if (riderSupportChannel) {
-      try { db.removeChannel(riderSupportChannel); } catch (_) {}
+      try { clearInterval(riderSupportChannel); } catch (_) {}
       riderSupportChannel = null;
     }
   }
@@ -5314,9 +5632,13 @@
     });
     const docsHtml = docs.map(d => {
       const isPrivateRef = /^(rider-kyc|policy-docs):/i.test(d.ref) || /\/rider-kyc\//i.test(d.ref);
+      // Security: only plain https links are clickable (blocks javascript:/data: links injected into chat)
+      const isSafeUrl = /^https:\/\//i.test(d.ref);
       const rightEl = isPrivateRef
         ? `<span style="font-size:10.5px; opacity:0.92; flex-shrink:0;">🔒 Sent Securely ✓</span>`
-        : `<a href="${esc(d.ref)}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:underline; font-weight:900; flex-shrink:0;">Open ↗</a>`;
+        : (isSafeUrl
+            ? `<a href="${esc(d.ref)}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:underline; font-weight:900; flex-shrink:0;">Open ↗</a>`
+            : '');
       return `<div class="rsup-doc-chip">
         <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${esc(d.label)}</span>
         ${rightEl}
@@ -5328,15 +5650,12 @@
   async function loadOrInitRiderSupportChat() {
     if (!currentRider?.phone) return;
     try {
-      const { data: chats, error } = await db
-        .from('support_chats')
-        .select('*')
-        .eq('customer_phone', String(currentRider.phone))
-        .order('updated_at', { ascending: false })
-        .limit(1);
+      const { data: res, error } = await db.rpc('rider_get_support_chat');
       if (error) throw error;
-      if (chats && chats.length > 0) {
-        activeRiderSupportChatId = chats[0].id;
+      if (res && res.success === false) throw new Error(res.error || 'Session expired');
+      const chat = res && res.chat;
+      if (chat && chat.id) {
+        activeRiderSupportChatId = chat.id;
         await loadRiderSupportMessages(activeRiderSupportChatId);
       } else {
         activeRiderSupportChatId = null;
@@ -5350,13 +5669,9 @@
   async function loadRiderSupportMessages(chatId) {
     if (!chatId) return;
     const box = document.getElementById('rsupMessages');
-    const { data, error } = await db
-      .from('support_messages')
-      .select('*')
-      .eq('chat_id', chatId)
-      .order('created_at', { ascending: true });
-    if (error) return;
-    const rows = data || [];
+    const { data: res, error } = await db.rpc('rider_get_support_messages', { p_chat_id: chatId });
+    if (error || !res || res.success === false) return;
+    const rows = res.messages || [];
     if (!rows.length) {
       box.innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('rsupEmpty'))}</div>`;
       return;
@@ -5371,17 +5686,13 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  // Secure version: no direct table access / realtime on support tables. Polls the secured RPC every 8s while chat is open.
   function subscribeRiderSupportRealtime() {
-    if (riderSupportChannel) {
-      try { db.removeChannel(riderSupportChannel); } catch (_) {}
-    }
-    riderSupportChannel = db.channel('rider-support-' + String(currentRider?.id || 'guest'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages' }, (payload) => {
-        if (activeRiderSupportChatId && payload?.new?.chat_id === activeRiderSupportChatId) {
-          loadRiderSupportMessages(activeRiderSupportChatId);
-        }
-      })
-      .subscribe();
+    if (riderSupportChannel) { try { clearInterval(riderSupportChannel); } catch (_) {} }
+    riderSupportChannel = setInterval(() => {
+      if (document.hidden || !activeRiderSupportChatId) return;
+      loadRiderSupportMessages(activeRiderSupportChatId);
+    }, 8000);
   }
 
   function sendRiderSupportQuick(txt) {
@@ -5429,6 +5740,77 @@
       if (btn) { btn.disabled = false; btn.textContent = '📎'; }
       if (inp) inp.value = '';
     }
+  }
+
+
+  function openRiderDeleteModal() {
+    if (!currentRider) return;
+    document.getElementById('rdReqPhone').value = String(currentRider.phone || '').replace(/\D/g, '').slice(-10);
+    document.getElementById('rdReqPin').value = '';
+    document.getElementById('rdReqReason').value = '';
+    document.getElementById('riderDeleteModal')?.classList.remove('hidden');
+  }
+
+  function closeRiderDeleteModal() {
+    document.getElementById('riderDeleteModal')?.classList.add('hidden');
+  }
+
+  function submitRiderDeleteRequest(e) {
+    e.preventDefault();
+    if (!currentRider?.id) return;
+    const phone = (document.getElementById('rdReqPhone')?.value || '').replace(/\D/g, '').slice(0, 10);
+    const pin = (document.getElementById('rdReqPin')?.value || '').replace(/\D/g, '').slice(0, 4);
+    const reason = (document.getElementById('rdReqReason')?.value || '').trim().slice(0, 140);
+    const regPhone = String(currentRider.phone || '').replace(/\D/g, '').slice(-10);
+
+    if (!/^\d{10}$/.test(phone) || phone !== regPhone) return toast(t('delWrongPin'));
+    if (!/^\d{4}$/.test(pin)) return toast(t('err4'));
+
+    document.getElementById('rcTitle').textContent = t('delConfirmTitle');
+    document.getElementById('rcMsg').textContent = t('delConfirmMsg');
+    document.getElementById('rcCancelBtn').textContent = t('cancel');
+    document.getElementById('rcOkBtn').textContent = t('confirmOkBtn');
+    riderConfirmCb = async () => {
+      const btn = document.getElementById('rdReqSubmitBtn');
+      const origTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = t('delSubmitting'); }
+      try {
+        const { data: authRes, error: authErr } = await db.rpc('login_rider_phone_v2', { p_phone: phone, p_pin: pin });
+        if (authErr && isRiderNetworkErr(authErr)) {
+          setRiderOfflineState(true);
+          return toast(t('errOfflineLogin'));
+        }
+        if (authErr || !authRes || !authRes.success) {
+          return toast(t('delWrongPin'));
+        }
+        if (authRes.token) setRiderToken(authRes.token);
+
+        let submitted = false;
+        try {
+          const { error: insErr } = await db.from('account_delete_requests').insert([{
+            role: 'RIDER',
+            name: currentRider.name || 'Rider Partner',
+            phone: phone,
+            reason: reason || 'Rider requested DPDP account deletion',
+            status: 'PENDING'
+          }]);
+          if (!insErr) submitted = true;
+        } catch (_) {}
+
+        if (!submitted) {
+          const msg = `🗑️ [DPDP ACCOUNT DELETE REQUEST]\nRider: ${currentRider.name || 'Rider'}\nPhone: ${phone}\nReason: ${reason || 'Requested permanent account deletion'}`;
+          await sendRiderSupportSystemMessage('Account Delete Request', msg, '🗑️ Rider Account Delete Request');
+        }
+
+        toast(t('delSentOk'));
+        closeRiderDeleteModal();
+      } catch (err) {
+        toast(t('error') + (err?.message || err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      }
+    };
+    document.getElementById('riderConfirmModal')?.classList.remove('hidden');
   }
 
   ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
