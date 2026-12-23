@@ -3180,6 +3180,8 @@
       st_PREPARING: 'PREPARING',
       st_READY: 'READY',
       pickedUpBtn: '📦 Picked Up Parcel from Hotel',
+      waitHotelReady: '⏳ Hotel has not marked the food READY yet. Tap the button to re-check.',
+      hotelNotReadyToast: '⏳ Hotel has not marked the food ready yet. Please wait.',
       locationArrivedBtn: '📍 Location Arrived (Notify Customer)',
       arrivedAtLocation: '📍 ARRIVED AT LOCATION',
       arrivedToast: '📍 Location Arrived! Customer notified ✓',
@@ -3481,6 +3483,8 @@
       st_PREPARING: 'తయారవుతోంది',
       st_READY: 'సిద్ధం',
       pickedUpBtn: '📦 హోటల్ నుండి పార్సిల్ తీసుకున్నాను',
+      waitHotelReady: '⏳ హోటల్ ఇంకా ఫుడ్ READY చేయలేదు. మళ్లీ చెక్ చేయడానికి బటన్ నొక్కండి.',
+      hotelNotReadyToast: '⏳ హోటల్ ఇంకా ఫుడ్ రెడీ చేయలేదు. దయచేసి వేచి ఉండండి.',
       locationArrivedBtn: '📍 లొకేషన్‌కు చేరుకున్నాను (కస్టమర్‌కు తెలియజేయండి)',
       arrivedAtLocation: '📍 లొకేషన్‌కు చేరుకున్నారు',
       arrivedToast: '📍 లొకేషన్‌కు చేరుకున్నారు! కస్టమర్‌కు తెలియజేయబడింది ✓',
@@ -5077,7 +5081,8 @@
           : `<span class="badge b-amber">${esc(t('hotelPreparing', { status: stLabel(o.status) }))}</span>`;
 
         const actionBtn = !isPicked
-          ? `<button class="btn btn-primary btn-block" onclick="markPickedUp('${o.id}')">
+          ? `${isReady ? '' : `<div style="font-size:12px; font-weight:700; color:#b45309; background:#fffbeb; border:1px dashed #f59e0b; border-radius:10px; padding:7px 10px; margin-bottom:8px;">${esc(t('waitHotelReady'))}</div>`}
+            <button class="btn btn-primary btn-block" style="${isReady ? '' : 'opacity:0.55;'}" onclick="markPickedUp('${o.id}')">
               ${esc(t('pickedUpBtn'))}
             </button>`
           : !isArrived
@@ -5143,9 +5148,17 @@
     if (orderActionInFlight.has(key)) return;
     orderActionInFlight.add(key);
     try {
+      // Pickup is allowed only after the hotel marks the food READY (screen may be stale, so re-check with fresh data)
+      let curOrd = activeOrders.find(x => String(x.id) === String(orderId));
+      if (!curOrd || curOrd.status !== 'READY') {
+        await loadActiveOrders();
+        curOrd = activeOrders.find(x => String(x.id) === String(orderId));
+        if (!curOrd || curOrd.status !== 'READY') return toast(t('hotelNotReadyToast'));
+      }
       const { data: ok, error } = await db.rpc('rider_mark_picked_up', { p_order_id: String(orderId) });
       if (error || !ok) {
         if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
+        if (/HOTEL_NOT_READY/.test(error?.message || '')) { loadActiveOrders(); return toast(t('hotelNotReadyToast')); }
         loadActiveOrders();
         return toast(t('updateError') + (error ? error.message : 'failed'));
       }
