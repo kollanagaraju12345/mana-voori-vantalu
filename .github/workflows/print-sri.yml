@@ -1,0 +1,31 @@
+name: Print CDN SRI Hashes
+on:
+  workflow_dispatch:
+
+jobs:
+  sri:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve pinned Supabase version & print SHA-384 SRI hashes
+        run: |
+          set -euo pipefail
+          SUPA_VER=$(curl -fsSI "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" \
+            | tr -d '\r' | awk -F': ' 'tolower($1)=="x-jsd-version"{print $2; exit}')
+          if [ -z "$SUPA_VER" ]; then
+            SUPA_VER=$(curl -fsSL "https://data.jsdelivr.com/v1/packages/npm/@supabase/supabase-js/resolved?specifier=2" \
+              | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
+          fi
+          echo "Pinned supabase-js version: $SUPA_VER"
+          echo "----------------------------------------"
+          URLS=(
+            "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SUPA_VER}"
+            "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+            "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+            "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+            "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+          )
+          for u in "${URLS[@]}"; do
+            HASH="sha384-$(curl -fsSL "$u" | openssl dgst -sha384 -binary | openssl base64 -A)"
+            echo "$u"
+            echo "  integrity=\"$HASH\""
+          done
