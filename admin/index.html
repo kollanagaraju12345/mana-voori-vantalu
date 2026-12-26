@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg: #f3f5f9;
@@ -2294,6 +2294,26 @@
   function esc(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
   function escJs(str) { return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\r?\n/g, ' '); }
   function safeHttpUrl(raw) { const s = String(raw || '').trim(); return /^https?:\/\//i.test(s) ? s : '#'; }
+  function safeUrl(u) {
+    const raw = String(u ?? '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(raw)) return raw;
+    if (/^(?:\/|\.\.?\/|[a-zA-Z0-9_\-\.]+\/)[\w\-\.\/\?&#=%+]*$/.test(raw) && !raw.startsWith('//')) return raw;
+    return '';
+  }
+  function cleanTel(p) { return String(p ?? '').replace(/[^\d+]/g, ''); }
+  function friendlyErr(err, fallback = 'Something went wrong. Please try again.') {
+    const raw = String((err && typeof err === 'object' ? (err.message || err.error || '') : err) || '').trim();
+    if (!raw) return fallback;
+    if (/failed to fetch|networkerror|load failed|network request failed|offline/i.test(raw)) {
+      return 'Network issue — please check internet and try again';
+    }
+    if (/(?:relation|column|schema|syntax error|permission denied|violates |duplicate key|pgrst|sqlstate|function public\.|invalid input syntax|row-level security|jwt|typeerror|referenceerror|cannot read propert|stack trace|pg_)/i.test(raw)) {
+      return fallback;
+    }
+    return raw.slice(0, 140);
+  }
   function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function maskPhoneLast5(phone) {
     const digits = String(phone || '').replace(/\D/g, '');
@@ -2354,6 +2374,7 @@
     okBtn.className = 'btn ' + okBtnClass;
     adminConfirmCb = onConfirm;
     document.getElementById('adminConfirmModal').classList.remove('hidden');
+    mvvSyncPush('confirm');
   }
   function closeAdminConfirm(confirmed) {
     document.getElementById('adminConfirmModal').classList.add('hidden');
@@ -2461,6 +2482,13 @@
   }
 
   async function initAuth() {
+    try {
+      if (!history.state || !history.state.mvvApp) {
+        history.replaceState({ mvvApp: 1, tag: 'root', depth: 0 }, '');
+        history.pushState({ mvvApp: 1, tag: 'exit-guard', depth: 1 }, '');
+        mvvHistDepth = 1;
+      }
+    } catch (_) {}
     const { data: { session } } = await db.auth.getSession();
     if (session) await checkMfaAndRoute();
   }
@@ -2475,7 +2503,7 @@
     const password = document.getElementById('loginPassword').value;
     const { error } = await db.auth.signInWithPassword({ email, password });
     btn.textContent = 'Login to Dashboard';
-    if (error) { errEl.textContent = error.message; errEl.style.display = 'block'; return; }
+    if (error) { errEl.textContent = friendlyErr(error, 'Login failed. Please check credentials.'); errEl.style.display = 'block'; return; }
     await checkMfaAndRoute();
   });
 
@@ -2490,7 +2518,7 @@
     btn.disabled = true; btn.textContent = 'Verifying 2FA...';
     const { error } = await db.auth.mfa.challengeAndVerify({ factorId: pendingMfaFactorId, code });
     btn.disabled = false; btn.textContent = 'Verify & Open Dashboard ✓';
-    if (error) { errEl.textContent = error.message || 'Invalid 2FA code. Try again.'; errEl.style.display = 'block'; return; }
+    if (error) { errEl.textContent = friendlyErr(error, 'Invalid 2FA code. Try again.'); errEl.style.display = 'block'; return; }
     pendingMfaFactorId = null;
     document.getElementById('mfaChallengeForm').classList.add('hidden');
     document.getElementById('loginForm').classList.remove('hidden');
@@ -2542,7 +2570,7 @@
     } catch (_) {}
     const { data, error } = await db.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'MVV Admin Authenticator' });
     btn.disabled = false; btn.textContent = '🛡️ Enable 2FA (Google Authenticator)';
-    if (error || !data) return toast('2FA setup error: ' + (error?.message || 'Enable MFA in Supabase Auth'));
+    if (error || !data) return toast(friendlyErr(error, '2FA setup failed. Enable MFA in Supabase Auth.'));
     enrollingMfaFactorId = data.id;
     document.getElementById('mfaQrImg').src = data.totp.qr_code;
     document.getElementById('mfaSecretText').textContent = data.totp.secret;
@@ -2574,7 +2602,7 @@
     btn.disabled = true; btn.textContent = 'Verifying...';
     const { error } = await db.auth.mfa.challengeAndVerify({ factorId: enrollingMfaFactorId, code });
     btn.disabled = false; btn.textContent = 'Verify & Activate ✓';
-    if (error) return toast('Invalid code: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Invalid 2FA code.'));
     enrollingMfaFactorId = null;
     logAdminAction('2FA_ENABLED', 'SECURITY', null, {});
     toast('🔐 2FA Enabled Successfully!');
@@ -2586,7 +2614,7 @@
     showAdminConfirm('Disable 2FA security on this Admin account?', async () => {
       if (!(await requireAdminSession())) return;
       const { error } = await db.auth.mfa.unenroll({ factorId: activeVerifiedMfaFactorId });
-      if (error) return toast('Disable failed: ' + error.message);
+      if (error) return toast(friendlyErr(error, 'Disable 2FA failed.'));
       activeVerifiedMfaFactorId = null;
       logAdminAction('2FA_DISABLED', 'SECURITY', null, {});
       toast('2FA Disabled');
@@ -2657,6 +2685,7 @@
   let lastNonProfileTab = 'orders';
 
   function switchTab(tab, btn) {
+    if (tab !== 'orders' && tab !== currentTab) mvvSyncPush('tab:' + tab);
     if (tab !== 'settings') lastNonProfileTab = tab;
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
@@ -2748,6 +2777,7 @@
       </div>`;
     }).join('');
     document.getElementById('entityReviewsModal').classList.remove('hidden');
+    mvvSyncPush('reviews');
   }
   function closeEntityReviewsModal() { document.getElementById('entityReviewsModal').classList.add('hidden'); }
 
@@ -2756,7 +2786,7 @@
     const { start, end } = istRange(getTodayIST());
     const { data, error } = await db.from('orders').select(`*, hotels(name, phone, area), delivery_boys(name, phone), customers(id, is_verified, total_orders, is_blocked), order_items(item_name, qty, unit_price, line_total)`)
       .gte('created_at', start).lte('created_at', end).order('created_at', { ascending: false });
-    if (error) return toast('Orders load error: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Could not load orders.'));
     cachedOrders = data || [];
     updateOrderKPIs();
     renderOrders();
@@ -2803,16 +2833,16 @@
 
       let hotelAlertHtml = '';
       if (o.status === 'PLACED' && elapsedMins >= 5) {
-        hotelAlertHtml = `<div class="alert-banner hotel-alert"><span>🚨 Hotel Alert: Pending accept for ${Math.floor(elapsedMins)}m!</span>${o.hotels?.phone ? `<a class="btn btn-red btn-sm" href="tel:${esc(o.hotels.phone)}">📞 Call Hotel</a>` : ''}</div>`;
+        hotelAlertHtml = `<div class="alert-banner hotel-alert"><span>🚨 Hotel Alert: Pending accept for ${Math.floor(elapsedMins)}m!</span>${o.hotels?.phone ? `<a class="btn btn-red btn-sm" href="tel:${esc(cleanTel(o.hotels.phone))}">📞 Call Hotel</a>` : ''}</div>`;
       } else if (['ACCEPTED', 'PREPARING'].includes(o.status) && elapsedMins >= 25) {
-        hotelAlertHtml = `<div class="alert-banner hotel-alert"><span>🚨 Hotel Alert: Cooking taking ${Math.floor(elapsedMins)}m!</span>${o.hotels?.phone ? `<a class="btn btn-red btn-sm" href="tel:${esc(o.hotels.phone)}">📞 Call Hotel</a>` : ''}</div>`;
+        hotelAlertHtml = `<div class="alert-banner hotel-alert"><span>🚨 Hotel Alert: Cooking taking ${Math.floor(elapsedMins)}m!</span>${o.hotels?.phone ? `<a class="btn btn-red btn-sm" href="tel:${esc(cleanTel(o.hotels.phone))}">📞 Call Hotel</a>` : ''}</div>`;
       }
 
       let riderAlertHtml = '';
       if (o.status === 'READY' && elapsedMins >= 10) {
-        riderAlertHtml = `<div class="alert-banner rider-alert"><span>⚠️ Rider Alert: Ready order waiting pickup (${Math.floor(elapsedMins)}m)!</span>${o.delivery_boys?.phone ? `<a class="btn btn-primary btn-sm" href="tel:${esc(o.delivery_boys.phone)}">📞 Call Rider</a>` : `<span class="badge b-red">No Rider Yet</span>`}</div>`;
+        riderAlertHtml = `<div class="alert-banner rider-alert"><span>⚠️ Rider Alert: Ready order waiting pickup (${Math.floor(elapsedMins)}m)!</span>${o.delivery_boys?.phone ? `<a class="btn btn-primary btn-sm" href="tel:${esc(cleanTel(o.delivery_boys.phone))}">📞 Call Rider</a>` : `<span class="badge b-red">No Rider Yet</span>`}</div>`;
       } else if (o.status === 'PICKED_UP' && elapsedMins >= 25) {
-        riderAlertHtml = `<div class="alert-banner rider-alert"><span>⚠️ Rider Alert: Delivery in progress for ${Math.floor(elapsedMins)}m!</span>${o.delivery_boys?.phone ? `<a class="btn btn-primary btn-sm" href="tel:${esc(o.delivery_boys.phone)}">📞 Call Rider</a>` : ''}</div>`;
+        riderAlertHtml = `<div class="alert-banner rider-alert"><span>⚠️ Rider Alert: Delivery in progress for ${Math.floor(elapsedMins)}m!</span>${o.delivery_boys?.phone ? `<a class="btn btn-primary btn-sm" href="tel:${esc(cleanTel(o.delivery_boys.phone))}">📞 Call Rider</a>` : ''}</div>`;
       }
 
       const isUpiSubmitted = o.payment_mode === 'UPI' && o.payment_status === 'SUBMITTED' && o.status !== 'CANCELLED';
@@ -2834,7 +2864,7 @@
         </div>` : (o.payment_mode === 'UPI' && o.payment_status === 'PAID' ? `<div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:8px;">✅ UPI PAYMENT CONFIRMED (${inr(o.customer_total)})</div>` : '');
 
       const riderInfoLine = o.delivery_boys
-        ? `<div>🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong> — <a href="tel:${esc(o.delivery_boys.phone)}">${esc(o.delivery_boys.phone)}</a></div>`
+        ? `<div>🛵 Rider: <strong>${esc(o.delivery_boys.name)}</strong> — <a href="tel:${esc(cleanTel(o.delivery_boys.phone))}">${esc(o.delivery_boys.phone)}</a></div>`
         : `<div style="color:var(--muted);">🛵 Rider: Waiting for rider acceptance</div>`;
 
       return `<div class="card" style="${isUpiSubmitted ? 'border:2px solid #f59e0b;' : ''}">
@@ -2844,9 +2874,9 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="badge ${o.payment_mode === 'COD' ? 'b-blue' : 'b-green'}">${o.payment_mode}</span><span class="badge ${statusClass}">${o.status}</span></div>
         </div>
         <div class="order-meta">
-          <div><strong>🍽️ ${esc(o.hotels?.name || 'Hotel')}</strong> ${o.hotels?.phone ? `— <a href="tel:${esc(o.hotels.phone)}">${esc(o.hotels.phone)}</a>` : ''}</div>
+          <div><strong>🍽️ ${esc(o.hotels?.name || 'Hotel')}</strong> ${o.hotels?.phone ? `— <a href="tel:${esc(cleanTel(o.hotels.phone))}">${esc(o.hotels.phone)}</a>` : ''}</div>
           ${riderInfoLine}
-          <div>👤 ${esc(o.customer_name)} — <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a> ${custBadge}</div>
+          <div>👤 ${esc(o.customer_name)} — <a href="tel:${esc(cleanTel(o.customer_phone))}">${esc(o.customer_phone)}</a> ${custBadge}</div>
           <div>📍 ${esc(o.delivery_address)} ${o.location_url ? `<a href="${esc(safeHttpUrl(o.location_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:600;">[Map ↗]</a>` : ''}</div>
         </div>
         <div class="items-box">${itemsHtml || 'No items found'}</div>
@@ -2876,15 +2906,15 @@
     if (target === 'HOTEL') {
       const phone = waPhone(o.hotels?.phone);
       if (!phone) return toast('Hotel phone number not saved');
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`🍲 *${APP_NAME} — ORDER FOLLOW-UP*\nOrder ID: *${o.order_code}* (${o.status})\n${itemsLines}\nYour Payout: *${inr(o.hotel_payout)}*`)}`, '_blank');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`🍲 *${APP_NAME} — ORDER FOLLOW-UP*\nOrder ID: *${o.order_code}* (${o.status})\n${itemsLines}\nYour Payout: *${inr(o.hotel_payout)}*`)}`, '_blank', 'noopener,noreferrer');
     } else if (target === 'RIDER') {
       if (!o.rider_id || !o.delivery_boys?.phone) return toast('No rider has accepted this order yet!');
       const phone = waPhone(o.delivery_boys.phone);
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`🛵 *${APP_NAME} — DELIVERY FOLLOW-UP*\nOrder ID: *${o.order_code}* (${o.status})\nHotel: ${o.hotels?.name || ''}\nCustomer: ${o.customer_name} (${o.customer_phone})\nAddress: ${o.delivery_address}\nTotal: *${inr(o.customer_total)}* (${o.payment_mode})`)}`, '_blank');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`🛵 *${APP_NAME} — DELIVERY FOLLOW-UP*\nOrder ID: *${o.order_code}* (${o.status})\nHotel: ${o.hotels?.name || ''}\nCustomer: ${o.customer_name} (${o.customer_phone})\nAddress: ${o.delivery_address}\nTotal: *${inr(o.customer_total)}* (${o.payment_mode})`)}`, '_blank', 'noopener,noreferrer');
     } else if (target === 'CUSTOMER') {
       const phone = waPhone(o.customer_phone);
       if (!phone) return toast('Customer phone number missing');
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`🍲 *${APP_NAME} — Order Update*\nHi ${o.customer_name}, your order *${o.order_code}* status: *${o.status}*. Total: *${inr(o.customer_total)}*.`)}`, '_blank');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`🍲 *${APP_NAME} — Order Update*\nHi ${o.customer_name}, your order *${o.order_code}* status: *${o.status}*. Total: *${inr(o.customer_total)}*.`)}`, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -2921,7 +2951,7 @@
       if (!(await requireAdminSession())) return;
       const nextStatus = o.status === 'PAYMENT_PENDING' ? 'PLACED' : o.status;
       const { error } = await db.from('orders').update({ status: nextStatus, payment_status: 'PAID' }).eq('id', orderId).not('status', 'in', '("DELIVERED","CANCELLED")');
-      if (error) return toast('Update failed: ' + error.message);
+      if (error) return toast(friendlyErr(error, 'Update failed.'));
       logAdminAction('UPI_CONFIRMED', 'ORDER', orderId, { code: o.order_code, amount: o.customer_total });
       toast('✅ UPI Confirmed & Sent to Hotel!');
       loadOrders();
@@ -2935,7 +2965,7 @@
     showAdminConfirm('Cancel this order because UPI payment was not received?', async () => {
       if (!(await requireAdminSession())) return;
       const { error } = await db.from('orders').update({ status: 'CANCELLED', cancel_reason: 'UPI Payment Not Received' }).eq('id', orderId).not('status', 'in', '("DELIVERED","CANCELLED")');
-      if (error) return toast('Cancel failed: ' + error.message);
+      if (error) return toast(friendlyErr(error, 'Cancel failed.'));
       logAdminAction('UPI_REJECTED', 'ORDER', orderId, { code: o?.order_code || orderId, amount: o?.customer_total || 0 });
       toast('❌ Order Cancelled (No Payment)');
       loadOrders();
@@ -2945,7 +2975,7 @@
   async function verifyCustomerQuick(customerId) {
     if (!(await requireAdminSession())) return;
     const { error } = await db.from('customers').update({ is_verified: true }).eq('id', customerId);
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     logAdminAction('CUSTOMER_VERIFIED', 'CUSTOMER', customerId, { via: 'orders_tab' });
     toast('Customer marked Verified ✓');
     loadOrders();
@@ -3133,7 +3163,7 @@
       db.from('reward_pool_ledger').select('*').eq('entry_type', 'FUND').gte('entry_date', fromDate).lte('entry_date', toDate).then(r => r).catch(() => ({ data: [] })),
       loadAdminRewardPoolSummary(toDate)
     ]);
-    if (ordersRes.error) return toast(ordersRes.error.message);
+    if (ordersRes.error) return toast(friendlyErr(ordersRes.error, 'Could not load settlements.'));
     const orders = ordersRes.data || [];
     const settledRows = settledRes.data || [];
     const poolFunds = Array.isArray(poolFundRes?.data) ? poolFundRes.data : [];
@@ -3260,7 +3290,7 @@
   }
 
   function copyTallySummary() { if (!lastTallySummaryText) return toast('Calculate tally first'); navigator.clipboard?.writeText(lastTallySummaryText); toast('Tally summary copied ✓'); }
-  function whatsappTallySummary() { if (!lastTallySummaryText) return toast('Calculate tally first'); window.open(`https://wa.me/?text=${encodeURIComponent(lastTallySummaryText)}`, '_blank'); }
+  function whatsappTallySummary() { if (!lastTallySummaryText) return toast('Calculate tally first'); window.open(`https://wa.me/?text=${encodeURIComponent(lastTallySummaryText)}`, '_blank', 'noopener,noreferrer'); }
   function openDayCloseFromTally() {
     document.getElementById('dcDate').value = document.getElementById('settleFromDate').value || getYesterdayIST();
     switchTallySubTab('DAYCLOSE', document.querySelectorAll('#tallySubTabs .sub-tab-btn')[1]);
@@ -3281,7 +3311,7 @@
           orders_count: ordersCount, cod_cash_collected: codCash, payable_amount: payableAmount,
           status: 'SETTLED', settled_at: new Date().toISOString()
         }]);
-        if (error && error.code !== '23505') return toast('Save error: ' + error.message);
+        if (error && error.code !== '23505') return toast(friendlyErr(error, 'Save failed.'));
         logAdminAction('SETTLEMENT_MARKED', entityType, entityId, { date: dateStr, orders: ordersCount, payable: payableAmount });
         toast('Settlement saved ✓');
         loadSettlements();
@@ -3534,7 +3564,7 @@
       db.from('orders').select('*, hotels(id, name, phone, fssai_number, gst_number)').eq('status', 'DELIVERED').gte('created_at', start).lte('created_at', end),
       db.from('reward_pool_ledger').select('*').eq('entry_type', 'FUND').gte('entry_date', startDateStr).lte('entry_date', endDateStr).then(r => r).catch(() => ({ data: [] }))
     ]);
-    if (ordRes.error) return toast('GST load error: ' + ordRes.error.message);
+    if (ordRes.error) return toast(friendlyErr(ordRes.error, 'Could not load GST report.'));
     const orders = ordRes.data || [];
     const poolFunds = Array.isArray(poolRes?.data) ? poolRes.data : [];
     const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
@@ -4020,7 +4050,7 @@
   // 3. CUSTOMERS TAB
   async function loadCustomers() {
     const { data, error } = await db.from('customers').select('*').order('created_at', { ascending: false }).limit(500);
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     cachedCustomers = data || [];
     renderCustomers();
   }
@@ -4074,7 +4104,7 @@
   async function toggleCustFlag(id, field, val) {
     if (!(await requireAdminSession())) return;
     const { error } = await db.from('customers').update({ [field]: val }).eq('id', id);
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     toast('Updated ✓');
     loadCustomers();
   }
@@ -4119,7 +4149,7 @@
 
     document.getElementById('hsHotelId').value = h.id;
     document.getElementById('hsHeroName').textContent = h.name || 'Hotel';
-    document.getElementById('hsHeroSub').innerHTML = `${esc(h.area || 'Bobbili')} • <a href="tel:${esc(h.phone)}">📞 ${esc(h.phone)}</a>${h.fssai_number ? ` • FSSAI: ${esc(h.fssai_number)}` : ''}`;
+    document.getElementById('hsHeroSub').innerHTML = `${esc(h.area || 'Bobbili')} • <a href="tel:${esc(cleanTel(h.phone))}">📞 ${esc(h.phone)}</a>${h.fssai_number ? ` • FSSAI: ${esc(h.fssai_number)}` : ''}`;
     document.getElementById('hsStatRating').textContent = stats.count ? `⭐ ${stats.avg.toFixed(1)} (${stats.count})` : '⭐ New';
     document.getElementById('hsStatMinOrder').textContent = `₹${h.min_order_value ?? 199}`;
     document.getElementById('hsStatStamps').textContent = loy.stamp_enabled ? `${loy.stamp_target} Stamps` : 'OFF';
@@ -4208,6 +4238,7 @@
       backdrop?.classList.add('open');
       sheet?.classList.add('open');
     });
+    mvvSyncPush('hotelHub');
 
     if (startSubPage && startSubPage !== 'HUB') {
       openHotelSubPage(startSubPage, `${h.name} — Settings`);
@@ -4235,6 +4266,7 @@
 
   function openHotelSubPage(pageKey, titleText) {
     activeHotelSubPage = pageKey;
+    mvvSyncPush('hotelSub:' + pageKey);
     const h = cachedHotels.find(x => x.id === activeHotelSettingsId);
     document.getElementById('hsTopBackBtn').textContent = '← Back';
     document.getElementById('hsTopTitle').textContent = titleText || (h ? h.name : 'Settings');
@@ -4385,7 +4417,7 @@
     }
 
     if (btn) { btn.disabled = false; btn.textContent = origTxt; }
-    if (error) return toast('Save failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Save failed.'));
 
     if (gstNoToSave) {
       const gstNos = loadJsonLS(LS_HOTEL_GST_NOS, {});
@@ -4428,7 +4460,7 @@
 
   async function loadHotels() {
     const { data, error } = await db.from('hotels').select('*').order('created_at', { ascending: false });
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     cachedHotels = data || [];
     const pending = cachedHotels.filter(h => h.approval_status === 'PENDING_APPROVAL');
     const unconfiguredCount = cachedHotels.filter(h => h.approval_status === 'APPROVED' && !isHotelConfigured(h)).length;
@@ -4511,7 +4543,7 @@
   async function decideHotelApproval(hotelId, status) {
     if (!(await requireAdminSession())) return;
     const { error } = await db.from('hotels').update({ approval_status: status, is_open: false, settings_configured: false }).eq('id', hotelId);
-    if (error) return toast('Update failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Update failed.'));
     toast(status === 'APPROVED' ? 'Approved! Configure hotel settings now.' : 'Hotel Rejected');
     await loadHotels();
     if (status === 'APPROVED') { setHotelSubTab('INACTIVE', document.getElementById('hotelTabInactiveBtn')); openHotelSettingsModal(hotelId, 'PRICING'); }
@@ -4524,7 +4556,7 @@
     const tempPin = String(manualVal || '').trim() || String(Math.floor(1000 + Math.random() * 9000));
     if (!/^\d{4}$/.test(tempPin)) return toast('Enter exact 4 digits');
     const { error } = await db.from('hotels').update({ login_pin: tempPin, force_pin_change: true }).eq('id', hotelId);
-    if (error) return toast('Reset failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Reset failed.'));
     const waUrl = `https://wa.me/${waPhone(hotel.phone)}?text=${encodeURIComponent(`🔑 *${APP_NAME} — Hotel Partner Temp PIN:* *${tempPin}*`)}`;
     const holder = document.getElementById('hsTempPinHolder');
     if (holder) holder.innerHTML = `<div id="tmpbox-HOTEL_${hotelId}"></div>`;
@@ -4546,7 +4578,7 @@
       telegram_chat_id: document.getElementById('hTg').value.trim() || null,
       location_url: (document.getElementById('hLocUrl')?.value || '').trim() || null
     }]).select('id').single();
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     e.target.reset(); toggleBox('addHotelBox');
     toast('Hotel added — now configure Settings ✓');
     await loadHotels();
@@ -4565,7 +4597,7 @@
       if (!(await requireAdminSession())) return;
       const patch = { is_blocked: block }; if (block) patch.is_open = false;
       const { error } = await db.from('hotels').update(patch).eq('id', id);
-      if (error) return toast('Error: ' + error.message);
+      if (error) return toast(friendlyErr(error));
       toast(block ? 'Hotel Blocked 🚫' : 'Hotel Unblocked ✓');
       await loadHotels();
     }, block ? 'btn-red' : 'btn-green', block ? 'Block Hotel' : 'Unblock Hotel');
@@ -4579,7 +4611,7 @@
     await db.from('menu_items').delete().eq('hotel_id', id);
     await db.from('orders').update({ hotel_id: null }).eq('hotel_id', id);
     const { error } = await db.from('hotels').delete().eq('id', id);
-    if (error) return toast('Delete failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Delete failed.'));
     if (activeHotelSettingsId === id) closeHotelSettingsModal();
     toast('Hotel Deleted 🗑️');
     loadHotels();
@@ -4603,7 +4635,7 @@
     if (!cachedMenuItems.length) { box.innerHTML = `<div class="empty-msg">No items in this hotel menu.</div>`; return; }
     box.innerHTML = cachedMenuItems.map(m => `<div class="switch-row" style="border-top:1px solid var(--border); gap:8px; flex-wrap:wrap;">
       <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:160px;">
-        ${m.image_url ? `<img src="${esc(m.image_url)}" alt="" style="width:44px; height:44px; border-radius:9px; object-fit:cover; border:1px solid var(--border);" />` : `<div style="width:44px; height:44px; border-radius:9px; background:#f3f4f6; display:flex; align-items:center; justify-content:center;">🍲</div>`}
+        ${safeUrl(m.image_url) ? `<img src="${esc(safeUrl(m.image_url))}" alt="" style="width:44px; height:44px; border-radius:9px; object-fit:cover; border:1px solid var(--border);" />` : `<div style="width:44px; height:44px; border-radius:9px; background:#f3f4f6; display:flex; align-items:center; justify-content:center;">🍲</div>`}
         <div><strong>${m.is_veg ? '🟢' : '🔴'} ${esc(m.name)}</strong><div style="font-size:12px; color:var(--muted);">${esc(m.category)} • <strong id="mprice-lbl-${m.id}">${inr(m.price)}</strong></div></div>
       </div>
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -4639,12 +4671,12 @@
       try { imageUrl = await uploadMenuDishPhotoAdmin(hotelId, photoFile); }
       catch (err) {
         if (addBtn) { addBtn.disabled = false; addBtn.textContent = '+ Add Menu Item'; }
-        return toast('Photo upload failed: ' + (err?.message || err));
+        return toast(friendlyErr(err, 'Photo upload failed.'));
       }
     }
     const { error } = await db.from('menu_items').insert([{ hotel_id: hotelId, name: itemName, price: itemPrice, category: finalCat, is_veg: document.getElementById('mVeg').value === 'true', is_available: true, image_url: imageUrl }]);
     if (addBtn) { addBtn.disabled = false; addBtn.textContent = '+ Add Menu Item'; }
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     document.getElementById('mName').value = ''; document.getElementById('mPrice').value = '';
     if (document.getElementById('mCatCustom')) document.getElementById('mCatCustom').value = '';
     if (document.getElementById('mPhotoFile')) document.getElementById('mPhotoFile').value = '';
@@ -4657,7 +4689,7 @@
     const newPrice = Number(document.getElementById('mprice-' + id)?.value || 0);
     if (!newPrice || newPrice <= 0) return toast('Enter valid price');
     const { error } = await db.from('menu_items').update({ price: newPrice }).eq('id', id);
-    if (error) return toast('Update failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Update failed.'));
     const lbl = document.getElementById('mprice-lbl-' + id); if (lbl) lbl.textContent = inr(newPrice);
     toast(`Price updated to ${inr(newPrice)} ✓`);
   }
@@ -4697,7 +4729,7 @@
 
   async function loadRiders() {
     const { data, error } = await db.from('delivery_boys').select('*').order('created_at', { ascending: false });
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     cachedRiders = data || [];
     const todayPending = cachedRiders.filter(r => r.kyc_status === 'PENDING_APPROVAL' && isoToISTDate(r.created_at) === getTodayIST());
     kycUrlMap = {};
@@ -4705,7 +4737,7 @@
     document.getElementById('pendingRidersSection').innerHTML = todayPending.length ? `
       <h4 style="font-size:14px; font-weight:800; color:var(--primary); margin-bottom:8px;">⏳ Today's New Rider Requests (${todayPending.length})</h4>
       ${todayPending.map(r => `<div class="card" style="border:2px solid var(--primary); background:#fffaf5;">
-        <div class="card-hdr"><div><strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></div><span class="badge b-orange">TODAY</span></div>
+        <div class="card-hdr"><div><strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(cleanTel(r.phone))}">${esc(r.phone)}</a></div><span class="badge b-orange">TODAY</span></div>
         <div class="row-actions"><button class="btn btn-green btn-sm" onclick="decideRiderKyc('${r.id}', 'APPROVED')">✓ Approve</button><button class="btn btn-red btn-sm" onclick="decideRiderKyc('${r.id}', 'REJECTED')">✕ Reject</button></div>
       </div>`).join('')}
     ` : '';
@@ -4725,7 +4757,7 @@
       const key = 'RIDER_' + r.id;
       const stats = getRiderRatingStats(r.id);
       return `<div class="card">
-        <div class="card-hdr"><div><strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></div><span class="badge ${r.is_online ? 'b-green' : 'b-gray'}">${r.is_online ? 'ONLINE' : 'OFFLINE'}</span></div>
+        <div class="card-hdr"><div><strong>🛵 ${esc(r.name)}</strong> — <a href="tel:${esc(cleanTel(r.phone))}">${esc(r.phone)}</a></div><span class="badge ${r.is_online ? 'b-green' : 'b-gray'}">${r.is_online ? 'ONLINE' : 'OFFLINE'}</span></div>
         <div class="order-meta">Payout: <strong>${inr(r.per_order_payout)}</strong> • Rating: <strong>${stats.count ? stats.avg.toFixed(1) + '★' : 'New'}</strong></div>
         <div class="row-actions" style="margin-bottom:8px;">
           <input type="text" id="rpin-${r.id}" maxlength="4" placeholder="Auto / 4-digit PIN" style="max-width:140px; padding:6px 10px;" />
@@ -4762,7 +4794,7 @@
     e.preventDefault();
     if (!(await requireAdminSession())) return;
     const { error } = await db.from('delivery_boys').insert([{ name: document.getElementById('rName').value.trim(), phone: document.getElementById('rPhone').value.trim(), login_pin: document.getElementById('rPin').value.trim(), force_pin_change: true, kyc_status: 'APPROVED', per_order_payout: Number(document.getElementById('rPayout').value || 25), telegram_chat_id: document.getElementById('rTg').value.trim() || null, is_online: true }]);
-    if (error) return toast(error.message);
+    if (error) return toast(friendlyErr(error));
     e.target.reset(); toggleBox('addRiderBox'); toast('Rider added ✓'); loadRiders();
   });
 
@@ -4799,6 +4831,7 @@
 
   function openAdminSettingPage(pageKey, titleText) {
     activeSettingPage = pageKey;
+    mvvSyncPush('setPage:' + pageKey);
     document.getElementById('settingsMenuPage')?.classList.add('hidden');
     const det = document.getElementById('settingsDetailPage');
     if (det) { det.classList.remove('hidden'); det.classList.remove('slide-panel-enter'); void det.offsetWidth; det.classList.add('slide-panel-enter'); }
@@ -4953,6 +4986,7 @@
     admMapTargetId = targetId || 'hsLocUrl';
     document.getElementById('admMapTitle').textContent = '🗺️ ' + (titleTxt || 'Hotel Pin');
     document.getElementById('adminMapPinModal').classList.remove('hidden');
+    mvvSyncPush('mapPicker');
     setTimeout(() => {
       if (typeof L === 'undefined') return;
       if (!admMap) {
@@ -4973,6 +5007,7 @@
     document.getElementById('invPrevTitle').textContent = '🧾 ' + activeInvoiceBaseName;
     document.getElementById('invPrevContainer').innerHTML = htmlStr;
     document.getElementById('invoicePreviewModal')?.classList.remove('hidden');
+    mvvSyncPush('invoice');
   }
   function closeInvoicePreviewModal() { document.getElementById('invoicePreviewModal')?.classList.add('hidden'); }
   function printAdminCustomerInvoice(orderId) {
@@ -5095,6 +5130,7 @@
 
   function openAdminSupportRole(roleKey) {
     activeSupportRole = roleKey || 'CUSTOMER';
+    mvvSyncPush('supRole:' + activeSupportRole);
     activeSupportChatId = null;
     adminSupportFilter = 'OPEN';
     const meta = SUPPORT_ROLE_META[activeSupportRole] || SUPPORT_ROLE_META.CUSTOMER;
@@ -5208,7 +5244,7 @@
     document.getElementById('supThreadCustName').textContent = `${meta.icon} ${cleanSupportDisplayName(chat.customer_name)}`;
     const metaEl = document.getElementById('supThreadMeta');
     if (metaEl) {
-      const ph = chat.customer_phone ? `<a href="tel:${esc(chat.customer_phone)}" style="color:var(--blue); font-weight:700; text-decoration:none;">📞 ${esc(chat.customer_phone)}</a> • ` : '';
+      const ph = chat.customer_phone ? `<a href="tel:${esc(cleanTel(chat.customer_phone))}" style="color:var(--blue); font-weight:700; text-decoration:none;">📞 ${esc(chat.customer_phone)}</a> • ` : '';
       metaEl.innerHTML = `${ph}${esc(chat.issue_category || 'Support')} • <strong style="color:${isClosed ? '#64748b' : 'var(--green)'};">${isClosed ? 'CLOSED' : 'OPEN'}</strong>`;
     }
     const btn = document.getElementById('supThreadStatusBtn');
@@ -5228,6 +5264,7 @@
 
   async function openAdminSupportThread(chatId) {
     activeSupportChatId = chatId;
+    mvvSyncPush('supThread');
     const chat = cachedSupportChats.find(c => c.id === chatId);
     if (!chat) return;
     activeSupportRole = getSupportChatRole(chat);
@@ -5436,6 +5473,7 @@
       }
     }
     document.getElementById('adminDocViewerModal')?.classList.remove('hidden');
+    mvvSyncPush('docViewer');
   }
 
   function closeAdminDocViewer() {
@@ -5505,7 +5543,7 @@
       loadAdminSupportChats();
       toast('🛡️ Policy document sent to Rider ✓');
     } catch (err) {
-      toast('Upload failed: ' + (err?.message || err));
+      toast(friendlyErr(err, 'Upload failed.'));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '📎 Policy'; }
       inputEl.value = '';
@@ -5578,7 +5616,7 @@
     if (!chat) return;
     const next = chat.status === 'OPEN' ? 'CLOSED' : 'OPEN';
     const { error } = await db.from('support_chats').update({ status: next, unread_admin: 0, updated_at: new Date().toISOString() }).eq('id', activeSupportChatId);
-    if (error) return toast('Update failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Update failed.'));
     chat.status = next;
     await loadAdminSupportChats();
     if (next === 'CLOSED') {
@@ -5746,7 +5784,7 @@
     if (!(await requireAdminSession())) return;
     const fee = Math.max(0, Number(document.getElementById('admPlatFeeInput').value || 0));
     const { error } = await db.from('app_settings').update({ platform_fee: fee }).eq('id', 1);
-    if (error) return toast('Save failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Save failed.'));
     currentPlatformFee = fee;
     document.getElementById('admPlatFeeBadge').textContent = inr(fee);
     logAdminAction('PLATFORM_FEE_UPDATED', 'SYSTEM', '1', { platform_fee: fee });
@@ -5801,7 +5839,7 @@
     }
 
     if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
-    if (resErr) return toast('Coupon save failed: ' + resErr.message);
+    if (resErr) return toast(friendlyErr(resErr, 'Coupon save failed.'));
 
     logAdminAction(editId ? 'COUPON_UPDATED' : 'COUPON_CREATED', 'COUPON', editId || code, { code, cType, isActive });
     toast(editId ? `✓ Coupon ${code} updated!` : `✓ Coupon ${code} created!`);
@@ -5820,7 +5858,7 @@
       return;
     }
     const { error } = await db.from('coupons').update({ is_active: nextActive }).eq('id', couponId);
-    if (error) return toast('Toggle failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Toggle failed.'));
     logAdminAction('COUPON_TOGGLED', 'COUPON', couponId, { code: c?.code, is_active: nextActive });
     toast(nextActive ? `🟢 ${c?.code || 'Coupon'} is now LIVE!` : `⏸️ ${c?.code || 'Coupon'} turned OFF`);
     loadAdminCoupons();
@@ -5831,7 +5869,7 @@
     showAdminConfirm(`Permanently delete coupon "${c?.code || ''}"?`, async () => {
       if (!(await requireAdminSession())) return;
       const { error } = await db.from('coupons').delete().eq('id', couponId);
-      if (error) return toast('Delete failed: ' + error.message);
+      if (error) return toast(friendlyErr(error, 'Delete failed.'));
       if (document.getElementById('cpEditId')?.value === couponId) cancelEditAdminCoupon();
       logAdminAction('COUPON_DELETED', 'COUPON', couponId, { code: c?.code });
       toast(`🗑️ Coupon ${c?.code || ''} deleted`);
@@ -5860,7 +5898,7 @@
 
     const { error } = await db.from('coupons').upsert(defaults, { onConflict: 'code', ignoreDuplicates: true });
     if (btn) { btn.disabled = false; btn.textContent = '+ Load Default Coupons'; }
-    if (error) return toast('Default coupons error: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Could not load default coupons.'));
 
     logAdminAction('DEFAULT_COUPONS_LOADED', 'COUPON', null, { count: defaults.length });
     toast(`✓ Added ${defaults.length} default coupons (saved as OFF — Edit dates & turn ON!)`);
@@ -5883,6 +5921,7 @@
     document.getElementById('cwReason').value = '';
     document.getElementById('cwTxType').value = 'CREDIT';
     document.getElementById('custWalletModal').classList.remove('hidden');
+    mvvSyncPush('wallet');
     await refreshCustomerWalletModal();
   }
 
@@ -5943,7 +5982,7 @@
       p_order_id: null
     });
     if (btn) { btn.disabled = false; btn.textContent = '✓ Update MVV Wallet'; }
-    if (error || !data?.success) return toast('Wallet update failed: ' + (error?.message || data?.error || 'Error'));
+    if (error || !data?.success) return toast(friendlyErr(error || data?.error, 'Wallet update failed.'));
 
     logAdminAction('CUSTOMER_WALLET_ADJUST', 'CUSTOMER', custId, { tx_type: txType, amount: amt, reason, new_balance: data.new_balance });
     document.getElementById('cwAmount').value = '';
@@ -5973,7 +6012,7 @@
         .limit(80);
       if (error) {
         const box = document.getElementById('admEmailOutboxList');
-        if (box) box.innerHTML = `<div class="card empty-msg">Email Outbox access requires Admin RLS policy (run the small SQL provided).<br/><small>${esc(error.message)}</small></div>`;
+        if (box) box.innerHTML = `<div class="card empty-msg">Email Outbox access requires Admin RLS policy.<br/><small>${esc(friendlyErr(error, 'Access denied'))}</small></div>`;
         return;
       }
       cachedEmailOutbox = data || [];
@@ -6027,7 +6066,7 @@
       .from('email_outbox')
       .update({ status: 'PENDING', error_message: null })
       .eq('id', rowId);
-    if (error) return toast('Retry failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Retry failed.'));
     toast('↻ Queued for retry (Cron will send within 5 mins) ✓');
     loadAdminEmailOutbox();
   }
@@ -6537,6 +6576,7 @@
     setCsvStatusBanner('', '');
     document.getElementById('csvRawPreviewBox')?.classList.add('hidden');
     document.getElementById('csvExportModal')?.classList.remove('hidden');
+    mvvSyncPush('csvExport');
   }
 
   function closeCsvExportModal() { document.getElementById('csvExportModal')?.classList.add('hidden'); }
@@ -6653,7 +6693,7 @@
       ? '\n*Monthly Expenses:*\n' + cachedMonthlyExpenses.map(e => `• ${e.date} | ${e.category} [${e.bill_proof || 'Proof'}]: ${inr(e.amount)}${e.note ? ' (' + e.note + ')' : ''}`).join('\n')
       : '';
     const msg = `🧾 *${APP_NAME} — Monthly GST & P&L (${cachedMonthlyGstMonth})*\nOrders: ${cachedMonthlyGstSummary.orders} | Sales: ${inr(cachedMonthlyGstSummary.sales)}\nTotal GST Reserve: *${inr(cachedMonthlyGstSummary.gst)}*\nOrder Gross Profit: ${inr(grossProf)}${adminRewShare > 0 ? `\nAdmin Reward Share: -${inr(adminRewShare)}` : ''}\nMonthly Expenses: -${inr(expTot)}\n*FINAL NET PROFIT / LOSS: ${inr(finalNet)}*\n\n*Shop-Wise GST:*\n${lines}${expLines}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   }
   function compressAdminImage(file, maxWidth = 840, quality = 0.82) {
     return new Promise((resolve) => {
@@ -6704,12 +6744,12 @@
       if (error) throw error;
       toast('📷 Dish photo updated ✓');
       loadMenuItems(hotelId);
-    } catch (err) { toast('Photo upload failed: ' + (err?.message || err)); }
+    } catch (err) { toast(friendlyErr(err, 'Photo upload failed.')); }
   }
   async function removeAdminItemPhoto(itemId, hotelId) {
     if (!(await requireAdminSession())) return;
     const { error } = await db.from('menu_items').update({ image_url: null }).eq('id', itemId);
-    if (error) return toast('Remove failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Remove failed.'));
     toast('Photo removed');
     loadMenuItems(hotelId);
   }
@@ -6754,6 +6794,121 @@
     const sel = document.getElementById('hsStampEnabled');
     if (sel && ok) sel.value = String(Boolean(h?.stamp_enabled ?? saved.stamp_enabled ?? false));
   };
+
+
+  // =====================================================================
+  // HARDWARE / GESTURE BACK BUTTON ENGINE (ANDROID WEBVIEW & CHROME)
+  // =====================================================================
+  let mvvHistDepth = 0;
+  let mvvHandlingPop = false;
+  let mvvLastBackExitAt = 0;
+
+  function mvvIsVisible(id) {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden'));
+  }
+
+  function mvvIsHotelHubOpen() {
+    const el = document.getElementById('hotelSettingsFullscreen');
+    return Boolean(el && !el.classList.contains('hidden') && el.classList.contains('open'));
+  }
+
+  function mvvSyncPush(tag) {
+    if (mvvHandlingPop) return;
+    try {
+      mvvHistDepth = Math.max(0, mvvHistDepth) + 1;
+      history.pushState({ mvvApp: 1, tag: String(tag || 'nav'), depth: mvvHistDepth }, '');
+    } catch (_) {}
+  }
+
+  function mvvHasOpenLayer() {
+    const modalIds = [
+      'adminDocViewerModal', 'csvExportModal', 'invoicePreviewModal',
+      'custWalletModal', 'adminConfirmModal', 'adminMapPinModal', 'entityReviewsModal'
+    ];
+    if (modalIds.some(mvvIsVisible)) return true;
+    if (mvvIsHotelHubOpen()) return true;
+    if (mvvIsVisible('appView') && currentTab !== 'orders') return true;
+    return false;
+  }
+
+  function mvvHandleBackAction() {
+    // 0) Ignore accidental back while splash screen is fading out
+    if (document.getElementById('adminSplashScreen')) return true;
+
+    // 1) Topmost modals by z-index priority
+    if (mvvIsVisible('adminDocViewerModal')) { closeAdminDocViewer(); return true; }
+    if (mvvIsVisible('csvExportModal')) { closeCsvExportModal(); return true; }
+    if (mvvIsVisible('invoicePreviewModal')) { closeInvoicePreviewModal(); return true; }
+    if (mvvIsVisible('custWalletModal')) { closeCustomerWalletModal(); return true; }
+    if (mvvIsVisible('adminConfirmModal')) { closeAdminConfirm(false); return true; }
+    if (mvvIsVisible('adminMapPinModal')) { closeAdminMapPicker(); return true; }
+    if (mvvIsVisible('entityReviewsModal')) { closeEntityReviewsModal(); return true; }
+
+    // 2) Full-screen Hotel Settings Hub (Sub-Page -> Hub -> Close)
+    if (mvvIsHotelHubOpen()) { handleHotelSettingsBack(); return true; }
+
+    // 3) Settings / Profile Tab drill-down
+    if (mvvIsVisible('appView') && currentTab === 'settings') {
+      if (activeSettingPage === 'support') {
+        if (mvvIsVisible('admSupportThreadView')) { closeAdminSupportThread(); return true; }
+        if (mvvIsVisible('admSupportListView')) { backToAdminSupportRoleHub(); return true; }
+      }
+      if (activeSettingPage) { closeAdminSettingPage(); return true; }
+      closeAdminProfileTab();
+      return true;
+    }
+
+    // 4) Other bottom tabs -> Orders tab
+    if (mvvIsVisible('appView') && currentTab !== 'orders') {
+      switchTab('orders', document.getElementById('nav-orders'));
+      return true;
+    }
+
+    return false;
+  }
+
+  window.mvvHandleBackAction = mvvHandleBackAction;
+  window.mvvCanHandleBack = mvvHasOpenLayer;
+
+  window.addEventListener('popstate', (ev) => {
+    const stateDepth = (ev.state && ev.state.mvvApp) ? Number(ev.state.depth || 0) : 0;
+    mvvHistDepth = stateDepth;
+
+    mvvHandlingPop = true;
+    let handled = false;
+    try {
+      handled = mvvHandleBackAction();
+    } finally {
+      mvvHandlingPop = false;
+    }
+
+    if (handled) {
+      mvvLastBackExitAt = 0;
+      if (mvvHasOpenLayer() && mvvHistDepth <= 0) {
+        try {
+          mvvHistDepth = 1;
+          history.pushState({ mvvApp: 1, tag: 'guard', depth: 1 }, '');
+        } catch (_) {}
+      }
+      return;
+    }
+
+    // Already at root (Orders tab or Login): 2-second double-back-to-exit protection
+    const now = Date.now();
+    if (now - mvvLastBackExitAt < 2300) {
+      const backSteps = Math.max(1, mvvHistDepth + 1);
+      mvvLastBackExitAt = 0;
+      try { history.go(-backSteps); } catch (_) {}
+    } else {
+      mvvLastBackExitAt = now;
+      toast('Press Back again to exit');
+      try {
+        mvvHistDepth = Math.max(1, mvvHistDepth + 1);
+        history.pushState({ mvvApp: 1, tag: 'exit-guard', depth: mvvHistDepth }, '');
+      } catch (_) {}
+    }
+  });
 
   initAuth();
 </script>
