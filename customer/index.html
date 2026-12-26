@@ -52,11 +52,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg: #f5f6fa;
@@ -3002,7 +3002,7 @@
   <section id="tab-cart" class="tab-view">
     <div class="page-back-bar">
       <div class="page-back-left">
-        <button type="button" class="back-btn" onclick="switchTab('home')">← Hotels</button>
+        <button type="button" class="back-btn" onclick="goHome()">← Hotels</button>
         <span class="page-back-title">Your Cart</span>
       </div>
     </div>
@@ -3010,7 +3010,7 @@
       <div style="font-size:42px; margin-bottom:8px;">🛒</div>
       <h3 style="color:var(--dark); margin-bottom:4px;">Mee Cart Khali ga Undi</h3>
       <p style="font-size:13px; margin-bottom:14px;">Hotels menu nundi meeku nacchina items add cheyandi.</p>
-      <button class="btn btn-primary" onclick="switchTab('home')">Browse Hotels</button>
+      <button class="btn btn-primary" onclick="goHome()">Browse Hotels</button>
     </div>
 
     <div id="filledCartBox" class="hidden">
@@ -3229,7 +3229,7 @@
   <section id="tab-orders" class="tab-view">
     <div class="page-back-bar">
       <div class="page-back-left">
-        <button type="button" class="back-btn" onclick="switchTab('home')">← Hotels</button>
+        <button type="button" class="back-btn" onclick="goHome()">← Hotels</button>
         <span class="page-back-title">My Orders</span>
       </div>
     </div>
@@ -5253,6 +5253,7 @@
     document.getElementById('langOptTe').classList.toggle('selected', appLang === 'te');
     document.getElementById('langOptEn').classList.toggle('selected', appLang === 'en');
     document.getElementById('langModal').classList.remove('hidden');
+    mvvSyncPush('lang');
   }
   function closeLangModal() { document.getElementById('langModal').classList.add('hidden'); }
   function setAppLang(lang) {
@@ -5355,6 +5356,38 @@
 
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function jsStr(s) {
+    return String(s ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '&amp;')
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+  }
+  function safeUrl(u) {
+    const raw = String(u ?? '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(raw)) return raw;
+    if (/^(?:\/|\.\.?\/|[a-zA-Z0-9_\-\.]+\/)[\w\-\.\/\?&#=%+]*$/.test(raw) && !raw.startsWith('//')) return raw;
+    return '';
+  }
+  function friendlyErr(err, fallback = 'Something went wrong. Please try again.') {
+    const raw = String((err && typeof err === 'object' ? (err.message || err.error || '') : err) || '').trim();
+    if (!raw) return fallback;
+    if (/failed to fetch|networkerror|load failed|network request failed|offline/i.test(raw)) {
+      return appLang === 'te' ? 'ఇంటర్నెట్ కనెక్షన్ చెక్ చేసి మళ్లీ ప్రయత్నించండి' : 'Network issue — please check internet and try again';
+    }
+    if (/(?:relation|column|schema|syntax error|permission denied|violates |duplicate key|pgrst|sqlstate|function public\.|invalid input syntax|row-level security|jwt|typeerror|referenceerror|cannot read propert|stack trace|pg_)/i.test(raw)) {
+      return fallback;
+    }
+    return raw.slice(0, 140);
   }
   function inr(n) {
     return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -5525,7 +5558,7 @@
     const el = document.getElementById('homeCategoryStrip');
     if (!el) return;
     el.innerHTML = HOME_CATS.map(c => `
-      <button type="button" class="home-cat-card ${homeCategory === c.key ? 'active' : ''}" onclick="selectHomeCategory('${esc(c.key)}')">
+      <button type="button" class="home-cat-card ${homeCategory === c.key ? 'active' : ''}" onclick="selectHomeCategory('${jsStr(c.key)}')">
         <div class="home-cat-ico">${c.icon}</div>
         <span class="home-cat-lbl">${esc(T(c.label))}</span>
       </button>
@@ -5659,6 +5692,7 @@
   function openPayModeSheet() {
     applyNightCodRule();
     document.getElementById('payModeSheetModal')?.classList.remove('hidden');
+    mvvSyncPush('payMode');
   }
   function closePayModeSheet() {
     document.getElementById('payModeSheetModal')?.classList.add('hidden');
@@ -5823,6 +5857,11 @@
     applyLanguage();
     updateAuthUI();
     setupOfflineListeners();
+    try {
+      if (!history.state || !history.state.mvvApp) {
+        history.replaceState({ mvvApp: 1, tag: 'root', depth: 0 }, '');
+      }
+    } catch (_) {}
 
     await Promise.allSettled([
       loadSettings(), loadActiveCoupons(), loadPromoBanners(),
@@ -5996,7 +6035,7 @@
             </div>
             ${item.isApplied
               ? `<span style="background:#16a34a; color:#fff; font-size:10px; font-weight:900; padding:3px 8px; border-radius:999px; flex-shrink:0;">✓ APPLIED</span>`
-              : `<button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:11px; flex-shrink:0;" onclick="quickApplyCoupon('${esc(item.code)}')">${esc(appLang === 'te' ? 'అప్లై' : 'APPLY')}</button>`}
+              : `<button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:11px; flex-shrink:0;" onclick="quickApplyCoupon('${jsStr(item.code)}')">${esc(appLang === 'te' ? 'అప్లై' : 'APPLY')}</button>`}
           </div>`).join('');
         // Always keep live offers strip directly under cartCouponCard so it stays visible whether applied or not
         const cardEl = document.getElementById('cartCouponCard');
@@ -6050,7 +6089,7 @@
     const { data, error } = await db.rpc('validate_coupon_v1', { p_code: code, p_subtotal: bill.subtotal });
     if (btn) { btn.disabled = false; btn.textContent = T('Apply'); }
     if (error || !data?.success) {
-      return toast(data?.error || error?.message || (appLang === 'te' ? 'చెల్లని కూపన్ కోడ్' : 'Invalid coupon code'));
+      return toast(friendlyErr(data?.error || error, appLang === 'te' ? 'చెల్లని కూపన్ కోడ్' : 'Invalid coupon code'));
     }
     appliedRewardPass = null;
     couponManualOptOut = false;
@@ -6154,10 +6193,11 @@
       const theme = String(b.theme || 'festive').toLowerCase();
       const icons = THEME_ICONS[theme] || THEME_ICONS.festive;
       let mediaHtml = '';
-      if (b.media_url && b.media_type === 'VIDEO') {
-        mediaHtml = `<video class="z-banner-media-bg" src="${esc(b.media_url)}" autoplay muted loop playsinline></video><div class="z-banner-media-scrim"></div>`;
-      } else if (b.media_url && b.media_type === 'IMAGE') {
-        mediaHtml = `<img class="z-banner-media-bg" src="${esc(b.media_url)}" alt="${esc(b.title)}" /><div class="z-banner-media-scrim"></div>`;
+      const safeBannerUrl = safeUrl(b.media_url);
+      if (safeBannerUrl && b.media_type === 'VIDEO') {
+        mediaHtml = `<video class="z-banner-media-bg" src="${esc(safeBannerUrl)}" autoplay muted loop playsinline></video><div class="z-banner-media-scrim"></div>`;
+      } else if (safeBannerUrl && b.media_type === 'IMAGE') {
+        mediaHtml = `<img class="z-banner-media-bg" src="${esc(safeBannerUrl)}" alt="${esc(b.title)}" /><div class="z-banner-media-scrim"></div>`;
       } else {
         mediaHtml = `
           <span class="z-float-ico left-top">${icons[0]}</span>
@@ -6544,6 +6584,9 @@
   }
 
   function switchTab(tab) {
+    if ((tab === 'cart' || tab === 'orders') && !document.getElementById('tab-' + tab)?.classList.contains('active')) {
+      mvvSyncPush('tab:' + tab);
+    }
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tab)?.classList.add('active');
 
@@ -6565,7 +6608,170 @@
   function goHome() {
     closeHotelMenu();
     switchTab('home');
+    updateLiveOrderFloatBar();
   }
+
+  // =====================================================================
+  // HARDWARE / GESTURE BACK BUTTON ENGINE (ANDROID WEBVIEW & CHROME)
+  // =====================================================================
+  let mvvHistDepth = 0;
+  let mvvHandlingPop = false;
+  let mvvLastBackExitAt = 0;
+  let mvvPostOrderToHome = false;
+
+  function mvvIsVisible(id) {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden'));
+  }
+
+  function mvvIsSettingsOpen() {
+    const el = document.getElementById('settingsModal');
+    return Boolean(el && !el.classList.contains('hidden') && el.classList.contains('open'));
+  }
+
+  function mvvSyncPush(tag) {
+    if (mvvHandlingPop) return;
+    try {
+      mvvHistDepth = Math.max(0, mvvHistDepth) + 1;
+      history.pushState({ mvvApp: 1, tag: String(tag || 'nav'), depth: mvvHistDepth }, '');
+    } catch (_) {}
+  }
+
+  function mvvHasOpenLayer() {
+    const ids = [
+      'appConfirmModal', 'mapPinModal', 'shareLocModal', 'scratchCardModal',
+      'orderCancelWindowModal', 'inAppDocModal', 'addressPickerModal', 'outOfAreaModal',
+      'forgotMpinOtpModal', 'codConfirmModal', 'upiPreConfirmModal', 'upiPayModal',
+      'langModal', 'payModeSheetModal', 'changeMpinModal', 'reviewModal',
+      'invoiceModal', 'menuCategorySheet', 'supportCenterModal', 'fullRegisterScreen',
+      'liveOrderDetailModal', 'authModal'
+    ];
+    if (ids.some(mvvIsVisible)) return true;
+    if (mvvIsSettingsOpen()) return true;
+    if (document.getElementById('tab-cart')?.classList.contains('active')) return true;
+    if (document.getElementById('tab-orders')?.classList.contains('active')) return true;
+    if (mvvIsVisible('hotelMenuView')) return true;
+    return false;
+  }
+
+  function mvvHandleBackAction() {
+    // 0) Ignore accidental back while splash screen is fading out
+    if (document.getElementById('brandSplashScreen')) return true;
+
+    // 1) Topmost modals / sheets by z-index priority
+    if (mvvIsVisible('appConfirmModal')) { closeAppConfirm(false); return true; }
+    if (mvvIsVisible('mapPinModal')) { closeMapPinPicker(); return true; }
+    if (mvvIsVisible('shareLocModal')) { respondShareLocation(false); return true; }
+    if (mvvIsVisible('scratchCardModal')) { closeScratchCardModal(); return true; }
+    if (mvvIsVisible('orderCancelWindowModal')) {
+      toast(appLang === 'te'
+        ? 'దయచేసి Confirm & Send Now లేదా Cancel Order నొక్కండి'
+        : 'Please tap Confirm & Send Now or Cancel Order');
+      return true;
+    }
+    if (mvvIsVisible('inAppDocModal')) { closeInAppDoc(); return true; }
+    if (mvvIsVisible('addressPickerModal')) { closeAddressPickerModal(); return true; }
+    if (mvvIsVisible('outOfAreaModal')) { closeOutOfAreaModal(); return true; }
+    if (mvvIsVisible('forgotMpinOtpModal')) { closeForgotMpinOtpModal(); return true; }
+    if (mvvIsVisible('codConfirmModal')) { cancelCodConfirmPopup(); return true; }
+    if (mvvIsVisible('upiPreConfirmModal')) { cancelUpiPreConfirmPopup(); return true; }
+    if (mvvIsVisible('upiPayModal')) {
+      toast(appLang === 'te'
+        ? 'UPI రద్దు చేయడానికి "Cancel / Back to Cart" నొక్కండి'
+        : 'Tap "Cancel / Back to Cart" to cancel UPI payment');
+      return true;
+    }
+    if (mvvIsVisible('langModal')) { closeLangModal(); return true; }
+    if (mvvIsVisible('payModeSheetModal')) { closePayModeSheet(); return true; }
+    if (mvvIsVisible('changeMpinModal')) {
+      const cancelBtn = document.getElementById('cmCancelBtn');
+      if (cancelBtn && cancelBtn.style.display === 'none') {
+        toast(appLang === 'te'
+          ? 'ముందుగా కొత్త 4 అంకెల MPIN సెట్ చేయండి'
+          : 'Please set your new 4-digit MPIN first');
+      } else {
+        closeChangeMpinModal();
+      }
+      return true;
+    }
+    if (mvvIsVisible('reviewModal')) { closeReviewModal(); return true; }
+    if (mvvIsVisible('invoiceModal')) { closeInvoiceModal(); return true; }
+    if (mvvIsVisible('menuCategorySheet')) { closeMenuCategorySheet(); return true; }
+
+    // 2) Full-screen overlays
+    if (mvvIsVisible('supportCenterModal')) { handleSupportBack(); return true; }
+    if (mvvIsVisible('fullRegisterScreen')) { closeFullRegisterScreen(); return true; }
+    if (mvvIsVisible('liveOrderDetailModal')) { closeLiveOrderDetailModal(); return true; }
+    if (mvvIsSettingsOpen()) { handleAccountTopBack(); return true; }
+
+    // 3) Auth modal inner steps -> close modal
+    if (mvvIsVisible('authModal')) {
+      if (mvvIsVisible('modalStepLogin') || mvvIsVisible('modalStepRegister')) {
+        resetAuthModal();
+      } else {
+        closeAuthModal();
+      }
+      return true;
+    }
+
+    // 4) Tabs & hotel menu
+    if (document.getElementById('tab-cart')?.classList.contains('active')) {
+      switchTab('home');
+      return true;
+    }
+    if (document.getElementById('tab-orders')?.classList.contains('active')) {
+      goHome();
+      return true;
+    }
+    if (mvvIsVisible('hotelMenuView')) {
+      closeHotelMenu();
+      return true;
+    }
+    return false;
+  }
+
+  window.mvvHandleBackAction = mvvHandleBackAction;
+  window.mvvCanHandleBack = mvvHasOpenLayer;
+
+  window.addEventListener('popstate', (ev) => {
+    const stateDepth = (ev.state && ev.state.mvvApp) ? Number(ev.state.depth || 0) : 0;
+    mvvHistDepth = stateDepth;
+
+    mvvHandlingPop = true;
+    let handled = false;
+    try {
+      handled = mvvHandleBackAction();
+    } finally {
+      mvvHandlingPop = false;
+    }
+
+    if (handled) {
+      mvvLastBackExitAt = 0;
+      if (mvvHasOpenLayer() && mvvHistDepth <= 0) {
+        try {
+          mvvHistDepth = 1;
+          history.pushState({ mvvApp: 1, tag: 'guard', depth: 1 }, '');
+        } catch (_) {}
+      }
+      return;
+    }
+
+    // Already at Home root: double-back-to-exit protection
+    const now = Date.now();
+    if (now - mvvLastBackExitAt < 2300) {
+      const backSteps = Math.max(1, mvvHistDepth + 1);
+      mvvLastBackExitAt = 0;
+      try { history.go(-backSteps); } catch (_) {}
+    } else {
+      mvvLastBackExitAt = now;
+      toast(appLang === 'te' ? 'యాప్ మూసివేయడానికి మళ్లీ Back నొక్కండి' : 'Press Back again to exit', 2000);
+      try {
+        mvvHistDepth = Math.max(1, mvvHistDepth + 1);
+        history.pushState({ mvvApp: 1, tag: 'exit-guard', depth: mvvHistDepth }, '');
+      } catch (_) {}
+    }
+  });
+
 
   function syncDietFilterButtons() {
     document.getElementById('vegFilterBtn')?.classList.toggle('active', vegOnly);
@@ -6686,7 +6892,7 @@
           <div class="hotel-slider-track" onscroll="updateSliderDots(this)" ontouchstart="event.stopPropagation()">
             ${slides.map(s => `
               <div class="hotel-slide">
-                <img src="${esc(s.url)}" alt="${esc(hNameDisp)}" loading="lazy" />
+                <img src="${esc(safeUrl(s.url))}" alt="${esc(hNameDisp)}" loading="lazy" />
                 ${s.label ? `<div class="hotel-slide-caption">${s.isVeg ? '🟢' : '🔺'} ${esc(displayEntityName(s.label))}${s.price ? ` • ${inr(s.price)}` : ''}</div>` : ''}
               </div>
             `).join('')}
@@ -6756,7 +6962,7 @@
         : `<button type="button" class="bs-add-btn" onclick="event.stopPropagation(); addToCart('${m.id}'); renderBestsellerStrip();">+ ADD</button>`;
       return `
       <div class="bs-dish-card" onclick="openHotelMenu('${m.hotel_id}')">
-        ${img ? `<img class="bs-dish-img" src="${esc(img)}" alt="${esc(displayEntityName(m.name))}" loading="lazy" />` : ''}
+        ${safeUrl(img) ? `<img class="bs-dish-img" src="${esc(safeUrl(img))}" alt="${esc(displayEntityName(m.name))}" loading="lazy" />` : ''}
         <div class="bs-dish-body">
           <div>
             <div class="bs-dish-title">${m.is_veg ? '🟢' : '🔺'} ${esc(displayEntityName(m.name))}</div>
@@ -6879,13 +7085,14 @@
         const cnt = c === 'ALL' ? items.length : counts[c];
         const label = c === 'ALL' ? T('All Items') : displayEntityName(c);
         return `
-        <div class="menu-cat-row ${selectedCategory === c ? 'active' : ''}" onclick="jumpToMenuCategory('${esc(c)}')">
+        <div class="menu-cat-row ${selectedCategory === c ? 'active' : ''}" onclick="jumpToMenuCategory('${jsStr(c)}')">
           <span>${esc(label)}</span>
           <span class="menu-cat-cnt">${cnt}</span>
         </div>`;
       }).join('');
     }
     document.getElementById('menuCategorySheet')?.classList.remove('hidden');
+    mvvSyncPush('menuCat');
   }
 
   function closeMenuCategorySheet() {
@@ -6987,6 +7194,7 @@
         ? `${displayEntityName(selectedHotel.name)} లో వంటకాలు వెతకండి...`
         : `Search in ${selectedHotel.name}...`;
     }
+    mvvSyncPush('hotel:' + hotelId);
     document.getElementById('hotelsDirectoryView').classList.add('hidden');
     document.getElementById('hotelMenuView').classList.remove('hidden');
     renderHotelDetailHero(selectedHotel);
@@ -7012,7 +7220,7 @@
 
     const categories = ['ALL', ...new Set(items.map(i => i.category || 'Main Course'))];
     document.getElementById('categoryPills').innerHTML = categories.map(cat => `
-      <button class="cat-pill ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${esc(cat)}')">
+      <button class="cat-pill ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${jsStr(cat)}')">
         ${cat === 'ALL' ? 'All Items' : esc(displayEntityName(cat))}
       </button>
     `).join('');
@@ -7062,7 +7270,7 @@
       ? `<span class="bestseller-tag">★ Bestseller</span>`
       : (isPopularFallback && item.is_available ? `<span class="bestseller-tag">★ Popular</span>` : '');
 
-    const dishImg = item.image_url || item.photo_url || item.img_url || '';
+    const dishImg = safeUrl(item.image_url || item.photo_url || item.img_url || '');
     const rightColHtml = dishImg
       ? `<div class="dish-photo-col">
           <img class="dish-photo-img" src="${esc(dishImg)}" alt="${esc(displayEntityName(item.name))}" loading="lazy" />
@@ -7154,6 +7362,7 @@
     if (titleEl) titleEl.textContent = titleText || fileName;
     renderDocInFrame(fileName);
     document.getElementById('inAppDocModal')?.classList.remove('hidden');
+    mvvSyncPush('doc');
   }
   function reloadInAppDoc() { renderDocInFrame(activeDocFile); }
   function closeInAppDoc() {
@@ -7175,6 +7384,7 @@
     document.getElementById('frOtpInput').value = '';
     document.getElementById('frTermsCheck').checked = false;
     document.getElementById('fullRegisterScreen').classList.remove('hidden');
+    mvvSyncPush('register');
     setTimeout(() => document.getElementById('frName')?.focus(), 60);
     if (/^\d{10}$/.test(cleanPh)) {
       sendOtpForPurpose('REGISTER', cleanPh, 'frSendOtpBtn', 'frOtpHint', 'SMS');
@@ -7212,7 +7422,7 @@
     btn.disabled = false;
     btn.textContent = 'Register ✓';
 
-    if (error || !data?.success) return toast(data?.error || error?.message || 'Registration failed');
+    if (error || !data?.success) return toast(friendlyErr(data?.error || error, 'Registration failed'));
 
     setCustomerToken(data.token);
     saveCustomer(data.customer, mpin);
@@ -7308,6 +7518,7 @@
     if (cancelBtn) cancelBtn.disabled = false;
     syncPopupLanguageBlocks();
     document.getElementById('orderCancelWindowModal')?.classList.remove('hidden');
+    mvvSyncPush('cancelWin');
     update1MinCancelUI();
     cancelWinState.timerId = setInterval(update1MinCancelUI, 500);
   }
@@ -7393,8 +7604,8 @@
       saveCart();
       refreshVisibleMenus();
       if (customer) await loadMyOrders();
-      switchTab('home');
-      openLiveOrderDetailModal();
+      goHome();
+      openLiveOrderDetailModal(null, { fromOrderPlaced: true });
       toast(fixedCode
         ? (appLang === 'te' ? `✓ ఆర్డర్ ${fixedCode} UPI వెరిఫికేషన్‌కు పంపబడింది!` : `✓ Order ${fixedCode} submitted for Admin UPI verification!`)
         : '✓ UPI payment submitted for Admin verification!', 3800);
@@ -7411,6 +7622,7 @@
       cart = { hotel_id: null, hotel_name: '', items: [] };
       saveCart();
       refreshVisibleMenus();
+      goHome();
       if (customer) loadMyOrders();
       toast(appLang === 'te' ? `✓ ఆర్డర్ ${raw.order_code || ''} UPI వెరిఫికేషన్‌కు పంపబడింది!` : `✓ Order ${raw.order_code || ''} submitted for Admin UPI verification!`, 3500);
     } else {
@@ -7439,6 +7651,7 @@
     okBtn.textContent = T('Confirm');
     appConfirmCallback = onConfirm;
     document.getElementById('appConfirmModal').classList.remove('hidden');
+    mvvSyncPush('confirm');
   }
   function closeAppConfirm(confirmed) {
     document.getElementById('appConfirmModal').classList.add('hidden');
@@ -8075,7 +8288,7 @@
 
   function openSupportWhatsApp() {
     const msg = encodeURIComponent(`Hi ${APP_NAME} Support, na peru ${customer?.name || ''} (${customer?.phone || ''}). Naaku order/app help kavali.`);
-    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank', 'noopener,noreferrer');
   }
 
   function getCustomerAddressList() {
@@ -8110,6 +8323,7 @@
           shareLocTargetInputId = 'chkLocUrl';
           markShareLocPromptShown();
           document.getElementById('shareLocModal')?.classList.remove('hidden');
+          mvvSyncPush('shareLoc');
         }
       } else toast(T('We are now available in 535558 pin'));
     }
@@ -8195,6 +8409,7 @@
     renderAddressPickerModalList();
     document.getElementById('quickAddAddrForm')?.classList.add('hidden');
     document.getElementById('addressPickerModal')?.classList.remove('hidden');
+    mvvSyncPush('addrPicker');
   }
   function closeAddressPickerModal() { document.getElementById('addressPickerModal')?.classList.add('hidden'); }
 
@@ -8291,7 +8506,7 @@
       p_name: customer.name, p_email: customer.email || '',
       p_saved_address: list[0]?.address || fullAddr, p_saved_location_url: list[0]?.location_url || locUrl, p_saved_addresses: list
     });
-    if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
+    if (error || !data?.success) return toast(friendlyErr(data?.error || error, 'Could not save changes. Please try again.'));
 
     saveCustomer(data.customer);
     try { localStorage.setItem('mvv_selected_addr_idx', String(selectedAddrIndex)); } catch (e) {}
@@ -8333,7 +8548,7 @@
     btn.textContent = '...';
     const { data, error } = await db.rpc('check_customer_phone_v2', { p_phone: phone });
     btn.textContent = 'Next →';
-    if (error) return toast('Error: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Could not verify number. Please try again.'));
 
     if (data && data.exists) {
       checkoutPhoneState = 'EXISTING';
@@ -8341,8 +8556,7 @@
       document.getElementById('chkExistingBox').classList.remove('hidden');
       document.getElementById('chkNewUserBox').classList.add('hidden');
       document.getElementById('checkoutAddressBox').classList.add('hidden');
-      const waMsg = encodeURIComponent(`Hi Admin, na number ${phone} ki ${APP_NAME} MPIN reset cheyandi.`);
-      document.getElementById('chkForgotLink').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waMsg}`;
+
     } else {
       checkoutPhoneState = 'NEW';
       openFullRegisterScreen(phone, false);
@@ -8361,7 +8575,7 @@
     loginInFlight = true;
     const { data, error } = await db.rpc('login_customer_v2', { p_phone: phone, p_mpin: mpin });
     loginInFlight = false;
-    if (error) { loginCooldownUntil = Date.now() + 2000; return toast(error.message); }
+    if (error) { loginCooldownUntil = Date.now() + 2000; return toast(friendlyErr(error, 'Login failed. Please try again.')); }
     if (!data?.success) { loginCooldownUntil = Date.now() + 2000; return toast(data?.error || 'Wrong MPIN', 3500); }
     if (data.customer?.is_blocked) return forceLogoutBlockedCustomer();
     setCustomerToken(data.token);
@@ -8369,81 +8583,6 @@
     toast(`Welcome back, ${data.customer.name}!`);
     renderCartPage();
     if (data.customer.force_pin_change) openChangeMpinModal(true);
-  }
-
-  function setPhoneLockVisualState(state, customMsg = null) {
-    const phVal = (document.getElementById('mPhone')?.value || '').trim();
-    updatePadlockPins('phoneLockStage', 'ph', 10, phVal, state);
-    const stEl = document.getElementById('phoneLockStatus');
-    const btn = document.getElementById('mCheckBtn');
-    if (stEl) {
-      stEl.className = 'mvv-lock-status';
-      if (state === 'verifying') {
-        stEl.classList.add('testing');
-        stEl.textContent = customMsg || T('The pins are testing your key...');
-      } else if (state === 'unlocked') {
-        stEl.classList.add('ok');
-        stEl.textContent = customMsg || T('Number verified! ✓');
-      } else if (state === 'error') {
-        stEl.classList.add('err');
-        stEl.textContent = customMsg || T('Exact 10-digit number enter cheyandi');
-      } else {
-        stEl.textContent = customMsg || (phVal.length === 10
-          ? T('Ready — tap Continue →')
-          : T('Enter 10-digit mobile to lift the pins'));
-      }
-    }
-    if (btn) {
-      btn.classList.remove('is-verifying', 'is-unlocked');
-      if (state === 'verifying') {
-        btn.disabled = true;
-        btn.classList.add('is-verifying');
-        btn.innerHTML = `<span class="mvv-btn-spin"></span> ${esc(T('Checking...'))}`;
-      } else if (state === 'unlocked') {
-        btn.disabled = true;
-        btn.classList.add('is-unlocked');
-        btn.textContent = T('Number verified! ✓');
-      } else {
-        btn.disabled = false;
-        btn.textContent = T('Continue →');
-      }
-    }
-  }
-
-  function openAuthModal() {
-    const mPh = document.getElementById('mPhone');
-    const mPin = document.getElementById('mLoginPin');
-    if (mPh) mPh.value = '';
-    if (mPin) mPin.value = '';
-    resetAuthModal();
-    const modal = document.getElementById('authModal');
-    const sheet = modal?.querySelector('.modal-sheet');
-    if (sheet) {
-      sheet.style.animation = 'none';
-      void sheet.offsetWidth;
-      sheet.style.animation = '';
-    }
-    modal?.classList.remove('hidden');
-  }
-  function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-  function resetAuthModal() {
-    document.getElementById('modalStepPhone').classList.remove('hidden');
-    document.getElementById('modalStepLogin').classList.add('hidden');
-    document.getElementById('modalStepRegister').classList.add('hidden');
-    setPhoneLockVisualState('idle');
-  }
-  document.getElementById('mPhone').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); modalCheckPhone(); } });
-  function onModalPhoneInput() {
-    const el = document.getElementById('mPhone');
-    if (!el) return;
-    el.value = el.value.replace(/\D/g, '').slice(0, 10);
-    setPhoneLockVisualState('idle');
-  }
-
-  function formatMaskedPhone(phone) {
-    const p = String(phone || '').replace(/\D/g, '');
-    if (p.length !== 10) return '+91 •••• ••• •••';
-    return `+91 ${p.slice(0, 2)}•• ••• ${p.slice(7)}`;
   }
 
   function buildClayPotSvg(uid) {
@@ -8555,6 +8694,7 @@
       sheet.style.animation = '';
     }
     modal?.classList.remove('hidden');
+    mvvSyncPush('auth');
   }
   function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
   function resetAuthModal() {
@@ -8652,9 +8792,10 @@
       minAnim
     ]);
     if (error) {
-      setPhoneLockVisualState('error', error.message);
+      const safePhoneErr = friendlyErr(error, 'Could not check number. Please try again.');
+      setPhoneLockVisualState('error', safePhoneErr);
       setTimeout(() => setPhoneLockVisualState('idle'), 1100);
-      return toast(error.message);
+      return toast(safePhoneErr);
     }
     setPhoneLockVisualState('unlocked');
     await new Promise(r => setTimeout(r, 300));
@@ -8665,6 +8806,7 @@
       const subEl = document.getElementById('loginLockPhoneSub');
       if (subEl) subEl.textContent = T(`Signing in to ${formatMaskedPhone(phone)}`);
       document.getElementById('modalStepLogin').classList.remove('hidden');
+      mvvSyncPush('auth:login');
       setLoginLockVisualState('idle');
       setTimeout(() => document.getElementById('mLoginPin')?.focus(), 80);
     } else {
@@ -8688,8 +8830,9 @@
     loginInFlight = false;
     if (error) {
       loginCooldownUntil = Date.now() + 2000;
-      setLoginLockVisualState('error', error.message);
-      return toast(error.message);
+      const safeLoginErr = friendlyErr(error, 'Login failed. Please try again.');
+      setLoginLockVisualState('error', safeLoginErr);
+      return toast(safeLoginErr);
     }
     if (!data?.success) {
       loginCooldownUntil = Date.now() + 2000;
@@ -8727,7 +8870,7 @@
     const mPin = document.getElementById('mLoginPin');
     if (mPh) mPh.value = '';
     if (mPin) mPin.value = '';
-    closeLiveOrderDetailModal();
+    closeLiveOrderDetailModal(true);
     toast('Logged out');
     renderOrdersTab();
   }
@@ -8740,6 +8883,7 @@
     document.getElementById('cmCancelBtn').style.display = forced ? 'none' : 'block';
     document.getElementById('cmTitle').textContent = forced ? '⚠️ Set Your Own Private 4-Digit MPIN' : '🔑 Change Your 4-Digit MPIN';
     document.getElementById('changeMpinModal').classList.remove('hidden');
+    mvvSyncPush('changeMpin');
     setTimeout(() => document.getElementById('cmOldPin')?.focus(), 50);
   }
   function closeChangeMpinModal() {
@@ -8966,7 +9110,7 @@
           <div style="font-size:36px; margin-bottom:8px;">🎟️</div>
           <strong style="font-size:15px; color:var(--dark); display:block; margin-bottom:4px;">${esc(emptyTitle)}</strong>
           <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px; line-height:1.45;">${esc(emptySub)}</p>
-          <button type="button" class="btn btn-primary btn-sm" onclick="closeSettingsModal(); switchTab('home');">${esc(browseLbl)}</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeSettingsModal(); goHome();">${esc(browseLbl)}</button>
         </div>`;
       } else {
         stampsPane.innerHTML = earnedCards.map(c => {
@@ -8983,10 +9127,10 @@
           }).join('');
           const remain = Math.max(0, reqCnt - c.currentProgress);
           const actionHtml = c.canScratch
-            ? `<button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top:8px; background:linear-gradient(135deg,#f59e0b,#ea580c);" onclick="openScratchCardModal('${esc(c.hotel_id)}', '${esc(c.hotel_name)}', ${c.nextCycleNum}, ${reqCnt})">✨ Scratch &amp; Unlock Reward ▸</button>`
+            ? `<button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top:8px; background:linear-gradient(135deg,#f59e0b,#ea580c);" onclick="openScratchCardModal('${jsStr(c.hotel_id)}', '${jsStr(c.hotel_name)}', ${c.nextCycleNum}, ${reqCnt})">✨ Scratch &amp; Unlock Reward ▸</button>`
             : `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11.5px; color:var(--muted);">
                  <span>${remain === reqCnt ? `Order ₹${minOrd}+ to earn your 1st stamp` : `Order ₹${minOrd}+ ${remain} more time${remain > 1 ? 's' : ''} to unlock!`}</span>
-                 <span style="color:var(--primary); font-weight:800; cursor:pointer; white-space:nowrap;" onclick="closeSettingsModal(); openHotelMenu('${esc(c.hotel_id)}')">Order ▸</span>
+                 <span style="color:var(--primary); font-weight:800; cursor:pointer; white-space:nowrap;" onclick="closeSettingsModal(); openHotelMenu('${jsStr(c.hotel_id)}')">Order ▸</span>
                </div>`;
           return `<div class="stamp-hotel-card ${c.canScratch ? 'ready' : ''}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -9012,7 +9156,7 @@
         html += `<div class="rew-coupon-card unlocked-card">
           <div style="min-width:0; flex:1;">
             <div style="font-size:13.5px; font-weight:900; color:#166534;">💰 ${inr(customerWalletBalance)} MVV Wallet Balance</div>
-            <div style="font-size:11.5px; color:#374151; margin-top:2px;">Auto-applies up to <strong>₹${WALLET_MAX_PER_ORDER_RS} per order</strong> on ₹${WALLET_MIN_ORDER_RS}+ orders</div>
+            <div style="font-size:11.5px; color:#374151; margin-top:2px;">Tap APPLY in Cart — up to <strong>₹${WALLET_MAX_PER_ORDER_RS} per order</strong> on ₹${WALLET_MIN_ORDER_RS}+ orders</div>
             <div style="font-size:10.5px; color:#15803d; font-weight:700; margin-top:3px;">✨ Tap APPLY in Cart • No code needed</div>
           </div>
           <button type="button" class="btn btn-green btn-sm" onclick="closeSettingsModal(); switchTab(cart.items.length ? 'cart' : 'home');">${cart.items.length ? 'Use Now' : 'Order'}</button>
@@ -9034,7 +9178,7 @@
               <div style="font-size:11.5px; color:#374151; margin-top:2px;">${esc(displayEntityName(r.hotel_name || 'All Hotels'))} • Code: <strong>${esc(r.code)}</strong></div>
               <div style="font-size:10.5px; color:#15803d; font-weight:800; margin-top:3px;">${esc(valTxt)}${esc(usesTxt)} • 🎟️ Tap APPLY in Cart</div>
             </div>
-            <button type="button" class="btn btn-green btn-sm" onclick="applyCouponFromRewards('${esc(r.code)}')">Use</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="applyCouponFromRewards('${jsStr(r.code)}')">Use</button>
           </div>`;
         }).join('');
       }
@@ -9057,7 +9201,7 @@
               <div style="font-size:11px; color:var(--muted); margin-top:1px;">${c.title ? esc(c.title) + ' • ' : ''}${esc(minTxt)}</div>
               <div style="font-size:10.5px; color:#c2410c; font-weight:800; margin-top:3px;">${esc(valTxt)} • 🎟️ Tap APPLY in Cart</div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="applyCouponFromRewards('${esc(c.code)}')">Apply</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="applyCouponFromRewards('${jsStr(c.code)}')">Apply</button>
           </div>`;
         }).join('');
       } else if (!activePasses.length && customerWalletBalance <= 0) {
@@ -9076,7 +9220,7 @@
       setTimeout(() => { quickApplyCoupon(upper); }, 220);
     } else {
       closeSettingsModal();
-      switchTab('home');
+      goHome();
       toast(appLang === 'te'
         ? `🎟️ ${upper} — ఐటమ్స్ యాడ్ చేసి కార్ట్‌లో APPLY నొక్కండి!`
         : `🎟️ ${upper} — add items and tap APPLY in Cart!`);
@@ -9360,6 +9504,7 @@
         : `✓ Saved to My Coupons (${picked.validity_days} Days) — View`;
     }
     document.getElementById('scratchCardModal')?.classList.remove('hidden');
+    mvvSyncPush('scratchCard');
     requestAnimationFrame(() => drawScratchFoilCanvas(stampTarget));
   }
 
@@ -9397,7 +9542,7 @@
         if (stage) stage.classList.remove('revealed');
         document.getElementById('scQuickRevealBtn')?.classList.remove('hidden');
         if (hintEl) hintEl.textContent = 'Rub your finger across the gold card below to scratch & reveal!';
-        return toast('Could not save reward: ' + (uErr?.message || uRes?.error || 'Try again'));
+        return toast(friendlyErr(uRes?.error || uErr, 'Could not unlock reward. Please try again.'));
       }
 
       pendingScratchCtx.revealed = true;
@@ -9428,8 +9573,18 @@
       // Immediately persist into active memory + synced cache so Stamp Card & My Coupons update right away!
       upsertLocalClaimedReward(savedReward);
 
+      pendingScratchCtx.reward_type = savedReward.reward_type;
+      pendingScratchCtx.discount_amount = savedReward.discount_amount;
       document.getElementById('scWinEmoji').textContent = savedReward.emoji || ctx.emoji;
       document.getElementById('scWinTitle').textContent = savedReward.title;
+      const winSubEl = document.getElementById('scWinSub');
+      if (winSubEl) {
+        winSubEl.textContent = savedReward.reward_type === 'WALLET_CASHBACK'
+          ? `Added to MVV Wallet • Use up to ₹${WALLET_MAX_PER_ORDER_RS}/order on ₹${WALLET_MIN_ORDER_RS}+`
+          : (savedReward.uses_total
+              ? `Next ${savedReward.uses_total} orders within ${finalDays} days • Tap APPLY in Cart!`
+              : `Unlimited orders • Valid for ${finalDays} days • Tap APPLY in Cart!`);
+      }
       const doneBtn = document.getElementById('scDoneBtn');
       if (doneBtn) {
         doneBtn.classList.remove('hidden');
@@ -9452,7 +9607,7 @@
       if (stage) stage.classList.remove('revealed');
       document.getElementById('scQuickRevealBtn')?.classList.remove('hidden');
       if (hintEl) hintEl.textContent = 'Rub your finger across the gold card below to scratch & reveal!';
-      toast('Error saving reward: ' + (err?.message || err));
+      toast(friendlyErr(err, 'Could not unlock reward. Please try again.'));
     }
   }
 
@@ -9488,7 +9643,11 @@
   }
 
   function showSettingsSubView(viewName) {
+    const prevSub = activeAccountSubView;
     activeAccountSubView = viewName;
+    if (viewName !== 'MENU' && prevSub !== viewName && mvvIsSettingsOpen()) {
+      mvvSyncPush('settings:' + viewName);
+    }
     ['MENU', 'WALLET', 'REWARDS', 'PROFILE', 'ADDRESSES', 'DELETE'].forEach(v => {
       const el = document.getElementById('settingsSub-' + v);
       if (!el) return;
@@ -9550,12 +9709,14 @@
 
     const modal = document.getElementById('settingsModal');
     const backdrop = document.getElementById('settingsBackdrop');
+    const wasHidden = modal?.classList.contains('hidden');
     backdrop?.classList.remove('hidden');
     modal?.classList.remove('hidden');
     requestAnimationFrame(() => {
       backdrop?.classList.add('open');
       modal?.classList.add('open');
     });
+    if (wasHidden) mvvSyncPush('settings');
 
     if (customer && (!Array.isArray(cachedMyOrders) || !cachedMyOrders.length)) {
       loadMyOrders().then(() => {
@@ -9573,6 +9734,7 @@
     settingsCloseTimer = setTimeout(() => {
       modal?.classList.add('hidden');
       backdrop?.classList.add('hidden');
+      settingsCloseTimer = null;
     }, 330);
   }
 
@@ -9649,7 +9811,7 @@
       p_name: customer.name, p_email: customer.email || '',
       p_saved_address: list[0]?.address || address, p_saved_location_url: list[0]?.location_url || location_url, p_saved_addresses: list
     });
-    if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
+    if (error || !data?.success) return toast(friendlyErr(data?.error || error, 'Could not save changes. Please try again.'));
 
     saveCustomer(data.customer);
     document.getElementById('setAddrEditIdx').value = '-1';
@@ -9683,7 +9845,7 @@
     const { data, error } = await db.rpc('update_customer_profile_v2', {
       p_name: name, p_email: email, p_saved_address: customer.saved_address || '', p_saved_location_url: customer.saved_location_url || '', p_saved_addresses: list
     });
-    if (error || !data?.success) return toast('Save failed: ' + (error?.message || data?.error));
+    if (error || !data?.success) return toast(friendlyErr(data?.error || error, 'Could not save changes. Please try again.'));
     saveCustomer(data.customer);
 
     toast('Profile updated ✓');
@@ -9699,7 +9861,7 @@
       btn.disabled = true; btn.textContent = 'Submitting Request...';
       const { data, error } = await db.rpc('submit_account_delete_request_v2', { p_phone: phone, p_mpin: mpin, p_reason: reason });
       btn.disabled = false; btn.textContent = 'Submit Account Delete Request';
-      if (error || !data?.success) return toast(data?.error || error?.message || 'Request failed');
+      if (error || !data?.success) return toast(friendlyErr(data?.error || error, 'Request failed'));
       toast('✓ Delete request Admin ki pampabadindi');
       closeSettingsModal();
     }, 'btn-red');
@@ -9753,6 +9915,7 @@
     pinCurrentLat = existingCoords ? existingCoords.lat : SERVICE_CENTER_LAT;
     pinCurrentLng = existingCoords ? existingCoords.lng : SERVICE_CENTER_LNG;
     modal.classList.remove('hidden');
+    mvvSyncPush('mapPin');
 
     setTimeout(() => {
       if (typeof L === 'undefined') return toast(isTe ? 'మ్యాప్ లోడ్ కాలేదు — నెట్ చెక్ చేయండి' : 'Map failed to load — check internet connection');
@@ -9760,7 +9923,7 @@
         pinMap = L.map('custPinMapCanvas', { zoomControl: true }).setView([pinCurrentLat, pinCurrentLng], 16);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(pinMap);
         pinZoneCircle = L.circle([SERVICE_CENTER_LAT, SERVICE_CENTER_LNG], { radius: SERVICE_RADIUS_KM * 1000, color: '#16a34a', weight: 2, fillColor: '#22c55e', fillOpacity: 0.12 }).addTo(pinMap);
-        pinCenterMarker = L.circleMarker([SERVICE_CENTER_LAT, SERVICE_CENTER_LNG], { radius: 7, color: '#c2410c', weight: 2, fillColor: '#ea580c', fillOpacity: 1 }).addTo(pinMap).bindTooltip(`🍽️ ${SERVICE_CENTER_NAME} (${SERVICE_RADIUS_KM} km center)`, { direction: 'top' });
+        pinCenterMarker = L.circleMarker([SERVICE_CENTER_LAT, SERVICE_CENTER_LNG], { radius: 7, color: '#c2410c', weight: 2, fillColor: '#ea580c', fillOpacity: 1 }).addTo(pinMap).bindTooltip(`🍽️ ${esc(SERVICE_CENTER_NAME)} (${Number(SERVICE_RADIUS_KM)} km center)`, { direction: 'top' });
         pinMap.on('move', () => { const ctr = pinMap.getCenter(); pinCurrentLat = ctr.lat; pinCurrentLng = ctr.lng; updateMapPinZoneStatus(); });
         pinMap.on('click', (ev) => { if (ev?.latlng) pinMap.panTo(ev.latlng); });
       } else {
@@ -9924,8 +10087,8 @@
           saveCart();
           refreshVisibleMenus();
           if (customer) await Promise.all([loadMyOrders(), loadCustomerWallet()]);
-          switchTab('home');
-          openLiveOrderDetailModal();
+          goHome();
+          openLiveOrderDetailModal(null, { fromOrderPlaced: true });
           toast(appLang === 'te'
             ? `🎉 చెల్లింపు నిర్ధారణ అయింది! ఆర్డర్ ${orderCode} కన్ఫర్మ్ అయింది!`
             : `🎉 Payment Received! Order ${orderCode} Confirmed!`, 4200);
@@ -10019,6 +10182,7 @@
       : `ప్రస్తుతం ${displayEntityName(SERVICE_CENTER_NAME)} నుండి ${SERVICE_RADIUS_KM} కి.మీ పరిధిలో మాత్రమే సర్వీస్ ఉంది.`;
     document.getElementById('ooaAreaInput').value = prefillArea || '';
     document.getElementById('outOfAreaModal').classList.remove('hidden');
+    mvvSyncPush('outOfArea');
   }
   function closeOutOfAreaModal() { document.getElementById('outOfAreaModal').classList.add('hidden'); }
 
@@ -10041,7 +10205,7 @@
       p_distance_km: lastDetectedDistKm != null ? Number(lastDetectedDistKm.toFixed(2)) : null
     });
     btn.disabled = false; btn.textContent = '🙋 We Want Your Service';
-    if (rpcErr || (rpcRes && rpcRes.success === false)) return toast('Error: ' + (rpcErr?.message || rpcRes?.error || 'Request blocked'));
+    if (rpcErr || (rpcRes && rpcRes.success === false)) return toast(friendlyErr(rpcRes?.error || rpcErr, 'Could not submit area request. Please try again.'));
     try { localStorage.setItem(lastReqKey, String(Date.now())); } catch (_) {}
     closeOutOfAreaModal();
     toast(appLang === 'te' ? '✓ ధన్యవాదాలు! మీ ఏరియా రిక్వెస్ట్ నమోదైంది.' : '✓ Thank you! Your area request has been submitted.');
@@ -10080,6 +10244,7 @@
         shareLocTargetInputId = 'chkLocUrl';
         markShareLocPromptShown();
         document.getElementById('shareLocModal')?.classList.remove('hidden');
+        mvvSyncPush('shareLoc');
         return;
       }
     }
@@ -10096,6 +10261,7 @@
       document.getElementById('codConfirmSummaryTe').textContent = `${displayEntityName(cart.hotel_name)} • COD మొత్తం: ${inr(bill.grandTotal)}`;
       syncPopupLanguageBlocks();
       document.getElementById('codConfirmModal').classList.remove('hidden');
+      mvvSyncPush('codConfirm');
       return;
     }
 
@@ -10105,6 +10271,7 @@
       document.getElementById('upiPreConfirmSummaryTe').textContent = `${displayEntityName(cart.hotel_name)} • UPI మొత్తం: ${inr(bill.grandTotal)}`;
       syncPopupLanguageBlocks();
       document.getElementById('upiPreConfirmModal').classList.remove('hidden');
+      mvvSyncPush('upiPreConfirm');
       return;
     }
 
@@ -10199,11 +10366,9 @@
             });
             if (adjRes?.success && adjRes.customer_total != null) {
               verifiedTotal = Number(adjRes.customer_total);
-            } else {
-              verifiedTotal = bill.preWalletTotal;
             }
           } catch (_) {
-            verifiedTotal = bill.preWalletTotal;
+            // Keep server-verified total from place_order_secure_v3 (never override with unverified client total)
           }
         }
 
@@ -10281,6 +10446,7 @@
         }
         renderDynamicUpiQr(pendingUpiUrl);
         document.getElementById('upiPayModal').classList.remove('hidden');
+        mvvSyncPush('upiPay');
         startUpiAutoPoll(activePendingUpiOrder.order_id, orderCode);
         toast(`⏳ Order ID ${orderCode} ready — scan QR or pay via UPI app`);
         window.location.href = pendingUpiUrl;
@@ -10308,12 +10474,12 @@
       refreshVisibleMenus();
       toast(`🎉 Order ${orderCode} Placed!`);
       if (customer) await loadMyOrders();
-      switchTab('home');
-      openLiveOrderDetailModal();
+      goHome();
+      openLiveOrderDetailModal(null, { fromOrderPlaced: true });
     } catch (err) {
       const msg = String(err?.message || err || '');
       if (/account is blocked/i.test(msg)) forceLogoutBlockedCustomer();
-      else toast('Order failed: ' + msg, 3800);
+      else toast(friendlyErr(err, 'Order could not be placed. Please try again.'), 3800);
     } finally {
       if (btn) btn.disabled = false;
       updateStickyCheckoutBar();
@@ -10520,7 +10686,7 @@
         <div class="mvv-road-rider-wrap" ${riderIdAttr} style="left:${snap.pct}%;">
           <div class="mvv-wind-lines"><span></span><span></span><span></span></div>
           <div class="mvv-road-rider-shadow"></div>
-          <img class="mvv-track-rider-img" src="${esc(mvvResolvedRiderImgSrc)}" alt="Delivery Rider" loading="eager" decoding="sync" onload="mvvTrackImgLoaded(this)" onerror="mvvTrackImgFallback(this)">
+          <img class="mvv-track-rider-img" src="${esc(safeUrl(mvvResolvedRiderImgSrc))}" alt="Delivery Rider" loading="eager" decoding="sync" onload="mvvTrackImgLoaded(this)" onerror="mvvTrackImgFallback(this)">
         </div>
         <div class="mvv-road-end end" title="Home">${snap.isArrived ? '✓' : '🏠'}</div>
       </div>
@@ -10589,7 +10755,7 @@
   function makeLiveRiderIcon(flipLeft = false) {
     return L.divIcon({
       className: '',
-      html: `<div class="lo-rider-marker-shell"><div class="lo-rider-radar"></div><div class="lo-rider-disc ${flipLeft ? 'flip-left' : ''}"><img src="${esc(mvvResolvedRiderImgSrc)}" alt="Rider" loading="eager" decoding="sync" onload="mvvTrackImgLoaded(this)" onerror="mvvTrackImgFallback(this)"></div></div>`,
+      html: `<div class="lo-rider-marker-shell"><div class="lo-rider-radar"></div><div class="lo-rider-disc ${flipLeft ? 'flip-left' : ''}"><img src="${esc(safeUrl(mvvResolvedRiderImgSrc))}" alt="Rider" loading="eager" decoding="sync" onload="mvvTrackImgLoaded(this)" onerror="mvvTrackImgFallback(this)"></div></div>`,
       iconSize: [56, 56],
       iconAnchor: [28, 28]
     });
@@ -10842,7 +11008,7 @@
       db.from('order_reviews').select('*').eq('customer_id', customer.id),
       db.rpc('get_my_orders_tracking').then(r => r).catch(() => ({ data: [] }))
     ]);
-    if (ordRes.error) return toast(ordRes.error.message);
+    if (ordRes.error) return toast(friendlyErr(ordRes.error, 'Could not load orders. Please try again.'));
     cachedMyOrders = ordRes.data || [];
     myReviewsMap = {};
     (revRes.data || []).forEach(r => { myReviewsMap[r.order_id] = r; });
@@ -10913,7 +11079,7 @@
 
   let activeLiveDetailOrderId = null;
   let liveDetailFastTimer = null;
-  function openLiveOrderDetailModal(orderId = null) {
+  function openLiveOrderDetailModal(orderId = null, opts = null) {
     const target = orderId
       ? cachedMyOrders.find(x => x.id === orderId)
       : (getActiveLiveOrder() || cachedMyOrders[0]);
@@ -10921,8 +11087,12 @@
       switchTab('orders');
       return;
     }
+    if (opts && opts.fromOrderPlaced) mvvPostOrderToHome = true;
     activeLiveDetailOrderId = target.id;
-    document.getElementById('liveOrderDetailModal')?.classList.remove('hidden');
+    const loEl = document.getElementById('liveOrderDetailModal');
+    const wasHidden = loEl?.classList.contains('hidden');
+    loEl?.classList.remove('hidden');
+    if (wasHidden) mvvSyncPush('liveOrder');
     renderLiveOrderDetailModal();
     if (liveDetailFastTimer) clearInterval(liveDetailFastTimer);
     if (!['DELIVERED', 'CANCELLED'].includes(target.status)) {
@@ -10934,11 +11104,20 @@
     }
   }
 
-  function closeLiveOrderDetailModal() {
+  function closeLiveOrderDetailModal(skipHomeRedirect = false) {
     if (liveDetailFastTimer) { clearInterval(liveDetailFastTimer); liveDetailFastTimer = null; }
     destroyLiveOrderMap();
     document.getElementById('liveOrderDetailModal')?.classList.add('hidden');
     activeLiveDetailOrderId = null;
+    if (mvvPostOrderToHome) {
+      mvvPostOrderToHome = false;
+      if (!skipHomeRedirect) {
+        goHome();
+        return;
+      }
+    }
+    updateLiveOrderFloatBar();
+    syncHomeHeroHeader();
   }
 
   async function refreshLiveOrderDetail() {
@@ -11066,7 +11245,7 @@
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:18px;">
         <button type="button" class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">📄 Bill</button>
         <button type="button" class="btn btn-dark btn-sm" onclick="openSupportCenter('${o.id}')">💬 Help</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="closeLiveOrderDetailModal(); switchTab('orders');">View All Orders</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeLiveOrderDetailModal(true); switchTab('orders');">View All Orders</button>
       </div>
     `;
   }
@@ -11197,6 +11376,7 @@
     document.getElementById('revFoodComment').value = prev?.comment || '';
     document.getElementById('revRiderComment').value = prev?.rider_comment || '';
     document.getElementById('reviewModal').classList.remove('hidden');
+    mvvSyncPush('review');
   }
   function closeReviewModal() { document.getElementById('reviewModal').classList.add('hidden'); }
 
@@ -11220,7 +11400,7 @@
     });
     const error = revErr || (revRes && revRes.success === false ? { message: revRes.error } : null);
     btn.disabled = false; btn.textContent = 'Submit Feedback ✓';
-    if (error) return toast('Save failed: ' + error.message);
+    if (error) return toast(friendlyErr(error, 'Could not submit review. Please try again.'));
     closeReviewModal();
     toast('🎉 Thank you! Mee feedback submit ayyindi');
     await Promise.all([loadMyOrders(), loadAllRatings()]);
@@ -11426,7 +11606,7 @@
     }
 
     const win = window.open('', '_blank');
-    if (win) { win.document.open(); win.document.write(htmlStr); win.document.close(); setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 350); }
+    if (win) { try { win.opener = null; } catch (_) {} win.document.open(); win.document.write(htmlStr); win.document.close(); setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 350); }
     else toast('PDF download failed — please try again');
   }
 
@@ -11486,6 +11666,7 @@
 
     document.getElementById('invAddressBox').innerHTML = `<strong>Customer:</strong> ${esc(o.customer_name || customer?.name || '')}<br/><strong>Delivery Address:</strong> ${esc(o.delivery_address || '')}`;
     document.getElementById('invoiceModal').classList.remove('hidden');
+    mvvSyncPush('invoice');
   }
   function closeInvoiceModal() { document.getElementById('invoiceModal').classList.add('hidden'); }
 
@@ -11640,6 +11821,7 @@
   async function openSupportCenter(orderId = null) {
     if (!customer) { openAuthModal(); return; }
     document.getElementById('supportCenterModal')?.classList.remove('hidden');
+    mvvSyncPush('support');
     if (!cachedMyOrders.length) {
       try { await loadMyOrders(); } catch (_) {}
     }
@@ -11816,7 +11998,7 @@
     });
     if (btn) { btn.disabled = false; btn.textContent = T('Start Live Support Chat ➤'); }
     if (error || !data?.success) {
-      return toast(data?.error || error?.message || 'Support chat unavailable right now');
+      return toast(friendlyErr(data?.error || error, 'Support chat unavailable right now'));
     }
     document.getElementById('supNewQueryCard')?.classList.add('hidden');
     await openCustomerSupportThread(data.chat_id);
@@ -11824,6 +12006,7 @@
 
   async function openCustomerSupportThread(chatId) {
     supActiveChatId = chatId;
+    mvvSyncPush('support:CHAT');
     showSupportView('CHAT');
     await fetchCustomerSupportMessages(chatId);
     stopSupportChatPoll();
@@ -11877,7 +12060,7 @@
       p_message: msg
     });
     if (btn) btn.disabled = false;
-    if (error || !data?.success) return toast(data?.error || error?.message || 'Send failed');
+    if (error || !data?.success) return toast(friendlyErr(data?.error || error, 'Send failed'));
     inp.value = '';
     await fetchCustomerSupportMessages(supActiveChatId);
   }
@@ -12038,9 +12221,9 @@
     const hintEl = document.getElementById(hintId);
     if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
     if (purpose === 'RESET_MPIN') {
-      updatePadlockPins('fpLockStage', 'fp', 6, otp, 'verifying');
+      updateFoodPotVisual('fpPotStage', 'fp', otp, 'verifying', null);
       const fpSt = document.getElementById('fpLockStatus');
-      if (fpSt) { fpSt.className = 'mvv-lock-status testing'; fpSt.textContent = T('The pins are testing your key...'); }
+      if (fpSt) { fpSt.className = 'mvv-auth-status testing'; fpSt.textContent = T('Verifying...'); }
     }
 
     try {
@@ -12053,9 +12236,9 @@
       if (btn) { btn.disabled = false; btn.textContent = purpose === 'REGISTER' ? 'Verify' : 'Verify OTP'; }
       if (!resp.ok || !resJson?.success) {
         if (purpose === 'RESET_MPIN') {
-          updatePadlockPins('fpLockStage', 'fp', 6, otp, 'error');
+          updateFoodPotVisual('fpPotStage', 'fp', otp, 'error', null);
           const fpSt = document.getElementById('fpLockStatus');
-          if (fpSt) { fpSt.className = 'mvv-lock-status err'; fpSt.textContent = T('Invalid OTP'); }
+          if (fpSt) { fpSt.className = 'mvv-auth-status err'; fpSt.textContent = T('Invalid OTP'); }
         }
         if (hintEl) hintEl.textContent = '❌ ' + (resJson?.error || 'Invalid OTP');
         return toast(resJson?.error || 'Invalid OTP');
@@ -12067,9 +12250,9 @@
       if (badge) { badge.className = 'badge b-green'; badge.textContent = '✓ Verified'; }
       if (hintEl) hintEl.textContent = '✅ Mobile number verified!';
       if (purpose === 'RESET_MPIN') {
-        updatePadlockPins('fpLockStage', 'fp', 6, otp, 'unlocked');
+        updateFoodPotVisual('fpPotStage', 'fp', otp, 'unlocked', null);
         const fpSt = document.getElementById('fpLockStatus');
-        if (fpSt) { fpSt.className = 'mvv-lock-status ok'; fpSt.textContent = T('Unlocked! ✓'); }
+        if (fpSt) { fpSt.className = 'mvv-auth-status ok'; fpSt.textContent = T('Unlocked! ✓'); }
         document.getElementById('fpNewPinFields')?.classList.remove('hidden');
         document.getElementById('fpNewPin')?.focus();
       }
@@ -12089,10 +12272,11 @@
     document.getElementById('fpNewPin').value = '';
     document.getElementById('fpConfirmPin').value = '';
     document.getElementById('fpStatusHint').textContent = '';
-    updatePadlockPins('fpLockStage', 'fp', 6, '', 'idle');
+    updateFoodPotVisual('fpPotStage', 'fp', '', 'idle', null);
     const fpSt = document.getElementById('fpLockStatus');
-    if (fpSt) { fpSt.className = 'mvv-lock-status'; fpSt.textContent = T('Enter 6-digit Call OTP'); }
+    if (fpSt) { fpSt.className = 'mvv-auth-status'; fpSt.textContent = T('Enter 6-digit Call OTP'); }
     document.getElementById('forgotMpinOtpModal')?.classList.remove('hidden');
+    mvvSyncPush('forgotMpin');
     if (/^\d{10}$/.test(cleanPh)) {
       sendOtpForPurpose('RESET_MPIN', cleanPh, 'fpSendOtpBtn', 'fpStatusHint', 'SMS', 'fpCallbackBtn');
     }
@@ -12123,7 +12307,7 @@
     if (btn) { btn.disabled = false; btn.textContent = 'Save New MPIN ✓'; }
 
     if (error || !data?.success) {
-      return toast(data?.error || error?.message || 'MPIN reset failed');
+      return toast(friendlyErr(data?.error || error, 'MPIN reset failed'));
     }
     closeForgotMpinOtpModal();
     toast('🎉 MPIN reset ayyindi! Kotha MPIN tho login avvandi.', 3800);
