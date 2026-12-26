@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg: #faf7f4;
@@ -2701,6 +2701,26 @@
   let activeSubViewTitleKey = '';
 
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  function safeUrl(u) {
+    const raw = String(u ?? '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(raw)) return raw;
+    if (/^(?:\/|\.\.?\/|[a-zA-Z0-9_\-\.]+\/)[\w\-\.\/\?&#=%+]*$/.test(raw) && !raw.startsWith('//')) return raw;
+    return '';
+  }
+  function friendlyErr(err, fallback = null) {
+    const fb = fallback || (LANG === 'te' ? 'ఏదో లోపం జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.' : 'Something went wrong. Please try again.');
+    const raw = String((err && typeof err === 'object' ? (err.message || err.error || '') : err) || '').trim();
+    if (!raw) return fb;
+    if (/failed to fetch|networkerror|load failed|network request failed|offline/i.test(raw)) {
+      return LANG === 'te' ? 'ఇంటర్నెట్ కనెక్షన్ చెక్ చేసి మళ్లీ ప్రయత్నించండి' : 'Network issue — please check internet and try again';
+    }
+    if (/(?:relation|column|schema|syntax error|permission denied|violates |duplicate key|pgrst|sqlstate|function public\.|invalid input syntax|row-level security|jwt|typeerror|referenceerror|cannot read propert|stack trace|pg_)/i.test(raw)) {
+      return fb;
+    }
+    return raw.slice(0, 140);
+  }
   function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function getTodayIST() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); }
   function istRange(dateStr) { return { start: `${dateStr}T00:00:00+05:30`, end: `${dateStr}T23:59:59+05:30` }; }
@@ -2728,6 +2748,7 @@
       if (node) { node.classList.add('hidden'); node.classList.remove('mvv-entered'); }
     });
     document.getElementById(screenId)?.classList.remove('hidden');
+    if (screenId === 'regStep1View' || screenId === 'regStep2View') mvvSyncPush('screen:' + screenId);
     document.getElementById('langBtnAuth')?.classList.toggle('hidden', screenId === 'appView');
     if (typeof hotelSplashDismissed !== 'undefined' && hotelSplashDismissed) triggerScreenEntrance(screenId);
   }
@@ -2931,7 +2952,7 @@
     try {
       const { data: res, error } = await db.rpc('hotel_request_auto_mpin_reset', { p_phone: ph });
       if (error || !res || !res.success) {
-        errEl.textContent = res?.error || error?.message || t('mr_fail');
+        errEl.textContent = friendlyErr(res?.error || error, t('mr_fail'));
         errEl.style.display = 'block';
         return;
       }
@@ -2947,7 +2968,7 @@
       document.getElementById('mrSuccessBox').classList.remove('hidden');
       toast(t('mr_sent_title'));
     } catch (err) {
-      errEl.textContent = err?.message || t('mr_fail');
+      errEl.textContent = friendlyErr(err, t('mr_fail'));
       errEl.style.display = 'block';
     } finally {
       mrRequestInFlight = false;
@@ -2966,6 +2987,7 @@
     document.getElementById('mpinResetForm').classList.remove('hidden');
     document.getElementById('mrSuccessBox').classList.add('hidden');
     document.getElementById('mpinResetModal').classList.remove('hidden');
+    mvvSyncPush('mpinReset');
     setTimeout(() => document.getElementById('mrPhoneInput')?.focus(), 80);
   }
 
@@ -3086,6 +3108,13 @@
   async function init() {
     applyLang();
     setupHotelOfflineListeners();
+    try {
+      if (!history.state || !history.state.mvvApp) {
+        history.replaceState({ mvvApp: 1, tag: 'root', depth: 0 }, '');
+        history.pushState({ mvvApp: 1, tag: 'exit-guard', depth: 1 }, '');
+        mvvHistDepth = 1;
+      }
+    } catch (_) {}
     if (currentHotel && currentHotel.id) {
       // Offline-Safe Session Protection: Never wipe logged-in hotel session when internet is off
       if (!navigator.onLine) {
@@ -3270,6 +3299,7 @@
     contentEl.innerHTML = HOTEL_EMBEDDED_DOCS[docKey] || HOTEL_EMBEDDED_DOCS.hotel_terms;
     document.getElementById('inAppDocBody').scrollTop = 0;
     document.getElementById('inAppDocModal').classList.remove('hidden');
+    mvvSyncPush('doc');
     if (HOTEL_DOC_PATHS[docKey]) {
       try { const res = await fetch(HOTEL_DOC_PATHS[docKey], { cache: 'no-cache' }); if (res.ok) { const html = await res.text(); if (html && html.includes('<main')) contentEl.innerHTML = extractDocInnerHtml(html); } } catch (_) {}
     }
@@ -3299,7 +3329,7 @@
     }
     // Strict-RLS clean flow: email is saved inside register_hotel_self_v2 RPC (no direct table update)
     btn.disabled = false; btn.textContent = t('btn_submit_app');
-    if (error || !res || !res.success) { errEl.textContent = res?.error || error?.message || t('reg_failed'); errEl.style.display = 'block'; return; }
+    if (error || !res || !res.success) { errEl.textContent = friendlyErr(res?.error || error, t('reg_failed')); errEl.style.display = 'block'; return; }
     setHotelToken(res.token);
     persistHotelSession({ id: res.hotel_id, name: pendingRegData.name, owner_name: pendingRegData.owner, phone: pendingRegData.phone, fssai_number: pendingRegData.fssai, location_url: pendingRegData.loc, area: pendingRegData.area, approval_status: 'PENDING_APPROVAL', is_open: false });
     renderPendingScreen(currentHotel); showScreen('pendingView'); toast(t('toast_submitted'));
@@ -3331,6 +3361,7 @@
     document.getElementById('hsSupTopicBadge').textContent = `🍽️ ${currentHotel.name || 'Hotel'} • ${activeHotelSupportTopic}`;
     document.getElementById('hsSupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">Loading chat...</div>`;
     document.getElementById('hotelSupportModal').classList.remove('hidden');
+    mvvSyncPush('support');
     await loadOrInitHotelSupportChat();
     subscribeHotelSupportRealtime();
   }
@@ -3364,7 +3395,7 @@
         document.getElementById('hsSupMessages').innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('sup_empty'))}</div>`;
       }
     } catch (err) {
-      document.getElementById('hsSupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">${esc(t('err_prefix') + (err?.message || err))}</div>`;
+      document.getElementById('hsSupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">${esc(friendlyErr(err))}</div>`;
     }
   }
 
@@ -3425,7 +3456,7 @@
       await loadHotelSupportMessages(activeHotelSupportChatId);
       toast(t('sup_sent_toast'));
     } catch (err) {
-      toast(t('err_prefix') + (err?.message || err));
+      toast(friendlyErr(err));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = t('sup_send'); }
     }
@@ -3438,6 +3469,7 @@
     document.getElementById('cpCancelBtn').style.display = forced ? 'none' : 'block';
     cpForced = forced; setCpTitle();
     document.getElementById('changePinModal').classList.remove('hidden');
+    mvvSyncPush('changePin');
   }
   function setCpTitle() { document.getElementById('cpTitle').textContent = cpForced ? t('cp_title_forced') : t('cp_title_change'); }
   function closeChangePinModal() { document.getElementById('changePinModal').classList.add('hidden'); }
@@ -3531,7 +3563,7 @@
 
   async function toggleShopStatus(isOpen) {
     const { data: ok, error } = await db.rpc('hotel_set_open', { p_open: !!isOpen });
-    if (error || !ok) { syncShopStatusUI(currentHotel.is_open); return toast(t('err_prefix') + (error ? error.message : 'failed')); }
+    if (error || !ok) { syncShopStatusUI(currentHotel.is_open); return toast(friendlyErr(error)); }
     currentHotel.is_open = isOpen; persistHotelSession(currentHotel); syncShopStatusUI(isOpen);
     toast(isOpen ? t('toast_shop_open') : t('toast_shop_closed'));
   }
@@ -3574,6 +3606,9 @@
 
   function switchTab(tab) {
     closeHotelProfileHub(true);
+    if (tab !== 'orders' && !document.getElementById('tab-' + tab)?.classList.contains('active')) {
+      mvvSyncPush('tab:' + tab);
+    }
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
     const target = document.getElementById('tab-' + tab);
     if (target) { target.classList.remove('active'); void target.offsetWidth; target.classList.add('active'); }
@@ -3591,6 +3626,7 @@
     const sh = document.getElementById('hpProfileSheet');
     bd?.classList.remove('hidden'); sh?.classList.remove('hidden');
     requestAnimationFrame(() => { bd?.classList.add('open'); sh?.classList.add('open'); });
+    mvvSyncPush('profileHub');
     const body = document.getElementById('hpProfileBody');
     if (body) body.scrollTop = 0;
   }
@@ -3623,6 +3659,7 @@
     const sv = document.getElementById('hpSubView');
     bd?.classList.remove('hidden'); sv?.classList.remove('hidden');
     requestAnimationFrame(() => { bd?.classList.add('open'); sv?.classList.add('open'); });
+    mvvSyncPush('subView:' + paneKey);
     document.getElementById('hpSubBody').scrollTop = 0;
 
     if (paneKey === 'PROFILE') populateHotelProfileForm();
@@ -3706,13 +3743,15 @@
   function renderOrderCard(o, isNew) {
     const itemsHtml = (o.order_items || []).map(i => `<div class="item-line"><span>${i.qty} × ${esc(displayEntityName(i.item_name))}</span><span>${inr(i.line_total)}</span></div>`).join('');
     const rewardBanner = buildRewardOrderBannerHtml(o);
+    const cleanRiderTel = String(o.delivery_boys?.phone || '').replace(/[^\d+]/g, '');
     const riderHtml = o.delivery_boys
-      ? `<div style="font-size:12px; background:#eff6ff; color:#1e40af; padding:8px 10px; border-radius:10px; margin-top:8px;">${t('rider_assigned')}<strong>${esc(o.delivery_boys.name)}</strong> (<a href="tel:${esc(o.delivery_boys.phone)}">${esc(o.delivery_boys.phone)}</a>)</div>`
+      ? `<div style="font-size:12px; background:#eff6ff; color:#1e40af; padding:8px 10px; border-radius:10px; margin-top:8px;">${t('rider_assigned')}<strong>${esc(o.delivery_boys.name)}</strong> (<a href="tel:${esc(cleanRiderTel)}">${esc(o.delivery_boys.phone)}</a>)</div>`
       : `<div style="font-size:12px; color:var(--muted); margin-top:6px;">${t('rider_pending')}</div>`;
 
     let actionHtml = '';
-    if (o.status === 'PLACED') actionHtml = `<div class="action-grid"><button class="btn btn-green" onclick="acceptOrder('${o.id}')">${t('btn_accept')}</button><button class="btn btn-red" onclick="rejectOrder('${o.id}')">${t('btn_reject')}</button></div>`;
-    else if (o.status === 'ACCEPTED' || o.status === 'PREPARING') actionHtml = `<button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="markReady('${o.id}')">${t('btn_ready')}</button>`;
+    const oid = esc(o.id);
+    if (o.status === 'PLACED') actionHtml = `<div class="action-grid"><button class="btn btn-green" onclick="acceptOrder('${oid}')">${t('btn_accept')}</button><button class="btn btn-red" onclick="rejectOrder('${oid}')">${t('btn_reject')}</button></div>`;
+    else if (o.status === 'ACCEPTED' || o.status === 'PREPARING') actionHtml = `<button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="markReady('${oid}')">${t('btn_ready')}</button>`;
     else if (o.status === 'READY') actionHtml = `<div style="margin-top:10px; text-align:center; font-size:13px; font-weight:800; color:var(--green);">${t('food_ready')}</div>`;
     else if (o.status === 'PICKED_UP') actionHtml = `<div style="margin-top:10px; text-align:center; font-size:13px; font-weight:800; color:var(--blue);">${t('picked_up')}</div>`;
 
@@ -3738,7 +3777,7 @@
     const key = 'accept_' + orderId; if (orderActionInFlight.has(key)) return; orderActionInFlight.add(key);
     try {
       const { data: ok, error } = await db.rpc('hotel_accept_order', { p_order_id: String(orderId) });
-      if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'failed')); }
+      if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); loadHotelOrders(); return toast(friendlyErr(error)); }
       toast(t('toast_accepted')); loadHotelOrders();
     } finally { orderActionInFlight.delete(key); }
   }
@@ -3746,6 +3785,7 @@
     document.getElementById('rejectOrderIdInput').value = orderId;
     const inp = document.getElementById('rejectReasonInput'); inp.value = t('reject_default');
     document.getElementById('rejectOrderModal').classList.remove('hidden');
+    mvvSyncPush('rejectOrder');
     setTimeout(() => { inp.focus(); inp.select(); }, 60);
   }
   function closeRejectOrderModal() { document.getElementById('rejectOrderModal').classList.add('hidden'); }
@@ -3757,7 +3797,7 @@
     closeRejectOrderModal();
     try {
       const { data: ok, error } = await db.rpc('hotel_reject_order', { p_order_id: String(orderId), p_reason: reason });
-      if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'failed')); }
+      if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); loadHotelOrders(); return toast(friendlyErr(error)); }
       toast(t('toast_rejected')); loadHotelOrders();
     } finally { orderActionInFlight.delete(key); }
   });
@@ -3765,7 +3805,7 @@
     const key = 'ready_' + orderId; if (orderActionInFlight.has(key)) return; orderActionInFlight.add(key);
     try {
       const { data: ok, error } = await db.rpc('hotel_mark_ready', { p_order_id: String(orderId) });
-      if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); loadHotelOrders(); return toast(t('err_prefix') + (error ? error.message : 'failed')); }
+      if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); loadHotelOrders(); return toast(friendlyErr(error)); }
       toast(t('toast_marked_ready')); loadHotelOrders();
     } finally { orderActionInFlight.delete(key); }
   }
@@ -3784,7 +3824,11 @@
     if (b1) b1.textContent = `${hotelPhotos.length} / 5`;
     if (b2) b2.textContent = `${hotelPhotos.length} / 5`;
     if (!grid) return;
-    let out = hotelPhotos.map((url, idx) => `<div class="photo-thumb"><img src="${esc(url)}" alt="Hotel photo ${idx + 1}" loading="lazy" /><button type="button" class="photo-del-btn" onclick="removeHotelPhoto(${idx})">✕</button></div>`).join('');
+    let out = hotelPhotos.map((url, idx) => {
+      const sUrl = safeUrl(url);
+      if (!sUrl) return '';
+      return `<div class="photo-thumb"><img src="${esc(sUrl)}" alt="Hotel photo ${idx + 1}" loading="lazy" /><button type="button" class="photo-del-btn" onclick="removeHotelPhoto(${idx})">✕</button></div>`;
+    }).join('');
     if (hotelPhotos.length < 5) out += `<button type="button" class="photo-add-slot" onclick="triggerHotelPhotoPicker()" ${photoUploading ? 'disabled' : ''}><span style="font-size:20px;">${photoUploading ? '⏳' : '➕'}</span><span>${photoUploading ? esc(t('uploading_photo')) : esc(t('btn_add_photo'))}</span></button>`;
     grid.innerHTML = out;
   }
@@ -3833,7 +3877,7 @@
       if (dbErr || !pOk) throw (dbErr || new Error('Photo save failed'));
       hotelPhotos = updatedPhotos; currentHotel.photos = hotelPhotos; persistHotelSession(currentHotel);
       toast(t('toast_photo_added'));
-    } catch (err) { toast(t('toast_photo_fail') + (err.message || err)); }
+    } catch (err) { toast(t('toast_photo_fail') + friendlyErr(err)); }
     finally { photoUploading = false; renderHotelPhotos(); }
   }
   async function removeHotelPhoto(idx) {
@@ -3841,7 +3885,7 @@
     const urlToRemove = hotelPhotos[idx];
     const updatedPhotos = hotelPhotos.filter((_, i) => i !== idx);
     const { data: pOk, error } = await db.rpc('hotel_set_photos', { p_photos: updatedPhotos });
-    if (error || !pOk) return toast(t('update_failed') + (error ? error.message : ''));
+    if (error || !pOk) return toast(friendlyErr(error, t('update_failed').replace(/:\s*$/, '')));
     if (urlToRemove && urlToRemove.includes('/hotel-photos/')) {
       const storagePath = decodeURIComponent(urlToRemove.split('/hotel-photos/')[1].split('?')[0]);
       if (storagePath) db.storage.from('hotel-photos').remove([storagePath]).catch(() => {});
@@ -3851,7 +3895,12 @@
   }
 
   // MENU & STOCK
-  function toggleAddMenuBox() { document.getElementById('addMenuBox').classList.toggle('hidden'); }
+  function toggleAddMenuBox() {
+    const box = document.getElementById('addMenuBox');
+    if (!box) return;
+    const nowHidden = box.classList.toggle('hidden');
+    if (!nowHidden) mvvSyncPush('addMenu');
+  }
   function setAddVeg(isVeg) { addIsVeg = isVeg; document.getElementById('addBtnVeg').className = 'veg-choice' + (isVeg ? ' active-veg' : ''); document.getElementById('addBtnNonVeg').className = 'veg-choice' + (!isVeg ? ' active-nonveg' : ''); }
   function setEditVeg(isVeg) { editIsVeg = isVeg; document.getElementById('editBtnVeg').className = 'veg-choice' + (isVeg ? ' active-veg' : ''); document.getElementById('editBtnNonVeg').className = 'veg-choice' + (!isVeg ? ' active-nonveg' : ''); }
 
@@ -3870,7 +3919,7 @@
       if (!ALLOWED_IMG_MIME.test(dishFile.type || '') || dishFile.size > MAX_IMAGE_BYTES) { btn.disabled = false; btn.textContent = t('btn_save_item'); return toast(t('toast_invalid_img')); }
       btn.textContent = t('uploading_photo');
       try { uploadedDishUrl = await uploadHotelDishPhoto(dishFile); }
-      catch (upErr) { btn.disabled = false; btn.textContent = t('btn_save_item'); return toast(t('toast_photo_fail') + (upErr?.message || upErr)); }
+      catch (upErr) { btn.disabled = false; btn.textContent = t('btn_save_item'); return toast(t('toast_photo_fail') + friendlyErr(upErr)); }
     }
     const { data: addOk, error: addErr } = await db.rpc('hotel_add_menu_item', { p_name: name, p_description: description || null, p_price: price, p_category: category, p_is_veg: addIsVeg });
     const error = addErr || (addOk ? null : { message: 'Not saved' });
@@ -3881,7 +3930,7 @@
       } catch (_) {}
     }
     btn.disabled = false; btn.textContent = t('btn_save_item');
-    if (error) { if (/block/i.test(error.message || '')) return forceLogoutBlockedHotel(); return toast(t('save_failed') + error.message); }
+    if (error) { if (/block/i.test(error.message || '')) return forceLogoutBlockedHotel(); return toast(friendlyErr(error, t('save_failed').replace(/:\s*$/, ''))); }
     document.getElementById('newItemName').value = '';
     if (document.getElementById('newItemDesc')) document.getElementById('newItemDesc').value = '';
     document.getElementById('newItemPrice').value = '';
@@ -3910,18 +3959,18 @@
       return `${catHdr}<div class="menu-row ${m.is_available ? '' : 'off'}">
         <div class="menu-row-top">
           <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
-            ${m.image_url ? `<img src="${esc(m.image_url)}" alt="" style="width:52px; height:52px; border-radius:11px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" />` : `<div style="width:52px; height:52px; border-radius:11px; background:#f1f5f9; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">🍲</div>`}
+            ${safeUrl(m.image_url) ? `<img src="${esc(safeUrl(m.image_url))}" alt="" style="width:52px; height:52px; border-radius:11px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" />` : `<div style="width:52px; height:52px; border-radius:11px; background:#f1f5f9; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">🍲</div>`}
             <div style="min-width:0;">
               <div style="font-size:15px; font-weight:800;">${m.is_veg ? '🟢' : '🔴'} ${esc(displayEntityName(m.name))}</div>
               ${m.description ? `<div class="item-desc-txt">${esc(m.description)}</div>` : ''}
               <div style="font-size:12px; color:var(--muted); margin-top:2px;">${t('rate_lbl')}<strong>${inr(m.price)}</strong> • <strong style="color:${m.is_available ? 'var(--green)' : 'var(--red)'};">${m.is_available ? t('in_stock') : t('sold_out')}</strong></div>
             </div>
           </div>
-          <label class="switch"><input type="checkbox" ${m.is_available ? 'checked' : ''} onchange="toggleItemStock('${m.id}', this.checked)" /><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" ${m.is_available ? 'checked' : ''} onchange="toggleItemStock('${esc(m.id)}', this.checked)" /><span class="slider"></span></label>
         </div>
         <div class="menu-row-actions">
-          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openEditMenuModal('${m.id}')">${t('btn_edit')}</button>
-          <button type="button" class="btn btn-red btn-sm" style="flex:1;" onclick="deleteMenuItem('${m.id}')">${t('btn_delete')}</button>
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openEditMenuModal('${esc(m.id)}')">${t('btn_edit')}</button>
+          <button type="button" class="btn btn-red btn-sm" style="flex:1;" onclick="deleteMenuItem('${esc(m.id)}')">${t('btn_delete')}</button>
         </div>
       </div>`;
     }).join('');
@@ -3929,7 +3978,7 @@
 
   async function toggleItemStock(itemId, isAvail) {
     const { data: ok, error } = await db.rpc('hotel_set_item_available', { p_item_id: String(itemId), p_avail: !!isAvail });
-    if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); return toast(t('update_failed') + (error ? error.message : '')); }
+    if (error || !ok) { if (/block/i.test(error?.message || '')) return forceLogoutBlockedHotel(); return toast(friendlyErr(error, t('update_failed').replace(/:\s*$/, ''))); }
     const item = hotelMenu.find(i => i.id === itemId); if (item) item.is_available = isAvail;
     renderMenuStock(); toast(isAvail ? t('toast_stock_on') : t('toast_sold_out'));
   }
@@ -3947,9 +3996,11 @@
     document.getElementById('editItemPhotoFile').value = '';
     const prevWrap = document.getElementById('editDishPhotoPreview');
     const prevImg = document.getElementById('editDishPhotoImg');
-    if (item.image_url && prevWrap && prevImg) { prevImg.src = item.image_url; prevWrap.classList.remove('hidden'); }
+    const safeEditImg = safeUrl(item.image_url);
+    if (safeEditImg && prevWrap && prevImg) { prevImg.src = safeEditImg; prevWrap.classList.remove('hidden'); }
     else prevWrap?.classList.add('hidden');
     document.getElementById('editMenuModal').classList.remove('hidden');
+    mvvSyncPush('editMenu');
   }
   function markRemoveEditDishPhoto() { editRemoveDishPhoto = true; document.getElementById('editDishPhotoPreview')?.classList.add('hidden'); document.getElementById('editItemPhotoFile').value = ''; }
   async function uploadHotelDishPhoto(file) {
@@ -3976,24 +4027,24 @@
     if (dishFile) {
       if (!ALLOWED_IMG_MIME.test(dishFile.type || '') || dishFile.size > MAX_IMAGE_BYTES) { if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('btn_save_changes'); } return toast(t('toast_invalid_img')); }
       try { newDishUrl = await uploadHotelDishPhoto(dishFile); }
-      catch (upErr) { if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('btn_save_changes'); } return toast(t('toast_photo_fail') + (upErr?.message || upErr)); }
+      catch (upErr) { if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('btn_save_changes'); } return toast(t('toast_photo_fail') + friendlyErr(upErr)); }
     } else if (editRemoveDishPhoto) newDishUrl = '';
     const { data: updOk, error: updErr } = await db.rpc('hotel_update_menu_item', { p_item_id: String(id), p_name: name, p_description: description || null, p_price: price, p_category: category, p_is_veg: editIsVeg });
     const error = updErr || (updOk ? null : { message: 'Not saved' });
     if (!error && newDishUrl !== undefined) await db.rpc('hotel_set_item_image', { p_item_id: String(id), p_image_url: newDishUrl });
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('btn_save_changes'); }
-    if (error) { if (/block/i.test(error.message || '')) return forceLogoutBlockedHotel(); return toast(t('edit_failed') + error.message); }
+    if (error) { if (/block/i.test(error.message || '')) return forceLogoutBlockedHotel(); return toast(friendlyErr(error, t('edit_failed').replace(/:\s*$/, ''))); }
     closeEditMenuModal(); toast(t('toast_item_updated')); loadHotelMenu();
   });
 
   let hotelConfirmCb = null;
-  function showHotelConfirm(msg, onConfirm) { document.getElementById('hcMsg').textContent = msg; hotelConfirmCb = onConfirm; document.getElementById('hotelConfirmModal').classList.remove('hidden'); }
+  function showHotelConfirm(msg, onConfirm) { document.getElementById('hcMsg').textContent = msg; hotelConfirmCb = onConfirm; document.getElementById('hotelConfirmModal').classList.remove('hidden'); mvvSyncPush('confirm'); }
   function closeHotelConfirm(confirmed) { document.getElementById('hotelConfirmModal').classList.add('hidden'); const cb = hotelConfirmCb; hotelConfirmCb = null; if (confirmed && typeof cb === 'function') cb(); }
   function deleteMenuItem(itemId) {
     const item = hotelMenu.find(i => i.id === itemId);
     document.getElementById('hcTitle').textContent = t('hc_title'); document.getElementById('hcOkBtn').textContent = t('btn_delete'); showHotelConfirm(t('confirm_delete', { name: item?.name || t('word_item') }), async () => {
       const { data: delOk, error } = await db.rpc('hotel_delete_menu_item', { p_item_id: String(itemId) });
-      if (error || !delOk) return toast(t('delete_failed') + (error ? error.message : ''));
+      if (error || !delOk) return toast(friendlyErr(error, t('delete_failed').replace(/:\s*$/, '')));
       toast(t('toast_deleted')); loadHotelMenu();
     });
   }
@@ -4002,7 +4053,7 @@
   async function loadRatingsSubPage() {
     reviewRows = null; renderRatingsView();
     const { data, error } = await db.from('order_reviews').select('*').eq('hotel_id', currentHotel.id).order('created_at', { ascending: false }).limit(100);
-    reviewRows = error ? { error: error.message } : (data || []);
+    reviewRows = error ? { error: friendlyErr(error) } : (data || []);
     renderRatingsView(); syncSettingsHeroCard();
   }
   function renderRatingsView() {
@@ -4213,6 +4264,7 @@
     document.getElementById('hInvPrevContainer').innerHTML = extractHotelInvBodyAndStyle(activeHotelInvoiceHtml);
     document.getElementById('hInvPrevScroll').scrollTop = 0;
     document.getElementById('hotelInvoicePreviewModal')?.classList.remove('hidden');
+    mvvSyncPush('invoice');
   }
   function closeHotelInvoicePreviewModal() { document.getElementById('hotelInvoicePreviewModal')?.classList.add('hidden'); }
   function hotelBlobToDataUrl(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onloadend = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); }); }
@@ -4233,7 +4285,7 @@
       if (/Android|iPhone|iPad/i.test(navigator.userAgent || '') && navigator.canShare && navigator.canShare({ files: [pdfFile] })) { await navigator.share({ files: [pdfFile], title: pdfName }); return; }
       const a = document.createElement('a'); a.href = await hotelBlobToDataUrl(pdfBlob); a.download = pdfName; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 400);
       toast('PDF Download triggered ✓');
-    } catch (err) { toast('PDF error: ' + (err?.message || err)); }
+    } catch (err) { toast(friendlyErr(err, 'PDF download failed. Please try again.')); }
     finally { if (btn) { btn.disabled = false; btn.textContent = '⬇️ Save PDF'; } }
   }
   async function shareHotelInvoicePdf() {
@@ -4268,7 +4320,7 @@
     for (let w = 0; w < 6; w++) { const satStr = addDaysStr(lastCompletedSat, -7 * w); weeks.push({ sunStr: addDaysStr(satStr, -6), satStr }); }
     const { start } = istRange(weeks[weeks.length - 1].sunStr), { end } = istRange(lastCompletedSat);
     const { data, error } = await db.from('orders').select('id, created_at, status, food_subtotal, shop_commission_amt, commission_gst, hotel_payout').eq('hotel_id', currentHotel.id).eq('status', 'DELIVERED').gte('created_at', start).lte('created_at', end);
-    if (error) { box.innerHTML = `<div class="empty-msg">${esc(t('err_prefix') + error.message)}</div>`; return; }
+    if (error) { box.innerHTML = `<div class="empty-msg">${esc(friendlyErr(error))}</div>`; return; }
     const allDelivered = data || [];
     cachedWeeklyBills = weeks.map(wk => {
       const wkOrders = allDelivered.filter(o => { const d = new Date(o.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); return d >= wk.sunStr && d <= wk.satStr; });
@@ -4293,7 +4345,7 @@
     const startStr = `${monthStr}-01`, endStr = `${monthStr}-${String(lastDay).padStart(2, '0')}`;
     const { data, error } = await db.from('orders').select('id, created_at, status, food_subtotal, shop_commission_amt, commission_gst, hotel_payout').eq('hotel_id', currentHotel.id).eq('status', 'DELIVERED').gte('created_at', `${startStr}T00:00:00+05:30`).lte('created_at', `${endStr}T23:59:59+05:30`);
     if (btn) btn.disabled = false;
-    if (error) { box.innerHTML = `<div class="empty-msg">${esc(t('err_prefix') + error.message)}</div>`; return; }
+    if (error) { box.innerHTML = `<div class="empty-msg">${esc(friendlyErr(error))}</div>`; return; }
     const bill = computeBillStats(data || [], 'MONTHLY', startStr, endStr, getMonthLongName(monthStr));
     cachedMonthlyBill = bill;
     renderMonthlyBillHtml();
@@ -4373,7 +4425,7 @@
       toast(t('toast_profile_saved'));
       closeHotelSettingSubView();
     } catch (err) {
-      toast(t('update_failed') + (err?.message || err));
+      toast(friendlyErr(err, t('update_failed').replace(/:\s*$/, '')));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = origTxt; }
     }
@@ -4445,12 +4497,147 @@
         toast(t('del_sent_ok'));
         closeHotelSettingSubView();
       } catch (err) {
-        toast(t('err_prefix') + (err?.message || err));
+        toast(friendlyErr(err));
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = origTxt; }
       }
     });
   }
+
+
+  // =====================================================================
+  // HARDWARE / GESTURE BACK BUTTON ENGINE (ANDROID WEBVIEW & CHROME)
+  // =====================================================================
+  let mvvHistDepth = 0;
+  let mvvHandlingPop = false;
+  let mvvLastBackExitAt = 0;
+
+  function mvvIsVisible(id) {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden'));
+  }
+
+  function mvvIsProfileOpen() {
+    const el = document.getElementById('hpProfileSheet');
+    return Boolean(el && !el.classList.contains('hidden') && el.classList.contains('open'));
+  }
+
+  function mvvIsSubViewOpen() {
+    const el = document.getElementById('hpSubView');
+    return Boolean(el && !el.classList.contains('hidden') && el.classList.contains('open'));
+  }
+
+  function mvvSyncPush(tag) {
+    if (mvvHandlingPop) return;
+    try {
+      mvvHistDepth = Math.max(0, mvvHistDepth) + 1;
+      history.pushState({ mvvApp: 1, tag: String(tag || 'nav'), depth: mvvHistDepth }, '');
+    } catch (_) {}
+  }
+
+  function mvvHasOpenLayer() {
+    const modalIds = [
+      'hotelInvoicePreviewModal', 'hotelConfirmModal', 'rejectOrderModal',
+      'inAppDocModal', 'hotelSupportModal', 'mpinResetModal',
+      'editMenuModal', 'changePinModal'
+    ];
+    if (modalIds.some(mvvIsVisible)) return true;
+    if (mvvIsSubViewOpen() || mvvIsProfileOpen()) return true;
+    if (mvvIsVisible('appView')) {
+      if (mvvIsVisible('addMenuBox') && document.getElementById('tab-menu')?.classList.contains('active')) return true;
+      if (document.getElementById('tab-menu')?.classList.contains('active')) return true;
+      if (document.getElementById('tab-earnings')?.classList.contains('active')) return true;
+    }
+    if (mvvIsVisible('regStep2View') || mvvIsVisible('regStep1View')) return true;
+    return false;
+  }
+
+  function mvvHandleBackAction() {
+    // 0) Ignore accidental back while splash screen is fading out
+    if (document.getElementById('hotelSplashScreen')) return true;
+
+    // 1) Topmost modals by z-index priority
+    if (mvvIsVisible('hotelInvoicePreviewModal')) { closeHotelInvoicePreviewModal(); return true; }
+    if (mvvIsVisible('hotelConfirmModal')) { closeHotelConfirm(false); return true; }
+    if (mvvIsVisible('rejectOrderModal')) { closeRejectOrderModal(); return true; }
+    if (mvvIsVisible('inAppDocModal')) { closeInAppDoc(); return true; }
+    if (mvvIsVisible('hotelSupportModal')) { closeHotelSupportChat(); return true; }
+    if (mvvIsVisible('mpinResetModal')) { closeMpinResetModal(); return true; }
+    if (mvvIsVisible('editMenuModal')) { closeEditMenuModal(); return true; }
+    if (mvvIsVisible('changePinModal')) {
+      if (cpForced) {
+        toast(LANG === 'te' ? 'ముందుగా కొత్త 4 అంకెల MPIN సెట్ చేయండి' : 'Please set your new 4-digit MPIN first');
+      } else {
+        closeChangePinModal();
+      }
+      return true;
+    }
+
+    // 2) Full-screen slide-in Settings Sub-View -> Profile Hub
+    if (mvvIsSubViewOpen()) { closeHotelSettingSubView(); return true; }
+    if (mvvIsProfileOpen()) { closeHotelProfileHub(); return true; }
+
+    // 3) Dashboard inner views & bottom tabs -> Orders tab
+    if (mvvIsVisible('appView')) {
+      if (mvvIsVisible('addMenuBox') && document.getElementById('tab-menu')?.classList.contains('active')) {
+        toggleAddMenuBox();
+        return true;
+      }
+      if (document.getElementById('tab-menu')?.classList.contains('active') ||
+          document.getElementById('tab-earnings')?.classList.contains('active')) {
+        switchTab('orders');
+        return true;
+      }
+    }
+
+    // 4) Auth registration steps -> Login screen
+    if (mvvIsVisible('regStep2View')) { showScreen('regStep1View'); return true; }
+    if (mvvIsVisible('regStep1View')) { showScreen('loginView'); return true; }
+
+    return false;
+  }
+
+  window.mvvHandleBackAction = mvvHandleBackAction;
+  window.mvvCanHandleBack = mvvHasOpenLayer;
+
+  window.addEventListener('popstate', (ev) => {
+    const stateDepth = (ev.state && ev.state.mvvApp) ? Number(ev.state.depth || 0) : 0;
+    mvvHistDepth = stateDepth;
+
+    mvvHandlingPop = true;
+    let handled = false;
+    try {
+      handled = mvvHandleBackAction();
+    } finally {
+      mvvHandlingPop = false;
+    }
+
+    if (handled) {
+      mvvLastBackExitAt = 0;
+      if (mvvHasOpenLayer() && mvvHistDepth <= 0) {
+        try {
+          mvvHistDepth = 1;
+          history.pushState({ mvvApp: 1, tag: 'guard', depth: 1 }, '');
+        } catch (_) {}
+      }
+      return;
+    }
+
+    // Already at root (Orders tab or Login): 2-second double-back-to-exit protection
+    const now = Date.now();
+    if (now - mvvLastBackExitAt < 2300) {
+      const backSteps = Math.max(1, mvvHistDepth + 1);
+      mvvLastBackExitAt = 0;
+      try { history.go(-backSteps); } catch (_) {}
+    } else {
+      mvvLastBackExitAt = now;
+      toast(LANG === 'te' ? 'యాప్ మూసివేయడానికి మళ్లీ Back నొక్కండి' : 'Press Back again to exit');
+      try {
+        mvvHistDepth = Math.max(1, mvvHistDepth + 1);
+        history.pushState({ mvvApp: 1, tag: 'exit-guard', depth: mvvHistDepth }, '');
+      } catch (_) {}
+    }
+  });
 
   ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
   init();
