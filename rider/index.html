@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg: #faf7f4;
@@ -3697,6 +3697,18 @@
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
+  function friendlyErr(err, fallback = null) {
+    const fb = fallback || (rdrLang === 'te' ? 'ఏదో లోపం జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.' : 'Something went wrong. Please try again.');
+    const raw = String((err && typeof err === 'object' ? (err.message || err.error || '') : err) || '').trim();
+    if (!raw) return fb;
+    if (/failed to fetch|networkerror|load failed|network request failed|offline/i.test(raw)) {
+      return rdrLang === 'te' ? 'ఇంటర్నెట్ కనెక్షన్ చెక్ చేసి మళ్లీ ప్రయత్నించండి' : 'Network issue — please check internet and try again';
+    }
+    if (/(?:relation|column|schema|syntax error|permission denied|violates |duplicate key|pgrst|sqlstate|function public\.|invalid input syntax|row-level security|jwt|typeerror|referenceerror|cannot read propert|stack trace|pg_)/i.test(raw)) {
+      return fb;
+    }
+    return raw.slice(0, 140);
+  }
   function inr(n) {
     return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
@@ -3756,6 +3768,7 @@
       callBtn.style.display = o.customer_phone ? 'inline-flex' : 'none';
     }
     document.getElementById('fullAddressModal').classList.remove('hidden');
+    mvvSyncPush('fullAddress');
   }
   function closeFullAddressModal() {
     document.getElementById('fullAddressModal').classList.add('hidden');
@@ -3776,6 +3789,7 @@
       node.classList.remove('mvv-entered');
     });
     document.getElementById(screenId).classList.remove('hidden');
+    if (screenId === 'registerView' || screenId === 'kycView') mvvSyncPush('screen:' + screenId);
     if (riderSplashDismissed) triggerScreenEntrance(screenId);
   }
 
@@ -4067,6 +4081,7 @@
     contentEl.innerHTML = RIDER_EMBEDDED_DOCS[docKey] || RIDER_EMBEDDED_DOCS.partner_terms;
     document.getElementById('inAppDocBody').scrollTop = 0;
     document.getElementById('inAppDocModal').classList.remove('hidden');
+    mvvSyncPush('doc');
     const path = RIDER_DOC_PATHS[docKey];
     if (path) {
       try {
@@ -4182,7 +4197,7 @@
     try {
       const { data: res, error } = await db.rpc('rider_request_auto_mpin_reset', { p_phone: ph });
       if (error || !res || !res.success) {
-        errEl.textContent = res?.error || error?.message || t('mrFail');
+        errEl.textContent = friendlyErr(res?.error || error, t('mrFail'));
         errEl.style.display = 'block';
         return;
       }
@@ -4198,7 +4213,7 @@
       document.getElementById('mrSuccessBox').classList.remove('hidden');
       toast(t('mrSentTitle'));
     } catch (err) {
-      errEl.textContent = err?.message || t('mrFail');
+      errEl.textContent = friendlyErr(err, t('mrFail'));
       errEl.style.display = 'block';
     } finally {
       mrRequestInFlight = false;
@@ -4220,6 +4235,7 @@
     document.getElementById('mpinResetForm')?.classList.remove('hidden');
     document.getElementById('mrSuccessBox')?.classList.add('hidden');
     document.getElementById('mpinResetModal').classList.remove('hidden');
+    mvvSyncPush('mpinReset');
     setTimeout(() => mrInput?.focus(), 60);
   }
 
@@ -4239,6 +4255,7 @@
     document.getElementById('epRiderEmail').value = currentRider.email || '';
     document.getElementById('epRiderPhone').value = String(currentRider.phone || '').replace(/\D/g, '').slice(-10);
     document.getElementById('riderProfileModal').classList.remove('hidden');
+    mvvSyncPush('profile');
   }
 
   function closeRiderProfileModal() {
@@ -4281,7 +4298,7 @@
       toast(t('epSavedToast'));
       closeRiderProfileModal();
     } catch (err) {
-      toast(t('error') + (err?.message || err));
+      toast(friendlyErr(err));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = orig; }
     }
@@ -4335,6 +4352,7 @@
   function openRiderRatingsModal() {
     loadRiderRatings();
     document.getElementById('riderRatingsModal').classList.remove('hidden');
+    mvvSyncPush('ratings');
   }
   function closeRiderRatingsModal() {
     document.getElementById('riderRatingsModal').classList.add('hidden');
@@ -4442,6 +4460,13 @@
   async function init() {
     applyRiderLang();
     setupRiderOfflineListeners();
+    try {
+      if (!history.state || !history.state.mvvApp) {
+        history.replaceState({ mvvApp: 1, tag: 'root', depth: 0 }, '');
+        history.pushState({ mvvApp: 1, tag: 'exit-guard', depth: 1 }, '');
+        mvvHistDepth = 1;
+      }
+    } catch (_) {}
     if (currentRider && currentRider.id) {
       try {
         const { data, error } = await db.rpc('rider_me');
@@ -4617,7 +4642,7 @@
     btn.textContent = t('regBtn');
 
     if (error || !res || !res.success) {
-      errEl.textContent = res?.error || error?.message || t('regFailed');
+      errEl.textContent = friendlyErr(res?.error || error, t('regFailed'));
       errEl.style.display = 'block';
       return;
     }
@@ -4733,7 +4758,7 @@
       showScreen('pendingView');
       toast(t('kycSubmitted'));
     } catch (err) {
-      errEl.textContent = err.message;
+      errEl.textContent = friendlyErr(err, t('kycSaveFailed'));
       errEl.style.display = 'block';
     } finally {
       btn.disabled = false;
@@ -4766,7 +4791,7 @@
       name: currentRider?.name || '',
       phone: currentRider?.phone || ''
     }));
-    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank', 'noopener,noreferrer');
   }
 
   /* =====================  CHANGE MPIN  ===================== */
@@ -4779,6 +4804,7 @@
     document.getElementById('cpCancelBtn').style.display = forced ? 'none' : 'block';
     renderCpTexts();
     document.getElementById('changePinModal').classList.remove('hidden');
+    mvvSyncPush('changePin');
   }
 
   function closeChangePinModal() {
@@ -4879,7 +4905,7 @@
     if (error || !ok) {
       if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
       syncDutyUI(currentRider.is_online);
-      return toast(t('error') + (error ? error.message : 'failed'));
+      return toast(friendlyErr(error));
     }
     currentRider.is_online = isOnline;
     persistRiderSession(currentRider);
@@ -4916,6 +4942,9 @@
   }
 
   function switchTab(tab) {
+    if (tab !== 'active' && !document.getElementById('tab-' + tab)?.classList.contains('active')) {
+      mvvSyncPush('tab:' + tab);
+    }
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -5023,7 +5052,7 @@
               <span>${esc(t('billLbl'))} <strong>${inr(o.customer_total)}</strong> (${esc(payLabel(o.payment_mode))})</span>
               <span>${esc(t('yourEarning'))} <strong style="color:var(--green);">+${inr(currentRider.per_order_payout)}</strong></span>
             </div>
-            <button class="btn btn-green btn-block" onclick="claimDeliveryOrder('${o.id}')">
+            <button class="btn btn-green btn-block" onclick="claimDeliveryOrder('${esc(o.id)}')">
               ${esc(t('acceptDelivery'))}
             </button>
           </div>`;
@@ -5082,14 +5111,14 @@
 
         const actionBtn = !isPicked
           ? `${isReady ? '' : `<div style="font-size:12px; font-weight:700; color:#b45309; background:#fffbeb; border:1px dashed #f59e0b; border-radius:10px; padding:7px 10px; margin-bottom:8px;">${esc(t('waitHotelReady'))}</div>`}
-            <button class="btn btn-primary btn-block" style="${isReady ? '' : 'opacity:0.55;'}" onclick="markPickedUp('${o.id}')">
+            <button class="btn btn-primary btn-block" style="${isReady ? '' : 'opacity:0.55;'}" onclick="markPickedUp('${esc(o.id)}')">
               ${esc(t('pickedUpBtn'))}
             </button>`
           : !isArrived
-          ? `<button class="btn btn-blue btn-block" onclick="markLocationArrived('${o.id}')">
+          ? `<button class="btn btn-blue btn-block" onclick="markLocationArrived('${esc(o.id)}')">
               ${esc(t('locationArrivedBtn'))}
             </button>`
-          : `<button class="btn btn-green btn-block" onclick="markDelivered('${o.id}', '${o.customer_id || ''}', '${o.payment_mode}', ${o.customer_total})">
+          : `<button class="btn btn-green btn-block" onclick="markDelivered('${esc(o.id)}', '${esc(o.customer_id || '')}', '${esc(o.payment_mode)}', ${Number(o.customer_total || 0)})">
               ${o.payment_mode === 'COD' ? esc(t('deliveredCod', { amt: inr(o.customer_total) })) : esc(t('deliveredUpi'))}
             </button>`;
 
@@ -5114,7 +5143,7 @@
             <div class="leg-name">🍽️ ${esc(hotelName)}</div>
             <div class="leg-addr">${esc(o.hotels?.area ? displayEntityName(o.hotels.area) : t('partnerRestaurant'))}</div>
             <div class="leg-actions">
-              ${hotelPhone ? `<a href="tel:${esc(hotelPhone)}" class="btn btn-outline btn-sm">${esc(t('callHotel'))}</a>` : `<span></span>`}
+              ${hotelPhone ? `<a href="tel:${esc(String(hotelPhone).replace(/[^\d+]/g, ''))}" class="btn btn-outline btn-sm">${esc(t('callHotel'))}</a>` : `<span></span>`}
               <button type="button" class="btn btn-dark btn-sm" onclick="openMapUrl('${esc(hotelMap)}')">${esc(t('hotelMap'))}</button>
             </div>
           </div>
@@ -5125,10 +5154,10 @@
             <div class="leg-addr">📍 ${esc(displayEntityName(o.delivery_address))}</div>
             ${!o.location_url ? `<div style="font-size:11.5px; color:#9a3412; background:#fff7ed; border:1px solid #fed7aa; padding:6px 8px; border-radius:7px; margin-bottom:8px; font-weight:700;">${esc(t('noLiveGpsNote'))}</div>` : ''}
             <div class="leg-actions">
-              <a href="tel:${esc(o.customer_phone)}" class="btn btn-blue btn-sm">${esc(t('callCustomer'))}</a>
+              <a href="tel:${esc(String(o.customer_phone || '').replace(/[^\d+]/g, ''))}" class="btn btn-blue btn-sm">${esc(t('callCustomer'))}</a>
               ${o.location_url
                 ? `<button type="button" class="btn btn-green btn-sm" onclick="openMapUrl('${esc(custMap)}')">${esc(t('customerLiveMap'))}</button>`
-                : `<button type="button" class="btn btn-outline btn-sm" style="color:var(--primary-dark); border-color:#fdba74; background:#fff7ed;" onclick="openFullAddressModal('${o.id}')">${esc(t('customerAddrMap'))}</button>`
+                : `<button type="button" class="btn btn-outline btn-sm" style="color:var(--primary-dark); border-color:#fdba74; background:#fff7ed;" onclick="openFullAddressModal('${esc(o.id)}')">${esc(t('customerAddrMap'))}</button>`
               }
             </div>
           </div>
@@ -5160,7 +5189,7 @@
         if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
         if (/HOTEL_NOT_READY/.test(error?.message || '')) { loadActiveOrders(); return toast(t('hotelNotReadyToast')); }
         loadActiveOrders();
-        return toast(t('updateError') + (error ? error.message : 'failed'));
+        return toast(friendlyErr(error));
       }
       toast(t('pickedToast'));
       await loadActiveOrders();
@@ -5220,7 +5249,7 @@
       if (error || !ok) {
         if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
         loadActiveOrders();
-        return toast(t('updateError') + (error ? error.message : 'failed'));
+        return toast(friendlyErr(error));
       }
       toast(t('arrivedToast'));
       await loadActiveOrders();
@@ -5238,6 +5267,7 @@
     document.getElementById('rcOkBtn').textContent = t('confirmOkBtn');
     riderConfirmCb = onConfirm;
     document.getElementById('riderConfirmModal').classList.remove('hidden');
+    mvvSyncPush('confirm');
   }
   function closeRiderConfirm(confirmed) {
     document.getElementById('riderConfirmModal').classList.add('hidden');
@@ -5266,7 +5296,7 @@
       if (error || !ok) {
         if (/block/i.test(error?.message || '')) return forceLogoutBlockedRider('ADMIN_BLOCKED', currentRider?.name, currentRider?.phone);
         refreshAll();
-        return toast(t('error') + (error ? error.message : 'failed'));
+        return toast(friendlyErr(error));
       }
       toast(isUpiOrder ? t('deliveredUpiToast') : t('deliveredToast'));
       refreshAll();
@@ -5471,6 +5501,7 @@
     if (errEl) errEl.style.display = 'none';
 
     document.getElementById('riderInsuranceModal')?.classList.remove('hidden');
+    mvvSyncPush('insurance');
     refreshInsDocTilesUI();
 
     // Try auto-attaching existing KYC docs from live rider_me() response (kept in memory only, never persisted)
@@ -5591,7 +5622,7 @@
       toast(t('insSentToast'));
       await openRiderSupportChat('Rider Accidental Insurance Claim');
     } catch (err) {
-      showErr(err?.message || 'Submission failed — please try again');
+      showErr(friendlyErr(err, 'Submission failed — please try again'));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = t('insSubmitBtn'); }
     }
@@ -5622,6 +5653,7 @@
     if (reclaimBtn) reclaimBtn.classList.toggle('hidden', insDone < 50);
     document.getElementById('rsupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">Loading chat...</div>`;
     document.getElementById('riderSupportModal')?.classList.remove('hidden');
+    mvvSyncPush('support');
     await loadOrInitRiderSupportChat();
     subscribeRiderSupportRealtime();
   }
@@ -5675,7 +5707,7 @@
         document.getElementById('rsupMessages').innerHTML = `<div class="empty-msg" style="padding:26px 14px;">${esc(t('rsupEmpty'))}</div>`;
       }
     } catch (err) {
-      document.getElementById('rsupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">${esc(t('error') + (err?.message || err))}</div>`;
+      document.getElementById('rsupMessages').innerHTML = `<div class="empty-msg" style="padding:20px;">${esc(friendlyErr(err))}</div>`;
     }
   }
 
@@ -5725,7 +5757,7 @@
       inp.value = '';
       await loadRiderSupportMessages(activeRiderSupportChatId);
     } catch (err) {
-      toast(t('error') + (err?.message || err));
+      toast(friendlyErr(err));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = t('rsupSend'); }
     }
@@ -5748,7 +5780,7 @@
       await loadRiderSupportMessages(activeRiderSupportChatId);
       toast('📎 Document sent securely to Admin ✓');
     } catch (err) {
-      toast(t('error') + (err?.message || err));
+      toast(friendlyErr(err));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '📎'; }
       if (inp) inp.value = '';
@@ -5762,6 +5794,7 @@
     document.getElementById('rdReqPin').value = '';
     document.getElementById('rdReqReason').value = '';
     document.getElementById('riderDeleteModal')?.classList.remove('hidden');
+    mvvSyncPush('delete');
   }
 
   function closeRiderDeleteModal() {
@@ -5818,13 +5851,130 @@
         toast(t('delSentOk'));
         closeRiderDeleteModal();
       } catch (err) {
-        toast(t('error') + (err?.message || err));
+        toast(friendlyErr(err));
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = origTxt; }
       }
     };
     document.getElementById('riderConfirmModal')?.classList.remove('hidden');
   }
+
+
+  // =====================================================================
+  // HARDWARE / GESTURE BACK BUTTON ENGINE (ANDROID WEBVIEW & CHROME)
+  // =====================================================================
+  let mvvHistDepth = 0;
+  let mvvHandlingPop = false;
+  let mvvLastBackExitAt = 0;
+
+  function mvvIsVisible(id) {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden'));
+  }
+
+  function mvvSyncPush(tag) {
+    if (mvvHandlingPop) return;
+    try {
+      mvvHistDepth = Math.max(0, mvvHistDepth) + 1;
+      history.pushState({ mvvApp: 1, tag: String(tag || 'nav'), depth: mvvHistDepth }, '');
+    } catch (_) {}
+  }
+
+  function mvvHasOpenLayer() {
+    const modalIds = [
+      'riderSupportModal', 'riderDeleteModal', 'fullAddressModal',
+      'riderConfirmModal', 'riderInsuranceModal', 'inAppDocModal',
+      'riderProfileModal', 'mpinResetModal', 'riderRatingsModal', 'changePinModal'
+    ];
+    if (modalIds.some(mvvIsVisible)) return true;
+    if (mvvIsVisible('appView')) {
+      if (document.getElementById('tab-tally')?.classList.contains('active')) return true;
+      if (document.getElementById('tab-settings')?.classList.contains('active')) return true;
+    }
+    if (mvvIsVisible('kycView') || mvvIsVisible('registerView')) return true;
+    return false;
+  }
+
+  function mvvHandleBackAction() {
+    // 0) Ignore accidental back while splash screen is fading out
+    if (document.getElementById('riderSplashScreen')) return true;
+
+    // 1) Topmost modals / overlays by z-index priority
+    if (mvvIsVisible('riderSupportModal')) { closeRiderSupportChat(); return true; }
+    if (mvvIsVisible('riderDeleteModal')) { closeRiderDeleteModal(); return true; }
+    if (mvvIsVisible('fullAddressModal')) { closeFullAddressModal(); return true; }
+    if (mvvIsVisible('riderConfirmModal')) { closeRiderConfirm(false); return true; }
+    if (mvvIsVisible('riderInsuranceModal')) { closeRiderInsuranceModal(); return true; }
+    if (mvvIsVisible('inAppDocModal')) { closeInAppDoc(); return true; }
+    if (mvvIsVisible('riderProfileModal')) { closeRiderProfileModal(); return true; }
+    if (mvvIsVisible('mpinResetModal')) { closeMpinResetModal(); return true; }
+    if (mvvIsVisible('riderRatingsModal')) { closeRiderRatingsModal(); return true; }
+    if (mvvIsVisible('changePinModal')) {
+      if (cpForced) {
+        toast(rdrLang === 'te' ? 'ముందుగా కొత్త 4 అంకెల MPIN సెట్ చేయండి' : 'Please set your new 4-digit MPIN first');
+      } else {
+        closeChangePinModal();
+      }
+      return true;
+    }
+
+    // 2) Dashboard bottom tabs -> My Deliveries tab
+    if (mvvIsVisible('appView')) {
+      if (document.getElementById('tab-tally')?.classList.contains('active') ||
+          document.getElementById('tab-settings')?.classList.contains('active')) {
+        switchTab('active');
+        return true;
+      }
+    }
+
+    // 3) Auth registration steps -> Login screen
+    if (mvvIsVisible('kycView')) { backToRegisterFromKyc(); return true; }
+    if (mvvIsVisible('registerView')) { showScreen('loginView'); return true; }
+
+    return false;
+  }
+
+  window.mvvHandleBackAction = mvvHandleBackAction;
+  window.mvvCanHandleBack = mvvHasOpenLayer;
+
+  window.addEventListener('popstate', (ev) => {
+    const stateDepth = (ev.state && ev.state.mvvApp) ? Number(ev.state.depth || 0) : 0;
+    mvvHistDepth = stateDepth;
+
+    mvvHandlingPop = true;
+    let handled = false;
+    try {
+      handled = mvvHandleBackAction();
+    } finally {
+      mvvHandlingPop = false;
+    }
+
+    if (handled) {
+      mvvLastBackExitAt = 0;
+      if (mvvHasOpenLayer() && mvvHistDepth <= 0) {
+        try {
+          mvvHistDepth = 1;
+          history.pushState({ mvvApp: 1, tag: 'guard', depth: 1 }, '');
+        } catch (_) {}
+      }
+      return;
+    }
+
+    // Already at root (My Deliveries or Login): 2-second double-back-to-exit protection
+    const now = Date.now();
+    if (now - mvvLastBackExitAt < 2300) {
+      const backSteps = Math.max(1, mvvHistDepth + 1);
+      mvvLastBackExitAt = 0;
+      try { history.go(-backSteps); } catch (_) {}
+    } else {
+      mvvLastBackExitAt = now;
+      toast(rdrLang === 'te' ? 'యాప్ మూసివేయడానికి మళ్లీ Back నొక్కండి' : 'Press Back again to exit');
+      try {
+        mvvHistDepth = Math.max(1, mvvHistDepth + 1);
+        history.pushState({ mvvApp: 1, tag: 'exit-guard', depth: mvvHistDepth }, '');
+      } catch (_) {}
+    }
+  });
 
   ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (soundEnabled) unlockAudioContext(); }, { passive: true }));
   init();
